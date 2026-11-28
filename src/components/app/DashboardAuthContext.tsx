@@ -10,7 +10,7 @@ export interface DashboardAuthValue {
   userId: string | null
   email: string | null
   isSuperAdmin: boolean
-  /** Din proxy (`x-zmeurel-tenant-id`); folosit la invoke edge (ex. meteo). */
+  /** Din proxy (`x-caiet-tenant-id`); folosit la invoke edge (ex. meteo). */
   tenantId: string | null
   /** Tenant aprobat pentru magazin asociație (hub public). */
   associationShopApproved: boolean

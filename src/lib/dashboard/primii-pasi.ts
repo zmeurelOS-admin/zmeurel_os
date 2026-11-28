@@ -92,5 +92,5 @@ export function aratamPrimiiPasi(pasi: readonly PasPrimii[], ascuns: boolean): b
 
 /** Cheia din `localStorage` pentru „Ascunde” (pe utilizator; fără migrare). */
 export function cheieAscundePrimiiPasi(userId: string | null | undefined): string {
-  return `zmeurel:primii-pasi-ascuns:${userId ?? 'anonim'}`
+  return `caiet:primii-pasi-ascuns:${userId ?? 'anonim'}`
 }

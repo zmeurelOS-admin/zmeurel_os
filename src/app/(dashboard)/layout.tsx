@@ -1,3 +1,4 @@
+import { ANTET } from '@/lib/auth/proxy-headers'
 import { BottomTabBar } from '@/components/app/BottomTabBar'
 import { CautareGlobala } from '@/components/app/CautareGlobala'
 import { AscultaInstalarea } from '@/components/pwa/BandaInstalare'
@@ -28,13 +29,13 @@ import { farmDisplayName } from '@/lib/tenant/farm-display-name'
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const headerStore = await headers()
-  const userIdFromProxy = headerStore.get('x-zmeurel-user-id')
-  const emailFromProxy = headerStore.get('x-zmeurel-user-email')
-  const tenantIdFromProxy = headerStore.get('x-zmeurel-tenant-id')
+  const userIdFromProxy = headerStore.get(ANTET.userId)
+  const emailFromProxy = headerStore.get(ANTET.userEmail)
+  const tenantIdFromProxy = headerStore.get(ANTET.tenantId)
   const memberRoleFromProxy: 'operator' | null =
-    headerStore.get('x-zmeurel-member-role') === 'operator' ? 'operator' : null
-  const memberAccess = parseFarmMemberAccessHeader(headerStore.get('x-zmeurel-member-modules'))
-  const accessLevelFromProxy = headerStore.get('x-zmeurel-access-level')
+    headerStore.get(ANTET.memberRole) === 'operator' ? 'operator' : null
+  const memberAccess = parseFarmMemberAccessHeader(headerStore.get(ANTET.memberModules))
+  const accessLevelFromProxy = headerStore.get(ANTET.accessLevel)
   const accessLevel: 'read' | 'write' | null =
     accessLevelFromProxy === 'read' || accessLevelFromProxy === 'write' ? accessLevelFromProxy : null
 
@@ -85,7 +86,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     farmName,
     memberRole: memberRoleFromProxy,
     memberAccess,
-    accessModule: headerStore.get('x-zmeurel-access-module'),
+    accessModule: headerStore.get(ANTET.accessModule),
     accessLevel,
     linkOnly,
     ownerName,

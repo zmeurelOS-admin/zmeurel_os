@@ -34,6 +34,6 @@ describe('Primii pași', () => {
     const unii = pasiPrimii({ numeFerma: 'Ferma Deal', parcele: [], culegatori: 0, pretPus: false })
     expect(aratamPrimiiPasi(unii, false)).toBe(true)
     expect(aratamPrimiiPasi(unii, true)).toBe(false)
-    expect(cheieAscundePrimiiPasi('u1')).toBe('zmeurel:primii-pasi-ascuns:u1')
+    expect(cheieAscundePrimiiPasi('u1')).toBe('caiet:primii-pasi-ascuns:u1')
   })
 })

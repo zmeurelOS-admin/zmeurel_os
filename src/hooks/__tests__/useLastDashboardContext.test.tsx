@@ -35,7 +35,7 @@ describe('useLastDashboardContext', () => {
   })
 
   it('redirect /dashboard → /asociatie când lastContext=association și există rol', () => {
-    localStorage.setItem('zmeurel_last_context', 'association')
+    localStorage.setItem('caiet_last_context', 'association')
     pathnameRef.current = '/dashboard'
     render(
       <DashboardAuthProvider value={authValue}>
@@ -46,7 +46,7 @@ describe('useLastDashboardContext', () => {
   })
 
   it('nu redirect pe /dashboard când lastContext=farm', () => {
-    localStorage.setItem('zmeurel_last_context', 'farm')
+    localStorage.setItem('caiet_last_context', 'farm')
     pathnameRef.current = '/dashboard'
     render(
       <DashboardAuthProvider value={authValue}>
@@ -57,7 +57,7 @@ describe('useLastDashboardContext', () => {
   })
 
   it('nu redirect pe /produse chiar cu lastContext association', () => {
-    localStorage.setItem('zmeurel_last_context', 'association')
+    localStorage.setItem('caiet_last_context', 'association')
     pathnameRef.current = '/produse'
     render(
       <DashboardAuthProvider value={authValue}>
@@ -74,7 +74,7 @@ describe('useLastDashboardContext', () => {
         <Harness />
       </DashboardAuthProvider>,
     )
-    expect(localStorage.getItem('zmeurel_last_context')).toBe('association')
+    expect(localStorage.getItem('caiet_last_context')).toBe('association')
   })
 
   it('salvează farm pentru rute non-asociație', () => {
@@ -84,6 +84,18 @@ describe('useLastDashboardContext', () => {
         <Harness />
       </DashboardAuthProvider>,
     )
-    expect(localStorage.getItem('zmeurel_last_context')).toBe('farm')
+    expect(localStorage.getItem('caiet_last_context')).toBe('farm')
+  })
+
+  it('preia cheia veche (de dinainte de promptul 36) și redirecționează la fel', () => {
+    localStorage.setItem('zmeurel_last_context', 'association')
+    pathnameRef.current = '/dashboard'
+    render(
+      <DashboardAuthProvider value={authValue}>
+        <Harness />
+      </DashboardAuthProvider>,
+    )
+    expect(replace).toHaveBeenCalledWith('/asociatie')
+    expect(localStorage.getItem('zmeurel_last_context')).toBeNull()
   })
 })

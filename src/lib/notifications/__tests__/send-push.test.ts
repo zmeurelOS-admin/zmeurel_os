@@ -62,7 +62,7 @@ async function loadSendPush() {
   vi.resetModules()
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'BPublicKey'
   process.env.VAPID_PRIVATE_KEY = 'BPrivateKey'
-  process.env.VAPID_SUBJECT = 'mailto:test@zmeurel.local'
+  process.env.VAPID_SUBJECT = 'https://caietulfermei.ro'
   return import('@/lib/notifications/send-push')
 }
 
@@ -215,5 +215,26 @@ describe('sendPushToUser — politică unificată', () => {
     mocks.adminFrom.mockImplementation(makeAdminFrom([], []))
     const result = await sendPushToUser(USER_ID, 'T', 'B', { type: 'order_new' })
     expect(result.skippedReason).toBe('no_subscriptions')
+  })
+
+  // Promptul 36: subiectul VAPID implicit e adresa platformei (APP_URL), iar cheia publică e aceeași, deci
+  // abonamentele existente merg mai departe. Tag-ul implicit e `caiet-<tip>`.
+  it('fără VAPID_SUBJECT: subiectul e APP_URL, cu aceeași cheie publică; tag-ul implicit e caiet-<tip>', async () => {
+    vi.resetModules()
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = 'BPublicKey'
+    process.env.VAPID_PRIVATE_KEY = 'BPrivateKey'
+    delete process.env.VAPID_SUBJECT
+    const { sendPushToUser, subiectVapid } = await import('@/lib/notifications/send-push')
+    mocks.adminFrom.mockImplementation(makeAdminFrom([{ id: 'sub-1', endpoint: 'https://example/ep', keys_p256dh: 'p', keys_auth: 'a' }], []))
+    mocks.sendNotification.mockResolvedValue({})
+    await sendPushToUser(USER_ID, 'Comandă', 'Detalii', { type: 'order_new' })
+    expect(mocks.setVapidDetails).toHaveBeenCalledWith(subiectVapid(), 'BPublicKey', 'BPrivateKey')
+    expect(subiectVapid('https://caietulfermei.ro')).toBe('https://caietulfermei.ro')
+    expect(subiectVapid('https://caietulfermei.ro/')).toBe('https://caietulfermei.ro')
+    // `web-push` cere https:, iar Apple refuză localhost: pe local rămâne adresa platformei.
+    expect(subiectVapid('http://localhost:3000')).toBe('https://caietulfermei.ro')
+    expect(subiectVapid('nu e adresă')).toBe('https://caietulfermei.ro')
+    const payload = JSON.parse(String(mocks.sendNotification.mock.calls[0]?.[1])) as { tag?: string }
+    expect(payload.tag).toBe('caiet-order_new')
   })
 })

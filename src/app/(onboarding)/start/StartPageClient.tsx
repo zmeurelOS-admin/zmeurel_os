@@ -24,6 +24,7 @@ import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId, resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
+import { citesteCheie, scrieCheie, stergeCheie } from '@/lib/storage/chei'
 
 type Step = 'alegere' | 'tip' | 'asteptare'
 
@@ -44,31 +45,20 @@ const TIPURI: Record<TipDemo, { titlu: string; culturi: string; emoji: string; c
 
 
 /** Demo-ul pornit în tabul ăsta și încă negata (tipul lui), ca o reîncărcare a paginii să reia așteptarea. */
-const CHEIE_DEMO_IN_LUCRU = 'zmeurel_demo_in_lucru'
+const CHEIE_DEMO_IN_LUCRU = 'caiet_demo_in_lucru'
 
 function citesteDemoInLucru(): TipDemo | null {
-  try {
-    const valoare = window.sessionStorage.getItem(CHEIE_DEMO_IN_LUCRU)
-    return esteTipDemo(valoare) ? valoare : null
-  } catch {
-    return null
-  }
+  const valoare = citesteCheie(CHEIE_DEMO_IN_LUCRU, 'session')
+  return esteTipDemo(valoare) ? valoare : null
 }
 
 function scrieDemoInLucru(tip: TipDemo) {
-  try {
-    window.sessionStorage.setItem(CHEIE_DEMO_IN_LUCRU, tip)
-  } catch {
-    // fără sessionStorage: reluarea după o reîncărcare nu mai e posibilă, restul merge
-  }
+  // Fără sessionStorage: reluarea după o reîncărcare nu mai e posibilă, restul merge (`scrieCheie` nu aruncă).
+  scrieCheie(CHEIE_DEMO_IN_LUCRU, tip, 'session')
 }
 
 function stergeDemoInLucru() {
-  try {
-    window.sessionStorage.removeItem(CHEIE_DEMO_IN_LUCRU)
-  } catch {
-    // nimic de șters
-  }
+  stergeCheie(CHEIE_DEMO_IN_LUCRU, 'session')
 }
 
 type SupabaseBrowser = ReturnType<typeof getSupabase>

@@ -26,9 +26,9 @@ const routes = [
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport, deviceScaleFactor: 2 })
 await context.addInitScript(() => {
-  window.__zmeurelUnhandled = []
+  window.__caietUnhandled = []
   window.addEventListener('unhandledrejection', (event) => {
-    window.__zmeurelUnhandled.push(String(event.reason?.message ?? event.reason ?? 'unknown rejection'))
+    window.__caietUnhandled.push(String(event.reason?.message ?? event.reason ?? 'unknown rejection'))
   })
 })
 const page = await context.newPage()
@@ -91,7 +91,7 @@ for (const route of routes) {
   logs.length = 0
   await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle', timeout: 120000 })
   await page.waitForTimeout(900)
-  const unhandled = await page.evaluate(() => window.__zmeurelUnhandled ?? [])
+  const unhandled = await page.evaluate(() => window.__caietUnhandled ?? [])
   const entries = [...logs, ...unhandled.map((text) => ({ type: 'unhandledrejection', text }))]
   routeFindings.push({ flow: 'demo', route, entries })
 }
@@ -101,7 +101,7 @@ if (firstParcelaId) {
   logs.length = 0
   await page.goto(`${baseUrl}/parcele/${firstParcelaId}`, { waitUntil: 'networkidle', timeout: 120000 })
   await page.waitForTimeout(900)
-  const unhandled = await page.evaluate(() => window.__zmeurelUnhandled ?? [])
+  const unhandled = await page.evaluate(() => window.__caietUnhandled ?? [])
   const entries = [...logs, ...unhandled.map((text) => ({ type: 'unhandledrejection', text }))]
   routeFindings.push({ flow: 'demo', route: `/parcele/${firstParcelaId}`, entries })
 }
@@ -137,7 +137,7 @@ if (nonDemoReached) {
     logs.length = 0
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle', timeout: 120000 })
     await page.waitForTimeout(900)
-    const unhandled = await page.evaluate(() => window.__zmeurelUnhandled ?? [])
+    const unhandled = await page.evaluate(() => window.__caietUnhandled ?? [])
     const entries = [...logs, ...unhandled.map((text) => ({ type: 'unhandledrejection', text }))]
     routeFindings.push({ flow: 'non-demo', route, entries })
   }

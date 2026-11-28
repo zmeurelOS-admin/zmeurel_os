@@ -1,12 +1,29 @@
 import webpush from 'web-push'
 
 import { getAssociationRoleForUserId } from '@/lib/association/resolve-association-role-server'
+import { APP_URL, DEFAULT_APP_URL } from '@/lib/brand'
 import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { shouldSendWebPushForType } from '@/lib/notifications/config'
 import { getNotificationHref } from '@/lib/notifications/navigation'
 
-const DEFAULT_VAPID_SUBJECT = 'mailto:noreply@zmeurel.local'
+/**
+ * Subiectul VAPID: contactul trimis serviciilor de push = adresa platformei (promptul 36: `APP_URL`, nu o adresă de
+ * email inventată). `web-push` cere `https:` (sau `mailto:`), iar Apple refuză `localhost`: pe local sau pe o adresă
+ * `http:` rămâne `https://caietulfermei.ro`. Abonamentele existente țin de cheia publică VAPID
+ * (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), nu de subiect, deci merg mai departe. `VAPID_SUBJECT` din mediu are întâietate.
+ */
+export function subiectVapid(appUrl: string = APP_URL): string {
+  try {
+    const url = new URL(appUrl)
+    if (url.protocol === 'https:' && url.hostname !== 'localhost') return url.origin
+  } catch {
+    // adresă invalidă: cea implicită
+  }
+  return DEFAULT_APP_URL
+}
+
+const DEFAULT_VAPID_SUBJECT = subiectVapid()
 
 let vapidConfigured = false
 
@@ -144,7 +161,7 @@ export async function sendPushToUser(
       icon: data?.icon,
       url: urlPath,
       notificationId: data?.notificationId ?? '',
-      tag: data?.notificationId ?? `zmeurel-${type}`,
+      tag: data?.notificationId ?? `caiet-${type}`,
       actions: pushActionsDinDate(data?.notificationData ?? null),
     })
 

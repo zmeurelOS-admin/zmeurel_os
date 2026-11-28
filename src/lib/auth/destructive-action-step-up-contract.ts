@@ -1,4 +1,4 @@
-export const DESTRUCTIVE_STEP_UP_HEADER = 'x-zmeurel-step-up-token'
+export const DESTRUCTIVE_STEP_UP_HEADER = 'x-caiet-step-up-token'
 
 export const destructiveActionScopes = {
   gdprAccountDelete: 'gdpr_account_delete',

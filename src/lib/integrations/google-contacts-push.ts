@@ -12,7 +12,12 @@ import { createServiceRoleClient } from '@/lib/supabase/admin'
 const GOOGLE_CONTACT_FIELDS = 'names,phoneNumbers,emailAddresses,metadata'
 const GOOGLE_CONTACT_UPDATE_FIELDS = 'names,phoneNumbers,emailAddresses'
 const GOOGLE_PUSH_TIMEOUT_MS = 8_000
-const GOOGLE_CREATE_CLAIM_PREFIX = 'zmeurel-google-push-pending:'
+/**
+ * Rezervarea temporară scrisă în `clienti.google_resource_name` cât se creează contactul în Google. Promptul 36: se
+ * scrie prefixul nou; cel vechi (o rezervare rămasă de la o rulare întreruptă dinainte) e recunoscut în continuare.
+ */
+const GOOGLE_CREATE_CLAIM_PREFIX = 'caiet-google-push-pending:'
+const GOOGLE_CREATE_CLAIM_PREFIX_VECHI = 'zmeurel-google-push-pending:'
 const CLIENT_CONTACT_FIELDS =
   'id,nume_client,telefon,email,google_resource_name,google_etag'
 
@@ -69,7 +74,8 @@ function hasGoogleErrorResponse(error: unknown): boolean {
 }
 
 function isPendingGoogleCreate(resourceName: string | null): boolean {
-  return resourceName?.startsWith(GOOGLE_CREATE_CLAIM_PREFIX) ?? false
+  if (!resourceName) return false
+  return resourceName.startsWith(GOOGLE_CREATE_CLAIM_PREFIX) || resourceName.startsWith(GOOGLE_CREATE_CLAIM_PREFIX_VECHI)
 }
 
 function throwIfAborted(signal: AbortSignal): void {

@@ -1,7 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { stripProxyOwnedHeaders } from '@/lib/auth/proxy-headers'
 import { APP_URL } from '@/lib/brand'
 import { buildLoginUrl } from '@/lib/auth/redirects'
 import {
@@ -12,6 +11,7 @@ import {
   normalizeFarmMemberAccess,
   resolveFarmMemberAccess,
 } from '@/lib/farm-members/access'
+import { ANTET, antetNivelModul, stripProxyOwnedHeaders } from '@/lib/auth/proxy-headers'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { destinatieRedirect, flagRedirectActiv } from '@/lib/redirect-domeniu'
@@ -339,17 +339,17 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  requestHeaders.set('x-zmeurel-user-id', user.id)
+  requestHeaders.set(ANTET.userId, user.id)
   if (user.email) {
-    requestHeaders.set('x-zmeurel-user-email', user.email)
+    requestHeaders.set(ANTET.userEmail, user.email)
   } else {
-    requestHeaders.delete('x-zmeurel-user-email')
+    requestHeaders.delete(ANTET.userEmail)
   }
 
   if (tenantId) {
-    requestHeaders.set('x-zmeurel-tenant-id', tenantId)
+    requestHeaders.set(ANTET.tenantId, tenantId)
   } else {
-    requestHeaders.delete('x-zmeurel-tenant-id')
+    requestHeaders.delete(ANTET.tenantId)
   }
 
   if (pathname === '/login' || pathname === '/register' || pathname === '/reset-password-request') {
@@ -365,17 +365,17 @@ export async function proxy(request: NextRequest) {
   }
 
   if (operatorMember) {
-    requestHeaders.set('x-zmeurel-member-role', 'operator')
-    requestHeaders.set('x-zmeurel-member-modules', operatorAccess.map((item) => `${item.module}:${item.level}`).join(','))
+    requestHeaders.set(ANTET.memberRole, 'operator')
+    requestHeaders.set(ANTET.memberModules, operatorAccess.map((item) => `${item.module}:${item.level}`).join(','))
 
     const pathAccess = getAccessForPath(pathname, operatorAccess)
     if (pathAccess) {
-      requestHeaders.set('x-zmeurel-access-module', pathAccess.module)
-      requestHeaders.set('x-zmeurel-access-level', pathAccess.level)
-      requestHeaders.set(`x-zmeurel-access-level-${pathAccess.module}`, pathAccess.level)
+      requestHeaders.set(ANTET.accessModule, pathAccess.module)
+      requestHeaders.set(ANTET.accessLevel, pathAccess.level)
+      requestHeaders.set(antetNivelModul(pathAccess.module), pathAccess.level)
     } else {
-      requestHeaders.delete('x-zmeurel-access-module')
-      requestHeaders.delete('x-zmeurel-access-level')
+      requestHeaders.delete(ANTET.accessModule)
+      requestHeaders.delete(ANTET.accessLevel)
     }
 
     if (
@@ -385,10 +385,10 @@ export async function proxy(request: NextRequest) {
       return redirectTo(request, operatorFirstRoute, supabaseResponse)
     }
   } else {
-    requestHeaders.delete('x-zmeurel-member-role')
-    requestHeaders.delete('x-zmeurel-member-modules')
-    requestHeaders.delete('x-zmeurel-access-module')
-    requestHeaders.delete('x-zmeurel-access-level')
+    requestHeaders.delete(ANTET.memberRole)
+    requestHeaders.delete(ANTET.memberModules)
+    requestHeaders.delete(ANTET.accessModule)
+    requestHeaders.delete(ANTET.accessLevel)
   }
 
   // User is authenticated, allow access to protected routes

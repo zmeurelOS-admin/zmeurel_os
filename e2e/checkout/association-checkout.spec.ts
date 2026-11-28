@@ -74,7 +74,7 @@ test('checkout complet asociatie: cos → comanda → confirmare → DB', async 
   await page.waitForTimeout(1_000)
   createdOrderId = capturedOrderId
 
-  const sessionStorageCart = await page.evaluate(() => window.sessionStorage.getItem('zmeurel-association-cart-v1'))
+  const sessionStorageCart = await page.evaluate(() => window.sessionStorage.getItem('caiet-association-cart-v1'))
   expect(sessionStorageCart === '[]' || sessionStorageCart === null).toBeTruthy()
 
   if (createdOrderId) {

@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { hapticConfirm } from '@/lib/utils/haptic'
 import { isValidRomanianPhone, normalizePhone } from '@/lib/utils/phone'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
+import { stergeCheie } from '@/lib/storage/chei'
 
 type Open = 'parola' | 'telefon' | null
 type Confirm = 'farm' | 'account' | 'clients' | null
@@ -203,11 +204,7 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
     if (error) toast.error('Nu am putut reporni ghidul.')
     else {
       // „Primii pași” se ascund pe telefon (localStorage): îi arătăm din nou și acolo.
-      try {
-        window.localStorage.removeItem(cheieAscundePrimiiPasi(userId))
-      } catch {
-        // fără localStorage: nimic de șters
-      }
+      stergeCheie(cheieAscundePrimiiPasi(userId))
       toast.success('Ghidul de pornire apare din nou pe Acasă.')
     }
   }

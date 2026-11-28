@@ -42,10 +42,10 @@ try {
   await page.getByRole('button', { name: 'Pornește demo-ul' }).click()
   await page.waitForURL(/\/dashboard/, { timeout: 120_000, waitUntil: 'load' })
   await page.waitForTimeout(3000)
-  // Fără widgetul beta și bannerul de notificări peste capturi.
+  // Fără bannerul de notificări peste capturi (cheia din src/components/notifications/PushPermissionBanner.tsx).
   await page.evaluate(() => {
     try {
-      window.localStorage.setItem('zmeurel_beta_dismissed', '1')
+      window.localStorage.setItem('caiet_push_prompt_dismissed_at', String(Date.now()))
     } catch {}
   })
 

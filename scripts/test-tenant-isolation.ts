@@ -614,7 +614,7 @@ async function main() {
     runId: Date.now().toString(36),
   }
 
-  const testPassword = `Zmeurel!${context.runId}Aa1`
+  const testPassword = `Caiet!${context.runId}Aa1`
   let tenantAClient: SupabaseClient<Database> | null = null
   let tenantBClient: SupabaseClient<Database> | null = null
 

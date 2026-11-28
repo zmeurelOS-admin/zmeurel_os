@@ -1,3 +1,4 @@
+import { ANTET } from '@/lib/auth/proxy-headers'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -7,7 +8,7 @@ import { EchipaClient } from './EchipaClient'
 
 export default async function EchipaPage() {
   const headerStore = await headers()
-  const memberRole = headerStore.get('x-zmeurel-member-role')
+  const memberRole = headerStore.get(ANTET.memberRole)
 
   if (memberRole === 'operator') {
     redirect('/comenzi')

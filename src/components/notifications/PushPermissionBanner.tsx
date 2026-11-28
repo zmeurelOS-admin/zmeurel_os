@@ -7,9 +7,10 @@ import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
-const LS_FIRST_SEEN = 'zmeurel_app_first_seen'
-const LS_DISMISS_UNTIL = 'zmeurel_push_prompt_dismissed_at'
+const LS_FIRST_SEEN = 'caiet_app_first_seen'
+const LS_DISMISS_UNTIL = 'caiet_push_prompt_dismissed_at'
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000
 
@@ -29,7 +30,7 @@ export function PushPermissionBanner() {
     if (permission !== 'default') return false
     if (isSubscribed) return false
 
-    const dismissRaw = localStorage.getItem(LS_DISMISS_UNTIL)
+    const dismissRaw = citesteCheie(LS_DISMISS_UNTIL)
     if (dismissRaw) {
       const t = Number(dismissRaw)
       if (!Number.isNaN(t) && Date.now() - t < THIRTY_DAYS_MS) {
@@ -37,10 +38,10 @@ export function PushPermissionBanner() {
       }
     }
 
-    let firstSeen = Number(localStorage.getItem(LS_FIRST_SEEN) || '0')
+    let firstSeen = Number(citesteCheie(LS_FIRST_SEEN) || '0')
     if (!firstSeen) {
       firstSeen = Date.now()
-      localStorage.setItem(LS_FIRST_SEEN, String(firstSeen))
+      scrieCheie(LS_FIRST_SEEN, String(firstSeen))
     }
 
     const mobile = isMobileViewport()
@@ -70,7 +71,7 @@ export function PushPermissionBanner() {
   }
 
   const onDismiss = () => {
-    localStorage.setItem(LS_DISMISS_UNTIL, String(Date.now()))
+    scrieCheie(LS_DISMISS_UNTIL, String(Date.now()))
     setVisible(false)
   }
 

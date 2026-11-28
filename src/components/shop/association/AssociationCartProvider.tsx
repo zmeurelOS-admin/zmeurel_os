@@ -18,8 +18,9 @@ import {
   type GustCartItem,
 } from '@/components/shop/association/cart/gustCartTypes'
 import type { AssociationProduct } from '@/lib/shop/load-association-catalog'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
-const STORAGE_KEY = 'zmeurel-association-cart-v1'
+const STORAGE_KEY = 'caiet-association-cart-v1'
 
 export type AssociationCartLine = {
   product: AssociationProduct
@@ -33,7 +34,7 @@ function roundQty(n: number): number {
 function readStorage(): AssociationCartLine[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
+    const raw = citesteCheie(STORAGE_KEY, 'session')
     if (!raw) return []
     const parsed = JSON.parse(raw) as AssociationCartLine[] | null
     if (!Array.isArray(parsed)) return []
@@ -47,11 +48,8 @@ function readStorage(): AssociationCartLine[] {
 }
 
 function writeStorage(lines: AssociationCartLine[]) {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lines))
-  } catch {
-    /* quota / private mode */
-  }
+  // Quota / mod privat: `scrieCheie` nu aruncă.
+  scrieCheie(STORAGE_KEY, JSON.stringify(lines), 'session')
 }
 
 export type AssociationCartContextValue = {

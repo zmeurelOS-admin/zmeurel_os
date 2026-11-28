@@ -7,7 +7,7 @@ import {
 } from '@/components/shop/association/AssociationCartProvider'
 import { mockAssociationProduct } from '@/test/helpers/association-test-utils'
 
-const STORAGE_KEY = 'zmeurel-association-cart-v1'
+const STORAGE_KEY = 'caiet-association-cart-v1'
 
 function CartProbe() {
   const { lines, addToCart, clearCart, estimatedTotal } = useCart()

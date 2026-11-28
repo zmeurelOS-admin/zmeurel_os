@@ -2,10 +2,8 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 
 import type { NextResponse } from 'next/server'
 
-import {
-  DESTRUCTIVE_STEP_UP_HEADER,
-  type DestructiveActionScope,
-} from '@/lib/auth/destructive-action-step-up-contract'
+import { type DestructiveActionScope } from '@/lib/auth/destructive-action-step-up-contract'
+import { citesteTokenStepUp } from '@/lib/auth/proxy-headers'
 import { apiError } from '@/lib/api/route-security'
 
 type StatusKey = 'ok' | 'success'
@@ -192,7 +190,8 @@ export function requireDestructiveActionStepUp(
     statusKey?: StatusKey
   },
 ): NextResponse | null {
-  const token = request.headers.get(DESTRUCTIVE_STEP_UP_HEADER)?.trim()
+  // Numele nou, apoi cel vechi (un tab deschis înainte de promptul 36): `citesteTokenStepUp`.
+  const token = citesteTokenStepUp(request.headers)
   if (!token) {
     return apiError(
       403,

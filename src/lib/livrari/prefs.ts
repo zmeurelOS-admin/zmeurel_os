@@ -3,13 +3,14 @@
  * `localStorage` poate lipsi sau arunca (mod privat, date șterse): totul e în `try/catch`, iar pagina merge și fără.
  */
 import type { NavApp } from './route'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
-const NAV_APP_KEY = 'zmeurel:livrari:nav-app'
-const NO_ANSWER_KEY = 'zmeurel:livrari:no-answer'
+const NAV_APP_KEY = 'caiet:livrari:nav-app'
+const NO_ANSWER_KEY = 'caiet:livrari:no-answer'
 
 export function readNavApp(): NavApp {
   try {
-    return window.localStorage.getItem(NAV_APP_KEY) === 'waze' ? 'waze' : 'google'
+    return citesteCheie(NAV_APP_KEY) === 'waze' ? 'waze' : 'google'
   } catch {
     return 'google'
   }
@@ -17,7 +18,7 @@ export function readNavApp(): NavApp {
 
 export function writeNavApp(app: NavApp): void {
   try {
-    window.localStorage.setItem(NAV_APP_KEY, app)
+    scrieCheie(NAV_APP_KEY, app)
   } catch {
     // Fără stocare: alegerea ține doar cât e pagina deschisă.
   }
@@ -27,7 +28,7 @@ type NoAnswerTimes = Record<string, string>
 
 function readNoAnswerTimes(): NoAnswerTimes {
   try {
-    const raw = window.localStorage.getItem(NO_ANSWER_KEY)
+    const raw = citesteCheie(NO_ANSWER_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : null
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as NoAnswerTimes) : {}
   } catch {
@@ -55,7 +56,7 @@ export function writeNoAnswerTime(comandaId: string, at: Date | null): void {
     const recent = Object.entries(times)
       .sort(([, left], [, right]) => right.localeCompare(left))
       .slice(0, 100)
-    window.localStorage.setItem(NO_ANSWER_KEY, JSON.stringify(Object.fromEntries(recent)))
+    scrieCheie(NO_ANSWER_KEY, JSON.stringify(Object.fromEntries(recent)))
   } catch {
     // Fără stocare: eticheta apare fără oră.
   }

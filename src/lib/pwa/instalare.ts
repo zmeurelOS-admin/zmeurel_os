@@ -1,3 +1,4 @@
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 /**
  * Invitația de instalare în platformă (promptul 34, §4). Logica e comună cu magazinul (`PWAInstallPrompt`), care
  * folosește doar `esteInstalata`; cheile și regulile magazinului rămân ale lui.
@@ -13,7 +14,7 @@ export type BeforeInstallPromptEvent = Event & {
 
 /** Cât stă ascunsă banda după „Nu acum” / X. */
 export const ZILE_ASCUNSA = 30
-const CHEIE = 'zmeurel_instalare'
+const CHEIE = 'caiet_instalare'
 
 export interface StareInstalare {
   /** Prima zi de folosire (`YYYY-MM-DD`, ora României). */
@@ -60,7 +61,7 @@ export function aratBanda(input: {
 export function citesteStare(): StareInstalare {
   if (typeof window === 'undefined') return STARE_GOALA
   try {
-    const brut = window.localStorage.getItem(CHEIE)
+    const brut = citesteCheie(CHEIE)
     if (!brut) return STARE_GOALA
     const parsat = JSON.parse(brut) as Partial<StareInstalare>
     return {
@@ -74,11 +75,8 @@ export function citesteStare(): StareInstalare {
 }
 
 function scrieStare(stare: StareInstalare) {
-  try {
-    window.localStorage.setItem(CHEIE, JSON.stringify(stare))
-  } catch {
-    // Fără spațiu sau fără acces: banda nu apare, nimic altceva nu se strică.
-  }
+  // Fără spațiu sau fără acces: banda nu apare, nimic altceva nu se strică (`scrieCheie` nu aruncă).
+  scrieCheie(CHEIE, JSON.stringify(stare))
   notifica()
 }
 

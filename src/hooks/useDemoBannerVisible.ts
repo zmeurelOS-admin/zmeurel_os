@@ -5,7 +5,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 const DISMISSED_KEY = 'demo_banner_dismissed'
-const DISMISS_EVENT = 'zmeurel:demoBannerDismissed'
+const DISMISS_EVENT = 'caiet:demoBannerDismissed'
 
 /** Call this to dismiss the banner and notify all subscribers. */
 export function dispatchDemoBannerDismissed() {

@@ -29,6 +29,7 @@ import {
   type StadiuUrmator,
 } from './urmeaza'
 import { verificariInterventie, type AplicareProdusFacuta, type ParcelaVerificare, type Verificare } from './verificari'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
 const GOL_PLANURI: PlanTratament[] = []
 const GOL_ASOCIERI: ParcelaPlan[] = []
@@ -61,12 +62,12 @@ export function produseFacute(aplicari: readonly AplicareRow[]): AplicareProdusF
   return rezultat
 }
 
-const CHEIE_AMANATE = 'zmeurel:plan:intrebari-amanate'
+const CHEIE_AMANATE = 'caiet:plan:intrebari-amanate'
 
 function citesteAmanate(): Map<string, string> {
   if (typeof window === 'undefined') return new Map()
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(CHEIE_AMANATE) ?? '{}')
+    const parsed: unknown = JSON.parse(citesteCheie(CHEIE_AMANATE) ?? '{}')
     if (!parsed || typeof parsed !== 'object') return new Map()
     return new Map(Object.entries(parsed as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'))
   } catch {
@@ -76,7 +77,7 @@ function citesteAmanate(): Map<string, string> {
 
 function scrieAmanate(map: ReadonlyMap<string, string>) {
   try {
-    window.localStorage.setItem(CHEIE_AMANATE, JSON.stringify(Object.fromEntries(map)))
+    scrieCheie(CHEIE_AMANATE, JSON.stringify(Object.fromEntries(map)))
   } catch {
     // Fără localStorage (fereastră privată): „Încă nu” ține doar cât e pagina deschisă.
   }

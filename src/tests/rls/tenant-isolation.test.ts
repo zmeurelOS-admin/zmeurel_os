@@ -264,8 +264,8 @@ function deleteAuthUserLocally(userId: string) {
 }
 
 beforeAll(async () => {
-  context.emailA = `tenant-a-test.${context.runId}@zmeurel-rls-test.local`
-  context.emailB = `tenant-b-test.${context.runId}@zmeurel-rls-test.local`
+  context.emailA = `tenant-a-test.${context.runId}@caiet-rls-test.local`
+  context.emailB = `tenant-b-test.${context.runId}@caiet-rls-test.local`
 
   context.userAId = await signUpTestUser(context.emailA, context.passwordA)
   context.userBId = await signUpTestUser(context.emailB, context.passwordB)

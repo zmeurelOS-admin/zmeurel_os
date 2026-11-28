@@ -19,7 +19,7 @@ function setUserAgent(ua: string) {
 /** Ziua de ieri: banda apare de la a doua zi de folosire. */
 function folositDeIeri() {
   const ieri = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date(Date.now() - 86_400_000))
-  window.localStorage.setItem('zmeurel_instalare', JSON.stringify({ primaZi: ieri, aSalvat: false, inchisaLa: null }))
+  window.localStorage.setItem('caiet_instalare', JSON.stringify({ primaZi: ieri, aSalvat: false, inchisaLa: null }))
 }
 
 beforeEach(() => {
@@ -65,7 +65,7 @@ describe('BandaInstalare (promptul 34, §4)', () => {
   it('demo: banda nu apare; X o ascunde', async () => {
     setUserAgent(UA_ANDROID)
     folositDeIeri()
-    state.email = 'x@demo.zmeurel.local'
+    state.email = 'x@demo.caietulfermei.local'
     const { unmount } = render(<BandaInstalare />)
     expect(screen.queryByRole('region', { name: 'Instalează aplicația' })).toBeNull()
     unmount()

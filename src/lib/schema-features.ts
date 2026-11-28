@@ -17,6 +17,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { getSupabase } from '@/lib/supabase/client'
+import { citesteCheie, scrieCheie, stergeCheie } from '@/lib/storage/chei'
 
 export type SchemaFeature =
   | 'comenziPrioritara'
@@ -137,13 +138,13 @@ export async function probeSchemaFeatures(client: ProbeClient, only?: readonly S
 
 // ─── Ce s-a găsit deja, ținut minte în browser ───
 
-const STORAGE_KEY = `zmeurel:schema-features:${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}`
+const STORAGE_KEY = `caiet:schema-features:${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}`
 
 /** Grupurile găsite la o verificare anterioară (doar cele existente; `[]` fără `localStorage` sau la orice eroare). */
 function readKnownFeatures(): SchemaFeature[] {
   if (typeof window === 'undefined') return []
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]')
+    const parsed: unknown = JSON.parse(citesteCheie(STORAGE_KEY) ?? '[]')
     if (!Array.isArray(parsed)) return []
     return ALL_FEATURES.filter((feature) => parsed.includes(feature))
   } catch {
@@ -154,7 +155,7 @@ function readKnownFeatures(): SchemaFeature[] {
 function rememberFeatures(features: SchemaFeatures): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ALL_FEATURES.filter((feature) => features[feature])))
+    scrieCheie(STORAGE_KEY, JSON.stringify(ALL_FEATURES.filter((feature) => features[feature])))
   } catch {
     // Fără loc sau fără acces la `localStorage`: se verifică din nou data viitoare.
   }
@@ -209,7 +210,7 @@ export function resetSchemaFeaturesCache(): void {
   cached = null
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.removeItem(STORAGE_KEY)
+    stergeCheie(STORAGE_KEY)
   } catch {
     // Fără acces la `localStorage`: nu e nimic de uitat.
   }

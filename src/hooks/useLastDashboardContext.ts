@@ -4,8 +4,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
-const STORAGE_KEY = 'zmeurel_last_context'
+const STORAGE_KEY = 'caiet_last_context'
 
 /**
  * Persistă preferința fermă vs asociație și restaurează asociația la revenire pe /dashboard
@@ -22,7 +23,7 @@ export function useLastDashboardContext() {
       initialHandledRef.current = true
       if (pathname === '/dashboard' && associationRole) {
         try {
-          if (localStorage.getItem(STORAGE_KEY) === 'association') {
+          if (citesteCheie(STORAGE_KEY) === 'association') {
             router.replace('/asociatie')
             return
           }
@@ -34,9 +35,9 @@ export function useLastDashboardContext() {
 
     try {
       if (pathname.startsWith('/asociatie')) {
-        localStorage.setItem(STORAGE_KEY, 'association')
+        scrieCheie(STORAGE_KEY, 'association')
       } else {
-        localStorage.setItem(STORAGE_KEY, 'farm')
+        scrieCheie(STORAGE_KEY, 'farm')
       }
     } catch {
       /* ignore */

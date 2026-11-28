@@ -23,11 +23,12 @@ import { getParcele } from '@/lib/supabase/queries/parcele'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
+import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 
 
 function citesteAscuns(cheie: string): boolean {
   try {
-    return window.localStorage.getItem(cheie) === '1'
+    return citesteCheie(cheie) === '1'
   } catch {
     return false
   }
@@ -134,7 +135,7 @@ export function PrimiiPasi() {
       }}
       onAscunde={() => {
         try {
-          window.localStorage.setItem(cheie, '1')
+          scrieCheie(cheie, '1')
         } catch {
           // Fără localStorage: cardul se ascunde doar acum.
         }
