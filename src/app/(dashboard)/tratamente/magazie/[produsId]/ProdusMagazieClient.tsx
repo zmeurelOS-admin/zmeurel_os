@@ -1,13 +1,13 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardCheck, Minus, Plus, Equal, TriangleAlert } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitText } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitText } from '@/components/kit'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila } from '@/components/magazie/RandMagazie'
@@ -23,6 +23,7 @@ import { getProduseFitosanitare } from '@/lib/supabase/queries/tratamente'
 import { ETICHETA_TIP, tipDinAplicare } from '@/lib/tratamente/model'
 import { aziRo, ziCuDataRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 const ICON_SEMN = {
@@ -52,8 +53,13 @@ function Semn({ tip }: { tip: MiscareProdus['tip'] }) {
 const metoda = (value: string | null) => ETICHETA_TIP[tipDinAplicare({ metoda_aplicare: value, produs: null, produse: [] })].toLocaleLowerCase('ro-RO')
 
 /** Fișa produsului: cantitatea mare, pragul „pe terminate” (cu „Schimbă”) și mișcările. Prețurile doar pentru proprietar. */
-export function ProdusMagazieClient({ produsId }: { produsId: string }) {
+export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: string; inPanou?: boolean }) {
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
+  // Pe desktop adresa produsului arată Magazia cu produsul ales în dreapta.
+  useEffect(() => {
+    if (esteDesktop && !inPanou) router.replace(`/tratamente/magazie?id=${encodeURIComponent(produsId)}`)
+  }, [esteDesktop, inPanou, produsId, router])
   const queryClient = useQueryClient()
   const { memberRole, memberAccess } = useDashboardAuth()
   const esteProprietar = memberRole !== 'operator'
@@ -140,28 +146,8 @@ export function ProdusMagazieClient({ produsId }: { produsId: string }) {
   const miscari = miscariQuery.data ?? []
   const ajunge = rand ? textAplicariRamase(rand.aplicari_ramase) : null
 
-  return (
-    <AppShell
-      header={<ScreenHeader title={nume} backHref="/tratamente/magazie" />}
-      bottomBarFixed
-      bottomBar={
-        poateScrie && !indisponibila && !stocQuery.isLoading ? (
-          <div className="mx-auto w-full max-w-md px-4">
-            <div className="grid grid-cols-2 gap-2.5 rounded-box bg-surface shadow-2">
-              <Button type="button" variant="primary" size="touch-lg" onClick={() => setCumparatOpen(true)}>
-                <Plus aria-hidden />
-                Am cumpărat
-              </Button>
-              <Button type="button" variant="neutral" size="touch-lg" onClick={() => setNumaratOpen(true)}>
-                <ClipboardCheck aria-hidden />
-                Am numărat
-              </Button>
-            </div>
-          </div>
-        ) : undefined
-      }
-    >
-      <ScreenBody className="space-y-3.5 pb-28">
+  const corp = (
+    <>
         {indisponibila ? <MagazieIndisponibila /> : null}
 
         {!indisponibila && stocQuery.isLoading ? <div className="h-36 animate-pulse rounded-card bg-surface-muted" aria-busy="true" aria-label="Se încarcă produsul" /> : null}
@@ -228,7 +214,10 @@ export function ProdusMagazieClient({ produsId }: { produsId: string }) {
             </p>
           </section>
         ) : null}
-      </ScreenBody>
+    </>
+  )
+  const ferestre = (
+    <>
 
       <BottomSheet
         open={pragOpen}
@@ -274,6 +263,55 @@ export function ProdusMagazieClient({ produsId }: { produsId: string }) {
         produsInitial={produsId}
       />
       <AmNumaratStepForm open={numaratOpen} onOpenChange={setNumaratOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} produsInitial={produsId} />
+    </>
+  )
+
+  // Desktop (promptul 36, §A2): aceeași fișă în dreapta listei, fără carcasa paginii; acțiunile în cap.
+  if (inPanou) {
+    return (
+      <div className="space-y-4">
+        <AntetFisa
+          titlu={nume}
+          actiuni={
+            poateScrie && !indisponibila && !stocQuery.isLoading ? (
+              <ActiuniFisa
+                principala={{ cheie: 'cumparat', eticheta: 'Am cumpărat', icon: <Plus aria-hidden />, onClick: () => setCumparatOpen(true) }}
+                rand={[{ cheie: 'numarat', eticheta: 'Am numărat', icon: <ClipboardCheck aria-hidden />, onClick: () => setNumaratOpen(true) }]}
+              />
+            ) : null
+          }
+        />
+        {corp}
+        {ferestre}
+      </div>
+    )
+  }
+
+  return (
+    <AppShell
+      header={<ScreenHeader title={nume} backHref="/tratamente/magazie" />}
+      bottomBarFixed
+      bottomBar={
+        poateScrie && !indisponibila && !stocQuery.isLoading ? (
+          <div className="mx-auto w-full max-w-md px-4">
+            <div className="grid grid-cols-2 gap-2.5 rounded-box bg-surface shadow-2">
+              <Button type="button" variant="primary" size="touch-lg" onClick={() => setCumparatOpen(true)}>
+                <Plus aria-hidden />
+                Am cumpărat
+              </Button>
+              <Button type="button" variant="neutral" size="touch-lg" onClick={() => setNumaratOpen(true)}>
+                <ClipboardCheck aria-hidden />
+                Am numărat
+              </Button>
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
+      <ScreenBody className="space-y-3.5 pb-28">
+        {corp}
+      </ScreenBody>
+      {ferestre}
     </AppShell>
   )
 }

@@ -3,7 +3,8 @@
 import { Bug } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { EmptyState, ListRow, Notice, StatusPill, kitText } from '@/components/kit'
+import { EmptyState, ListRow, Notice, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { GrupCapcaneClient } from '@/app/(dashboard)/tratamente/capcane/[grupId]/GrupCapcaneClient'
 import {
   capcaneDeVerificat,
   capturiText,
@@ -15,8 +16,11 @@ import {
   type GrupCapcane,
   type StareGrup,
 } from '@/lib/capcane'
+import { randuriTabelCapcane, type RandTabelCapcane } from '@/lib/capcane/tabel'
 import { adaugaZile, zileIntre } from '@/lib/notifications/zilnice/common'
-import { ziCuDataRo } from '@/lib/tratamente/zile'
+import { ZiCuDataRo, ziCuDataRo } from '@/lib/tratamente/zile'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import type { VedereDesktopFila } from '@/lib/ui/vedere-desktop'
 import { cn } from '@/lib/utils'
 
 import { IconitaTip } from './IconitaTip'
@@ -60,6 +64,8 @@ export interface CapcaneTabProps {
   error: boolean
   indisponibil: boolean
   poateScrie: boolean
+  /** Desktop (promptul 36, §A2): listă + fișa grupului, sau Tabel. Pe telefon lipsește. */
+  desktop?: VedereDesktopFila
 }
 
 /**
@@ -67,8 +73,9 @@ export interface CapcaneTabProps {
  * bucăți, capturile din săptămâna ultimei verificări, „peste prag”) și grupurile scoase. Butoanele „Verifică acum”
  * și „+ Montează” stau în bara de jos a paginii.
  */
-export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, error, indisponibil, poateScrie }: CapcaneTabProps) {
+export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, error, indisponibil, poateScrie, desktop }: CapcaneTabProps) {
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
 
   if (indisponibil) {
     return (
@@ -120,6 +127,84 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
           onClick={() => router.push(`/tratamente/capcane/${grup.id}`)}
         />
       </li>
+    )
+  }
+
+  const notitaDeVerificat =
+    deVerificat.capcane > 0 ? (
+      <Notice tone="warning" title={titluVerificare(deVerificat.capcane)}>
+        {[textUltima(deVerificat.grupuri, starePeGrup, azi), textAtractant(deVerificat.atractant)].filter(Boolean).join(' ') ||
+          'Pune câte insecte ai prins în fiecare capcană.'}
+      </Notice>
+    ) : null
+
+  // Desktop (promptul 36, §A2): lista grupurilor (active, apoi scoase) cu fișa grupului în dreapta, sau Tabel.
+  if (esteDesktop && desktop) {
+    const toate = [...active, ...scoase]
+    const coloane: ColoanaTabel<RandTabelCapcane>[] = [
+      { id: 'parcela', titlu: 'Parcelă', valoare: (rand) => rand.parcela },
+      { id: 'tip', titlu: 'Tip', valoare: (rand) => rand.tip },
+      { id: 'bucati', titlu: 'Bucăți', valoare: (rand) => rand.bucati, aliniere: 'dreapta' },
+      {
+        id: 'ultima',
+        titlu: 'Ultima verificare',
+        valoare: (rand) => rand.ultimaVerificare,
+        afisare: (rand) => (rand.ultimaVerificare ? ZiCuDataRo(rand.ultimaVerificare) : rand.activa ? 'Niciuna încă' : '—'),
+      },
+      { id: 'capturi', titlu: 'Capturi în săptămână', valoare: (rand) => rand.capturiSaptamana, aliniere: 'dreapta' },
+      {
+        id: 'stare',
+        titlu: 'Stare',
+        valoare: (rand) => (rand.pestePrag ? 'Peste prag' : rand.activa ? 'Montate' : 'Scoase'),
+        afisare: (rand) => (rand.pestePrag ? <StatusPill tone="warning">peste prag</StatusPill> : rand.activa ? 'Montate' : 'Scoase'),
+      },
+    ]
+    return (
+      <div className="space-y-3.5">
+        {notitaDeVerificat}
+        {desktop.vedere === 'tabel' ? (
+          <TabelDate<RandTabelCapcane>
+            eticheta="Capcanele"
+            coloane={coloane}
+            randuri={randuriTabelCapcane(grupuri, starePeGrup, numeParcele)}
+            cheie={(rand) => rand.id}
+            onDeschide={(rand) => desktop.onDeschideDinTabel(rand.id)}
+            numeExport="capcane"
+            aziIso={azi}
+            gol={<EmptyState icon={<Bug />} title="Nicio capcană" description="Montează capcane pe parcele." />}
+          />
+        ) : toate.length === 0 ? (
+          <EmptyState
+            icon={<Bug />}
+            title="Nicio capcană montată"
+            description={poateScrie ? 'Montează capcane pe parcele: aplicația îți amintește când le verifici și te anunță când trec de prag.' : 'Când se montează capcane, apar aici cu capturile pe săptămână.'}
+          />
+        ) : (
+          <VedereListaDetaliu<GrupCapcane>
+            etichetaLista="Capcanele"
+            elemente={toate}
+            cheie={(grup) => grup.id}
+            idAles={desktop.idAles}
+            onAlege={desktop.onAlege}
+            randeazaRand={(grup) => {
+              const stare = starePeGrup.get(grup.id)
+              return (
+                <div className="flex items-start gap-3">
+                  <IconitaTip tip={grup.tip} ton={stare?.pestePrag ? 'warning' : grup.status === 'scoasa' ? 'neutral' : 'primary'} />
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className="block break-words font-bold text-fg">{titluGrup(nume(grup), grup.tip, grup.nr_bucati)}</span>
+                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>
+                      {grup.status === 'scoasa' ? `Scoase · montate ${ziCuDataRo(grup.data_montare)}` : detaliuGrup(grup, stare, azi)}
+                    </span>
+                    {stare?.pestePrag && grup.status === 'activa' ? <StatusPill tone="warning">peste prag</StatusPill> : null}
+                  </span>
+                </div>
+              )
+            }}
+            randeazaFisa={(grup) => <GrupCapcaneClient key={grup.id} grupId={grup.id} inPanou />}
+          />
+        )}
+      </div>
     )
   }
 

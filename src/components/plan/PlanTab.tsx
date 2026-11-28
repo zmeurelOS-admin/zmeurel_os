@@ -66,6 +66,8 @@ export interface PlanTabProps {
   poateScrie: boolean
   onDeschideLinie: (input: DeschideLinie) => void
   onPlanNou: (varianta: 'an_trecut' | 'zero') => void
+  /** Desktop (promptul 36, §A2): planul se deschide în dreapta, nu pe pagina lui. */
+  onDeschidePlan?: (planId: string) => void
 }
 
 /**
@@ -73,8 +75,9 @@ export interface PlanTabProps {
  * magazie, pauză), jos „Urmează” (stadiile următoare, pe scurt), apoi planurile fermei (și cele vechi). Întrebarea
  * „A început…?” apare deasupra când se apropie stadiul următor. Fără plan: „Fă un plan”, cu cele două variante.
  */
-export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou }: PlanTabProps) {
+export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onDeschidePlan }: PlanTabProps) {
   const router = useRouter()
+  const deschidePlan = (planId: string) => (onDeschidePlan ? onDeschidePlan(planId) : router.push(`/tratamente/plan/${planId}`))
   const anTrecut = data.an - 1
 
   if (data.loading) {
@@ -227,14 +230,14 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou }: P
                       }
                       title={eticheta(u.stadiu, plan.cultura_tip)}
                       detail={textUrmeaza(u, plan, data.numeParcele)}
-                      onClick={() => router.push(`/tratamente/plan/${plan.id}`)}
+                      onClick={() => deschidePlan(plan.id)}
                     />
                   </li>
                 ))}
               </ul>
             </>
           ) : null}
-          <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => router.push(`/tratamente/plan/${plan.id}`)}>
+          <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => deschidePlan(plan.id)}>
             Vezi planul întreg
           </Button>
         </section>
@@ -258,7 +261,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou }: P
                     ]
                       .filter(Boolean)
                       .join(' · ')}
-                    onClick={() => router.push(`/tratamente/plan/${plan.id}`)}
+                    onClick={() => deschidePlan(plan.id)}
                   />
                 </li>
               )

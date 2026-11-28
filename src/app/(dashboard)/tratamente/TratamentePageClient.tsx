@@ -33,6 +33,8 @@ import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import type { VedereDesktopFila } from '@/lib/ui/vedere-desktop'
+import { PlanIntregClient } from './plan/[planId]/PlanIntregClient'
 import { AnalizaNouaStepForm } from '@/components/analize/AnalizaNouaStepForm'
 import { CapcaneTab } from '@/components/capcane/CapcaneTab'
 import { MonteazaStepForm } from '@/components/capcane/MonteazaStepForm'
@@ -254,6 +256,20 @@ export function TratamentePageClient() {
       router.replace('/tratamente?tab=analize', { scroll: false })
     })
   }, [azi, nouaDinUrl, parceleDinUrl, parceleQuery.isLoading, poateScrie, router])
+
+  // Desktop (promptul 36, §A2): filele Plan, Capcane, Analize ca listă + fișă, cu elementul ales în `?id=`.
+  const vedereDesktopFila: VedereDesktopFila | undefined = esteDesktop
+    ? {
+        idAles,
+        onAlege: (id, { push }) => alegeId(id, { push }),
+        vedere,
+        onDeschideDinTabel: (id) => {
+          setVedere('lista')
+          alegeId(id, { push: true })
+        },
+      }
+    : undefined
+  const planAles = plan.planuri.some((p) => p.id === idAles) ? idAles : (plan.planuri[0]?.id ?? null)
 
   const schimbaTab = (next: TabTratamente) => {
     setTab(next)
@@ -569,7 +585,7 @@ export function TratamentePageClient() {
           backHref="/mai-mult"
           desktop={{
             actiune: actiuneDesktop,
-            comutatoare: tab === 'aplicari' ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
+            comutatoare: tab === 'aplicari' || tab === 'capcane' || tab === 'analize' ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
             alte: (
               <>
                 {tab === 'capcane' && poateScrie && !capcane.indisponibil && !capcane.loading ? (
@@ -629,7 +645,26 @@ export function TratamentePageClient() {
         {tab === 'plan' && azi ? (
           <>
             <div className="hidden md:block lg:hidden">{poateScrie && !plan.loading ? addButton : null}</div>
-            <PlanTab azi={azi} data={plan} poateScrie={poateScrie} onDeschideLinie={deschideDinPlan} onPlanNou={(varianta) => deschidePlanNou(varianta)} />
+            {esteDesktop && plan.planuri.length > 0 ? (
+              // Desktop (promptul 36, §A2): „Ce urmează” și planurile în stânga, planul ales întreg în dreapta (`?id=`).
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+                <div className="min-w-0">
+                  <PlanTab
+                    azi={azi}
+                    data={plan}
+                    poateScrie={poateScrie}
+                    onDeschideLinie={deschideDinPlan}
+                    onPlanNou={(varianta) => deschidePlanNou(varianta)}
+                    onDeschidePlan={(planId) => alegeId(planId, { push: true })}
+                  />
+                </div>
+                <div className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+                  <PlanIntregClient key={planAles ?? 'niciunul'} planId={planAles ?? ''} inPanou />
+                </div>
+              </div>
+            ) : (
+              <PlanTab azi={azi} data={plan} poateScrie={poateScrie} onDeschideLinie={deschideDinPlan} onPlanNou={(varianta) => deschidePlanNou(varianta)} />
+            )}
           </>
         ) : null}
 
@@ -637,6 +672,7 @@ export function TratamentePageClient() {
           <>
             <div className="hidden md:block lg:hidden">{poateScrie && !capcane.indisponibil && !capcane.loading ? capcaneButoane : null}</div>
             <CapcaneTab
+              desktop={vedereDesktopFila}
               azi={azi}
               grupuri={capcane.grupuri}
               starePeGrup={capcane.starePeGrup}
@@ -653,6 +689,7 @@ export function TratamentePageClient() {
           <>
             <div className="hidden md:block lg:hidden">{poateScrie && !analizeIndisponibile ? addButton : null}</div>
             <AnalizeTab
+              desktop={vedereDesktopFila}
               azi={azi}
               parcele={parceleDeVanzare}
               numeParcele={numeParcele}

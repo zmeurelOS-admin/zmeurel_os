@@ -4,14 +4,19 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleAlert, FlaskConical, Hourglass } from 'lucide-react'
 
-import { BottomSheet, Button, EmptyState, ListRow, Notice, kitText } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, SectiuneFisa, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
+import { AnalizaFisaContinut } from '@/components/analize/AnalizaFisa'
 import { RaportSheet } from '@/components/analize/RaportSheet'
 import type { ParcelaAnaliza } from '@/components/analize/AnalizaNouaStepForm'
-import { dataScurtaAnaliza, ordoneazaAnalize, textParceleAnaliza, titluAnaliza, ultimaCuRezultat, zileLaLaborator } from '@/lib/analize/lista'
-import { ETICHETA_PRELEVAT, depasesteLimita, type AnalizaRow } from '@/lib/analize/model'
-import { textPauzaInainte, tratamenteInaintePrelevare, type ActivitatePentruAnaliza, type AplicarePentruAnaliza } from '@/lib/analize/tratamente-inainte'
+import { dataScurtaAnaliza, ordoneazaAnalize, textParceleAnaliza, titluAnaliza, ultimaCuRezultat } from '@/lib/analize/lista'
+import { depasesteLimita, type AnalizaRow } from '@/lib/analize/model'
+import { ETICHETA_STARE_ANALIZA, randuriTabelAnalize, type RandTabelAnaliza } from '@/lib/analize/tabel'
+import type { ActivitatePentruAnaliza, AplicarePentruAnaliza } from '@/lib/analize/tratamente-inainte'
 import { queryKeys } from '@/lib/query-keys'
-import { AnalizeIndisponibileError, getAnalize, linkFisierAnaliza } from '@/lib/supabase/queries/analize'
+import { AnalizeIndisponibileError, getAnalize } from '@/lib/supabase/queries/analize'
+import { ZiCuDataRo } from '@/lib/tratamente/zile'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import type { VedereDesktopFila } from '@/lib/ui/vedere-desktop'
 import { cn } from '@/lib/utils'
 
 function Insigna({ status }: { status: AnalizaRow['status'] }) {
@@ -55,6 +60,8 @@ export interface AnalizeTabProps {
   /** Deschide raportul unei analize (ex. după „Salvează și fă raportul”). */
   raportDeschis: string | null
   onRaportDeschisChange: (id: string | null) => void
+  /** Desktop (promptul 36, §A2): listă + fișa analizei, sau Tabel. Pe telefon lipsește. */
+  desktop?: VedereDesktopFila
 }
 
 /**
@@ -65,6 +72,7 @@ export interface AnalizeTabProps {
 export function AnalizeTab(props: AnalizeTabProps) {
   const { azi, numeParcele, aplicari, activitati, poateScrie } = props
   const queryClient = useQueryClient()
+  const esteDesktop = useEsteDesktop()
   const analizeQuery = useQuery({ queryKey: queryKeys.analize, queryFn: getAnalize, staleTime: 30_000, retry: (n, error) => !(error instanceof AnalizeIndisponibileError) && n < 1 })
   const analize = useMemo(() => ordoneazaAnalize(analizeQuery.data ?? []), [analizeQuery.data])
   const ultima = useMemo(() => ultimaCuRezultat(analize), [analize])
@@ -74,17 +82,6 @@ export function AnalizeTab(props: AnalizeTabProps) {
   const [fisaOpen, setFisaOpen] = useState(false)
   const fisa = analize.find((analiza) => analiza.id === fisaId) ?? null
 
-  const pvQuery = useQuery({
-    queryKey: ['analize', 'fisier', fisa?.pv_poza_path ?? ''],
-    queryFn: () => linkFisierAnaliza(fisa?.pv_poza_path),
-    enabled: fisaOpen && Boolean(fisa?.pv_poza_path),
-    staleTime: 30 * 60_000,
-  })
-
-  const tratamente = useMemo(
-    () => (fisa ? tratamenteInaintePrelevare({ aplicari, activitati, parcelaIds: fisa.parcele, dataPrelevare: fisa.data_prelevare }) : []),
-    [activitati, aplicari, fisa],
-  )
 
   // Nimic peste altceva: foaia se închide înainte să se deschidă formularul sau raportul.
   const dinFisa = (actiune: () => void) => {
@@ -99,6 +96,106 @@ export function AnalizeTab(props: AnalizeTabProps) {
       <Notice tone="info" title="Analizele vor merge după actualizarea bazei de date">
         Până atunci poți nota tratamentele ca de obicei.
       </Notice>
+    )
+  }
+
+  const raportSheet = (
+    <RaportSheet
+      analiza={analize.find((analiza) => analiza.id === props.raportDeschis) ?? null}
+      onClose={() => props.onRaportDeschisChange(null)}
+      poateScrie={poateScrie}
+      esteProprietar={props.esteProprietar}
+      onSchimbat={() => void queryClient.invalidateQueries({ queryKey: queryKeys.analize })}
+    />
+  )
+
+  // Desktop (promptul 36, §A2): lista analizelor cu fișa în dreapta (aceleași etape și tratamente ca foaia), sau Tabel.
+  // Raportul unei analize conforme se deschide în fereastra lui (`RaportSheet`), ca pe telefon.
+  if (esteDesktop && props.desktop) {
+    const desktop = props.desktop
+    const actiuni = (analiza: AnalizaRow): { principala: ActiuneFisa | null; rand: ActiuneFisa[]; meniu: ActiuneFisa[] } => ({
+      principala:
+        analiza.status === 'conform'
+          ? { cheie: 'raport', eticheta: 'Vezi raportul', onClick: () => props.onRaportDeschisChange(analiza.id) }
+          : poateScrie && analiza.status === 'la_laborator'
+            ? { cheie: 'rezultat', eticheta: 'Adaugă rezultatul', onClick: () => props.onAdaugaRezultat(analiza) }
+            : null,
+      rand: poateScrie && analiza.status !== 'la_laborator' ? [{ cheie: 'editeaza-rezultat', eticheta: 'Editează rezultatul', onClick: () => props.onAdaugaRezultat(analiza) }] : [],
+      meniu: poateScrie ? [{ cheie: 'editeaza-prelevarea', eticheta: 'Editează prelevarea', onClick: () => props.onEditeazaPrelevarea(analiza) }] : [],
+    })
+    const coloane: ColoanaTabel<RandTabelAnaliza>[] = [
+      { id: 'data', titlu: 'Prelevată', valoare: (rand) => rand.dataPrelevare, afisare: (rand) => ZiCuDataRo(rand.dataPrelevare) },
+      { id: 'parcele', titlu: 'Parcele', valoare: (rand) => rand.parcele },
+      { id: 'laborator', titlu: 'Laborator', valoare: (rand) => rand.laborator },
+      {
+        id: 'stare',
+        titlu: 'Stare',
+        valoare: (rand) => ETICHETA_STARE_ANALIZA[rand.stare],
+        afisare: (rand) => (
+          <StatusPill tone={rand.stare === 'conform' ? 'success' : rand.stare === 'neconform' ? 'danger' : 'info'}>{ETICHETA_STARE_ANALIZA[rand.stare]}</StatusPill>
+        ),
+      },
+      { id: 'buletin', titlu: 'Buletin', valoare: (rand) => rand.buletin },
+    ]
+    return (
+      <div className="space-y-3">
+        {analizeQuery.isLoading ? (
+          <div className="space-y-2" aria-busy="true" aria-label="Se încarcă analizele">
+            <div className="h-[96px] animate-pulse rounded-box bg-surface-muted" />
+          </div>
+        ) : analizeQuery.isError ? (
+          <Notice tone="danger" title="Analizele nu s-au încărcat">
+            Verifică internetul și deschide din nou pagina.
+          </Notice>
+        ) : desktop.vedere === 'tabel' ? (
+          <TabelDate<RandTabelAnaliza>
+            eticheta="Analizele"
+            coloane={coloane}
+            randuri={randuriTabelAnalize(analize, numeParcele)}
+            cheie={(rand) => rand.id}
+            onDeschide={(rand) => desktop.onDeschideDinTabel(rand.id)}
+            numeExport="analize"
+            aziIso={azi}
+            gol={<EmptyState icon={<FlaskConical />} title="Nicio analiză încă" description="Notează prima analiză." />}
+          />
+        ) : analize.length === 0 ? (
+          <EmptyState
+            icon={<FlaskConical />}
+            title="Nicio analiză încă"
+            description="Treci fiecare analiză de la prelevare până la rezultat. Din rezultat faci raportul pentru clienți: link, PDF și afiș cu QR."
+          />
+        ) : (
+          <VedereListaDetaliu<AnalizaRow>
+            etichetaLista="Analizele"
+            elemente={analize}
+            cheie={(analiza) => analiza.id}
+            idAles={desktop.idAles}
+            onAlege={desktop.onAlege}
+            randeazaRand={(analiza) => (
+              <div className="flex items-start gap-3">
+                <Insigna status={analiza.status} />
+                <span className="min-w-0 flex-1 space-y-1">
+                  <span className="block break-words font-bold text-fg">{titluAnaliza(analiza, numeParcele, azi)}</span>
+                  <span className={cn('block break-words text-fg-muted', kitText.helper)}>{detaliuRand(analiza, azi)}</span>
+                </span>
+              </div>
+            )}
+            randeazaFisa={(analiza) => (
+              <div className="space-y-4">
+                <AntetFisa
+                  titlu={`${nume(analiza)} · ${dataScurtaAnaliza(analiza.data_prelevare, azi)}`}
+                  context={analiza.laborator ?? undefined}
+                  actiuni={<ActiuniFisa {...actiuni(analiza)} etichetaMeniu="Mai multe acțiuni pentru analiză" />}
+                />
+                <SectiuneFisa className="max-w-3xl">
+                  <AnalizaFisaContinut key={analiza.id} fisa={analiza} azi={azi} aplicari={aplicari} activitati={activitati} activ />
+                </SectiuneFisa>
+              </div>
+            )}
+          />
+        )}
+        {raportSheet}
+      </div>
     )
   }
 
@@ -203,115 +300,10 @@ export function AnalizeTab(props: AnalizeTabProps) {
           ) : null
         }
       >
-        {fisa ? (
-          <div className="space-y-3">
-            {fisa.status === 'la_laborator' ? (
-              <Notice tone="info" title={`La laborator de ${zileLaLaborator(fisa, azi) === 1 ? 'o zi' : `${zileLaLaborator(fisa, azi)} zile`}`}>
-                Când vine buletinul, treci rezultatul.
-              </Notice>
-            ) : fisa.status === 'neconform' ? (
-              <Notice tone="danger" title="Neconform">
-                Fără raport public pentru această analiză. Verifică tratamentele de mai jos și vorbește cu laboratorul.
-              </Notice>
-            ) : null}
-
-            <ol className="overflow-hidden rounded-box border border-border">
-              {[
-                {
-                  gata: true,
-                  titlu: `Prelevată · ${dataScurtaAnaliza(fisa.data_prelevare, azi)}`,
-                  detaliu: (
-                    <>
-                      {[fisa.pv_numar ? `PV nr. ${fisa.pv_numar}` : null, fisa.prelevat_de ? `de ${ETICHETA_PRELEVAT[fisa.prelevat_de] === 'Eu' ? 'tine' : ETICHETA_PRELEVAT[fisa.prelevat_de]}` : null]
-                        .filter(Boolean)
-                        .join(' · ') || 'fără PV notat'}
-                      {fisa.pv_poza_path && pvQuery.data ? (
-                        <>
-                          {' · '}
-                          <a href={pvQuery.data} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-2">
-                            poza PV
-                          </a>
-                        </>
-                      ) : null}
-                    </>
-                  ),
-                },
-                {
-                  gata: Boolean(fisa.data_predare || fisa.laborator),
-                  titlu: `Predată${fisa.data_predare ? ` · ${dataScurtaAnaliza(fisa.data_predare, azi)}` : ''}`,
-                  detaliu: fisa.laborator ?? 'laboratorul nenotat',
-                },
-                {
-                  gata: fisa.status !== 'la_laborator',
-                  titlu: fisa.status === 'la_laborator' ? 'Rezultat' : `Rezultat: ${fisa.status === 'conform' ? 'conform' : 'neconform'}`,
-                  detaliu:
-                    fisa.status === 'la_laborator'
-                      ? 'în așteptare'
-                      : [fisa.buletin_numar ? `buletin nr. ${fisa.buletin_numar}` : 'buletin', fisa.buletin_data ? `din ${dataScurtaAnaliza(fisa.buletin_data, azi)}` : null].filter(Boolean).join(' '),
-                },
-              ].map((etapa, index) => (
-                <li key={index} className="flex items-start gap-3 border-b border-border px-3.5 py-3 last:border-b-0">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'flex size-7 shrink-0 items-center justify-center rounded-full font-extrabold',
-                      kitText.helper,
-                      etapa.gata ? 'bg-primary-soft text-primary' : 'bg-surface-muted text-fg-muted',
-                    )}
-                  >
-                    {etapa.gata ? <Check className="size-4" strokeWidth={3} /> : index + 1}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={cn('block font-bold text-fg', kitText.base)}>{etapa.titlu}</span>
-                    <span className={cn('block text-fg-muted', kitText.secondary)}>{etapa.detaliu}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-
-            {fisa.status !== 'la_laborator' && fisa.ce_s_a_analizat ? (
-              <p className={cn('text-fg-muted', kitText.secondary)}>Analiza: {fisa.ce_s_a_analizat}</p>
-            ) : null}
-
-            <h3 className={cn('px-1 pt-1 font-bold uppercase tracking-wide text-fg-subtle', kitText.helper)}>Tratamente în cele 30 de zile dinainte</h3>
-            {tratamente.length > 0 ? (
-              <ul className="space-y-2">
-                {tratamente.map((t) => (
-                  <li key={t.key}>
-                    <ListRow
-                      avatar={false}
-                      leading={
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'flex size-10 shrink-0 items-center justify-center rounded-control [&_svg]:size-5',
-                            t.respectata ? 'bg-success-bg text-success-text' : 'bg-warning-bg text-warning-text',
-                          )}
-                        >
-                          {t.respectata ? <Check strokeWidth={2.6} /> : <CircleAlert />}
-                        </span>
-                      }
-                      title={t.nume}
-                      detail={`${dataScurtaAnaliza(t.zi, azi)} · ${textPauzaInainte(t)}`}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={cn('px-1 text-fg-muted', kitText.secondary)}>Niciun tratament notat pe aceste parcele în cele 30 de zile dinainte de prelevare.</p>
-            )}
-            <p className={cn('px-1 text-fg-muted', kitText.helper)}>Tratamentele vin singure din registru, ca să vezi dacă a fost ceva aproape de prelevare.</p>
-          </div>
-        ) : null}
+        {fisa ? <AnalizaFisaContinut fisa={fisa} azi={azi} aplicari={aplicari} activitati={activitati} activ={fisaOpen} /> : null}
       </BottomSheet>
 
-      <RaportSheet
-        analiza={analize.find((analiza) => analiza.id === props.raportDeschis) ?? null}
-        onClose={() => props.onRaportDeschisChange(null)}
-        poateScrie={poateScrie}
-        esteProprietar={props.esteProprietar}
-        onSchimbat={() => void queryClient.invalidateQueries({ queryKey: queryKeys.analize })}
-      />
+      {raportSheet}
     </div>
   )
 }

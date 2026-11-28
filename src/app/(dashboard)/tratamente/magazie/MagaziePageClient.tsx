@@ -7,19 +7,24 @@ import { ClipboardCheck, Package, Plus } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, EmptyState, FilterPills, Notice, Segments, StatTile, kitText } from '@/components/kit'
+import { Button, EmptyState, FilterPills, Notice, Segments, StatTile, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila, RandMagazie } from '@/components/magazie/RandMagazie'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
+import { ProdusMagazieClient } from './[produsId]/ProdusMagazieClient'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { accessLevelForModule } from '@/lib/farm-members/access'
 import { formatNumber } from '@/lib/format-ro'
-import { potrivesteFiltruMagazie, rezumatMagazie, type FiltruMagazie } from '@/lib/magazie/stoc'
+import { potrivesteFiltruMagazie, rezumatMagazie, type FiltruMagazie, type StocProdus } from '@/lib/magazie/stoc'
+import { randuriTabelMagazie, type RandTabelMagazie } from '@/lib/magazie/tabel'
+import { formatCantitateStoc } from '@/lib/magazie/unitati'
 import { queryKeys } from '@/lib/query-keys'
 import { getMagazieStoc, MagazieIndisponibilaError } from '@/lib/supabase/queries/magazie'
 import { getProduseFitosanitare } from '@/lib/supabase/queries/tratamente'
 import { aziRo } from '@/lib/tratamente/zile'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
@@ -35,6 +40,8 @@ export function MagaziePageClient() {
   const [cumparatOpen, setCumparatOpen] = useState(false)
   const [numaratOpen, setNumaratOpen] = useState(false)
   const [azi] = useState(() => aziRo())
+  const [idAles, alegeId] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
 
   const stocQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStoc, staleTime: 30_000, retry: (n, error) => !(error instanceof MagazieIndisponibilaError) && n < 1 })
   const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000 })
@@ -44,6 +51,31 @@ export function MagaziePageClient() {
   const rezumat = rezumatMagazie(stoc)
   const valoare = stoc.reduce((sum, rand) => sum + (rand.valoare ?? 0), 0)
   const areValoare = esteProprietar && stoc.some((rand) => rand.valoare !== null)
+
+  const coloaneMagazie: ColoanaTabel<RandTabelMagazie>[] = [
+    { id: 'produs', titlu: 'Produs', valoare: (rand) => rand.produs },
+    { id: 'stoc', titlu: 'Stoc', valoare: (rand) => rand.stoc, afisare: (rand) => formatCantitateStoc(rand.stoc, null), aliniere: 'dreapta' },
+    { id: 'unitate', titlu: 'Unitate', valoare: (rand) => rand.unitate },
+    { id: 'prag', titlu: 'Prag', valoare: (rand) => rand.prag, afisare: (rand) => (rand.prag !== null ? formatCantitateStoc(rand.prag, null) : 'implicit'), aliniere: 'dreapta' },
+    {
+      id: 'pe_terminate',
+      titlu: 'Pe terminate',
+      valoare: (rand) => (rand.peTerminate ? 'Da' : 'Nu'),
+      afisare: (rand) => (rand.peTerminate ? <StatusPill tone="warning">pe terminate</StatusPill> : '—'),
+    },
+    // Valoarea există doar la proprietar: operatorul nu are coloana nici în tabel, nici în CSV.
+    ...(esteProprietar
+      ? [
+          {
+            id: 'valoare',
+            titlu: 'Valoare',
+            valoare: (rand: RandTabelMagazie) => rand.valoare,
+            afisare: (rand: RandTabelMagazie) => (rand.valoare !== null ? `${formatNumber(rand.valoare, 0)} lei` : '—'),
+            aliniere: 'dreapta' as const,
+          },
+        ]
+      : []),
+  ]
 
   const butoane = (
     <div className="grid grid-cols-2 gap-2.5">
@@ -60,7 +92,23 @@ export function MagaziePageClient() {
 
   return (
     <AppShell
-      header={<ScreenHeader title="Magazia" backHref="/tratamente" />}
+      header={
+        <ScreenHeader
+          title="Magazia"
+          backHref="/tratamente"
+          desktop={{
+            actiune: poateScrie && !indisponibila && !stocQuery.isLoading ? { label: 'Am cumpărat', onClick: () => setCumparatOpen(true) } : null,
+            comutatoare: !indisponibila ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
+            alte:
+              poateScrie && !indisponibila && !stocQuery.isLoading ? (
+                <Button type="button" variant="neutral" size="touch" onClick={() => setNumaratOpen(true)}>
+                  <ClipboardCheck aria-hidden />
+                  Am numărat
+                </Button>
+              ) : null,
+          }}
+        />
+      }
       bottomBarFixed
       bottomBar={
         poateScrie && !indisponibila && !stocQuery.isLoading ? (
@@ -107,7 +155,7 @@ export function MagaziePageClient() {
             )}
 
             {/* Pe desktop bara de jos nu există: butoanele stau în pagină. */}
-            {poateScrie ? <div className="hidden md:block">{butoane}</div> : null}
+            {poateScrie && !esteDesktop ? <div className="hidden md:block">{butoane}</div> : null}
 
             <FilterPills
               aria-label="Filtrează produsele"
@@ -126,6 +174,40 @@ export function MagaziePageClient() {
                 <div className="h-[92px] animate-pulse rounded-box bg-surface-muted" />
                 <div className="h-[92px] animate-pulse rounded-box bg-surface-muted" />
               </div>
+            ) : esteDesktop && vedere === 'tabel' ? (
+              // Desktop (promptul 36, §A2): Tabel cu CSV; valoarea doar la proprietar (operatorul nu primește prețuri).
+              <TabelDate<RandTabelMagazie>
+                eticheta="Produsele din magazie"
+                coloane={coloaneMagazie}
+                randuri={randuriTabelMagazie(lista, { esteProprietar })}
+                cheie={(rand) => rand.id}
+                onDeschide={(rand) => {
+                  setVedere('lista')
+                  alegeId(rand.id, { push: true })
+                }}
+                numeExport="magazia"
+                aziIso={azi}
+                gol={<EmptyState icon={<Package />} title="Nimic aici" description="Niciun produs pentru filtrul ales." />}
+              />
+            ) : esteDesktop && lista.length > 0 ? (
+              // Desktop (promptul 36, §A2): lista produselor cu fișa produsului în dreapta.
+              <VedereListaDetaliu<StocProdus>
+                etichetaLista="Produsele din magazie"
+                elemente={lista}
+                cheie={(rand) => rand.produs_id}
+                idAles={idAles}
+                onAlege={(id, { push }) => alegeId(id, { push })}
+                randeazaRand={(rand) => (
+                  <div className="space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 flex-1 break-words font-bold text-fg">{rand.nume}</span>
+                      <span className="shrink-0 font-bold text-fg">{formatCantitateStoc(rand.stoc, rand.unitate)}</span>
+                    </div>
+                    {rand.pe_terminate ? <StatusPill tone="warning">pe terminate</StatusPill> : null}
+                  </div>
+                )}
+                randeazaFisa={(rand) => <ProdusMagazieClient key={rand.produs_id} produsId={rand.produs_id} inPanou />}
+              />
             ) : lista.length > 0 ? (
               <ul className="space-y-2">
                 {lista.map((rand) => (

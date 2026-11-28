@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bug, Droplets } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -10,7 +10,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { GraficCapcane } from '@/components/capcane/GraficCapcane'
 import { IconitaTip } from '@/components/capcane/IconitaTip'
 import { VerificaStepForm } from '@/components/capcane/VerificaStepForm'
-import { BottomSheet, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitText } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
   ETICHETA_TIP_CAPCANA,
@@ -35,6 +35,7 @@ import { construiesteJurnal, textProduse } from '@/lib/tratamente/jurnal'
 import { ETICHETA_TIP } from '@/lib/tratamente/model'
 import { aziRo, ZiCuDataRo, ziCuDataRo, ziRelativaRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 function subscribeToDayChange(onChange: () => void) {
@@ -51,9 +52,14 @@ const SAPTAMANI_PE_GRAFIC = 10
  * Fișa grupului: totalurile pe săptămână ca bare, cu linia punctată a pragului și tratamentele parcelei ca semne,
  * lista verificărilor, „Scoate capcanele” și „Fă un tratament pe …”.
  */
-export function GrupCapcaneClient({ grupId }: { grupId: string }) {
+export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string; inPanou?: boolean }) {
   useTrackModuleView('capcane')
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
+  // Pe desktop adresa grupului arată fila Capcane cu grupul ales în dreapta.
+  useEffect(() => {
+    if (esteDesktop && !inPanou) router.replace(`/tratamente?tab=capcane&id=${encodeURIComponent(grupId)}`)
+  }, [esteDesktop, grupId, inPanou, router])
   const queryClient = useQueryClient()
   const { memberRole, memberAccess } = useDashboardAuth()
   const poateScrie = memberRole !== 'operator' || accessLevelForModule(memberAccess, 'tratamente') === 'write'
@@ -116,24 +122,8 @@ export function GrupCapcaneClient({ grupId }: { grupId: string }) {
   const ultimaPeste = grup ? capcane.starePeGrup.get(grup.id)?.pestePrag === true : false
   const activ = grup?.status === 'activa'
 
-  return (
-    <AppShell
-      header={<ScreenHeader title={grup ? `${parcela} · capturi` : 'Capcane'} backHref="/tratamente?tab=capcane" />}
-      bottomBarFixed
-      bottomBar={
-        grup && poateScrie ? (
-          <div className="mx-auto w-full max-w-md px-4">
-            <div className="rounded-box shadow-2">
-              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`)}>
-                <Droplets aria-hidden />
-                <span className="truncate">Fă un tratament pe {parcela}</span>
-              </Button>
-            </div>
-          </div>
-        ) : undefined
-      }
-    >
-      <ScreenBody className="space-y-3.5 pb-28">
+  const corp = (
+    <>
         {capcane.indisponibil ? (
           <Notice tone="info" title="Capcanele vor merge după actualizarea bazei de date" />
         ) : capcane.loading || !azi ? (
@@ -243,7 +233,7 @@ export function GrupCapcaneClient({ grupId }: { grupId: string }) {
               <img src={pozaQuery.data} alt={`Capcanele de pe ${parcela}`} className="max-h-64 w-full rounded-box border border-border object-cover" />
             ) : null}
 
-            {activ && poateScrie ? (
+            {activ && poateScrie && !inPanou ? (
               <div className="flex flex-col gap-2.5 pt-1">
                 <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => setVerificaOpen(true)}>
                   Verifică acum
@@ -255,7 +245,10 @@ export function GrupCapcaneClient({ grupId }: { grupId: string }) {
             ) : null}
           </>
         )}
-      </ScreenBody>
+    </>
+  )
+  const ferestre = (
+    <>
 
       <BottomSheet
         open={scoateOpen}
@@ -288,6 +281,54 @@ export function GrupCapcaneClient({ grupId }: { grupId: string }) {
           onTratament={(parcelaId) => router.push(`/tratamente?parcela=${encodeURIComponent(parcelaId)}`)}
         />
       ) : null}
+    </>
+  )
+
+  // Desktop (promptul 36, §A2): aceeași fișă în dreapta listei, fără carcasa paginii; acțiunile în cap.
+  if (inPanou) {
+    return (
+      <div className="space-y-4">
+        <AntetFisa
+          titlu={grup ? `${parcela} · capturi` : 'Capcane'}
+          context={grup ? titluGrup(parcela, grup.tip, grup.nr_bucati) : undefined}
+          actiuni={
+            grup && poateScrie ? (
+              <ActiuniFisa
+                principala={{ cheie: 'tratament', eticheta: `Fă un tratament pe ${parcela}`, icon: <Droplets aria-hidden />, onClick: () => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`) }}
+                rand={activ ? [{ cheie: 'verifica', eticheta: 'Verifică acum', onClick: () => setVerificaOpen(true) }] : []}
+                meniu={activ ? [{ cheie: 'scoate', eticheta: 'Scoate capcanele', pericol: true, onClick: () => setScoateOpen(true) }] : []}
+                etichetaMeniu="Mai multe acțiuni pentru capcane"
+              />
+            ) : null
+          }
+        />
+        {corp}
+        {ferestre}
+      </div>
+    )
+  }
+
+  return (
+    <AppShell
+      header={<ScreenHeader title={grup ? `${parcela} · capturi` : 'Capcane'} backHref="/tratamente?tab=capcane" />}
+      bottomBarFixed
+      bottomBar={
+        grup && poateScrie ? (
+          <div className="mx-auto w-full max-w-md px-4">
+            <div className="rounded-box shadow-2">
+              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`)}>
+                <Droplets aria-hidden />
+                <span className="truncate">Fă un tratament pe {parcela}</span>
+              </Button>
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
+      <ScreenBody className="space-y-3.5 pb-28">
+        {corp}
+      </ScreenBody>
+      {ferestre}
     </AppShell>
   )
 }

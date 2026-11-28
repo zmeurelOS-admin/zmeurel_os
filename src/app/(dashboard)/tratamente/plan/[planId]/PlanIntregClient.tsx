@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarRange, GripVertical, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation'
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import {
+  ActiuniFisa,
+  AntetFisa,
   BigInput,
   BottomSheet,
   Button,
@@ -55,6 +57,7 @@ import {
 } from '@/lib/supabase/queries/plan'
 import { aziRo, ziCuDataRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 function subscribeToDayChange(onChange: () => void) {
@@ -92,8 +95,13 @@ type Foaie = null | { tip: 'linie'; linieId: string } | { tip: 'muta'; linieId: 
  * urmează). „+ Linie”, editarea unei linii, mutarea între stadii (ținut apăsat pe telefon, tras pe desktop), parcelele
  * planului cu excepțiile pe parcelă. Planurile vechi se deschid și se editează aici la fel.
  */
-export function PlanIntregClient({ planId }: { planId: string }) {
+export function PlanIntregClient({ planId, inPanou = false }: { planId: string; inPanou?: boolean }) {
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
+  // Pe desktop adresa planului arată fila Plan cu planul ales în dreapta.
+  useEffect(() => {
+    if (esteDesktop && !inPanou) router.replace(`/tratamente?tab=plan&id=${encodeURIComponent(planId)}`)
+  }, [esteDesktop, inPanou, planId, router])
   const queryClient = useQueryClient()
   const azi = useSyncExternalStore(subscribeToDayChange, readToday, noServerDay)
   const { memberRole, memberAccess } = useDashboardAuth()
@@ -169,24 +177,8 @@ export function PlanIntregClient({ planId }: { planId: string }) {
   const textParcele = parcelaIds.map((id) => data.numeParcele.get(id) ?? 'Parcelă').join(', ')
   const stadiiAfisate = trasa ? stadii : stadii.filter((s) => linii.some((l) => l.stadiu === s))
 
-  return (
-    <AppShell
-      header={<ScreenHeader title={plan?.nume ?? 'Planul'} backHref="/tratamente?tab=plan" />}
-      bottomBarFixed
-      bottomBar={
-        plan && poateScrie ? (
-          <div className="mx-auto w-full max-w-md px-4">
-            <div className="rounded-box shadow-2">
-              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => deschideLinieForm(null)}>
-                <Plus aria-hidden />
-                Linie
-              </Button>
-            </div>
-          </div>
-        ) : undefined
-      }
-    >
-      <ScreenBody className="space-y-3.5 pb-28">
+  const corp = (
+    <>
         {data.loading || !azi ? (
           <div className="space-y-2" aria-busy="true" aria-label="Se încarcă planul">
             <div className="h-[88px] animate-pulse rounded-box bg-surface-muted" />
@@ -201,7 +193,7 @@ export function PlanIntregClient({ planId }: { planId: string }) {
               {plan.arhivat ? ' · arhivat' : ''}
             </p>
 
-            <div className="hidden md:block">
+            <div className={inPanou ? 'hidden' : 'hidden md:block'}>
               {poateScrie ? (
                 <Button type="button" variant="primary" size="touch" onClick={() => deschideLinieForm(null)}>
                   <Plus aria-hidden />
@@ -328,7 +320,7 @@ export function PlanIntregClient({ planId }: { planId: string }) {
               ) : null}
             </section>
 
-            {poateScrie ? (
+            {poateScrie && !inPanou ? (
               <div className="flex flex-col gap-2.5 pt-2">
                 <Button
                   type="button"
@@ -351,7 +343,10 @@ export function PlanIntregClient({ planId }: { planId: string }) {
             ) : null}
           </>
         )}
-      </ScreenBody>
+    </>
+  )
+  const ferestre = (
+    <>
 
       {/* ─── Linia: detalii, starea pe parcele, sărit, editare ─── */}
       <BottomSheet
@@ -580,6 +575,62 @@ export function PlanIntregClient({ planId }: { planId: string }) {
           catalog={data.catalog}
         />
       ) : null}
+    </>
+  )
+
+  // Desktop (promptul 36, §A2): aceeași fișă în dreapta listei, fără carcasa paginii; acțiunile în cap.
+  if (inPanou) {
+    return (
+      <div className="space-y-4">
+        <AntetFisa
+          titlu={plan?.nume ?? 'Planul'}
+          actiuni={
+            plan && poateScrie ? (
+              <ActiuniFisa
+                principala={{ cheie: 'linie', eticheta: 'Linie', icon: <Plus aria-hidden />, onClick: () => deschideLinieForm(null) }}
+                meniu={[
+                  {
+                    cheie: 'nume',
+                    eticheta: 'Redenumește planul',
+                    onClick: () => {
+                      setNume(plan.nume)
+                      setFoaie({ tip: 'nume' })
+                    },
+                  },
+                  ...(esteProprietar ? [{ cheie: 'sterge', eticheta: 'Șterge planul', pericol: true, onClick: () => setFoaie({ tip: 'sterge-plan' }) }] : []),
+                ]}
+                etichetaMeniu="Mai multe acțiuni pentru plan"
+              />
+            ) : null
+          }
+        />
+        {corp}
+        {ferestre}
+      </div>
+    )
+  }
+
+  return (
+    <AppShell
+      header={<ScreenHeader title={plan?.nume ?? 'Planul'} backHref="/tratamente?tab=plan" />}
+      bottomBarFixed
+      bottomBar={
+        plan && poateScrie ? (
+          <div className="mx-auto w-full max-w-md px-4">
+            <div className="rounded-box shadow-2">
+              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => deschideLinieForm(null)}>
+                <Plus aria-hidden />
+                Linie
+              </Button>
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
+      <ScreenBody className="space-y-3.5 pb-28">
+        {corp}
+      </ScreenBody>
+      {ferestre}
     </AppShell>
   )
 }
