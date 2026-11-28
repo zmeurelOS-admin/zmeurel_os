@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { semnaleazaSalvare } from '@/lib/pwa/instalare'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 import {
@@ -175,6 +176,17 @@ export interface StepFormFooter {
   secondary?: StepFormFooterAction
 }
 
+/** Un pas arătat ca secțiune pe o singură pagină (desktop, promptul 35, §9). */
+export interface SectiuneFormular {
+  /** Cheia pasului (din `steps`). */
+  key: string
+  titlu: ReactNode
+  /** Conținutul pasului: aceleași componente ca pe telefon. */
+  continut: ReactNode
+  /** Pasul e completat; „Salvează” e activ doar când toate sunt gata. Implicit da. */
+  gata?: boolean
+}
+
 export interface StepFormFrameProps {
   form: StepFormApi
   onClose: () => void
@@ -196,6 +208,18 @@ export interface StepFormFrameProps {
   onBack?: () => boolean
   children: ReactNode
   className?: string
+  /**
+   * Desktop (de la 1024 px, promptul 35, §9): pașii ca secțiuni pe o singură pagină, cu „Salvează” jos. Pe telefon
+   * se ignoră (pașii rămân pași). Logica, validarea, cheia de idempotență, analytics și ecranul de reușită sunt aceleași.
+   */
+  sectiuni?: readonly SectiuneFormular[]
+  /** Butonul de jos pe o singură pagină (de obicei „Salvează”). Lipsă = `footer`. */
+  salvare?: StepFormFooter | null
+}
+
+/** Pe desktop, cu secțiuni: o singură pagină. Pur, testat. */
+export function arataPeOPagina(sectiuni: readonly SectiuneFormular[] | undefined, esteDesktop: boolean): boolean {
+  return esteDesktop && Boolean(sectiuni && sectiuni.length > 0)
 }
 
 /**
@@ -212,14 +236,32 @@ export function StepFormFrame({
   onBack,
   children,
   className,
+  sectiuni,
+  salvare,
 }: StepFormFrameProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const esteDesktop = useEsteDesktop()
+  const oPagina = arataPeOPagina(sectiuni, esteDesktop)
 
   useEffect(() => {
+    if (oPagina) {
+      // Pe o pagină, „mai departe” (ex. clientul ales) duce la secțiunea pasului nou, fără să schimbe pagina.
+      const sectiune = scrollRef.current?.querySelector?.(`[data-sectiune="${form.stepKey}"]`)
+      if (sectiune && form.index > 0) sectiune.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+      return
+    }
     scrollRef.current?.scrollTo?.({ top: 0 })
-  }, [form.index, form.done])
+  }, [form.index, form.done, form.stepKey, oPagina])
 
   const showSuccess = form.done && Boolean(success)
+  const toateGata = (sectiuni ?? []).every((sectiune) => sectiune.gata !== false)
+  const jos: StepFormFooter | null | undefined = oPagina
+    ? (() => {
+        const baza = salvare === undefined ? footer : salvare
+        if (!baza) return baza
+        return { ...baza, primary: { ...baza.primary, disabled: Boolean(baza.primary.disabled) || !toateGata } }
+      })()
+    : footer
   const handleBack = () => {
     if (onBack?.()) return
     form.back()
@@ -235,12 +277,12 @@ export function StepFormFrame({
             size="icon-touch"
             aria-label="Înapoi"
             onClick={handleBack}
-            className={cn('bg-surface-muted', !form.canGoBack && 'invisible')}
+            className={cn('bg-surface-muted', (!form.canGoBack || oPagina) && 'invisible')}
           >
             <ChevronLeft aria-hidden />
           </Button>
           <span className={cn('font-semibold text-fg-muted', kitText.secondary)} aria-live="polite">
-            {showSuccess ? '' : (stepLabel ?? form.label)}
+            {showSuccess || oPagina ? '' : (stepLabel ?? form.label)}
           </span>
           <Button
             type="button"
@@ -254,6 +296,7 @@ export function StepFormFrame({
           </Button>
         </div>
         <div
+          hidden={oPagina}
           role="progressbar"
           aria-label="Progresul formularului"
           aria-valuemin={0}
@@ -272,39 +315,52 @@ export function StepFormFrame({
         ref={scrollRef}
         className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2', dock && !showSuccess ? 'pb-3' : 'pb-6')}
       >
-        {showSuccess ? success : children}
+        {showSuccess ? (
+          success
+        ) : oPagina ? (
+          <div className="space-y-6 pb-2">
+            {(sectiuni ?? []).map((sectiune) => (
+              <section key={sectiune.key} data-sectiune={sectiune.key} aria-label={typeof sectiune.titlu === 'string' ? sectiune.titlu : undefined} className="scroll-mt-2 space-y-3">
+                <h3 className={cn('font-bold text-fg-muted', kitText.secondary)}>{sectiune.titlu}</h3>
+                {sectiune.continut}
+              </section>
+            ))}
+          </div>
+        ) : (
+          children
+        )}
       </div>
 
       {/* Pe desktop (de la 1024 px) tastatura din aplicație nu se desenează; tastele fizice ajung în același câmp
           (`NumericKeypad` ascultă tastatura cât e montată). Promptul 35, §9. */}
       {dock && !showSuccess ? <div className="shrink-0 px-4 pb-3 lg:hidden">{dock}</div> : null}
 
-      {footer && !showSuccess ? (
+      {jos && !showSuccess ? (
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-border-subtle bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3">
           <Button
             type="button"
             variant="primary"
             size="touch-lg"
             className="w-full"
-            disabled={footer.primary.disabled}
-            loading={footer.primary.loading}
-            onClick={footer.primary.onClick}
+            disabled={jos.primary.disabled}
+            loading={jos.primary.loading}
+            onClick={jos.primary.onClick}
           >
-            {footer.primary.loading ? null : footer.primary.icon}
-            {footer.primary.label}
+            {jos.primary.loading ? null : jos.primary.icon}
+            {jos.primary.label}
           </Button>
-          {footer.secondary ? (
+          {jos.secondary ? (
             <Button
               type="button"
               variant="neutral"
               size="touch-lg"
               className="w-full"
-              disabled={footer.secondary.disabled}
-              loading={footer.secondary.loading}
-              onClick={footer.secondary.onClick}
+              disabled={jos.secondary.disabled}
+              loading={jos.secondary.loading}
+              onClick={jos.secondary.onClick}
             >
-              {footer.secondary.loading ? null : footer.secondary.icon}
-              {footer.secondary.label}
+              {jos.secondary.loading ? null : jos.secondary.icon}
+              {jos.secondary.label}
             </Button>
           ) : null}
         </div>

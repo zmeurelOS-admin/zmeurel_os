@@ -173,6 +173,8 @@ export function ComandaStepForm({
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [choice, setChoice] = useState<ComandaChoiceKey | null>(null)
   const [confirmingClose, setConfirmingClose] = useState(false)
+  // Pe o singură pagină: „Schimbă” clientul ales arată din nou căutarea.
+  const [alegeAltClient, setAlegeAltClient] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<{ comanda: Comanda; warning: string | null } | null>(null)
@@ -189,6 +191,7 @@ export function ComandaStepForm({
   if (!open && sessionKey !== null) {
     setSessionKey(null)
     setRestarted(false)
+    setAlegeAltClient(false)
   }
   if (open && sessionKey !== form.clientSyncId) {
     // Poate rula de două ori pentru aceeași deschidere: aceleași intrări dau același rezultat.
@@ -418,6 +421,40 @@ export function ComandaStepForm({
   const showChoice = onDetalii && choice !== null && !confirmingClose
   const customKg = fields.numbers.kg
 
+  const detaliiContent = (
+      <ComandaDetaliiStep
+        clientName={clientName || 'Client'}
+        todayIso={todayIso}
+        cantitateKg={draft.cantitateKg}
+        onCantitate={(kg) => setDraft((previous) => ({ ...previous, cantitateKg: kg }))}
+        date={draft.date}
+        onDate={(date) =>
+          setDraft((previous) => ({ ...previous, date, prioritara: date === null ? false : previous.prioritara }))
+        }
+        adresa={adresa}
+        pretLeiKg={pret}
+        pretSeIncarca={pretInAsteptare}
+        pretSursa={pretSursa}
+        orderKind={draft.orderKind}
+        nota={draft.nota}
+        prioritara={hasPrioritara ? prioritara : null}
+        onPrioritara={(value) => setDraft((previous) => ({ ...previous, prioritara: value }))}
+        culturi={editing ? [] : culturi.map((item) => ({ value: item.cheie, label: item.nume }))}
+        cultura={culturaComenzii?.cheie ?? null}
+        onCultura={setCulturaAleasa}
+        onOpenChoice={(next) => {
+          if (next === 'cantitate') {
+            fields.reset()
+            // O cantitate scrisă deja de mână se poate corecta, nu se pornește de la zero.
+            const isPreset = draft.cantitateKg !== null && (CANTITATI_KG as readonly number[]).includes(draft.cantitateKg)
+            if (draft.cantitateKg !== null && !isPreset) fields.setValue('kg', draft.cantitateKg)
+          }
+          setChoice(next)
+        }}
+        saveError={saveError}
+      />
+  )
+
   let content: React.ReactNode = null
   if (confirmingClose) {
     content = (
@@ -505,40 +542,88 @@ export function ComandaStepForm({
       />
     )
   } else if (onDetalii) {
-    content = (
-      <ComandaDetaliiStep
-        clientName={clientName || 'Client'}
-        todayIso={todayIso}
-        cantitateKg={draft.cantitateKg}
-        onCantitate={(kg) => setDraft((previous) => ({ ...previous, cantitateKg: kg }))}
-        date={draft.date}
-        onDate={(date) =>
-          setDraft((previous) => ({ ...previous, date, prioritara: date === null ? false : previous.prioritara }))
-        }
-        adresa={adresa}
-        pretLeiKg={pret}
-        pretSeIncarca={pretInAsteptare}
-        pretSursa={pretSursa}
-        orderKind={draft.orderKind}
-        nota={draft.nota}
-        prioritara={hasPrioritara ? prioritara : null}
-        onPrioritara={(value) => setDraft((previous) => ({ ...previous, prioritara: value }))}
-        culturi={editing ? [] : culturi.map((item) => ({ value: item.cheie, label: item.nume }))}
-        cultura={culturaComenzii?.cheie ?? null}
-        onCultura={setCulturaAleasa}
-        onOpenChoice={(next) => {
-          if (next === 'cantitate') {
-            fields.reset()
-            // O cantitate scrisă deja de mână se poate corecta, nu se pornește de la zero.
-            const isPreset = draft.cantitateKg !== null && (CANTITATI_KG as readonly number[]).includes(draft.cantitateKg)
-            if (draft.cantitateKg !== null && !isPreset) fields.setValue('kg', draft.cantitateKg)
-          }
-          setChoice(next)
-        }}
-        saveError={saveError}
-      />
-    )
+    content = detaliiContent
   }
+
+  // Butonul de salvare (același pe pași și pe o singură pagină).
+  const footerSalvare = {
+    primary: {
+      label: saving
+        ? 'Se salvează…'
+        : editing
+          ? 'Salvează modificările'
+          : total > 0
+            ? `Salvează comanda · ${formatLei(total)}`
+            : 'Salvează comanda',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: !canSave,
+    },
+  }
+  const footerCantitate = {
+    primary: {
+      label: customKg && customKg > 0 ? `Folosește ${formatKg(customKg)}` : 'Scrie cantitatea',
+      disabled: !customKg || customKg <= 0,
+      onClick: () => {
+        if (!customKg || customKg <= 0) return
+        setDraft((previous) => ({ ...previous, cantitateKg: round2(customKg) }))
+        setChoice(null)
+      },
+    },
+  }
+
+  // Desktop (promptul 35, §9): clientul și detaliile ca secțiuni pe o singură pagină, cu aceleași componente.
+  const clientAles = Boolean(draft.clientId || draft.manualName.trim())
+  const sectiuni = confirmingClose
+    ? undefined
+    : [
+        {
+          key: 'client',
+          titlu: 'Clientul',
+          gata: clientAles && !addingClient,
+          continut:
+            form.stepKey === 'client-nou' ? (
+              content
+            ) : clientAles && !alegeAltClient ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-box border border-border bg-surface px-4 py-3">
+                <span className={cn('min-w-0 flex-1 break-words font-bold text-fg', kitText.base)}>{clientName}</span>
+                <Button type="button" variant="neutral" size="touch" onClick={() => setAlegeAltClient(true)}>
+                  Schimbă
+                </Button>
+              </div>
+            ) : (
+              <ComandaClientStep
+                key={`${form.clientSyncId}-o-pagina`}
+                clienti={clienti}
+                comenzi={comenzi}
+                initialQuery={draft.clientId ? '' : draft.manualName}
+                onPick={(picked) => {
+                  pickClient(picked)
+                  setAlegeAltClient(false)
+                  if (form.stepKey === 'client') form.next()
+                }}
+                onAddNew={(seed) => {
+                  setClientSeed({ nume: seed.nume || draft.manualName, telefon: seed.telefon || draft.telefon })
+                  setAlegeAltClient(false)
+                  setAddingClient(true)
+                  if (form.stepKey === 'client') form.next()
+                }}
+              />
+            ),
+        },
+        {
+          key: 'detalii',
+          titlu: showChoice && choice ? COMANDA_CHOICE_LABEL[choice] : 'Cantitatea, ziua și prețul',
+          gata: canSave,
+          continut: !clientAles ? (
+            <p className={cn('text-fg-muted', kitText.secondary)}>Alege întâi clientul.</p>
+          ) : showChoice ? (
+            content
+          ) : (
+            detaliiContent
+          ),
+        },
+      ]
 
   const savedName = saved ? comandaClientName(saved.comanda, new Map(clienti.map((item) => [item.id, item]))) : ''
   const savedPhone = saved?.comanda.telefon?.trim() ?? ''
@@ -566,34 +651,13 @@ export function ComandaStepForm({
       }
       footer={
         showChoice && choice === 'cantitate'
-          ? {
-              primary: {
-                label: customKg && customKg > 0 ? `Folosește ${formatKg(customKg)}` : 'Scrie cantitatea',
-                disabled: !customKg || customKg <= 0,
-                onClick: () => {
-                  if (!customKg || customKg <= 0) return
-                  setDraft((previous) => ({ ...previous, cantitateKg: round2(customKg) }))
-                  setChoice(null)
-                },
-              },
-            }
+          ? footerCantitate
           : onDetalii && !showChoice && !confirmingClose
-            ? {
-                primary: {
-                  label: saving
-                    ? 'Se salvează…'
-                    : editing
-                      ? 'Salvează modificările'
-                      : total > 0
-                        ? `Salvează comanda · ${formatLei(total)}`
-                        : 'Salvează comanda',
-                  onClick: () => void save(),
-                  loading: saving,
-                  disabled: !canSave,
-                },
-              }
+            ? footerSalvare
             : null
       }
+      sectiuni={sectiuni}
+      salvare={showChoice && choice === 'cantitate' ? footerCantitate : showChoice ? null : footerSalvare}
       success={
         saved ? (
           <div className="flex min-h-full flex-col gap-3">

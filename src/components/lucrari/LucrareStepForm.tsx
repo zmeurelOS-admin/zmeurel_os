@@ -273,54 +273,8 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
 
   const cineAles = cineOptiuni.some((optiune) => optiune.value === ciorna.cine.trim()) ? ciorna.cine.trim() : ''
 
-  let content: React.ReactNode = null
-  let stepLabel: string | undefined
-  if (vedere === 'renunta') {
-    stepLabel = 'Nesalvat'
-    content = (
-      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
-        <StepFormTitle>{editing ? 'Renunți la modificări?' : 'Renunți la lucrare?'}</StepFormTitle>
-        <p className={cn('text-fg-muted', kitText.base)}>{editing ? 'Lucrarea rămâne cum era salvată.' : 'Ce ai ales nu a fost salvat.'}</p>
-        <div className="mt-3 flex flex-col gap-2.5">
-          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
-            Continuă
-          </Button>
-          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
-            Renunță
-          </Button>
-        </div>
-      </div>
-    )
-  } else if (vedere === 'calendar') {
-    stepLabel = 'Ziua'
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>{cand === 'planifica' ? 'Ce zi o faci?' : 'Ce zi ai făcut-o?'}</StepFormTitle>
-        <CalendarPanel
-          value={zi}
-          onChange={(iso) => {
-            setZi(iso)
-            setVedere(null)
-          }}
-          min={cand === 'planifica' ? todayIso : undefined}
-          max={cand === 'alta_zi' ? todayIso : undefined}
-          shortcuts={
-            cand === 'planifica'
-              ? [
-                  { label: 'Azi', value: todayIso },
-                  { label: 'Mâine', value: addDaysIso(todayIso, 1) },
-                  { label: 'Poimâine', value: addDaysIso(todayIso, 2) },
-                ]
-              : [
-                  { label: 'Ieri', value: addDaysIso(todayIso, -1) },
-                  { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
-                ]
-          }
-        />
-      </div>
-    )
-  } else if (form.stepKey === 'tip') {
-    content = (
+  // Pașii, ca variabile: pe telefon unul pe ecran, pe desktop ca secțiuni pe o pagină (promptul 35, §9).
+  const continutTip = (
       <div className="space-y-4">
         <StepFormTitle>Ce lucrare?</StepFormTitle>
         <TileGroup
@@ -359,9 +313,8 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
         ) : null}
         <p className={cn('text-fg-muted', kitText.helper)}>Stropirile și fertirigarea se notează în Tratamente.</p>
       </div>
-    )
-  } else {
-    content = (
+  )
+  const continutDetalii = (
       <div className="space-y-5">
         <StepFormTitle eyebrow={ciorna.tip ? ETICHETA_LUCRARE[ciorna.tip] : undefined}>Unde și când?</StepFormTitle>
 
@@ -488,7 +441,58 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
           maxLength={500}
         />
       </div>
+  )
+
+  let content: React.ReactNode = null
+  let stepLabel: string | undefined
+  if (vedere === 'renunta') {
+    stepLabel = 'Nesalvat'
+    content = (
+      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
+        <StepFormTitle>{editing ? 'Renunți la modificări?' : 'Renunți la lucrare?'}</StepFormTitle>
+        <p className={cn('text-fg-muted', kitText.base)}>{editing ? 'Lucrarea rămâne cum era salvată.' : 'Ce ai ales nu a fost salvat.'}</p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
+            Continuă
+          </Button>
+          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
+            Renunță
+          </Button>
+        </div>
+      </div>
     )
+  } else if (vedere === 'calendar') {
+    stepLabel = 'Ziua'
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>{cand === 'planifica' ? 'Ce zi o faci?' : 'Ce zi ai făcut-o?'}</StepFormTitle>
+        <CalendarPanel
+          value={zi}
+          onChange={(iso) => {
+            setZi(iso)
+            setVedere(null)
+          }}
+          min={cand === 'planifica' ? todayIso : undefined}
+          max={cand === 'alta_zi' ? todayIso : undefined}
+          shortcuts={
+            cand === 'planifica'
+              ? [
+                  { label: 'Azi', value: todayIso },
+                  { label: 'Mâine', value: addDaysIso(todayIso, 1) },
+                  { label: 'Poimâine', value: addDaysIso(todayIso, 2) },
+                ]
+              : [
+                  { label: 'Ieri', value: addDaysIso(todayIso, -1) },
+                  { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
+                ]
+          }
+        />
+      </div>
+    )
+  } else if (form.stepKey === 'tip') {
+    content = continutTip
+  } else {
+    content = continutDetalii
   }
 
   const saveLabel = saving ? 'Se salvează…' : editing ? 'Salvează modificările' : cand === 'planifica' ? 'Planifică lucrarea' : 'Salvează lucrarea'
@@ -510,6 +514,15 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
             ? { primary: { label: 'Continuă', onClick: () => form.next(), disabled: !ciorna.tip } }
             : { primary: { label: saveLabel, onClick: () => void save(), loading: saving, disabled: !canSave } }
       }
+      sectiuni={
+        vedere !== null
+          ? undefined
+          : [
+              { key: 'tip', titlu: 'Lucrarea', gata: Boolean(ciorna.tip), continut: continutTip },
+              { key: 'detalii', titlu: 'Unde și când', gata: canSave, continut: continutDetalii },
+            ]
+      }
+      salvare={vedere !== null ? null : { primary: { label: saveLabel, onClick: () => void save(), loading: saving, disabled: !canSave } }}
       success={saved ? <SuccessScreen title={saved.titlu} description={saved.detaliu} primaryAction={{ label: 'Gata', onClick: close }} /> : undefined}
     >
       {content}

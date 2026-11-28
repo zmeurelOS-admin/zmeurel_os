@@ -94,18 +94,17 @@ test('clopoțelul și contul se deschid din bara laterală', async () => {
   await page.keyboard.press('Escape')
 })
 
-test('o foaie se deschide centrată pe ecran (Stocuri → Ajustează)', async () => {
+test('un formular se deschide în panoul din dreapta (Stocuri → Ajustează), promptul 35 §9', async () => {
   await page.goto('/stocuri', { waitUntil: 'load' })
   await page.getByRole('button', { name: /Ajustează/ }).first().click()
-  const foaie = page.getByRole('dialog').first()
-  await expect(foaie).toBeVisible()
+  const panou = page.locator('[data-panou-formular]').first()
+  await expect(panou).toBeVisible()
   await page.waitForTimeout(500)
-  const cutie = await foaie.boundingBox()
+  const cutie = await panou.boundingBox()
   expect(cutie).not.toBeNull()
-  const centruX = (cutie?.x ?? 0) + (cutie?.width ?? 0) / 2
-  const centruY = (cutie?.y ?? 0) + (cutie?.height ?? 0) / 2
-  expect(Math.abs(centruX - 720), 'foaia nu e centrată pe orizontală').toBeLessThan(40)
-  expect(Math.abs(centruY - 450), 'foaia nu e centrată pe verticală').toBeLessThan(80)
+  expect(Math.abs((cutie?.x ?? 0) + (cutie?.width ?? 0) - 1440), 'panoul nu e lipit de marginea dreaptă').toBeLessThan(2)
+  expect(Math.abs((cutie?.width ?? 0) - 480), 'panoul nu are 480 px').toBeLessThan(4)
+  expect(cutie?.height ?? 0, 'panoul nu e cât ecranul').toBeGreaterThan(880)
   await page.keyboard.press('Escape')
-  await expect(foaie).toBeHidden()
+  await expect(panou).toBeHidden()
 })
