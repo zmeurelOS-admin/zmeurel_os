@@ -7,6 +7,8 @@ import { ArrowLeft, Pencil, Phone, Plus, Trash2, UserCheck, UserX, Users } from 
 
 import { AppShell } from '@/components/app/AppShell'
 import { PageHeader } from '@/components/app/PageHeader'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { useIdDinUrl } from '@/lib/ui/useIdDinUrl'
 import { CulegatorStepForm } from '@/components/culegatori/CulegatorStepForm'
 import {
   BottomSheet,
@@ -17,7 +19,9 @@ import {
   Segments,
   StatTile,
   StatusPill,
+  VedereListaDetaliu,
   buttonVariants,
+  elementAles,
   kitText,
   longDayRo,
 } from '@/components/kit'
@@ -54,6 +58,9 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
 
   const [tab, setTab] = useState<StatusTab>('activi')
   const [openId, setOpenId] = useState<string | null>(null)
+  // Desktop (promptul 35, §10): culegătorul ales în adresă (`?id=`), altfel primul din listă.
+  const esteDesktop = useEsteDesktop()
+  const [idAles, alegeId] = useIdDinUrl()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Culegator | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -96,7 +103,9 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
     [parcele],
   )
 
-  const opened = culegatori.find((culegator) => culegator.id === openId) ?? null
+  const opened = esteDesktop
+    ? (culegatori.find((culegator) => culegator.id === idAles) ?? elementAles(visible, (culegator) => culegator.id, openId))
+    : (culegatori.find((culegator) => culegator.id === openId) ?? null)
   // Culegătorul deschis a dispărut (șters): revenim la listă.
   if (openId !== null && opened === null) setOpenId(null)
 
@@ -183,7 +192,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
     body = (
       <>
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="neutral" size="touch" onClick={() => setOpenId(null)}>
+          <Button type="button" variant="neutral" size="touch" className="lg:invisible" onClick={() => setOpenId(null)}>
             <ArrowLeft aria-hidden />
             Culegători
           </Button>
@@ -333,7 +342,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           ]}
         />
 
-        <div className="hidden md:block">{addButton}</div>
+        <div className="hidden md:block lg:hidden">{addButton}</div>
 
         <section id="culegatori-lista" role="tabpanel" aria-label={tab === 'activi' ? 'Activi' : 'Inactivi'}>
           {visible.length === 0 ? (
@@ -386,6 +395,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           title="Culegători"
           subtitle={todayIso ? capitalizeRo(longDayRo(todayIso)) : undefined}
           contentVariant="workspace"
+          actiune={{ label: 'Culegător', onClick: openCreate }}
         />
       }
       bottomBarFixed
@@ -398,7 +408,49 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
         ) : undefined
       }
     >
-      <div className="mx-auto w-full max-w-modul space-y-4 pt-3">{body}</div>
+      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && 'lg:hidden')}>{body}</div>
+      {esteDesktop ? (
+        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
+          <VedereListaDetaliu<Culegator>
+            etichetaLista="Culegătorii"
+            elemente={visible}
+            cheie={(culegator) => culegator.id}
+            idAles={opened?.id ?? null}
+            onAlege={(id, { push }) => {
+              setActionError(null)
+              alegeId(id, { push })
+            }}
+            capLista={
+              <Segments<StatusTab>
+                aria-label="Ce culegători arăt"
+                value={tab}
+                onValueChange={setTab}
+                options={[
+                  { value: 'activi', label: 'Activi', count: activi.length },
+                  { value: 'inactivi', label: 'Inactivi', count: inactivi.length },
+                ]}
+              />
+            }
+            gol={<EmptyState icon={<Users />} title={tab === 'activi' ? 'Niciun culegător activ' : 'Niciun culegător inactiv'} />}
+            randeazaRand={(culegator) => {
+              const own = statsOf(stats, culegator.id)
+              return (
+                <div className="flex items-start justify-between gap-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-bold text-fg">{culegator.nume_prenume}</span>
+                    <span className={cn('block text-fg-muted', kitText.helper)}>{normalizeTipAngajare(culegator.tip_angajare)}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block font-bold text-fg">{own.kgAzi > 0 ? formatKg(own.kgAzi) : '—'}</span>
+                    <span className={cn('block text-fg-muted', kitText.helper)}>{formatKg(own.kgSezon)}</span>
+                  </span>
+                </div>
+              )
+            }}
+            randeazaFisa={() => <div className="max-w-3xl space-y-4">{body}</div>}
+          />
+        </div>
+      ) : null}
 
       <CulegatorStepForm open={formOpen} onOpenChange={setFormOpen} editing={editing} />
 

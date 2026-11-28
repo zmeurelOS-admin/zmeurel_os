@@ -230,7 +230,7 @@ export function LucrariPageClient() {
     >
       <ScreenBody className="space-y-3.5 pb-28">
         {/* Pe desktop bara de jos nu există: butonul stă în pagină. */}
-        <div className="hidden md:block">{addButton}</div>
+        <div className="hidden md:block lg:max-w-md">{addButton}</div>
 
         <Segments
           aria-label="Ce lucrări arăt"

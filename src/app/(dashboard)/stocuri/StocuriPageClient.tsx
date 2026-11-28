@@ -236,7 +236,7 @@ export function StocuriPageClient() {
             />
 
             {/* Pe desktop bara de jos nu există: butonul stă în pagină. */}
-            <div className="hidden md:block">{addButton}</div>
+            <div className="hidden md:block lg:max-w-md">{addButton}</div>
 
             <section aria-label="Din ce se compune" className="overflow-hidden rounded-box border border-border bg-surface">
               <RandDescompunere first label="Recoltat cal. I" value={formatKg(stoc.recoltat)} />

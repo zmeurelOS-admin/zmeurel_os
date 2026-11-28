@@ -20,6 +20,10 @@ import {
 
 import { AppShell } from '@/components/app/AppShell'
 import { PageHeader } from '@/components/app/PageHeader'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { ClientStepForm, type ClientPrefill } from '@/components/clienti/ClientStepForm'
 import { ImportClientiSheet, WhatsappMessageSheet } from '@/components/clienti/ClientiMenuSheets'
 import {
@@ -32,7 +36,10 @@ import {
   Notice,
   StatTile,
   StatusPill,
+  TabelDate,
+  VedereListaDetaliu,
   buttonVariants,
+  elementAles,
   kitText,
 } from '@/components/kit'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
@@ -127,6 +134,10 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
   const [filter, setFilter] = useState<ClientFilter>('toti')
   const [limit, setLimit] = useState(LIST_PAGE_SIZE)
   const [openClientId, setOpenClientId] = useState<string | null>(null)
+  const esteDesktop = useEsteDesktop()
+  const { memberRole } = useDashboardAuth()
+  const [idAles, alegeId] = useIdDinUrl('client')
+  const [vedere, setVedere] = useVedereDinUrl()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Client | null>(null)
@@ -185,7 +196,10 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
     [clienti],
   )
   const visible = useMemo(() => filterClients(sorted, metrics, filter, search), [filter, metrics, search, sorted])
-  const openClient = clienti.find((client) => client.id === openClientId) ?? null
+  // Desktop (promptul 35, §10): clientul ales în adresă (`?id=`, vechiul `?client=`), altfel primul din listă.
+  const openClient = esteDesktop
+    ? elementAles(visible, (client) => client.id, idAles ?? openClientId)
+    : (clienti.find((client) => client.id === openClientId) ?? null)
   // Clientul deschis a dispărut (șters): revenim la listă.
   if (openClientId !== null && openClient === null) setOpenClientId(null)
 
@@ -311,7 +325,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
     body = (
       <>
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="neutral" size="touch" onClick={() => setOpenClientId(null)}>
+          <Button type="button" variant="neutral" size="touch" className="lg:invisible" onClick={() => setOpenClientId(null)}>
             <ArrowLeft aria-hidden />
             Clienți
           </Button>
@@ -530,7 +544,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           ]}
         />
 
-        <div className="hidden md:block">{addButton}</div>
+        <div className="hidden md:block lg:hidden">{addButton}</div>
 
         {shown.length === 0 ? (
           <EmptyState icon={<Search />} title="Niciun client găsit" description="Schimbă filtrul sau căutarea." />
@@ -586,6 +600,13 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           title="Clienți"
           subtitle={`${clienti.length} ${clienti.length === 1 ? 'client' : 'clienți'}`}
           contentVariant="workspace"
+          actiune={{ label: 'Client', onClick: openCreate }}
+          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          alteActiuni={
+            <Button type="button" variant="neutral" size="icon-touch" aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp" onClick={() => setMenuOpen(true)}>
+              <Ellipsis aria-hidden />
+            </Button>
+          }
         />
       }
       bottomBarFixed
@@ -598,7 +619,106 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
         ) : undefined
       }
     >
-      <div className="mx-auto w-full max-w-modul space-y-4 pt-3">{body}</div>
+      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !isError && 'lg:hidden')}>{body}</div>
+      {esteDesktop && !isError ? (
+        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
+          {vedere === 'tabel' ? (
+            <TabelDate<Client>
+              eticheta="Clienții"
+              coloane={[
+                { id: 'nume', titlu: 'Client', valoare: (client) => client.nume_client },
+                { id: 'telefon', titlu: 'Telefon', valoare: (client) => client.telefon?.trim() || null, faraSortare: true },
+                { id: 'localitate', titlu: 'Localitate', valoare: (client) => localitateScurta(client.adresa) },
+                { id: 'tip', titlu: 'Tip', valoare: (client) => CLIENT_TIP_LABEL[client.tip] },
+                { id: 'comenzi', titlu: `Comenzi ${year}`, valoare: (client) => metricsOf(metrics, client.id).comenziAn, aliniere: 'dreapta' },
+                {
+                  id: 'kg',
+                  titlu: `kg ${year}`,
+                  valoare: (client) => metricsOf(metrics, client.id).kgAn,
+                  aliniere: 'dreapta',
+                  total: (rs) => formatKg(rs.reduce((sum, client) => sum + metricsOf(metrics, client.id).kgAn, 0)),
+                },
+                // Banii doar la proprietar (promptul 35): operatorul nu primește coloanele, nici în CSV.
+                ...(memberRole === 'operator'
+                  ? []
+                  : [
+                      {
+                        id: 'neincasat',
+                        titlu: 'Neîncasat',
+                        valoare: (client: Client) => metricsOf(metrics, client.id).neincasatLei,
+                        afisare: (client: Client) => (metricsOf(metrics, client.id).neincasatLei > 0 ? formatLei(metricsOf(metrics, client.id).neincasatLei) : '—'),
+                        aliniere: 'dreapta' as const,
+                        total: (rs: readonly Client[]) => formatLei(rs.reduce((sum, client) => sum + metricsOf(metrics, client.id).neincasatLei, 0)),
+                      },
+                    ]),
+              ]}
+              randuri={visible}
+              cheie={(client) => client.id}
+              onDeschide={(client) => {
+                setVedere('lista')
+                alegeId(client.id, { push: true })
+              }}
+              numeExport="clienti"
+              aziIso={todayIso ?? undefined}
+              sus={
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="w-[min(320px,100%)]">
+                    <BigInput aria-label="Caută după nume sau telefon" placeholder="Nume sau telefon" value={search} onChange={(event) => setSearch(event.target.value)} leading={<Search aria-hidden />} autoComplete="off" />
+                  </div>
+                </div>
+              }
+              gol={<EmptyState icon={<Search />} title="Niciun client găsit" description="Schimbă filtrul sau căutarea." />}
+            />
+          ) : (
+            <VedereListaDetaliu<Client>
+              etichetaLista="Clienții"
+              elemente={visible}
+              cheie={(client) => client.id}
+              idAles={openClient?.id ?? null}
+              onAlege={(id, { push }) => alegeId(id, { push })}
+              capLista={
+                <>
+                  <BigInput aria-label="Caută după nume sau telefon" placeholder="Nume sau telefon" value={search} onChange={(event) => setSearch(event.target.value)} leading={<Search aria-hidden />} autoComplete="off" />
+                  <FilterPills<ClientFilter>
+                    aria-label="Ce clienți arăt"
+                    wrap
+                    value={filter}
+                    onValueChange={setFilter}
+                    options={[
+                      { value: 'toti', label: 'Toți', count: counts.toti },
+                      { value: 'persoane', label: 'Persoane', count: counts.persoane },
+                      { value: 'patiserii', label: 'Patiserii', count: counts.patiserii },
+                      { value: 'magazine', label: 'Magazine', count: counts.magazine },
+                      { value: 'neincasat', label: 'Neîncasat', count: counts.neincasat },
+                    ]}
+                  />
+                </>
+              }
+              gol={<EmptyState icon={<Search />} title="Niciun client găsit" description="Schimbă filtrul sau căutarea." />}
+              randeazaRand={(client) => {
+                const clientMetrics = metricsOf(metrics, client.id)
+                return (
+                  <div className="space-y-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 flex-1 break-words font-bold text-fg">{client.nume_client}</span>
+                      {clientMetrics.neincasatLei > 0 ? <span className="shrink-0 font-bold text-warning-text">{formatLei(clientMetrics.neincasatLei)}</span> : null}
+                    </div>
+                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>
+                      {[client.telefon?.trim(), localitateScurta(client.adresa)].filter(Boolean).join(' · ') || 'Fără detalii'}
+                    </span>
+                  </div>
+                )
+              }}
+              randeazaFisa={() => (
+                <div className="max-w-3xl space-y-4">
+                  {body}
+                  {bottomButton ? <div className="max-w-sm">{bottomButton}</div> : null}
+                </div>
+              )}
+            />
+          )}
+        </div>
+      ) : null}
 
       <ClientStepForm open={formOpen} onOpenChange={setFormOpen} clienti={clienti} editing={editing} prefill={prefill} />
 

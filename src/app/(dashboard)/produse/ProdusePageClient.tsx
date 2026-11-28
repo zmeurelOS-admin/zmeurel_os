@@ -64,7 +64,7 @@ export function ProdusePageClient() {
       }
     >
       <ScreenBody className="space-y-3.5 pb-28">
-        <div className="hidden md:block">{addButton}</div>
+        <div className="hidden md:block lg:max-w-md">{addButton}</div>
 
         <Segments
           aria-label="Ce produse arăt"

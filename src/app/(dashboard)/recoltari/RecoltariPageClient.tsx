@@ -316,7 +316,7 @@ export function RecoltariPageClient() {
               ]}
             />
 
-            {canWriteRecoltari ? <div className="hidden md:block">{addButton}</div> : null}
+            {canWriteRecoltari ? <div className="hidden md:block lg:max-w-md">{addButton}</div> : null}
 
             <section aria-labelledby="recoltari-notati" className="space-y-2">
               <h2 id="recoltari-notati" className={cn('px-1 font-extrabold text-fg', kitText.card)}>
