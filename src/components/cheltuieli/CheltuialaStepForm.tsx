@@ -52,6 +52,7 @@ import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
 import { CategorieIcon } from './CategorieIcon'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 
 export type FinancialKind = 'cheltuiala' | 'investitie'
 
@@ -165,6 +166,7 @@ export function CheltuialaStepForm({
   const resolve = isInvestitie ? resolveInvestitieCategorie : resolveCheltuialaCategorie
   const prefillCategorie = prefill?.categorie.trim() ? resolve(prefill.categorie) : null
 
+  const esteDesktop = useEsteDesktop()
   const form = useStepForm({
     steps: STEPS,
     open,
@@ -480,29 +482,15 @@ export function CheltuialaStepForm({
     return false
   }
 
-  const onSuma = form.stepKey === 'suma'
+  // Desktop (promptul 36, §A4): categoria și suma ca secțiuni pe o singură pagină; alegerile (data, detaliile, parcela)
+  // țin locul secțiunii sumei, iar tastatura (nedesenată pe desktop) ascultă tastele cât nu e deschisă o alegere.
+  const oPagina = esteDesktop && !confirmingClose
+  const onSuma = form.stepKey === 'suma' || oPagina
   const showChoice = onSuma && choice !== null && !confirmingClose
   const showKeypad = onSuma && !showChoice && !confirmingClose
   const noun = isInvestitie ? 'investiție' : 'cheltuială'
 
-  let content: React.ReactNode
-  if (confirmingClose) {
-    content = (
-      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
-        <StepFormTitle>{editing ? 'Renunți la modificări?' : suma > 0 ? `Renunți la ${formatLei(suma)}?` : `Renunți la ${noun}?`}</StepFormTitle>
-        <p className={cn('text-fg-muted', kitText.base)}>{editing ? 'Rămâne cum era salvată.' : 'Ce ai scris nu a fost salvat.'}</p>
-        <div className="mt-3 flex flex-col gap-2.5">
-          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setConfirmingClose(false)}>
-            Continuă
-          </Button>
-          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
-            Renunță
-          </Button>
-        </div>
-      </div>
-    )
-  } else if (form.stepKey === 'categorie') {
-    content = (
+  const continutCategorie = (
       <div className="space-y-4">
         <StepFormTitle>{isInvestitie ? 'În ce ai investit?' : 'Pe ce ai dat banii?'}</StepFormTitle>
         <TileGroup type="single" value={draft.categorie} onValueChange={() => undefined} aria-label="Categorie">
@@ -521,68 +509,8 @@ export function CheltuialaStepForm({
           ))}
         </TileGroup>
       </div>
-    )
-  } else if (showChoice && choice === 'data') {
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Ce zi?</StepFormTitle>
-        <CalendarPanel
-          value={date}
-          onChange={(iso) => {
-            setDraft((previous) => ({ ...previous, date: iso }))
-            setChoice(null)
-          }}
-          max={todayIso}
-          shortcuts={[
-            { label: 'Azi', value: todayIso },
-            { label: 'Ieri', value: addDaysIso(todayIso, -1) },
-            { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
-          ]}
-        />
-      </div>
-    )
-  } else if (showChoice && choice === 'parcela') {
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Pe ce parcelă?</StepFormTitle>
-        <TileGroup type="single" value={draft.parcelaId ?? 'fara'} onValueChange={() => undefined} aria-label="Parcelă">
-          <Tile
-            value="fara"
-            title="Toată ferma"
-            subtitle="Fără parcelă"
-            onClick={() => {
-              setDraft((previous) => ({ ...previous, parcelaId: null }))
-              setChoice(null)
-            }}
-          />
-          {parcele.map((item) => (
-            <Tile
-              key={item.id}
-              value={item.id}
-              title={item.nume_parcela?.trim() || 'Parcelă fără nume'}
-              onClick={() => {
-                setDraft((previous) => ({ ...previous, parcelaId: item.id }))
-                setChoice(null)
-              }}
-            />
-          ))}
-        </TileGroup>
-      </div>
-    )
-  } else if (showChoice && choice === 'detalii') {
-    content = (
-      <DetaliiChoice
-        furnizor={draft.furnizor}
-        descriere={draft.descriere}
-        suppliers={frequentSuppliers}
-        onDone={(furnizor, descriere) => {
-          setDraft((previous) => ({ ...previous, furnizor, descriere }))
-          setChoice(null)
-        }}
-      />
-    )
-  } else {
-    content = (
+  )
+  const continutSuma = (
       <div className="space-y-2">
         <StepFormTitle>{isInvestitie ? 'Cât ai investit?' : 'Cât ai dat?'}</StepFormTitle>
 
@@ -686,8 +614,111 @@ export function CheltuialaStepForm({
           }}
         />
       </div>
+  )
+
+  let content: React.ReactNode
+  if (confirmingClose) {
+    content = (
+      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
+        <StepFormTitle>{editing ? 'Renunți la modificări?' : suma > 0 ? `Renunți la ${formatLei(suma)}?` : `Renunți la ${noun}?`}</StepFormTitle>
+        <p className={cn('text-fg-muted', kitText.base)}>{editing ? 'Rămâne cum era salvată.' : 'Ce ai scris nu a fost salvat.'}</p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setConfirmingClose(false)}>
+            Continuă
+          </Button>
+          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
+            Renunță
+          </Button>
+        </div>
+      </div>
     )
+  } else if (form.stepKey === 'categorie') {
+    content = continutCategorie
+  } else if (showChoice && choice === 'data') {
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>Ce zi?</StepFormTitle>
+        <CalendarPanel
+          value={date}
+          onChange={(iso) => {
+            setDraft((previous) => ({ ...previous, date: iso }))
+            setChoice(null)
+          }}
+          max={todayIso}
+          shortcuts={[
+            { label: 'Azi', value: todayIso },
+            { label: 'Ieri', value: addDaysIso(todayIso, -1) },
+            { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
+          ]}
+        />
+      </div>
+    )
+  } else if (showChoice && choice === 'parcela') {
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>Pe ce parcelă?</StepFormTitle>
+        <TileGroup type="single" value={draft.parcelaId ?? 'fara'} onValueChange={() => undefined} aria-label="Parcelă">
+          <Tile
+            value="fara"
+            title="Toată ferma"
+            subtitle="Fără parcelă"
+            onClick={() => {
+              setDraft((previous) => ({ ...previous, parcelaId: null }))
+              setChoice(null)
+            }}
+          />
+          {parcele.map((item) => (
+            <Tile
+              key={item.id}
+              value={item.id}
+              title={item.nume_parcela?.trim() || 'Parcelă fără nume'}
+              onClick={() => {
+                setDraft((previous) => ({ ...previous, parcelaId: item.id }))
+                setChoice(null)
+              }}
+            />
+          ))}
+        </TileGroup>
+      </div>
+    )
+  } else if (showChoice && choice === 'detalii') {
+    content = (
+      <DetaliiChoice
+        furnizor={draft.furnizor}
+        descriere={draft.descriere}
+        suppliers={frequentSuppliers}
+        onDone={(furnizor, descriere) => {
+          setDraft((previous) => ({ ...previous, furnizor, descriere }))
+          setChoice(null)
+        }}
+      />
+    )
+  } else {
+    content = continutSuma
   }
+
+  const footerSalvare = {
+    primary: {
+      label: saving
+        ? 'Se salvează…'
+        : bonUploadFailed
+          ? 'Încearcă din nou'
+          : editing
+          ? 'Salvează modificările'
+          : suma > 0
+            ? `Salvează ${formatLei(suma)}`
+            : 'Salvează',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: !canSave,
+    },
+  }
+  const sectiuni = confirmingClose
+    ? undefined
+    : [
+        { key: 'categorie', titlu: 'Categoria', gata: Boolean(draft.categorie), continut: continutCategorie },
+        { key: 'suma', titlu: showChoice && choice ? CHOICE_LABEL[choice] : 'Suma', gata: canSave, continut: showChoice ? content : continutSuma },
+      ]
 
   return (
     <StepForm
@@ -711,26 +742,9 @@ export function CheltuialaStepForm({
           />
         ) : undefined
       }
-      footer={
-        showKeypad
-          ? {
-              primary: {
-                label: saving
-                  ? 'Se salvează…'
-                  : bonUploadFailed
-                    ? 'Încearcă din nou'
-                    : editing
-                    ? 'Salvează modificările'
-                    : suma > 0
-                      ? `Salvează ${formatLei(suma)}`
-                      : 'Salvează',
-                onClick: () => void save(),
-                loading: saving,
-                disabled: !canSave,
-              },
-            }
-          : null
-      }
+      footer={showKeypad ? footerSalvare : null}
+      sectiuni={sectiuni}
+      salvare={showChoice ? null : footerSalvare}
       success={
         saved ? (
           <SuccessScreen

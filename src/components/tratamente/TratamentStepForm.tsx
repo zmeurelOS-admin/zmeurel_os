@@ -554,6 +554,45 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
   const doarZmeur = alese.length > 0 ? alese.every(esteZmeura) : parcele.some(esteZmeura)
   const dejaAlese = new Set(ciorna.produse.map((produs) => produs.nume))
 
+  const pasDetalii = (
+      <PasDetalii
+        ciorna={ciorna}
+        parcele={parceleSortate}
+        volumL={volumL}
+        volumPropus={propus}
+        onVolum={(volum) => {
+          setVolumEditat(true)
+          setCiorna((previous) => ({ ...previous, volumL: volum }))
+        }}
+        onParcele={(parcelaIds) => setCiorna((previous) => ({ ...previous, parcelaIds }))}
+        onMod={schimbaMod}
+        onProdus={patchProdus}
+        onScoate={(key) => setCiorna((previous) => ({ ...previous, produse: previous.produse.filter((produs) => produs.key !== key) }))}
+        onAdauga={() => setVedere('produs')}
+        avertismente={avertismente}
+        lipsa={lipsa}
+      />
+  )
+  const pasCand = (
+      <div className="space-y-4">
+        {saveError ? (
+          <Notice tone="danger" title="Nu s-a salvat">
+            {saveError}
+          </Notice>
+        ) : null}
+        <PasCand
+          cand={cand}
+          onCand={alegeCand}
+          zi={zi}
+          onAlegeZi={() => setVedere('calendar')}
+          meteo={meteoRezumat}
+          avertismentMeteo={meteoAvertisment}
+          rezumat={rezumat}
+          magazie={magazie}
+        />
+      </div>
+  )
+
   let content: React.ReactNode = null
   let stepLabel: string | undefined
   if (vedere === 'sar') {
@@ -631,25 +670,7 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
   } else if (form.stepKey === 'metoda') {
     content = <PasMetoda repeta={repetaOptiuni} onRepeta={repeta} onMetoda={alegeMetoda} />
   } else if (form.stepKey === 'detalii') {
-    const detalii = (
-      <PasDetalii
-        ciorna={ciorna}
-        parcele={parceleSortate}
-        volumL={volumL}
-        volumPropus={propus}
-        onVolum={(volum) => {
-          setVolumEditat(true)
-          setCiorna((previous) => ({ ...previous, volumL: volum }))
-        }}
-        onParcele={(parcelaIds) => setCiorna((previous) => ({ ...previous, parcelaIds }))}
-        onMod={schimbaMod}
-        onProdus={patchProdus}
-        onScoate={(key) => setCiorna((previous) => ({ ...previous, produse: previous.produse.filter((produs) => produs.key !== key) }))}
-        onAdauga={() => setVedere('produs')}
-        avertismente={avertismente}
-        lipsa={lipsa}
-      />
-    )
+    const detalii = pasDetalii
     const verificariMagazie = (magazie?.verificari ?? []).filter((v) => v.tip !== 'neurmarit')
     content = plan ? (
       <div className="space-y-4">
@@ -701,26 +722,37 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
       detalii
     )
   } else if (form.stepKey === 'cand') {
-    content = (
-      <div className="space-y-4">
-        {saveError ? (
-          <Notice tone="danger" title="Nu s-a salvat">
-            {saveError}
-          </Notice>
-        ) : null}
-        <PasCand
-          cand={cand}
-          onCand={alegeCand}
-          zi={zi}
-          onAlegeZi={() => setVedere('calendar')}
-          meteo={meteoRezumat}
-          avertismentMeteo={meteoAvertisment}
-          rezumat={rezumat}
-          magazie={magazie}
-        />
-      </div>
-    )
+    content = pasCand
   }
+
+  // Desktop (promptul 36, §A4): metoda, detaliile și ziua ca secțiuni pe o singură pagină. Alegerile (produs, produs
+  // nou, ziua) țin locul secțiunii lor. Tratamentul completat dintr-o linie de plan rămâne pe pași (are alt buton de jos).
+  const footerSalvare = {
+    primary: {
+      label: saving ? 'Se salvează…' : cand === 'planifica' ? 'Planifică tratamentul' : 'Salvează tratamentul',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: !canSave,
+    },
+  }
+  const sectiuni =
+    plan || vedere === 'renunta' || vedere === 'sar'
+      ? undefined
+      : [
+          { key: 'metoda', titlu: 'Ce faci', gata: form.index > 0, continut: <PasMetoda repeta={repetaOptiuni} onRepeta={repeta} onMetoda={alegeMetoda} /> },
+          {
+            key: 'detalii',
+            titlu: vedere === 'produs' ? 'Adaugă produs' : vedere === 'produs-nou' ? 'Produs nou' : 'Unde și cu ce',
+            gata: form.index > 0 && lipsa === null,
+            continut: form.index === 0 ? <p className={cn('text-fg-muted', kitText.secondary)}>Alege întâi ce faci.</p> : vedere === 'produs' || vedere === 'produs-nou' ? content : pasDetalii,
+          },
+          {
+            key: 'cand',
+            titlu: vedere === 'calendar' ? 'Ziua' : 'Când',
+            gata: canSave,
+            continut: form.index === 0 ? <p className={cn('text-fg-muted', kitText.secondary)}>Alege întâi ce faci.</p> : vedere === 'calendar' ? content : pasCand,
+          },
+        ]
 
   const titlu = form.stepKey === 'metoda' ? 'Tratament nou' : plan ? `${ETICHETA_TIP[ciorna.metoda]} · din plan` : ETICHETA_TIP[ciorna.metoda]
 
@@ -757,6 +789,8 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
                 }
               : null
       }
+      sectiuni={sectiuni}
+      salvare={vedere !== null ? null : footerSalvare}
       success={saved ? <SuccessScreen title={saved.titlu} description={saved.detaliu} primaryAction={{ label: 'Gata', onClick: close }} /> : undefined}
     >
       {content}

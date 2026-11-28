@@ -137,6 +137,82 @@ export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcel
     return false
   }
 
+  const pasTip = (
+      <div className="space-y-4">
+        <StepFormTitle>Ce capcane montezi?</StepFormTitle>
+        <TileGroup
+          type="single"
+          aria-label="Tipul capcanei"
+          value={tip}
+          onValueChange={(value) => {
+            if (!value) return
+            setTip(value as TipCapcana)
+            form.next()
+          }}
+        >
+          {TIPURI_CAPCANA.map((value) => (
+            <Tile
+              key={value}
+              value={value}
+              leading={<span aria-hidden>{emojiTip(value)}</span>}
+              title={ETICHETA_TIP_CAPCANA[value]}
+              subtitle={value === 'drosophila' ? 'atractant schimbat la 7 zile' : undefined}
+            />
+          ))}
+        </TileGroup>
+      </div>
+  )
+  const pasParcele = (
+      <div className="space-y-4">
+        <StepFormTitle>Pe ce parcele?</StepFormTitle>
+        {parcele.length > 0 ? (
+          <FilterPills
+            multiple
+            wrap
+            aria-label="Parcelele"
+            options={parcele.map((parcela) => ({ value: parcela.id, label: parcela.nume }))}
+            value={parcelaIds}
+            onValueChange={setParcelaIds}
+          />
+        ) : (
+          <Notice tone="info" title="Nicio parcelă">
+            Adaugă întâi parcelele fermei, din Parcele.
+          </Notice>
+        )}
+        <p className={cn('text-fg-muted', kitText.secondary)}>Mai multe parcele deodată: aplicația face câte un grup pe fiecare.</p>
+      </div>
+  )
+  const pasDetalii = (
+      <div className="space-y-4">
+        {saveError ? (
+          <Notice tone="danger" title="Nu s-a salvat">
+            {saveError}
+          </Notice>
+        ) : null}
+        <StepFormTitle>Câte și cât de des?</StepFormTitle>
+        <div className="space-y-2">
+          <p className={cn('px-1 font-semibold text-fg', kitText.secondary)}>Bucăți pe parcelă</p>
+          <NumberStepper label="Bucăți pe parcelă" value={bucati} onChange={setBucati} min={1} max={50} unit="buc" size="compact" />
+        </div>
+        <div className="space-y-2">
+          <p className={cn('px-1 font-semibold text-fg', kitText.secondary)}>Verific la</p>
+          <FilterPills
+            wrap
+            aria-label="Verific la câte zile"
+            options={INTERVALE.map((n) => ({ value: String(n), label: zileText(n) }))}
+            value={String(interval)}
+            onValueChange={(value) => setIntervalZile(Number(value) || 7)}
+          />
+          {interval < 7 ? <p className={cn('px-1 text-fg-muted', kitText.helper)}>În plin sezon, de două ori pe săptămână e bine.</p> : null}
+        </div>
+        <Button type="button" variant="neutral" size="touch" className="w-full justify-start px-3" onClick={() => setVedere('data')} aria-label={`Montate pe ${ZiCuDataRo(data)}. Schimbă`}>
+          <CalendarDays aria-hidden />
+          Montate: {data === todayIso ? 'azi' : ZiCuDataRo(data)}
+        </Button>
+        <PozaRand poza={poza} onChange={setPoza} disabled={saving} />
+      </div>
+  )
+
   let content: React.ReactNode = null
   let stepLabel: string | undefined
   let footer: React.ComponentProps<typeof StepForm>['footer'] = null
@@ -178,84 +254,12 @@ export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcel
       </div>
     )
   } else if (form.stepKey === 'tip') {
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Ce capcane montezi?</StepFormTitle>
-        <TileGroup
-          type="single"
-          aria-label="Tipul capcanei"
-          value={tip}
-          onValueChange={(value) => {
-            if (!value) return
-            setTip(value as TipCapcana)
-            form.next()
-          }}
-        >
-          {TIPURI_CAPCANA.map((value) => (
-            <Tile
-              key={value}
-              value={value}
-              leading={<span aria-hidden>{emojiTip(value)}</span>}
-              title={ETICHETA_TIP_CAPCANA[value]}
-              subtitle={value === 'drosophila' ? 'atractant schimbat la 7 zile' : undefined}
-            />
-          ))}
-        </TileGroup>
-      </div>
-    )
+    content = pasTip
   } else if (form.stepKey === 'parcele') {
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Pe ce parcele?</StepFormTitle>
-        {parcele.length > 0 ? (
-          <FilterPills
-            multiple
-            wrap
-            aria-label="Parcelele"
-            options={parcele.map((parcela) => ({ value: parcela.id, label: parcela.nume }))}
-            value={parcelaIds}
-            onValueChange={setParcelaIds}
-          />
-        ) : (
-          <Notice tone="info" title="Nicio parcelă">
-            Adaugă întâi parcelele fermei, din Parcele.
-          </Notice>
-        )}
-        <p className={cn('text-fg-muted', kitText.secondary)}>Mai multe parcele deodată: aplicația face câte un grup pe fiecare.</p>
-      </div>
-    )
+    content = pasParcele
     footer = { primary: { label: 'Continuă', onClick: form.next, disabled: parcelaIds.length === 0 } }
   } else {
-    content = (
-      <div className="space-y-4">
-        {saveError ? (
-          <Notice tone="danger" title="Nu s-a salvat">
-            {saveError}
-          </Notice>
-        ) : null}
-        <StepFormTitle>Câte și cât de des?</StepFormTitle>
-        <div className="space-y-2">
-          <p className={cn('px-1 font-semibold text-fg', kitText.secondary)}>Bucăți pe parcelă</p>
-          <NumberStepper label="Bucăți pe parcelă" value={bucati} onChange={setBucati} min={1} max={50} unit="buc" size="compact" />
-        </div>
-        <div className="space-y-2">
-          <p className={cn('px-1 font-semibold text-fg', kitText.secondary)}>Verific la</p>
-          <FilterPills
-            wrap
-            aria-label="Verific la câte zile"
-            options={INTERVALE.map((n) => ({ value: String(n), label: zileText(n) }))}
-            value={String(interval)}
-            onValueChange={(value) => setIntervalZile(Number(value) || 7)}
-          />
-          {interval < 7 ? <p className={cn('px-1 text-fg-muted', kitText.helper)}>În plin sezon, de două ori pe săptămână e bine.</p> : null}
-        </div>
-        <Button type="button" variant="neutral" size="touch" className="w-full justify-start px-3" onClick={() => setVedere('data')} aria-label={`Montate pe ${ZiCuDataRo(data)}. Schimbă`}>
-          <CalendarDays aria-hidden />
-          Montate: {data === todayIso ? 'azi' : ZiCuDataRo(data)}
-        </Button>
-        <PozaRand poza={poza} onChange={setPoza} disabled={saving} />
-      </div>
-    )
+    content = pasDetalii
     const total = (bucati ?? 0) * parcelaIds.length
     footer = {
       primary: {
@@ -266,6 +270,26 @@ export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcel
       },
     }
   }
+
+  // Desktop (promptul 36, §A4): tipul, parcelele și detaliile ca secțiuni pe o singură pagină; data montării ține locul
+  // secțiunii detaliilor. Butonul de jos e „Montează”, activ când toate sunt gata.
+  const totalCapcane = (bucati ?? 0) * parcelaIds.length
+  const footerMonteaza = {
+    primary: {
+      label: saving ? 'Se salvează…' : totalCapcane > 0 ? `Montează · ${capcaneText(totalCapcane)}` : 'Montează',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: !canSave,
+    },
+  }
+  const sectiuni =
+    vedere === 'renunta'
+      ? undefined
+      : [
+          { key: 'tip', titlu: 'Ce capcane', gata: tip !== null, continut: pasTip },
+          { key: 'parcele', titlu: 'Pe ce parcele', gata: parcelaIds.length > 0, continut: pasParcele },
+          { key: 'detalii', titlu: vedere === 'data' ? 'Data montării' : 'Câte și cât de des', gata: canSave, continut: vedere === 'data' ? content : pasDetalii },
+        ]
 
   return (
     <StepForm
@@ -278,6 +302,8 @@ export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcel
       stepLabel={stepLabel}
       onBack={handleBack}
       footer={footer}
+      sectiuni={sectiuni}
+      salvare={vedere !== null ? null : footerMonteaza}
       success={saved ? <SuccessScreen title={saved.titlu} description={saved.detaliu} primaryAction={{ label: 'Gata', onClick: close }} /> : undefined}
     >
       {content}

@@ -159,26 +159,7 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
   const toate = parcele.map((parcela) => parcela.id)
   const toateAlese = toate.length > 0 && toate.every((id) => ciorna.parcele.includes(id))
 
-  let content: React.ReactNode
-  let stepLabel: string | undefined
-  if (vedere === 'renunta') {
-    stepLabel = 'Nesalvat'
-    content = (
-      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
-        <StepFormTitle>Renunți la analiză?</StepFormTitle>
-        <p className={cn('text-fg-muted', kitText.base)}>Ce ai scris nu a fost salvat.</p>
-        <div className="mt-3 flex flex-col gap-2.5">
-          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
-            Continuă
-          </Button>
-          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
-            Renunță
-          </Button>
-        </div>
-      </div>
-    )
-  } else if (form.stepKey === 'parcele') {
-    content = (
+  const pasParcele = (
       <div className="space-y-4">
         <div className="space-y-1">
           <StepFormTitle>Din ce parcele?</StepFormTitle>
@@ -214,9 +195,8 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
           <CalendarPanel value={ciorna.dataPrelevare} onChange={(iso) => schimba('dataPrelevare', iso)} max={todayIso} shortcuts={false} />
         </div>
       </div>
-    )
-  } else {
-    content = (
+  )
+  const pasPrelevare = (
       <div className="space-y-4">
         <StepFormTitle>Prelevarea</StepFormTitle>
         {eroare ? <Notice tone="danger" title={eroare} /> : null}
@@ -303,8 +283,49 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
 
         <BigTextarea label="Notă (opțional)" value={ciorna.nota} onChange={(event) => schimba('nota', event.target.value)} placeholder="ex. 1 kg din fiecare parcelă" rows={2} />
       </div>
+  )
+
+  let content: React.ReactNode
+  let stepLabel: string | undefined
+  if (vedere === 'renunta') {
+    stepLabel = 'Nesalvat'
+    content = (
+      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
+        <StepFormTitle>Renunți la analiză?</StepFormTitle>
+        <p className={cn('text-fg-muted', kitText.base)}>Ce ai scris nu a fost salvat.</p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
+            Continuă
+          </Button>
+          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
+            Renunță
+          </Button>
+        </div>
+      </div>
     )
+  } else if (form.stepKey === 'parcele') {
+    content = pasParcele
+  } else {
+    content = pasPrelevare
   }
+
+  // Desktop (promptul 36, §A4): parcelele (cu data prelevării) și prelevarea ca secțiuni pe o singură pagină.
+  const parceleGata = ciorna.parcele.length > 0 && Boolean(ciorna.dataPrelevare)
+  const footerSalvare = {
+    primary: {
+      label: saving ? 'Se salvează…' : editare ? 'Salvează prelevarea' : 'Salvează · la laborator',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: uploading || (!ciorna.predareAceeasiZi && !ciorna.dataPredare),
+    },
+  }
+  const sectiuni =
+    vedere !== null
+      ? undefined
+      : [
+          { key: 'parcele', titlu: 'Parcelele și data prelevării', gata: parceleGata, continut: pasParcele },
+          { key: 'prelevare', titlu: 'Prelevarea', gata: !uploading && (ciorna.predareAceeasiZi || Boolean(ciorna.dataPredare)), continut: pasPrelevare },
+        ]
 
   return (
     <StepForm
@@ -336,6 +357,8 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
                 },
               }
       }
+      sectiuni={sectiuni}
+      salvare={footerSalvare}
       success={
         salvata && !editare ? (
           <SuccessScreen

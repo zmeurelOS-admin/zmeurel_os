@@ -32,6 +32,7 @@ import { inregistreazaIntrare, type StocMagazie } from '@/lib/supabase/queries/m
 import { creeazaProdusFerma, type TipProdusNou } from '@/lib/supabase/queries/tratamente'
 import type { ProdusCatalog } from '@/lib/tratamente/model'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 const STEPS = ['produs', 'cantitate'] as const
@@ -84,6 +85,8 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
   const [bonPreparing, setBonPreparing] = useState(false)
   const [bonReadError, setBonReadError] = useState(false)
   const [vedere, setVedere] = useState<Vedere>(null)
+  const [altProdus, setAltProdus] = useState(false)
+  const esteDesktop = useEsteDesktop()
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<{ titlu: string; detaliu: string } | null>(null)
@@ -246,87 +249,8 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
     return false
   }
 
-  let content: React.ReactNode = null
-  let stepLabel: string | undefined
-  if (vedere === 'sigur' && produs && cantitate !== null) {
-    stepLabel = 'Verifică'
-    content = (
-      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
-        <StepFormTitle>Sigur?</StepFormTitle>
-        <p className={cn('break-words text-fg', kitText.base)}>
-          {`${formatCantitateStoc(cantitate, unitateEfectiva, true)} de ${produs.nume_comercial}`}
-        </p>
-        <p className={cn('text-fg-muted', kitText.secondary)}>E mai mult decât se cumpără de obicei. Verifică cifra înainte să intre în magazie.</p>
-        <div className="mt-3 flex flex-col gap-2.5">
-          <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={saving} onClick={() => void save(true)}>
-            Da, salvez
-          </Button>
-          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
-            Corectez
-          </Button>
-        </div>
-      </div>
-    )
-  } else if (vedere === 'renunta') {
-    stepLabel = 'Nesalvat'
-    content = (
-      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
-        <StepFormTitle>Renunți la cumpărătură?</StepFormTitle>
-        <p className={cn('text-fg-muted', kitText.base)}>Ce ai scris nu a fost salvat.</p>
-        <div className="mt-3 flex flex-col gap-2.5">
-          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
-            Continuă
-          </Button>
-          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
-            Renunță
-          </Button>
-        </div>
-      </div>
-    )
-  } else if (vedere === 'produs-nou') {
-    stepLabel = 'Produs nou'
-    content = <ProdusNou tipImplicit="ingrasamant" onSalveaza={salveazaProdusNou} />
-  } else if (vedere === 'data') {
-    stepLabel = 'Data'
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Ce zi ai cumpărat?</StepFormTitle>
-        <CalendarPanel
-          value={zi}
-          onChange={(iso) => {
-            setData(iso)
-            setVedere(null)
-          }}
-          max={todayIso}
-          shortcuts={[
-            { label: 'Azi', value: todayIso },
-            { label: 'Ieri', value: addDaysIso(todayIso, -1) },
-            { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
-          ]}
-        />
-      </div>
-    )
-  } else if (vedere === 'furnizor') {
-    stepLabel = 'Furnizor'
-    content = (
-      <FurnizorChoice
-        value={furnizor}
-        onDone={(value) => {
-          setFurnizor(value)
-          setVedere(null)
-        }}
-      />
-    )
-  } else if (form.stepKey === 'produs') {
-    content = (
-      <div className="space-y-4">
-        <StepFormTitle>Ce ai cumpărat?</StepFormTitle>
-        <AlegeProdus catalog={catalog} recente={recente} doarZmeur={false} dejaAlese={new Set()} onAlege={alegeProdus} onProdusNou={() => setVedere('produs-nou')} />
-      </div>
-    )
-  } else {
-    const activ = fields.active
-    content = (
+  const activ = fields.active
+  const pasCantitate = (
       <div className="space-y-2.5">
         {saveError ? (
           <Notice tone="danger" title="Nu s-a salvat">
@@ -414,10 +338,147 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
           </>
         ) : null}
       </div>
+  )
+
+  let content: React.ReactNode = null
+  let stepLabel: string | undefined
+  if (vedere === 'sigur' && produs && cantitate !== null) {
+    stepLabel = 'Verifică'
+    content = (
+      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
+        <StepFormTitle>Sigur?</StepFormTitle>
+        <p className={cn('break-words text-fg', kitText.base)}>
+          {`${formatCantitateStoc(cantitate, unitateEfectiva, true)} de ${produs.nume_comercial}`}
+        </p>
+        <p className={cn('text-fg-muted', kitText.secondary)}>E mai mult decât se cumpără de obicei. Verifică cifra înainte să intre în magazie.</p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={saving} onClick={() => void save(true)}>
+            Da, salvez
+          </Button>
+          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
+            Corectez
+          </Button>
+        </div>
+      </div>
     )
+  } else if (vedere === 'renunta') {
+    stepLabel = 'Nesalvat'
+    content = (
+      <div className="flex min-h-full flex-col justify-center gap-3 py-6 text-center">
+        <StepFormTitle>Renunți la cumpărătură?</StepFormTitle>
+        <p className={cn('text-fg-muted', kitText.base)}>Ce ai scris nu a fost salvat.</p>
+        <div className="mt-3 flex flex-col gap-2.5">
+          <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setVedere(null)}>
+            Continuă
+          </Button>
+          <Button type="button" variant="neutral" size="touch-lg" className="w-full" onClick={close}>
+            Renunță
+          </Button>
+        </div>
+      </div>
+    )
+  } else if (vedere === 'produs-nou') {
+    stepLabel = 'Produs nou'
+    content = <ProdusNou tipImplicit="ingrasamant" onSalveaza={salveazaProdusNou} />
+  } else if (vedere === 'data') {
+    stepLabel = 'Data'
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>Ce zi ai cumpărat?</StepFormTitle>
+        <CalendarPanel
+          value={zi}
+          onChange={(iso) => {
+            setData(iso)
+            setVedere(null)
+          }}
+          max={todayIso}
+          shortcuts={[
+            { label: 'Azi', value: todayIso },
+            { label: 'Ieri', value: addDaysIso(todayIso, -1) },
+            { label: 'Alaltăieri', value: addDaysIso(todayIso, -2) },
+          ]}
+        />
+      </div>
+    )
+  } else if (vedere === 'furnizor') {
+    stepLabel = 'Furnizor'
+    content = (
+      <FurnizorChoice
+        value={furnizor}
+        onDone={(value) => {
+          setFurnizor(value)
+          setVedere(null)
+        }}
+      />
+    )
+  } else if (form.stepKey === 'produs') {
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>Ce ai cumpărat?</StepFormTitle>
+        <AlegeProdus catalog={catalog} recente={recente} doarZmeur={false} dejaAlese={new Set()} onAlege={alegeProdus} onProdusNou={() => setVedere('produs-nou')} />
+      </div>
+    )
+  } else {
+    content = pasCantitate
   }
 
-  const showKeypad = form.stepKey === 'cantitate' && vedere === null
+  // Desktop (promptul 36, §A4): produsul și cantitatea ca secțiuni pe o singură pagină. Produsul ales rămâne pe un rând,
+  // cu „Schimbă”; data, furnizorul și produsul nou țin locul secțiunii lor. Tastatura (nedesenată pe desktop) ascultă
+  // tastele cât nu e deschisă o alegere.
+  const oPagina = esteDesktop && vedere !== 'renunta' && vedere !== 'sigur'
+  const showKeypad = (form.stepKey === 'cantitate' || (oPagina && produs !== null)) && vedere === null
+  const footerSalvare = {
+    primary: {
+      label: saving ? 'Se salvează…' : pretUnitar !== null ? `Salvează · ${textPretPeUnitate(pretUnitar, unitateEfectiva)}` : 'Salvează',
+      onClick: () => void save(),
+      loading: saving,
+      disabled: !canSave,
+    },
+  }
+  const sectiuni = !oPagina
+    ? undefined
+    : [
+        {
+          key: 'produs',
+          titlu: vedere === 'produs-nou' ? 'Produs nou' : 'Produsul',
+          gata: produs !== null,
+          continut:
+            vedere === 'produs-nou' ? (
+              content
+            ) : produs && !altProdus ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-box border border-border bg-surface px-4 py-3">
+                <span className={cn('min-w-0 flex-1 break-words font-bold text-fg', kitText.base)}>{produs.nume_comercial}</span>
+                <Button type="button" variant="neutral" size="touch" onClick={() => setAltProdus(true)}>
+                  Schimbă
+                </Button>
+              </div>
+            ) : (
+              <AlegeProdus
+                catalog={catalog}
+                recente={recente}
+                doarZmeur={false}
+                dejaAlese={new Set()}
+                onAlege={(ales) => {
+                  alegeProdus(ales)
+                  setAltProdus(false)
+                }}
+                onProdusNou={() => setVedere('produs-nou')}
+              />
+            ),
+        },
+        {
+          key: 'cantitate',
+          titlu: vedere === 'data' ? 'Data' : vedere === 'furnizor' ? 'Furnizor' : 'Cantitatea și prețul',
+          gata: canSave,
+          continut: !produs ? (
+            <p className={cn('text-fg-muted', kitText.secondary)}>Alege întâi produsul.</p>
+          ) : vedere === 'data' || vedere === 'furnizor' ? (
+            content
+          ) : (
+            pasCantitate
+          ),
+        },
+      ]
 
   return (
     <StepForm
@@ -430,18 +491,9 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
       stepLabel={stepLabel}
       onBack={handleBack}
       dock={showKeypad ? <NumericKeypad onKey={fields.press} disabled={saving} aria-label="Tastatură pentru cantitate și preț" /> : undefined}
-      footer={
-        showKeypad
-          ? {
-              primary: {
-                label: saving ? 'Se salvează…' : pretUnitar !== null ? `Salvează · ${textPretPeUnitate(pretUnitar, unitateEfectiva)}` : 'Salvează',
-                onClick: () => void save(),
-                loading: saving,
-                disabled: !canSave,
-              },
-            }
-          : null
-      }
+      footer={showKeypad ? footerSalvare : null}
+      sectiuni={sectiuni}
+      salvare={vedere !== null ? null : footerSalvare}
       success={
         saved ? (
           <SuccessScreen
