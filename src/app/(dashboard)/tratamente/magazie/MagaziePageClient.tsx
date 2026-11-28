@@ -7,7 +7,7 @@ import { ClipboardCheck, Package, Plus } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, EmptyState, FilterPills, Notice, StatTile, kitText } from '@/components/kit'
+import { Button, EmptyState, FilterPills, Notice, Segments, StatTile, kitText } from '@/components/kit'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila, RandMagazie } from '@/components/magazie/RandMagazie'
@@ -69,6 +69,20 @@ export function MagaziePageClient() {
       }
     >
       <ScreenBody className="space-y-3.5 pb-28">
+        {/* Desktop (promptul 35, §7): aceleași file ca în Tratamente, Magazia aleasă. */}
+        <Segments<'aplicari' | 'plan' | 'capcane' | 'analize' | 'magazia'>
+          aria-label="Tratamente"
+          options={[
+            { value: 'aplicari', label: 'Aplicări' },
+            { value: 'plan', label: 'Plan' },
+            { value: 'capcane', label: 'Capcane' },
+            { value: 'analize', label: 'Analize' },
+            { value: 'magazia', label: 'Magazia' },
+          ]}
+          value="magazia"
+          onValueChange={(next) => router.push(next === 'magazia' ? '/tratamente/magazie' : next === 'aplicari' ? '/tratamente' : `/tratamente?tab=${next}`)}
+          className="hidden max-w-[680px] lg:grid"
+        />
         {indisponibila ? (
           <MagazieIndisponibila />
         ) : stocQuery.isError ? (

@@ -21,8 +21,17 @@ import {
   SummaryRow,
   kitText,
   type StatusTone,
+  AntetFisa,
+  SectiuneFisa,
+  TabelDate,
+  VedereListaDetaliu,
+  elementAles,
+  type ColoanaTabel,
 } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { AnalizaNouaStepForm } from '@/components/analize/AnalizaNouaStepForm'
 import { CapcaneTab } from '@/components/capcane/CapcaneTab'
 import { MonteazaStepForm } from '@/components/capcane/MonteazaStepForm'
@@ -133,7 +142,11 @@ export function TratamentePageClient() {
   const azi = useSyncExternalStore(subscribeToDayChange, readToday, noServerDay)
   const [fila, setFila] = useState<'facute' | 'planificate'>(() => (searchParams.get('fila') === 'planificate' ? 'planificate' : 'facute'))
   const [filtru, setFiltru] = useState<FiltruJurnal>('toate')
-  const [deschis, setDeschis] = useState<RandJurnal | null>(null)
+  const [deschisTelefon, setDeschis] = useState<RandJurnal | null>(null)
+  // Desktop (promptul 35, §7): aplicarea aleasă și vederea, în adresă.
+  const esteDesktop = useEsteDesktop()
+  const [idAles, alegeId] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [initial, setInitial] = useState<CiornaTratament | null>(null)
@@ -193,6 +206,8 @@ export function TratamentePageClient() {
 
   const jurnal = useMemo(() => construiesteJurnal({ aplicari, activitati }), [aplicari, activitati])
   const lista = (fila === 'facute' ? jurnal.facute : jurnal.planificate).filter((rand) => potrivesteFiltru(rand, filtru))
+  const alesDesktop = elementAles(lista, (rand) => rand.key, idAles)
+  const deschis = esteDesktop ? alesDesktop : deschisTelefon
   const pauzeLista = pauzeOrdonate(pauze)
 
   const subtitlu = useMemo(() => {
@@ -444,9 +459,120 @@ export function TratamentePageClient() {
   const eroare = parceleQuery.isError
   const loadingAll = loading || parceleQuery.isLoading
 
+  // Foaia aplicării, în bucăți: aceleași pe telefon (în foaie) și pe desktop (fișa din dreapta).
+  const titluAplicare = deschis ? `${ETICHETA_TIP[deschis.tip]}${deschis.zi ? ` · ${ZiCuDataRo(deschis.zi)}` : ''}` : 'Tratament'
+  const butoaneAplicare =
+          deschis && !deschis.importat && poateScrie ? (
+            deschis.stare === 'planificat' ? (
+              <div className="flex flex-col gap-2.5">
+                <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={busy === 'facut'} onClick={() => void schimbaStarea(deschis, 'facut')}>
+                  Marchează făcut
+                </Button>
+                <Button type="button" variant="quiet" size="touch" className="w-full" loading={busy === 'anulat'} onClick={() => void schimbaStarea(deschis, 'anulat')}>
+                  Anulează planificarea
+                </Button>
+              </div>
+            ) : deschis.aplicari[0]?.produse.length ? (
+              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => repeta(deschis)}>
+                Repetă tratamentul
+              </Button>
+            ) : null
+          ) : null
+  const continutAplicare = deschis ? (
+          <div className="space-y-3">
+            {deschis.importat ? (
+              <Notice tone="info" title="Importat din Activități">
+                Notat înainte de modulul Tratamente. Se vede aici doar pentru citire; îl schimbi din Activități.
+              </Notice>
+            ) : null}
+            <SummaryList>
+              <SummaryRow label="Unde" value={textParcele(deschis.parcelaIds, numeParcele)} />
+              <SummaryRow
+                label={deschis.stare === 'planificat' ? 'Planificat' : 'Când'}
+                value={deschis.zi ? ZiCuDataRo(deschis.zi) : 'Fără dată'}
+              />
+              {deschis.produse.map((produs, index) => (
+                <SummaryRow key={`${produs.nume}-${index}`} label={index === 0 ? 'Produse' : ''} value={produs.cantitate ? `${produs.nume} · ${produs.cantitate}` : produs.nume} />
+              ))}
+              {(() => {
+                const text = deschis.stare !== 'planificat' && !deschis.importat
+                  ? textIesiri(iesiriPeLot(deschis.aplicari.map((aplicare) => aplicare.id), iesiriQuery.data ?? []))
+                  : null
+                return text ? <SummaryRow label="Magazia" value={text} /> : null
+              })()}
+              <SummaryRow
+                label="Pauză"
+                value={
+                  deschis.pauza
+                    ? `${zileText(deschis.pauza.zile)}${deschis.pauza.produs ? ` (${deschis.pauza.produs})` : ''}${deschis.pauza.panaLa ? ` · până ${ziCuDataRo(deschis.pauza.panaLa)}` : ''}`
+                    : 'Fără pauză'
+                }
+              />
+            </SummaryList>
+            {!poateScrie && !deschis.importat ? (
+              <p className={cn('text-fg-muted', kitText.helper)}>Ai doar citire pe tratamente. Proprietarul fermei îți poate da și scriere.</p>
+            ) : null}
+          </div>
+  ) : null
+
+  const coloaneAplicari: ColoanaTabel<RandJurnal>[] = [
+    { id: 'data', titlu: 'Data', valoare: (rand) => rand.zi, afisare: (rand) => (rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată') },
+    { id: 'parcele', titlu: 'Parcele', valoare: (rand) => textParcele(rand.parcelaIds, numeParcele) },
+    { id: 'tip', titlu: 'Tip', valoare: (rand) => ETICHETA_TIP[rand.tip] },
+    { id: 'produse', titlu: 'Produse', valoare: (rand) => textProduse(rand.produse) || null },
+    {
+      id: 'stare',
+      titlu: 'Stare',
+      valoare: (rand) => (azi ? (stareRand(rand, azi)?.text ?? null) : null),
+      afisare: (rand) => {
+        const stare = azi ? stareRand(rand, azi) : null
+        return stare ? <StatusPill tone={stare.tone}>{stare.text}</StatusPill> : '—'
+      },
+    },
+  ]
+  const actiuneDesktop =
+    !loadingAll && poateScrie
+      ? tab === 'plan'
+        ? plan.loading
+          ? null
+          : { label: 'Plan nou', onClick: () => deschidePlanNou(null) }
+        : tab === 'capcane'
+          ? capcane.indisponibil || capcane.loading
+            ? null
+            : { label: 'Montează', onClick: () => setMonteazaOpen(true) }
+          : tab === 'analize'
+            ? analizeIndisponibile
+              ? null
+              : { label: 'Analiză nouă', onClick: () => deschideAnalizaNoua() }
+            : { label: 'Tratament', onClick: () => deschideFormular(null) }
+      : null
+
   return (
     <AppShell
-      header={<ScreenHeader title="Tratamente" backHref="/mai-mult" />}
+      header={
+        <ScreenHeader
+          title="Tratamente"
+          backHref="/mai-mult"
+          desktop={{
+            actiune: actiuneDesktop,
+            comutatoare: tab === 'aplicari' ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
+            alte: (
+              <>
+                {tab === 'capcane' && poateScrie && !capcane.indisponibil && !capcane.loading ? (
+                  <Button type="button" variant="neutral" size="touch" disabled={grupuriDeVerificat.length === 0} onClick={() => setVerificaOpen(true)}>
+                    Verifică acum
+                  </Button>
+                ) : null}
+                {esteProprietar ? (
+                  <Button type="button" variant="neutral" size="touch" onClick={() => router.push('/rapoarte#registre')}>
+                    Registrul de tratamente
+                  </Button>
+                ) : null}
+              </>
+            ),
+          }}
+        />
+      }
       bottomBarFixed
       bottomBar={
         !loadingAll && poateScrie && !(tab === 'analize' && analizeIndisponibile) && !(tab === 'capcane' && (capcane.indisponibil || capcane.loading)) && !(tab === 'plan' && plan.loading) ? (
@@ -467,18 +593,33 @@ export function TratamentePageClient() {
           ]}
           value={tab}
           onValueChange={schimbaTab}
+          className="lg:hidden"
+        />
+        {/* Desktop (promptul 35, §7): Magazia e a cincea filă (pe telefon rămâne rândul „Magazia: …”). */}
+        <Segments<TabTratamente | 'magazia'>
+          aria-label="Tratamente"
+          options={[
+            { value: 'aplicari', label: 'Aplicări' },
+            { value: 'plan', label: 'Plan' },
+            { value: 'capcane', label: 'Capcane' },
+            { value: 'analize', label: 'Analize' },
+            { value: 'magazia', label: rezumatMag && rezumatMag.peTerminate > 0 ? `Magazia · ${rezumatMag.peTerminate}` : 'Magazia' },
+          ]}
+          value={tab}
+          onValueChange={(next) => (next === 'magazia' ? router.push('/tratamente/magazie') : schimbaTab(next))}
+          className="hidden max-w-[680px] lg:grid"
         />
 
         {tab === 'plan' && azi ? (
           <>
-            <div className="hidden md:block">{poateScrie && !plan.loading ? addButton : null}</div>
+            <div className="hidden md:block lg:hidden">{poateScrie && !plan.loading ? addButton : null}</div>
             <PlanTab azi={azi} data={plan} poateScrie={poateScrie} onDeschideLinie={deschideDinPlan} onPlanNou={(varianta) => deschidePlanNou(varianta)} />
           </>
         ) : null}
 
         {tab === 'capcane' && azi ? (
           <>
-            <div className="hidden md:block">{poateScrie && !capcane.indisponibil && !capcane.loading ? capcaneButoane : null}</div>
+            <div className="hidden md:block lg:hidden">{poateScrie && !capcane.indisponibil && !capcane.loading ? capcaneButoane : null}</div>
             <CapcaneTab
               azi={azi}
               grupuri={capcane.grupuri}
@@ -494,7 +635,7 @@ export function TratamentePageClient() {
 
         {tab === 'analize' && azi ? (
           <>
-            <div className="hidden md:block">{poateScrie && !analizeIndisponibile ? addButton : null}</div>
+            <div className="hidden md:block lg:hidden">{poateScrie && !analizeIndisponibile ? addButton : null}</div>
             <AnalizeTab
               azi={azi}
               parcele={parceleDeVanzare}
@@ -525,6 +666,7 @@ export function TratamentePageClient() {
 
         <ListRow
           avatar={false}
+          className="lg:hidden"
           leading={
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary [&_svg]:size-5" aria-hidden>
               <Package />
@@ -567,7 +709,7 @@ export function TratamentePageClient() {
         ) : null}
 
         {/* Pe desktop bara de jos nu există: butonul stă în pagină (ca la Recoltări). */}
-        <div className="hidden md:block">{addButton}</div>
+        <div className="hidden md:block lg:hidden">{addButton}</div>
 
         <Segments
           aria-label="Ce tratamente arăt"
@@ -596,6 +738,49 @@ export function TratamentePageClient() {
             <div className="h-[88px] animate-pulse rounded-box bg-surface-muted" />
             <div className="h-[88px] animate-pulse rounded-box bg-surface-muted" />
           </div>
+        ) : esteDesktop && vedere === 'tabel' ? (
+          <TabelDate<RandJurnal>
+            eticheta="Aplicările"
+            coloane={coloaneAplicari}
+            randuri={lista}
+            cheie={(rand) => rand.key}
+            onDeschide={(rand) => {
+              setVedere('lista')
+              alegeId(rand.key, { push: true })
+            }}
+            numeExport={fila === 'facute' ? 'tratamente-facute' : 'tratamente-planificate'}
+            aziIso={azi ?? undefined}
+            gol={<EmptyState icon={<SprayCan />} title="Nimic aici" description="Schimbă filtrul." />}
+          />
+        ) : esteDesktop && lista.length > 0 ? (
+          <VedereListaDetaliu<RandJurnal>
+            etichetaLista="Aplicările"
+            elemente={lista}
+            cheie={(rand) => rand.key}
+            idAles={idAles}
+            onAlege={(id, { push }) => alegeId(id, { push })}
+            randeazaRand={(rand) => {
+              const stare = azi ? stareRand(rand, azi) : null
+              return (
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 flex-1 break-words font-bold text-fg">
+                      {ETICHETA_TIP[rand.tip]} · {textParcele(rand.parcelaIds, numeParcele, parcele.length)}
+                    </span>
+                    <span className="shrink-0 text-fg-muted">{rand.zi ? ziRelativaRo(rand.zi, azi ?? rand.zi) : 'Fără dată'}</span>
+                  </div>
+                  <span className={cn('block break-words text-fg-muted', kitText.helper)}>{textProduse(rand.produse) || '—'}</span>
+                  {stare ? <StatusPill tone={stare.tone}>{stare.text}</StatusPill> : null}
+                </div>
+              )
+            }}
+            randeazaFisa={() => (
+              <div className="space-y-4">
+                <AntetFisa titlu={titluAplicare} actiuni={butoaneAplicare ? <div className="w-full max-w-md">{butoaneAplicare}</div> : null} />
+                <SectiuneFisa className="max-w-xl">{continutAplicare}</SectiuneFisa>
+              </div>
+            )}
+          />
         ) : lista.length > 0 ? (
           <ul className="space-y-2">{randuri}</ul>
         ) : (
@@ -615,65 +800,8 @@ export function TratamentePageClient() {
         ) : null}
       </ScreenBody>
 
-      <BottomSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title={deschis ? `${ETICHETA_TIP[deschis.tip]}${deschis.zi ? ` · ${ZiCuDataRo(deschis.zi)}` : ''}` : 'Tratament'}
-        footer={
-          deschis && !deschis.importat && poateScrie ? (
-            deschis.stare === 'planificat' ? (
-              <div className="flex flex-col gap-2.5">
-                <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={busy === 'facut'} onClick={() => void schimbaStarea(deschis, 'facut')}>
-                  Marchează făcut
-                </Button>
-                <Button type="button" variant="quiet" size="touch" className="w-full" loading={busy === 'anulat'} onClick={() => void schimbaStarea(deschis, 'anulat')}>
-                  Anulează planificarea
-                </Button>
-              </div>
-            ) : deschis.aplicari[0]?.produse.length ? (
-              <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => repeta(deschis)}>
-                Repetă tratamentul
-              </Button>
-            ) : null
-          ) : null
-        }
-      >
-        {deschis ? (
-          <div className="space-y-3">
-            {deschis.importat ? (
-              <Notice tone="info" title="Importat din Activități">
-                Notat înainte de modulul Tratamente. Se vede aici doar pentru citire; îl schimbi din Activități.
-              </Notice>
-            ) : null}
-            <SummaryList>
-              <SummaryRow label="Unde" value={textParcele(deschis.parcelaIds, numeParcele)} />
-              <SummaryRow
-                label={deschis.stare === 'planificat' ? 'Planificat' : 'Când'}
-                value={deschis.zi ? ZiCuDataRo(deschis.zi) : 'Fără dată'}
-              />
-              {deschis.produse.map((produs, index) => (
-                <SummaryRow key={`${produs.nume}-${index}`} label={index === 0 ? 'Produse' : ''} value={produs.cantitate ? `${produs.nume} · ${produs.cantitate}` : produs.nume} />
-              ))}
-              {(() => {
-                const text = deschis.stare !== 'planificat' && !deschis.importat
-                  ? textIesiri(iesiriPeLot(deschis.aplicari.map((aplicare) => aplicare.id), iesiriQuery.data ?? []))
-                  : null
-                return text ? <SummaryRow label="Magazia" value={text} /> : null
-              })()}
-              <SummaryRow
-                label="Pauză"
-                value={
-                  deschis.pauza
-                    ? `${zileText(deschis.pauza.zile)}${deschis.pauza.produs ? ` (${deschis.pauza.produs})` : ''}${deschis.pauza.panaLa ? ` · până ${ziCuDataRo(deschis.pauza.panaLa)}` : ''}`
-                    : 'Fără pauză'
-                }
-              />
-            </SummaryList>
-            {!poateScrie && !deschis.importat ? (
-              <p className={cn('text-fg-muted', kitText.helper)}>Ai doar citire pe tratamente. Proprietarul fermei îți poate da și scriere.</p>
-            ) : null}
-          </div>
-        ) : null}
+      <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={titluAplicare} footer={butoaneAplicare}>
+        {continutAplicare}
       </BottomSheet>
 
       {azi ? (
