@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ReceiptText, Search } from 'lucide-react'
 
-import { AntetFisa, BigInput, EmptyState, SectiuneFisa, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BigInput, EmptyState, SectiuneFisa, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
 import { formatKg, formatLei, formatLeiKg, shortDateRo } from '@/lib/format-ro'
 import type { VedereModul } from '@/lib/ui/useIdDinUrl'
 import { searchVanzari, type VanzareRow } from '@/lib/vanzari/view'
@@ -16,7 +16,11 @@ function VanzareFisa(props: { vanzare: VanzareRow; todayIso: string; canWrite: b
   if (!fisa) return null
   return (
     <div className="space-y-4">
-      <AntetFisa titlu={props.vanzare.clientNume} context={fisa.view === 'detalii' ? fisa.description : `${props.vanzare.clientNume} · total ${formatLei(props.vanzare.total)}`} />
+      <AntetFisa
+        titlu={props.vanzare.clientNume}
+        context={fisa.view === 'detalii' ? fisa.description : `${props.vanzare.clientNume} · total ${formatLei(props.vanzare.total)}`}
+        actiuni={fisa.view === 'detalii' ? <ActiuniFisa {...fisa.actiuniDesktop} etichetaMeniu="Mai multe acțiuni pentru vânzare" /> : null}
+      />
       <SectiuneFisa titlu={fisa.view === 'parte' ? fisa.title : undefined} className="max-w-xl">
         {fisa.content}
       </SectiuneFisa>

@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { MessageCircle, Phone, ShoppingBasket } from 'lucide-react'
 
-import { BigInput, Button, Notice, StatusPill, SummaryList, SummaryRow, buttonVariants, kitText, parseDecimal } from '@/components/kit'
+import { BigInput, Button, Notice, StatusPill, SummaryList, SummaryRow, buttonVariants, kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'
@@ -210,6 +210,8 @@ export function useVanzareFisa({
                 ) : null}
               </SummaryList>
 
+              {/* Pe desktop (promptul 36, §A1) acțiunile stau în capul fișei (`actiuniDesktop`). */}
+              {inPanou ? null : (
               <div className="flex flex-col gap-2.5">
                 {canWrite && !opened.incasata ? (
                   <Button
@@ -287,9 +289,41 @@ export function useVanzareFisa({
                   </Button>
                 ) : null}
               </div>
+              )}
             </div>
           )
   )
 
-  return { title, description, content, view: sheetView }
+  // Capul fișei de pe desktop: aceleași condiții și aceleași handler-e ca butoanele foii de mai sus.
+  const deschideParte = () => {
+    setSheetError(null)
+    setParteText('')
+    plataIdRef.current = null
+    setSheetView('parte')
+  }
+  const actiuniDesktop: { principala: ActiuneFisa | null; rand: ActiuneFisa[]; meniu: ActiuneFisa[] } = !opened
+    ? { principala: null, rand: [], meniu: [] }
+    : {
+        principala:
+          canWrite && !opened.incasata
+            ? { cheie: 'incasat', eticheta: 'Marchează încasat azi', loading: busy === 'incasat', disabled: busy !== null, onClick: () => void markStatus(opened, 'platit') }
+            : null,
+        rand: [
+          ...(canWrite && !opened.incasata && vanzariPlataPartiala
+            ? [{ cheie: 'parte', eticheta: 'A dat doar o parte…', disabled: busy !== null, onClick: deschideParte }]
+            : []),
+          ...(phone ? [{ cheie: 'whatsapp', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: `https://wa.me/${phone.wa}`, extern: true }] : []),
+        ],
+        meniu: [
+          ...(phone ? [{ cheie: 'suna', eticheta: 'Sună clientul', icon: <Phone aria-hidden />, href: `tel:${phone.tel}`, extern: false }] : []),
+          ...(opened.comanda_id && !opened.rapida
+            ? [{ cheie: 'comanda', eticheta: 'Vezi comanda', icon: <ShoppingBasket aria-hidden />, onClick: () => router.push('/comenzi?filter=livrate') }]
+            : []),
+          ...(canWrite && opened.incasata
+            ? [{ cheie: 'neincasat', eticheta: 'Marchează neîncasat', loading: busy === 'neincasat', disabled: busy !== null, onClick: () => void markStatus(opened, 'restanta') }]
+            : []),
+        ],
+      }
+
+  return { title, description, content, view: sheetView, actiuniDesktop }
 }

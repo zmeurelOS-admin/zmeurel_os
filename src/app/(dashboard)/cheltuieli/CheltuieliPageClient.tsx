@@ -31,6 +31,7 @@ import {
   SummaryRow,
   buttonVariants,
   kitText,
+  type ActiuneFisa,
 } from '@/components/kit'
 import { track } from '@/lib/analytics/track'
 import { trackEvent } from '@/lib/analytics/trackEvent'
@@ -311,7 +312,8 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
               ? formatLei(Number(opened.row.suma_lei) || 0)
               : 'Detalii'
   const descriereFisa = opened ? capitalizeRo(weekdayDateRo(opened.row.data)) : undefined
-  const continutFisa = opened ? (
+  // `pentruDesktop`: fără butoanele foii (pe desktop stau în capul fișei, promptul 36, §A1).
+  const continutFisaPentru = (pentruDesktop: boolean) => opened ? (
           confirmingDelete ? (
             <div className="space-y-4">
               {deleteError ? (
@@ -363,6 +365,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                 </Notice>
               ) : null}
 
+              {pentruDesktop ? null : (
               <div className="flex flex-col gap-2.5">
                 {openedBon ? (
                   openedBonUrl ? (
@@ -409,9 +412,39 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                   </Button>
                 ) : null}
               </div>
+              )}
             </div>
           )
   ) : null
+
+  const actiuniFisaDesktop: { principala: ActiuneFisa | null; rand: ActiuneFisa[]; meniu: ActiuneFisa[] } =
+    opened && !confirmingDelete
+      ? {
+          principala: canWrite && !openedAuto ? { cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => openEdit(opened) } : null,
+          rand: openedBon
+            ? [
+                openedBonUrl
+                  ? { cheie: 'bon', eticheta: 'Vezi bonul', icon: <FileText aria-hidden />, href: openedBonUrl, extern: true }
+                  : { cheie: 'bon', eticheta: openedBonLoading ? 'Se deschide bonul…' : 'Bonul nu se poate deschide acum', icon: <FileText aria-hidden />, disabled: true, loading: openedBonLoading },
+              ]
+            : [],
+          meniu:
+            canDelete && !openedAuto
+              ? [
+                  {
+                    cheie: 'sterge',
+                    eticheta: 'Șterge',
+                    icon: <Trash2 aria-hidden />,
+                    pericol: true,
+                    onClick: () => {
+                      setDeleteError(null)
+                      setConfirmingDelete(true)
+                    },
+                  },
+                ]
+              : [],
+        }
+      : { principala: null, rand: [], meniu: [] }
 
   const navPerioada = (
     <div className="flex items-center gap-2">
@@ -476,7 +509,8 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
             }}
             titluFisa={titluFisa}
             descriereFisa={descriereFisa}
-            continutFisa={continutFisa}
+            continutFisa={continutFisaPentru(true)}
+            actiuniFisa={actiuniFisaDesktop}
             sus={
               <div className="flex flex-wrap items-center gap-2">
                 <Segments<Tab>
@@ -635,7 +669,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
       ) : null}
 
       <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={titluFisa} description={descriereFisa}>
-        {continutFisa}
+        {continutFisaPentru(false)}
       </BottomSheet>
     </AppShell>
   )

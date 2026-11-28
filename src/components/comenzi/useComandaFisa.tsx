@@ -33,8 +33,10 @@ import {
   buttonVariants,
   kitText,
   parseDecimal,
+  type ActiuneFisa,
 } from '@/components/kit'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { actiuniComanda, asezareDesktop, type CheieActiuneComanda } from '@/lib/comenzi/actiuni-fisa'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import {
   comandaDayLabel,
@@ -153,6 +155,22 @@ export function useComandaFisa({
           inLivrare ? deliveryAnnouncementMessage(comanda, clientName, farmName) : orderConfirmationMessage(comanda, clientName, farmName),
         )
       : null
+
+  // Ce acțiuni are fișa: o singură sursă pentru foaia de telefon și capul fișei de pe desktop (promptul 36, §A1).
+  const chei = actiuniComanda({
+    status: comanda.status,
+    canWrite,
+    canDelete,
+    hasPrioritara,
+    areZi: Boolean(day),
+    incasata: plata ? plata.incasata : null,
+    areClientId: Boolean(comanda.client_id),
+    areNume: Boolean(clientName),
+    areTelefonComanda: Boolean(comanda.telefon?.trim()),
+    areTelefon: Boolean(telefon),
+    areMesaj: Boolean(announceUrl),
+  })
+  const are = (cheie: CheieActiuneComanda) => chei.includes(cheie)
 
   // În foaie, „închide” închide foaia; în fișa de desktop, fișa rămâne și se întoarce la detalii.
   const close = () => {
@@ -453,7 +471,7 @@ export function useComandaFisa({
     <>
         {canWrite ? (
           <div className="flex flex-col gap-2.5">
-            {isOpen && !inLivrare ? (
+            {are('pune_in_livrare') ? (
               <Button
                 type="button"
                 variant="primary"
@@ -466,13 +484,13 @@ export function useComandaFisa({
                 Pune în livrare
               </Button>
             ) : null}
-            {inLivrare ? (
+            {are('vezi_livrari') ? (
               <Link href="/livrari" className={cn(buttonVariants({ variant: 'primary', size: 'touch-lg' }), 'w-full')}>
                 <Truck aria-hidden />
                 Vezi în Livrări
               </Link>
             ) : null}
-            {comanda.status === 'livrata' && plata && !plata.incasata ? (
+            {are('incaseaza') ? (
               <Button
                 type="button"
                 variant="primary"
@@ -486,7 +504,7 @@ export function useComandaFisa({
               </Button>
             ) : null}
 
-            {isOpen ? (
+            {are('editeaza') ? (
               <>
                 <div className="grid grid-cols-2 gap-2.5">
                   <Button type="button" variant="neutral" size="touch" onClick={() => onEdit(comanda)}>
@@ -502,7 +520,7 @@ export function useComandaFisa({
                   <Check aria-hidden />
                   Am livrat-o deja
                 </Button>
-                {hasPrioritara && day && !inLivrare ? (
+                {are('prioritara') ? (
                   <Button
                     type="button"
                     variant="neutral"
@@ -515,7 +533,7 @@ export function useComandaFisa({
                     {comanda.prioritara ? 'Scoate „Prioritară”' : 'Marchează prioritară'}
                   </Button>
                 ) : null}
-                {inLivrare ? (
+                {are('scoate_din_livrare') ? (
                   <Button
                     type="button"
                     variant="neutral"
@@ -535,14 +553,14 @@ export function useComandaFisa({
               </>
             ) : null}
 
-            {comanda.status === 'livrata' ? (
+            {are('redeschide') ? (
               <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => setView('redeschide')}>
                 <RotateCcw aria-hidden />
                 Redeschide comanda
               </Button>
             ) : null}
 
-            {!comanda.client_id && clientName && comanda.telefon?.trim() ? (
+            {are('salveaza_client') ? (
               <Button
                 type="button"
                 variant="neutral"
@@ -555,7 +573,7 @@ export function useComandaFisa({
                 Salvează în Clienți
               </Button>
             ) : null}
-            {announceUrl ? (
+            {are('whatsapp') && announceUrl ? (
               <a
                 href={announceUrl}
                 target="_blank"
@@ -566,7 +584,7 @@ export function useComandaFisa({
                 {inLivrare ? 'Anunță livrarea pe WhatsApp' : 'Confirmă comanda pe WhatsApp'}
               </a>
             ) : null}
-            {telefon ? (
+            {are('contact') ? (
               <Button
                 type="button"
                 variant="quiet"
@@ -578,7 +596,7 @@ export function useComandaFisa({
               </Button>
             ) : null}
 
-            {canDelete ? (
+            {are('sterge') ? (
               <Button
                 type="button"
                 variant="quiet"
@@ -594,6 +612,46 @@ export function useComandaFisa({
         ) : null}
     </>
   )
+  // Capul fișei de pe desktop: aceleași acțiuni, aceleași handler-e; rând compact + meniul „⋯”.
+  const actiune: Record<CheieActiuneComanda, ActiuneFisa> = {
+    pune_in_livrare: { cheie: 'pune_in_livrare', eticheta: 'Pune în livrare', icon: <Truck aria-hidden />, loading: busy === 'livrare', onClick: () => void putInDelivery() },
+    vezi_livrari: { cheie: 'vezi_livrari', eticheta: 'Vezi în Livrări', icon: <Truck aria-hidden />, href: '/livrari' },
+    incaseaza: { cheie: 'incaseaza', eticheta: 'Marchează încasat', icon: <Check aria-hidden />, loading: busy === 'incasat', onClick: () => void markPaid() },
+    editeaza: { cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => onEdit(comanda) },
+    muta: { cheie: 'muta', eticheta: 'Mută', icon: <CalendarDays aria-hidden />, onClick: () => setView('muta') },
+    am_livrat: { cheie: 'am_livrat', eticheta: 'Am livrat-o deja', icon: <Check aria-hidden />, onClick: () => setView('livreaza') },
+    prioritara: {
+      cheie: 'prioritara',
+      eticheta: comanda.prioritara ? 'Scoate „Prioritară”' : 'Marchează prioritară',
+      icon: <Flag aria-hidden />,
+      loading: busy === 'prioritara',
+      onClick: () => void togglePrioritara(),
+    },
+    scoate_din_livrare: { cheie: 'scoate_din_livrare', eticheta: 'Scoate din livrare', icon: <RotateCcw aria-hidden />, loading: busy === 'scoate', onClick: () => void takeOutOfDelivery() },
+    anuleaza: { cheie: 'anuleaza', eticheta: 'Anulează comanda', icon: <XCircle aria-hidden />, pericol: true, onClick: () => setView('anuleaza') },
+    redeschide: { cheie: 'redeschide', eticheta: 'Redeschide comanda', icon: <RotateCcw aria-hidden />, onClick: () => setView('redeschide') },
+    salveaza_client: { cheie: 'salveaza_client', eticheta: 'Salvează în Clienți', icon: <UserPlus aria-hidden />, loading: busy === 'client', onClick: () => void saveClient() },
+    whatsapp: { cheie: 'whatsapp', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: announceUrl ?? undefined, extern: true },
+    contact: { cheie: 'contact', eticheta: 'Salvează contactul în telefon', onClick: () => downloadVCard(clientName, telefon) },
+    sterge: { cheie: 'sterge', eticheta: 'Șterge', icon: <Trash2 aria-hidden />, pericol: true, onClick: () => setView('sterge') },
+  }
+  const asezare = asezareDesktop(chei, comanda.status)
+  const actiuniDesktop = {
+    principala: asezare.principala
+      ? asezare.principala === 'am_livrat'
+        ? { ...actiune.am_livrat, eticheta: 'Marchează livrată' }
+        : actiune[asezare.principala]
+      : null,
+    // Fără mesaj pregătit, „WhatsApp” deschide conversația cu clientul (ca butonul de lângă „Sună” din foaie).
+    rand: [
+      ...asezare.rand.map((cheie) => actiune[cheie]),
+      ...(!chei.includes('whatsapp') && canWrite && phone
+        ? [{ cheie: 'whatsapp-chat', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: `https://wa.me/${phone.wa}`, extern: true }]
+        : []),
+    ],
+    meniu: asezare.meniu.map((cheie) => actiune[cheie]),
+  }
+
   if (view === 'detalii') {
     content = (
       <div className="space-y-4">
@@ -613,6 +671,7 @@ export function useComandaFisa({
     info,
     legaturiTelefon,
     butoane,
+    actiuniDesktop,
     error,
     status,
     plata,

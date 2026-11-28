@@ -27,6 +27,7 @@ import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { ClientStepForm, type ClientPrefill } from '@/components/clienti/ClientStepForm'
 import { ImportClientiSheet, WhatsappMessageSheet } from '@/components/clienti/ClientiMenuSheets'
 import {
+  ActiuniFisa,
   BigInput,
   BottomSheet,
   Button,
@@ -322,8 +323,37 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
       </Button>
     )
 
+    // Pe desktop (promptul 36, §A1) acțiunile stau într-un rând compact sus, cu „⋯”; pe telefon, butoanele de azi.
+    const actiuniDesktop = (
+      <ActiuniFisa
+        principala={{ cheie: 'comanda', eticheta: 'Comandă nouă', icon: <Plus aria-hidden />, onClick: () => router.push(newOrderHref) }}
+        rand={[
+          { cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => openEdit(openClient) },
+          ...(phone ? [{ cheie: 'whatsapp', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: `https://wa.me/${phone.wa}`, extern: true }] : []),
+        ]}
+        meniu={[
+          ...(phone ? [{ cheie: 'suna', eticheta: 'Sună', icon: <Phone aria-hidden />, href: `tel:${phone.tel}` }] : []),
+          ...(isB2b && phone
+            ? [{ cheie: 'anunt', eticheta: 'Trimite anunțul pe WhatsApp', icon: <Megaphone aria-hidden />, href: `https://wa.me/${phone.wa}?text=${encodeURIComponent(message)}`, extern: true }]
+            : []),
+          {
+            cheie: 'sterge',
+            eticheta: 'Șterge clientul',
+            icon: <Trash2 aria-hidden />,
+            pericol: true,
+            onClick: () => {
+              setDeleteError(null)
+              setDeleteOpen(true)
+            },
+          },
+        ]}
+        etichetaMeniu="Mai multe acțiuni pentru client"
+      />
+    )
+
     body = (
       <>
+        {esteDesktop ? actiuniDesktop : (
         <div className="flex items-center justify-between gap-2">
           <Button type="button" variant="neutral" size="touch" className="lg:invisible" onClick={() => setOpenClientId(null)}>
             <ArrowLeft aria-hidden />
@@ -339,6 +369,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
             <Pencil aria-hidden />
           </Button>
         </div>
+        )}
 
         <div className="space-y-2">
           <h2 className={cn('break-words font-extrabold text-fg', kitText.screen)}>{openClient.nume_client}</h2>
@@ -350,7 +381,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           </div>
         </div>
 
-        {phone ? (
+        {phone ? (esteDesktop ? null : (
           <div className="grid grid-cols-2 gap-2.5">
             <a href={`tel:${phone.tel}`} className={buttonVariants({ variant: 'neutral', size: 'touch-lg' })}>
               <Phone aria-hidden />
@@ -366,7 +397,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               WhatsApp
             </a>
           </div>
-        ) : (
+        )) : (
           <Notice tone="info" title="Fără telefon">
             Adaugă numărul din „Editează”, ca să poți suna și scrie pe WhatsApp.
           </Notice>
@@ -436,6 +467,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           </section>
         ) : null}
 
+        {esteDesktop ? null : (
         <div className="flex flex-col gap-2.5">
           {/* Butonul fix de jos e ascuns pe desktop: aici rămâne și acolo. */}
           <div className="hidden md:block">{bottomButton}</div>
@@ -464,6 +496,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
             Șterge clientul
           </Button>
         </div>
+        )}
       </>
     )
   } else if (isError) {
@@ -712,7 +745,6 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               randeazaFisa={() => (
                 <div className="max-w-3xl space-y-4">
                   {body}
-                  {bottomButton ? <div className="max-w-sm">{bottomButton}</div> : null}
                 </div>
               )}
             />

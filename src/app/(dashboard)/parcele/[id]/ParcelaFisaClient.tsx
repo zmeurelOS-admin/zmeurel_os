@@ -9,6 +9,7 @@ import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { CulesSiAnalizaParcela } from '@/components/analize/CulesSiAnalizaParcela'
 import {
+  ActiuniFisa,
   AntetFisa,
   BigInput,
   BigTextarea,
@@ -562,33 +563,38 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
           context={parcela ? `${antetParcela(parcela)}${personala ? ' · Personal' : ''}` : undefined}
           actiuni={
             parcela ? (
-              <>
-                {poateScrie ? (
-                  <>
-                    <Button type="button" variant="primary" size="touch" onClick={() => router.push(`/tratamente?parcela=${encodeURIComponent(parcelaId)}`)}>
-                      <Plus aria-hidden />
-                      Tratament
-                    </Button>
-                    <Button type="button" variant="neutral" size="touch" onClick={() => setForm('lucrare')}>
-                      <Plus aria-hidden />
-                      Lucrare
-                    </Button>
-                    <Button type="button" variant="neutral" size="touch" onClick={() => router.push(`/recoltari?add=1&parcela_id=${encodeURIComponent(parcelaId)}`)}>
-                      <Plus aria-hidden />
-                      Recoltare
-                    </Button>
-                    <Button type="button" variant="neutral" size="touch" onClick={() => setForm('stadiu')}>
-                      <Sprout aria-hidden />
-                      Stadiul
-                    </Button>
-                  </>
-                ) : null}
-                {poateScrie || poateSterge ? (
-                  <Button type="button" variant="quiet" size="icon-touch" aria-label="Mai multe acțiuni: editează, desființează, șterge" onClick={() => setMeniu(true)}>
-                    <Ellipsis aria-hidden />
-                  </Button>
-                ) : null}
-              </>
+              // Promptul 36, §A1: meniul „⋯” e un meniu derulant pe desktop (pe telefon rămâne foaia).
+              <ActiuniFisa
+                principala={
+                  poateScrie
+                    ? { cheie: 'tratament', eticheta: 'Tratament', icon: <Plus aria-hidden />, onClick: () => router.push(`/tratamente?parcela=${encodeURIComponent(parcelaId)}`) }
+                    : null
+                }
+                rand={
+                  poateScrie
+                    ? [
+                        { cheie: 'lucrare', eticheta: 'Lucrare', icon: <Plus aria-hidden />, onClick: () => setForm('lucrare') },
+                        { cheie: 'recoltare', eticheta: 'Recoltare', icon: <Plus aria-hidden />, onClick: () => router.push(`/recoltari?add=1&parcela_id=${encodeURIComponent(parcelaId)}`) },
+                        { cheie: 'stadiu', eticheta: 'Stadiul', icon: <Sprout aria-hidden />, onClick: () => setForm('stadiu') },
+                      ]
+                    : []
+                }
+                meniu={[
+                  ...(poateScrie ? [{ cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => deschideForm('editeaza') }] : []),
+                  ...(solar && poateScrie ? [{ cheie: 'microclimat', eticheta: 'Microclimat', icon: <Thermometer aria-hidden />, onClick: () => deschideForm('microclimat') }] : []),
+                  ...(poateScrie
+                    ? culturiActive.map((item) => ({
+                        cheie: `desfiinteaza-${item.id}`,
+                        eticheta: `Desființează ${[item.tip_planta, item.soi].filter(Boolean).join(' · ') || 'cultura'}`,
+                        icon: <XCircle aria-hidden />,
+                        pericol: true,
+                        onClick: () => alegeDesfiintare(item),
+                      }))
+                    : []),
+                  ...(poateSterge ? [{ cheie: 'sterge', eticheta: 'Șterge parcela', icon: <Trash2 aria-hidden />, pericol: true, onClick: () => deschideFoaie('sterge') }] : []),
+                ]}
+                etichetaMeniu="Mai multe acțiuni: editează, desființează, șterge"
+              />
             ) : null
           }
         />

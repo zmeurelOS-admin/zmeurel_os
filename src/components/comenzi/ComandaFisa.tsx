@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 
-import { AntetFisa, SectiuneFisa, buttonVariants, kitText } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, SectiuneFisa, buttonVariants, kitText } from '@/components/kit'
 import { clientPeScurt, istoricComanda, livrariAzi } from '@/lib/comenzi/tabel'
 import { formatKg, formatLei, shortDateRo } from '@/lib/format-ro'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
@@ -27,8 +27,9 @@ export interface ComandaFisaProps {
 }
 
 /**
- * Fișa comenzii în dreapta, pe desktop (promptul 35, §5). Același conținut ca foaia de pe telefon (`useComandaFisa`):
- * acțiunile sus, în dreapta; detaliile, istoricul, clientul pe scurt și livrările de azi în ordine.
+ * Fișa comenzii în dreapta, pe desktop (promptul 35, §5; promptul 36, §A1). Același conținut ca foaia de pe telefon
+ * (`useComandaFisa`): acțiunile în cap, într-un rând compact cu meniul „⋯”; dedesubt, pe două coloane (de la 1280 px),
+ * detaliile și istoricul, apoi clientul pe scurt și livrările de azi în ordine.
  */
 export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTelefon, todayIso, canWrite, canDelete, hasPrioritara, onEdit, onAlege }: ComandaFisaProps) {
   const fisa = useComandaFisa({
@@ -61,29 +62,36 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
     )
   }
 
+  const istoric = (
+    <SectiuneFisa titlu="Istoric">
+      <ol className="space-y-2">
+        {istoricComanda(comanda).map((pas) => (
+          <li key={pas.eticheta} className={cn('flex flex-wrap justify-between gap-2 text-fg', kitText.secondary)}>
+            <span className="font-semibold">{pas.eticheta}</span>
+            <span className="text-fg-muted">{shortDateRo(pas.ziua)}</span>
+          </li>
+        ))}
+      </ol>
+    </SectiuneFisa>
+  )
+
   return (
     <div className="space-y-4">
-      <AntetFisa titlu={clientName} context={context} />
-      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_360px]">
+      {/* Promptul 36, §A1: acțiunile în capul fișei, într-un rând compact; restul în „⋯”. */}
+      <AntetFisa
+        titlu={clientName}
+        context={context}
+        actiuni={canWrite ? <ActiuniFisa {...fisa.actiuniDesktop} etichetaMeniu="Mai multe acțiuni pentru comandă" /> : null}
+      />
+      <div className="grid gap-4 xl:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <SectiuneFisa>
-            <div className="space-y-4">
-              {fisa.info}
-              {fisa.legaturiTelefon}
-            </div>
+            <div className="space-y-4">{fisa.info}</div>
           </SectiuneFisa>
+          {istoric}
+        </div>
 
-          <SectiuneFisa titlu="Istoric">
-            <ol className="space-y-2">
-              {istoricComanda(comanda).map((pas) => (
-                <li key={pas.eticheta} className={cn('flex flex-wrap justify-between gap-2 text-fg', kitText.secondary)}>
-                  <span className="font-semibold">{pas.eticheta}</span>
-                  <span className="text-fg-muted">{shortDateRo(pas.ziua)}</span>
-                </li>
-              ))}
-            </ol>
-          </SectiuneFisa>
-
+        <div className="min-w-0 space-y-4">
           {client ? (
             <SectiuneFisa
               titlu="Clientul"
@@ -142,12 +150,6 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
             )}
           </SectiuneFisa>
         </div>
-
-        {canWrite ? (
-          <aside aria-label="Ce faci cu comanda" className="order-first self-start rounded-box border border-border bg-surface p-4 2xl:sticky 2xl:top-4 2xl:order-none">
-            {fisa.butoane}
-          </aside>
-        ) : null}
       </div>
     </div>
   )

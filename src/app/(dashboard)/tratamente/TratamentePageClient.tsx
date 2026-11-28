@@ -21,6 +21,7 @@ import {
   SummaryRow,
   kitText,
   type StatusTone,
+  ActiuniFisa,
   AntetFisa,
   SectiuneFisa,
   TabelDate,
@@ -478,6 +479,19 @@ export function TratamentePageClient() {
               </Button>
             ) : null
           ) : null
+  // Capul fișei de pe desktop (promptul 36, §A1): aceleași condiții ca butoanele foii, într-un rând compact.
+  const actiuniAplicareDesktop =
+    deschis && !deschis.importat && poateScrie ? (
+      deschis.stare === 'planificat' ? (
+        <ActiuniFisa
+          principala={{ cheie: 'facut', eticheta: 'Marchează făcut', loading: busy === 'facut', onClick: () => void schimbaStarea(deschis, 'facut') }}
+          meniu={[{ cheie: 'anulat', eticheta: 'Anulează planificarea', pericol: true, loading: busy === 'anulat', onClick: () => void schimbaStarea(deschis, 'anulat') }]}
+          etichetaMeniu="Mai multe acțiuni pentru tratament"
+        />
+      ) : deschis.aplicari[0]?.produse.length ? (
+        <ActiuniFisa principala={{ cheie: 'repeta', eticheta: 'Repetă tratamentul', onClick: () => repeta(deschis) }} />
+      ) : null
+    ) : null
   const continutAplicare = deschis ? (
           <div className="space-y-3">
             {deschis.importat ? (
@@ -778,7 +792,7 @@ export function TratamentePageClient() {
             }}
             randeazaFisa={() => (
               <div className="space-y-4">
-                <AntetFisa titlu={titluAplicare} actiuni={butoaneAplicare ? <div className="w-full max-w-md">{butoaneAplicare}</div> : null} />
+                <AntetFisa titlu={titluAplicare} actiuni={actiuniAplicareDesktop} />
                 <SectiuneFisa className="max-w-xl">{continutAplicare}</SectiuneFisa>
               </div>
             )}

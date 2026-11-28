@@ -53,6 +53,7 @@ export {
   type AntetDesktopProps,
 } from './AntetDesktop'
 export { AntetFisa, OPTIUNI_VEDERE, SectiuneFisa, type AntetFisaProps } from './AntetFisa'
+export { ActiuniFisa, type ActiuneFisa, type ActiuniFisaProps } from './ActiuniFisa'
 export { VedereListaDetaliu, elementAles, type VedereListaDetaliuProps } from './VedereListaDetaliu'
 export { TabelDate, randuriCsv, type ColoanaTabel, type TabelDateProps } from './TabelDate'
 export { GraficBare, type BaraGrafic, type GraficBareProps } from './GraficBare'

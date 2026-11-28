@@ -12,6 +12,7 @@ import { useIdDinUrl } from '@/lib/ui/useIdDinUrl'
 import { CulegatorStepForm } from '@/components/culegatori/CulegatorStepForm'
 import {
   BottomSheet,
+  ActiuniFisa,
   Button,
   EmptyState,
   ListRow,
@@ -189,8 +190,38 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
       </Button>
     ) : null
 
+    // Pe desktop (promptul 36, §A1) acțiunile stau într-un rând compact sus, cu „⋯”; pe telefon, butoanele de azi.
+    const actiuniDesktop = (
+      <ActiuniFisa
+        principala={opened.status_activ ? { cheie: 'kg', eticheta: 'Adaugă kg azi', icon: <Plus aria-hidden />, onClick: () => router.push(addKgHref) } : null}
+        rand={[{ cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => openEdit(opened) }]}
+        meniu={[
+          ...(phone ? [{ cheie: 'suna', eticheta: `Sună · ${opened.telefon?.trim() ?? ''}`, icon: <Phone aria-hidden />, href: `tel:${phone.tel}` }] : []),
+          {
+            cheie: 'status',
+            eticheta: opened.status_activ ? 'Marchează inactiv(ă)' : 'Marchează activ(ă)',
+            icon: opened.status_activ ? <UserX aria-hidden /> : <UserCheck aria-hidden />,
+            loading: busy === 'status',
+            onClick: () => void toggleStatus(opened),
+          },
+          {
+            cheie: 'sterge',
+            eticheta: 'Șterge culegătorul',
+            icon: <Trash2 aria-hidden />,
+            pericol: true,
+            onClick: () => {
+              setActionError(null)
+              setDeleteOpen(true)
+            },
+          },
+        ]}
+        etichetaMeniu="Mai multe acțiuni pentru culegător"
+      />
+    )
+
     body = (
       <>
+        {esteDesktop ? actiuniDesktop : (
         <div className="flex items-center justify-between gap-2">
           <Button type="button" variant="neutral" size="touch" className="lg:invisible" onClick={() => setOpenId(null)}>
             <ArrowLeft aria-hidden />
@@ -206,6 +237,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
             <Pencil aria-hidden />
           </Button>
         </div>
+        )}
 
         <div className="space-y-2">
           <h2 className={cn('break-words font-extrabold text-fg', kitText.screen)}>{opened.nume_prenume}</h2>
@@ -221,7 +253,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           </Notice>
         ) : null}
 
-        {phone ? (
+        {phone && !esteDesktop ? (
           <a href={`tel:${phone.tel}`} className={cn(buttonVariants({ variant: 'neutral', size: 'touch-lg' }), 'w-full')}>
             <Phone aria-hidden />
             Sună · {opened.telefon?.trim()}
@@ -265,6 +297,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           </section>
         ) : null}
 
+        {esteDesktop ? null : (
         <div className="flex flex-col gap-2.5">
           {bottomButton ? <div className="hidden md:block">{bottomButton}</div> : null}
           <Button
@@ -292,6 +325,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
             Șterge culegătorul
           </Button>
         </div>
+        )}
       </>
     )
   } else if (isError) {

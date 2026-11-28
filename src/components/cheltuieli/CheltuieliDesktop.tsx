@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { Search, Wallet } from 'lucide-react'
 
-import { AntetFisa, BigInput, EmptyState, SectiuneFisa, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, type ActiuniFisaProps, BigInput, EmptyState, SectiuneFisa, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
 import { resolveCheltuialaCategorie, resolveInvestitieCategorie } from '@/lib/financial/categories'
 import { formatLei, shortDateRo } from '@/lib/format-ro'
 import type { Cheltuiala } from '@/lib/supabase/queries/cheltuieli'
@@ -34,13 +34,15 @@ export interface CheltuieliDesktopProps {
   titluFisa: ReactNode
   descriereFisa: ReactNode
   continutFisa: ReactNode
+  /** Acțiunile fișei, în cap (promptul 36, §A1). */
+  actiuniFisa?: Pick<ActiuniFisaProps, 'principala' | 'rand' | 'meniu'>
   sus: ReactNode
   cautare: string
   onCautare: (text: string) => void
 }
 
 /** Cheltuielile și investițiile pe desktop (promptul 35, §8): listă + fișă sau tabelul cu totaluri și CSV. */
-export function CheltuieliDesktop({ randuri, parcelaNames, todayIso, vedere, idAles, onAlege, onDeschideDinTabel, titluFisa, descriereFisa, continutFisa, sus, cautare, onCautare }: CheltuieliDesktopProps) {
+export function CheltuieliDesktop({ randuri, parcelaNames, todayIso, vedere, idAles, onAlege, onDeschideDinTabel, titluFisa, descriereFisa, continutFisa, actiuniFisa, sus, cautare, onCautare }: CheltuieliDesktopProps) {
   const camp = (
     <BigInput
       aria-label="Caută după categorie, furnizor sau descriere"
@@ -127,7 +129,7 @@ export function CheltuieliDesktop({ randuri, parcelaNames, todayIso, vedere, idA
       )}
       randeazaFisa={() => (
         <div className="space-y-4">
-          <AntetFisa titlu={titluFisa} context={descriereFisa} />
+          <AntetFisa titlu={titluFisa} context={descriereFisa} actiuni={actiuniFisa ? <ActiuniFisa {...actiuniFisa} etichetaMeniu="Mai multe acțiuni pentru cheltuială" /> : null} />
           <SectiuneFisa className="max-w-xl">{continutFisa}</SectiuneFisa>
         </div>
       )}
