@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils'
 
 import { FoaieInstalare } from './FoaieInstalare'
 import { useInstalare } from './useInstalare'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
-const DEMO = '@demo.zmeurel.local'
-const esteDemo = (email: string | null | undefined) => (email ?? '').trim().toLowerCase().endsWith(DEMO)
+const esteDemo = esteEmailDemo
 
 /**
  * Banda „Pune Caietul pe ecranul telefonului · Instalează” (promptul 34, §4), doar în Acasă, doar pe telefon, deasupra

@@ -45,7 +45,7 @@ vi.mock('@/lib/farm-members/operator-link-server', () => ({
   createHiddenOperatorUser: async () => {
     const id = `op-${server.createdUsers.length + 1}`
     server.createdUsers.push(id)
-    const email = `${id}@operator.zmeurel.local`
+    const email = `${id}@operator.caietulfermei.local`
     server.emails.set(id, email)
     return { id, email }
   },
@@ -118,7 +118,7 @@ describe('POST /api/invite/accept (intrare din link)', () => {
     expect(status).toBe(200)
     expect(json).toEqual({ success: true, redirect_to: '/comenzi' })
     expect(server.createdUsers).toEqual(['op-1'])
-    expect(server.sessions).toEqual(['op-1@operator.zmeurel.local'])
+    expect(server.sessions).toEqual(['op-1@operator.caietulfermei.local'])
   })
 
   it('a doua folosire e refuzată și nu creează alt cont', async () => {
@@ -142,7 +142,7 @@ describe('POST /api/invite/accept (intrare din link)', () => {
     expect(status).toBe(200)
     expect(json.success).toBe(true)
     expect(server.createdUsers).toEqual(['op-1'])
-    expect(server.sessions).toEqual(['op-1@operator.zmeurel.local', 'op-1@operator.zmeurel.local'])
+    expect(server.sessions).toEqual(['op-1@operator.caietulfermei.local', 'op-1@operator.caietulfermei.local'])
     expect(server.signOutOthers).toBe(1)
   })
 

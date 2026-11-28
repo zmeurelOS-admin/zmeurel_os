@@ -229,3 +229,63 @@ describe('căile bonurilor', () => {
     expect(esteCaleBonAFermei('t1', 't1/a.jpg')).toBe(false)
   })
 })
+
+// Promptul 36, §B2: demo-urile noi sunt pe `demo.caietulfermei.local`, cele vechi pe `demo.zmeurel.local`; amândouă se
+// recunosc. Domeniul vechi e scris aici intenționat (compatibilitate).
+describe('domeniile demo, vechi și nou (promptul 36)', () => {
+  it('o fermă cu proprietar pe domeniul vechi și una pe domeniul nou sunt amândouă demo', () => {
+    const { deSters } = selecteaza([tenant('t1', 'u1', 50), tenant('t2', 'u2', 49)], {
+      u1: 'guest+a@demo.zmeurel.local',
+      u2: 'guest+b@demo.caietulfermei.local',
+    })
+    expect(deSters.map((item) => item.tenantId)).toEqual(['t1', 't2'])
+  })
+
+  it('un email real nu e demo, pe niciun domeniu asemănător', () => {
+    const { deSters } = selecteaza([tenant('t1', 'u1'), tenant('t2', 'u2'), tenant('t3', 'u3')], {
+      u1: 'ion@gmail.com',
+      u2: 'a@demo.caietulfermei.local.ro',
+      u3: 'demo.caietulfermei.local@gmail.com',
+    })
+    expect(deSters).toEqual([])
+  })
+
+  it('reverificarea: domeniul nou nu e semn de fermă reală; un email real e', () => {
+    const candidat: DemoDeSters = { tenantId: 't1', ownerUserId: 'u1', email: 'guest+b@demo.caietulfermei.local', createdAt: vechi(48) }
+    const stare = (ownerEmail: string): StareFermaDemo => ({
+      tenant: { owner_user_id: 'u1', created_at: vechi(48), is_association_approved: false },
+      ownerEmail,
+      ownerSuperadmin: false,
+      ownerProtejat: false,
+      ownerInAsociatie: false,
+      fermeAleProprietarului: 1,
+      profileIds: ['u1'],
+      membriUserIds: [],
+      comenziMagazin: 0,
+      legaturiMagazin: 0,
+      oferteAsociatie: 0,
+    })
+    expect(semneFermaReala(candidat, stare('guest+b@demo.caietulfermei.local'), ACUM)).toEqual([])
+    expect(semneFermaReala(candidat, stare('guest+b@demo.zmeurel.local'), ACUM)).toEqual([])
+    expect(semneFermaReala(candidat, stare('ion@gmail.com'), ACUM)).toEqual(['emailul proprietarului nu mai e demo'])
+  })
+
+  it('operatorii din link nu sunt semn de fermă reală, pe ambele domenii', () => {
+    const candidat: DemoDeSters = { tenantId: 't1', ownerUserId: 'u1', email: 'guest+b@demo.caietulfermei.local', createdAt: vechi(48) }
+    const stare: StareFermaDemo = {
+      tenant: { owner_user_id: 'u1', created_at: vechi(48), is_association_approved: false },
+      ownerEmail: 'guest+b@demo.caietulfermei.local',
+      ownerSuperadmin: false,
+      ownerProtejat: false,
+      ownerInAsociatie: false,
+      fermeAleProprietarului: 1,
+      profileIds: ['u1'],
+      membriUserIds: ['u1', 'op-nou', 'op-vechi'],
+      operatoriAscunsi: ['op-nou', 'op-vechi'],
+      comenziMagazin: 0,
+      legaturiMagazin: 0,
+      oferteAsociatie: 0,
+    }
+    expect(semneFermaReala(candidat, stare, ACUM)).toEqual([])
+  })
+})

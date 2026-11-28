@@ -9,10 +9,11 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { kitFocus, kitText } from '@/components/kit'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import { cn } from '@/lib/utils'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 function formatUserName(email: string | null): string {
   if (!email) return 'Contul tău'
-  if (email.endsWith('@demo.zmeurel.local')) return 'Cont demo'
+  if (esteEmailDemo(email)) return 'Cont demo'
   if (isHiddenOperatorEmail(email)) return 'Operator'
   const local = email.split('@')[0] ?? ''
   if (!local) return 'Contul tău'

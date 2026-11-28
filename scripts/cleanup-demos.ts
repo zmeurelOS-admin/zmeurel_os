@@ -5,7 +5,7 @@
  * Safety rules:
  *  1. Aborts if no protected user is resolved.
  *  2. Never touches protected users' tenant or auth user.
- *  3. Targets only demo-style accounts (guest-*, @demo.zmeurel.local, obviously-test emails).
+ *  3. Targets only demo-style accounts (guest-*, the demo domains from src/lib/auth/domenii-ascunse.ts, obviously-test emails).
  *
  * Run: npx tsx scripts/cleanup-demos.ts [--dry-run]
  */
@@ -14,6 +14,7 @@ import { config } from 'dotenv'
 config({ path: '.env.local' })
 
 import { getSupabaseAdmin } from '../src/lib/supabase/admin'
+import { esteEmailDemo } from '../src/lib/auth/domenii-ascunse'
 
 const PAGE_SIZE = 200
 const DRY_RUN = process.argv.includes('--dry-run')
@@ -23,7 +24,7 @@ function isDemoEmail(email: string | null): boolean {
   if (!email) return true
   const e = email.toLowerCase()
   return (
-    e.endsWith('@demo.zmeurel.local') ||
+    esteEmailDemo(e) ||
     e.startsWith('guest-') ||
     e.startsWith('guest+') ||
     e === 'asd@asd.com' ||

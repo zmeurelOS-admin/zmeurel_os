@@ -23,6 +23,7 @@ import { disableFarmSetupMode, enableDemoMode, markDemoSeedAttempted } from '@/l
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId, resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 type Step = 'alegere' | 'tip' | 'asteptare'
 
@@ -41,7 +42,6 @@ const TIPURI: Record<TipDemo, { titlu: string; culturi: string; emoji: string; c
   },
 }
 
-const DEMO_EMAIL_SUFFIX = '@demo.zmeurel.local'
 
 /** Demo-ul pornit în tabul ăsta și încă negata (tipul lui), ca o reîncărcare a paginii să reia așteptarea. */
 const CHEIE_DEMO_IN_LUCRU = 'zmeurel_demo_in_lucru'
@@ -92,7 +92,7 @@ function mesajDinRaspuns(payload: { error?: string | { message?: string } }, imp
 /** Contul demo: îl folosim pe cel din sesiune (la „Încearcă din nou”), altfel îl creăm. */
 async function asiguraContDemo(supabase: SupabaseBrowser): Promise<void> {
   const { data } = await supabase.auth.getSession()
-  if (data.session?.user.email?.toLowerCase().endsWith(DEMO_EMAIL_SUFFIX)) return
+  if (esteEmailDemo(data.session?.user.email)) return
 
   const response = await fetch('/api/auth/beta-guest', { method: 'POST' })
   const payload = (await response.json().catch(() => ({}))) as {
@@ -181,7 +181,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
     void supabase.auth.getSession().then(({ data }) => {
       if (!activ || !data.session || inDemo.current) return
       const tipInLucru = citesteDemoInLucru()
-      if (tipInLucru && data.session.user.email?.toLowerCase().endsWith(DEMO_EMAIL_SUFFIX)) {
+      if (tipInLucru && esteEmailDemo(data.session.user.email)) {
         inDemo.current = true
         setTip(tipInLucru)
         setFacute(new Set<PasDemo>(['cont', 'date']))

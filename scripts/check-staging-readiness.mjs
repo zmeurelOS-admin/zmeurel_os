@@ -26,7 +26,11 @@ const TEST_DOMAINS = new Set([
   'example.org',
   'example.net',
   'example.test',
+  // Domeniile conturilor ascunse (src/lib/auth/domenii-ascunse.ts): cel nou și cel vechi (conturi de dinainte de promptul 36).
+  'demo.caietulfermei.local',
+  'operator.caietulfermei.local',
   'demo.zmeurel.local',
+  'operator.zmeurel.local',
   'localhost',
   'local.test',
   'test.local',

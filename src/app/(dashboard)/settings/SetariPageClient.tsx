@@ -22,6 +22,7 @@ import { useFarmSettings, type PerioadaPret } from '@/lib/farm-settings'
 import { PRET_SE_INCARCA, resolvePretStandard } from '@/lib/pret-standard'
 import type { FarmProfile } from '@/lib/setari/farm-profile-server'
 import { settingsRouteForLegacyHash } from '@/lib/setari/legacy-links'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 export type LegalDocsSummary = LegalDocsStatus
 
@@ -77,7 +78,7 @@ export function SetariPageClient({ farm, legal }: { farm: FarmProfile | null; le
   const { data: preferinte } = usePreferinteNotificari()
   const mounted = useHydrated()
 
-  const isDemo = Boolean(email?.endsWith('@demo.zmeurel.local'))
+  const isDemo = esteEmailDemo(email)
 
   const { data: team } = useQuery({
     queryKey: ['farm-members', 'summary'],

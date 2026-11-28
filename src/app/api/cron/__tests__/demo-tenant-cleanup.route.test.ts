@@ -447,6 +447,43 @@ describe('GET /api/cron/demo-tenant-cleanup', () => {
     expect(fake.ops).toEqual([])
   })
 
+  // Promptul 36, §B2: demo-urile și operatorii creați după deploy sunt pe domeniile caietulfermei.local.
+  it('proba: un demo pe domeniul nou e demo, iar operatorii din link pe ambele domenii nu sunt semn de fermă reală', async () => {
+    const s = scenario(1, {
+      tenants: [{ id: tid(5), owner_user_id: uid(5), created_at: ago(60), is_demo: false, is_association_approved: false }],
+      users: [
+        { id: uid(5), email: 'guest+nou@demo.caietulfermei.local' },
+        { id: uid(50), email: 'op-a@operator.zmeurel.local' },
+        { id: uid(51), email: 'op-b@operator.caietulfermei.local' },
+      ],
+      profiles: [{ id: uid(5), tenant_id: tid(5), is_superadmin: false }],
+    })
+    s.db.farm_members = [
+      { id: 'fm1', tenant_id: tid(1), user_id: uid(50), role: 'operator' },
+      { id: 'fm2', tenant_id: tid(5), user_id: uid(51), role: 'operator' },
+    ]
+    const fake = makeAdmin(s)
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+
+    const { payload } = await runRoute()
+    expect(payload).toMatchObject({ mod: 'proba', fermeDeSters: 2, operatoriAscunsi: 2, semneFermaReala: [] })
+    expect(payload.emailuriExemplu).toEqual(expect.arrayContaining(['guest+nou@demo.caietulfermei.local', 'guest-1@demo.zmeurel.local']))
+    expect(fake.ops).toEqual([])
+  })
+
+  it('proba: un proprietar cu email real pe un domeniu asemănător nu e demo', async () => {
+    const s = scenario(0, {
+      tenants: [{ id: tid(6), owner_user_id: uid(6), created_at: ago(60), is_demo: false, is_association_approved: false }],
+      users: [{ id: uid(6), email: 'demo.caietulfermei.local@gmail.com' }],
+    })
+    const fake = makeAdmin(s)
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+
+    const { payload } = await runRoute()
+    expect(payload).toMatchObject({ mod: 'proba', fermeDeSters: 0 })
+    expect(fake.ops).toEqual([])
+  })
+
   it('sterge: protecțiile (superadmin, lista din env, asociație) nu se ating', async () => {
     process.env.DEMO_CLEANUP_MODE = 'sterge'
     process.env.DEMO_CLEANUP_PROTECTED_OWNER_USER_IDS = ` ${uid(2).toUpperCase()} `

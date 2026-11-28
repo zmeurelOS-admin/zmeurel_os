@@ -20,6 +20,7 @@ import {
 } from '@/lib/demo/onboarding-storage'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 // Doar tipurile al căror seed umple modulele refăcute (promptul 31): livada și cultura mare nu au tratamente,
 // stadii, analize, capcane sau plan.
@@ -36,7 +37,7 @@ export default function SettingsDemoPage() {
   const queryClient = useQueryClient()
   const { email } = useDashboardAuth()
   const { unsubscribe: unsubscribePush } = usePushSubscription()
-  const isDemo = Boolean(email?.endsWith('@demo.zmeurel.local'))
+  const isDemo = esteEmailDemo(email)
 
   const [open, setOpen] = useState<'reload' | 'exit' | null>(null)
   const [busy, setBusy] = useState<DemoSeedType | 'exit' | null>(null)

@@ -2,12 +2,13 @@
  * Curățarea nocturnă a demo-urilor (`/api/cron/demo-tenant-cleanup`): regulile, ca funcții pure.
  *
  * E singurul loc din aplicație care șterge ferme întregi în producție, așa că regula e îngustă:
- * o fermă e demo DOAR dacă emailul proprietarului (din `auth.users`) se termină în `@demo.zmeurel.local`.
+ * o fermă e demo DOAR dacă emailul proprietarului (din `auth.users`) e pe un domeniu demo (`esteEmailDemo`: cel nou și cel
+ * vechi, `src/lib/auth/domenii-ascunse.ts`).
  * `tenants.is_demo` / `expires_at` nu decid nimic (în producție sunt `false` / gol la toate demo-urile).
  *
  * Partea care citește și șterge e în `demo-cleanup-server.ts`.
  */
-import { esteEmailDemo } from '@/lib/notifications/zilnice/ferme'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 export const DEMO_CLEANUP_MIN_AGE_MS = 24 * 60 * 60 * 1000
 export const DEMO_CLEANUP_MAX_PER_RUN = 50
@@ -72,7 +73,7 @@ function vechimeMs(createdAt: string | null | undefined, acum: Date): number | n
 
 /**
  * Ce ferme demo se șterg. O fermă intră doar dacă:
- * - are proprietar, iar proprietarul are email care se termină în `@demo.zmeurel.local` (fără majuscule și spații);
+ * - are proprietar, iar proprietarul are email pe un domeniu demo, nou sau vechi (fără majuscule și spații);
  * - `created_at` e mai vechi de 24 h;
  * - proprietarul nu e superadmin, nu e în `DEMO_CLEANUP_PROTECTED_OWNER_USER_IDS`, nu e membru de asociație,
  *   nu mai deține altă fermă (ștergerea utilizatorului ar lua-o și pe aceea, în cascadă);
@@ -162,7 +163,7 @@ export type StareFermaDemo = {
   /** `user_id` din `farm_members` pentru fermă (`null` = membru al cărui cont a fost șters). */
   membriUserIds: Array<string | null>
   /**
-   * Operatorii din link (cont ascuns `@operator.zmeurel.local`) legați DOAR de ferma aceasta: nu sunt semn de fermă
+   * Operatorii din link (cont ascuns pe un domeniu de operator, nou sau vechi) legați DOAR de ferma aceasta: nu sunt semn de fermă
    * reală și se șterg odată cu ea (altfel ar rămâne conturi orfane).
    */
   operatoriAscunsi?: string[]

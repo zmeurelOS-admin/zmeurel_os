@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 const DISMISSED_KEY = 'demo_banner_dismissed'
 const DISMISS_EVENT = 'zmeurel:demoBannerDismissed'
@@ -15,7 +16,7 @@ export function dispatchDemoBannerDismissed() {
 /** Returns true when the demo banner is currently visible (demo user + not dismissed). */
 export function useDemoBannerVisible(): boolean {
   const { email } = useDashboardAuth()
-  const isDemo = email?.includes('@demo.zmeurel.local') ?? false
+  const isDemo = esteEmailDemo(email)
   const [mounted, setMounted] = useState(false)
   const [dismissed, setDismissed] = useState(false)
 

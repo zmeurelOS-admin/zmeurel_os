@@ -61,3 +61,23 @@ export async function iesiDinCont(page: Page, baseURL: string): Promise<void> {
 export function aziRo(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date())
 }
+
+/**
+ * Emailul utilizatorului din sesiune, citit din cookie-ul Supabase (`sb-…-auth-token`, eventual pe bucăți `.0`, `.1`,
+ * cu prefixul `base64-`). Fără cerere la bază.
+ */
+export async function emailSesiune(page: Page): Promise<string | null> {
+  const cookies = await page.context().cookies()
+  const bucati = cookies
+    .filter((cookie) => /^sb-.*-auth-token(\.\d+)?$/.test(cookie.name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
+  if (bucati.length === 0) return null
+  let valoare = bucati.map((cookie) => decodeURIComponent(cookie.value)).join('')
+  if (valoare.startsWith('base64-')) valoare = Buffer.from(valoare.slice('base64-'.length), 'base64').toString('utf8')
+  try {
+    const sesiune = JSON.parse(valoare) as { user?: { email?: string } }
+    return sesiune.user?.email ?? null
+  } catch {
+    return null
+  }
+}

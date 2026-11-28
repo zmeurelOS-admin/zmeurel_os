@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 
 import { FermaNouaClient } from './FermaNouaClient'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 /**
  * După contul nou: o singură întrebare, numele fermei și localitatea (promptul 31). Fără „Ce cultivi?”: cultura
@@ -16,7 +17,7 @@ export default async function FermaNouaPage() {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-  if (user.email?.toLowerCase().endsWith('@demo.zmeurel.local')) redirect('/dashboard')
+  if (esteEmailDemo(user.email)) redirect('/dashboard')
 
   const tenantId = await getTenantIdOrNull(supabase)
   if (!tenantId) redirect('/start')

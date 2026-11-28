@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
         'src/components/investitii/__tests__/*.test.tsx',
         'src/components/kit/__tests__/*.test.{ts,tsx}',
         'src/components/pwa/__tests__/*.test.tsx',
+        'src/hooks/__tests__/*.test.tsx',
         'src/lib/pwa/__tests__/*.test.ts',
         'src/lib/navigatie/__tests__/*.test.ts',
         'src/lib/export/__tests__/*.test.ts',

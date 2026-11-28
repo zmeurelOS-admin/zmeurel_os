@@ -44,6 +44,7 @@ import { pastilaPauza } from '@/lib/tratamente/texte'
 import { aziRo } from '@/lib/tratamente/zile'
 import { cn } from '@/lib/utils'
 import { APP_NAME } from '@/lib/brand'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 /** O placă din „Mai mult”: o intrare a navigației comune (`src/lib/navigatie/meniu.ts`). */
 type TileDef = IntrareMeniu
@@ -60,7 +61,7 @@ function initialsOf(name: string): string {
 
 function userNameOf(email: string | null): string {
   if (!email) return 'Tu'
-  if (email.endsWith('@demo.zmeurel.local')) return 'Cont demo'
+  if (esteEmailDemo(email)) return 'Cont demo'
   // Contul ascuns al operatorului din link: adresa internă nu spune nimic omului.
   if (isHiddenOperatorEmail(email)) return 'Tu'
   const local = email.split('@')[0] ?? ''
@@ -165,7 +166,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
   )
 
   const name = farmName ?? contextFarmName ?? 'Ferma ta'
-  const role = isOperator ? 'operator' : email?.endsWith('@demo.zmeurel.local') ? 'demo' : 'proprietar'
+  const role = isOperator ? 'operator' : esteEmailDemo(email) ? 'demo' : 'proprietar'
   const cardDetail = [userNameOf(email), role, localitate].filter(Boolean).join(' · ')
 
   const farmCardInner = (

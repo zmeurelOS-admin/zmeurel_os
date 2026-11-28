@@ -399,6 +399,10 @@ describe('esteFermaReala — cine primește verificarea zilnică', () => {
   it('demo-urile nu intră (după email sau după is_demo)', () => {
     expect(esteFermaReala({ is_demo: false }, 'x1@demo.zmeurel.local')).toBe(false)
     expect(esteFermaReala({ is_demo: false }, ' X1@Demo.Zmeurel.Local ')).toBe(false)
+    // Promptul 36: demo-urile create după deploy sunt pe domeniul nou; se sar și ele.
+    expect(esteFermaReala({ is_demo: false }, 'guest+x@demo.caietulfermei.local')).toBe(false)
+    expect(esteFermaReala({ is_demo: false }, ' Guest+X@Demo.CaietulFermei.Local ')).toBe(false)
+    expect(esteFermaReala({ is_demo: false }, 'demo.caietulfermei.local@gmail.com')).toBe(true)
     expect(esteFermaReala({ is_demo: true }, 'ion@gmail.com')).toBe(false)
   })
 

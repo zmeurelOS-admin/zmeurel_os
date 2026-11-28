@@ -230,7 +230,7 @@ export async function citesteStareaFermei(
 }
 
 /**
- * Dintre membrii fermei, operatorii din link (email `@operator.zmeurel.local`) care nu sunt legați de altă fermă
+ * Dintre membrii fermei, operatorii din link (email pe un domeniu de operator, `esteEmailOperator`) care nu sunt legați de altă fermă
  * și nu dețin nicio fermă. Doar `select` și `getUserById`.
  */
 async function citesteOperatoriAscunsi(admin: Admin, tenantId: string, userIds: string[]): Promise<string[]> {

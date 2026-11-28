@@ -116,7 +116,7 @@ export async function notifyFarmerShopOrder(
     const association = payload.dataOrigin === 'magazin_asociatie'
     const adminEmails = association ? await resolveAssociationAdminEmails(admin) : []
 
-    // Conturile ascunse ale operatorilor din link (`@operator.zmeurel.local`) nu primesc niciodată email.
+    // Conturile ascunse ale operatorilor din link (domeniile din `domenii-ascunse.ts`) nu primesc niciodată email.
     const toList = withoutHiddenOperatorEmails([farmerTo, ...adminEmails]).filter((e): e is string => Boolean(e && e.length > 0))
     const uniqueTo = [...new Set(toList)]
 

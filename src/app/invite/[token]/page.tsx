@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 
 import { InviteSignupClient } from './InviteSignupClient'
 import { APP_NAME } from '@/lib/brand'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,7 @@ function numeCont(user: { email?: string | null; user_metadata?: Record<string, 
   const meta = user.user_metadata ?? {}
   const full = typeof meta.full_name === 'string' ? meta.full_name.trim() : ''
   if (isHiddenOperatorEmail(email)) return full || 'alt operator'
-  if (email.endsWith('@demo.zmeurel.local')) return 'contul demo'
+  if (esteEmailDemo(email)) return 'contul demo'
   return ownerDisplayName(user) ?? (email || 'alt cont')
 }
 

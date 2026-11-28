@@ -1,3 +1,4 @@
+import { DOMENIU_OPERATOR, emailOperatorNou, esteEmailDemo, esteEmailOperator } from '@/lib/auth/domenii-ascunse'
 /**
  * Operatorul „din link”: cont Supabase ascuns, fără email real și fără parolă.
  * Partea pură (fără bază de date), folosită și în browser, și în teste.
@@ -10,19 +11,18 @@
  *   invalid (nu se transformă într-o invitație nouă).
  */
 
-export const HIDDEN_OPERATOR_EMAIL_DOMAIN = 'operator.zmeurel.local'
-export const HIDDEN_OPERATOR_EMAIL_SUFFIX = `@${HIDDEN_OPERATOR_EMAIL_DOMAIN}`
+/** Domeniul conturilor NOI de operator din link (cele vechi rămân pe domeniul vechi; vezi `domenii-ascunse.ts`). */
+export const HIDDEN_OPERATOR_EMAIL_DOMAIN = DOMENIU_OPERATOR
 export const OPERATOR_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 /** Emailul intern, nerutabil, al unui operator din link. */
 export function hiddenOperatorEmail(id: string): string {
-  return `op-${id}${HIDDEN_OPERATOR_EMAIL_SUFFIX}`
+  return emailOperatorNou(id)
 }
 
 /** `true` pentru conturile ascunse (fără majuscule și spații). Aplicația nu trimite niciodată email la ele. */
 export function isHiddenOperatorEmail(email: string | null | undefined): boolean {
-  if (!email) return false
-  return email.trim().toLowerCase().endsWith(HIDDEN_OPERATOR_EMAIL_SUFFIX)
+  return esteEmailOperator(email)
 }
 
 /** Scoate adresele ascunse dintr-o listă de destinatari. */
@@ -114,7 +114,7 @@ export function ownerDisplayName(user: {
     if (typeof value === 'string' && value.trim().length >= 2) return value.trim().replace(/\s+/g, ' ')
   }
   const email = user.email?.trim().toLowerCase()
-  if (!email || email.endsWith('@demo.zmeurel.local') || isHiddenOperatorEmail(email)) return null
+  if (!email || esteEmailDemo(email) || isHiddenOperatorEmail(email)) return null
   const local = email.split('@')[0] ?? ''
   const nume = local
     .split(/[._-]+/)

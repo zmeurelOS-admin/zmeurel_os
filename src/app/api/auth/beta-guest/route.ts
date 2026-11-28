@@ -9,11 +9,12 @@ import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createServiceRoleClient } from '@/lib/supabase/admin'
 import type { Database } from '@/types/supabase'
+import { emailDemoNou } from '@/lib/auth/domenii-ascunse'
 
 function buildGuestIdentity() {
   const token = randomUUID().replace(/-/g, '')
   return {
-    email: `guest+${token}@demo.zmeurel.local`,
+    email: emailDemoNou(token),
     password: `${randomUUID()}${randomUUID()}`,
     farmName: `tenant_demo_${token.slice(0, 8)}`,
   }

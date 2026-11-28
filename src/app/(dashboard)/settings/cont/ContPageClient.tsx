@@ -21,6 +21,7 @@ import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { hapticConfirm } from '@/lib/utils/haptic'
 import { isValidRomanianPhone, normalizePhone } from '@/lib/utils/phone'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 type Open = 'parola' | 'telefon' | null
 type Confirm = 'farm' | 'account' | 'clients' | null
@@ -138,7 +139,7 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
   const { unsubscribe: unsubscribePush } = usePushSubscription()
   const { count: clientiCount, isLoading: clientiLoading } = useClientiCount()
 
-  const isDemo = Boolean(email?.endsWith('@demo.zmeurel.local'))
+  const isDemo = esteEmailDemo(email)
   const [open, setOpen] = useState<Open>(null)
   const [phone, setPhone] = useState(accountPhone ?? '')
 

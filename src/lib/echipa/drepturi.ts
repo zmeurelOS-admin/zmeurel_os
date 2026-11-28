@@ -7,6 +7,7 @@ import {
   type FarmMemberModuleAccess,
 } from '@/lib/farm-members/access'
 import { APP_NAME } from '@/lib/brand'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
 /**
  * Logica ecranului Echipa (fără React): ordinea modulelor, ciorna „Nu / Citește / Scrie”,
@@ -154,7 +155,7 @@ export function linkWhatsApp(input: {
 /** Numele din ecranul Echipa pentru proprietar, din email (fără să-l afișeze întreg). */
 export function numeProprietar(email: string | null | undefined): string {
   if (!email) return 'Tu'
-  if (email.endsWith('@demo.zmeurel.local')) return 'Tu (cont demo)'
+  if (esteEmailDemo(email)) return 'Tu (cont demo)'
   const local = email.split('@')[0] ?? ''
   const nume = local
     .split(/[._-]+/)

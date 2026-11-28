@@ -92,20 +92,25 @@ describe('evaluateOperatorLink: tokenul', () => {
 describe('domeniul ascuns', () => {
   it('emailul intern e recunoscut, fără majuscule și spații', () => {
     const email = hiddenOperatorEmail('abc')
-    expect(email).toBe('op-abc@operator.zmeurel.local')
+    // Promptul 36: operatorii noi sunt pe domeniul nou; cei vechi (domeniul vechi, scris intenționat) rămân recunoscuți.
+    expect(email).toBe('op-abc@operator.caietulfermei.local')
     expect(isHiddenOperatorEmail(email)).toBe(true)
+    expect(isHiddenOperatorEmail('op-abc@operator.zmeurel.local')).toBe(true)
     expect(isHiddenOperatorEmail('  OP-X@Operator.Zmeurel.Local ')).toBe(true)
+    expect(isHiddenOperatorEmail('  OP-X@Operator.CaietulFermei.Local ')).toBe(true)
+    expect(isHiddenOperatorEmail('guest+1@demo.caietulfermei.local')).toBe(false)
     expect(isHiddenOperatorEmail('ana@gmail.com')).toBe(false)
     expect(isHiddenOperatorEmail('guest+1@demo.zmeurel.local')).toBe(false)
     expect(isHiddenOperatorEmail(null)).toBe(false)
   })
 
   it('e scos din destinatarii emailurilor', () => {
-    expect(withoutHiddenOperatorEmails(['ana@gmail.com', 'op-1@operator.zmeurel.local', null])).toEqual(['ana@gmail.com', null])
+    expect(withoutHiddenOperatorEmails(['ana@gmail.com', 'op-1@operator.zmeurel.local', 'op-2@operator.caietulfermei.local', null])).toEqual(['ana@gmail.com', null])
   })
 
   it('felul contului operatorului', () => {
     expect(operatorAccountKind({ email: 'op-1@operator.zmeurel.local' })).toBe('link')
+    expect(operatorAccountKind({ email: 'op-1@operator.caietulfermei.local' })).toBe('link')
     expect(operatorAccountKind({ email: 'ana@gmail.com', app_metadata: { provider: 'google' } })).toBe('google')
     expect(operatorAccountKind({ email: 'ana@gmail.com', identities: [{ provider: 'email' }, { provider: 'google' }] })).toBe('google')
     expect(operatorAccountKind({ email: 'ana@gmail.com', app_metadata: { provider: 'email' } })).toBe('parola')
@@ -117,6 +122,7 @@ describe('numele proprietarului', () => {
     expect(ownerDisplayName({ email: 'x@y.ro', user_metadata: { full_name: ' Andrei  Popa ' } })).toBe('Andrei Popa')
     expect(ownerDisplayName({ email: 'ion.vasile@gmail.com', user_metadata: {} })).toBe('Ion Vasile')
     expect(ownerDisplayName({ email: 'guest+abc@demo.zmeurel.local', user_metadata: {} })).toBeNull()
+    expect(ownerDisplayName({ email: 'guest+abc@demo.caietulfermei.local', user_metadata: {} })).toBeNull()
     expect(ownerDisplayName(null)).toBeNull()
   })
 

@@ -22,8 +22,8 @@ import { getCulegatori } from '@/lib/supabase/queries/culegatori'
 import { getParcele } from '@/lib/supabase/queries/parcele'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 
-const DEMO_EMAIL_SUFFIX = '@demo.zmeurel.local'
 
 function citesteAscuns(cheie: string): boolean {
   try {
@@ -94,7 +94,7 @@ export function PrimiiPasiCard({
 export function PrimiiPasi() {
   const router = useRouter()
   const { userId, email, memberRole, farmName } = useDashboardAuth()
-  const esteDemo = Boolean(email?.toLowerCase().endsWith(DEMO_EMAIL_SUFFIX))
+  const esteDemo = esteEmailDemo(email)
   const activ = memberRole !== 'operator' && !esteDemo
   const cheie = cheieAscundePrimiiPasi(userId)
   const [ascuns, setAscuns] = useState(true)
