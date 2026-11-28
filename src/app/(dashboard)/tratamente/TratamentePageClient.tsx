@@ -23,6 +23,7 @@ import {
   type StatusTone,
   ActiuniFisa,
   AntetFisa,
+  OPTIUNI_VEDERE,
   SectiuneFisa,
   TabelDate,
   VedereListaDetaliu,
@@ -32,7 +33,8 @@ import {
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
-import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useIdDinUrl, useParametruUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { CalendarTratamente } from '@/components/tratamente/CalendarTratamente'
 import type { VedereDesktopFila } from '@/lib/ui/vedere-desktop'
 import { PlanIntregClient } from './plan/[planId]/PlanIntregClient'
 import { AnalizaNouaStepForm } from '@/components/analize/AnalizaNouaStepForm'
@@ -150,6 +152,8 @@ export function TratamentePageClient() {
   const esteDesktop = useEsteDesktop()
   const [idAles, alegeId] = useIdDinUrl()
   const [vedere, setVedere] = useVedereDinUrl()
+  // Promptul 36, §A3: a treia vedere a Aplicărilor, `?vedere=calendar` (doar desktop).
+  const [vedereUrl, setVedereUrl] = useParametruUrl('vedere')
   const [sheetOpen, setSheetOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [initial, setInitial] = useState<CiornaTratament | null>(null)
@@ -210,6 +214,9 @@ export function TratamentePageClient() {
   const jurnal = useMemo(() => construiesteJurnal({ aplicari, activitati }), [aplicari, activitati])
   const lista = (fila === 'facute' ? jurnal.facute : jurnal.planificate).filter((rand) => potrivesteFiltru(rand, filtru))
   const alesDesktop = elementAles(lista, (rand) => rand.key, idAles)
+  const calendarActiv = esteDesktop && tab === 'aplicari' && vedereUrl === 'calendar'
+  const toateAplicarile = useMemo(() => [...jurnal.facute, ...jurnal.planificate], [jurnal])
+  const ordineParcele = useMemo(() => parcele.map((parcela) => parcela.id), [parcele])
   const deschis = esteDesktop ? alesDesktop : deschisTelefon
   const pauzeLista = pauzeOrdonate(pauze)
 
@@ -585,7 +592,18 @@ export function TratamentePageClient() {
           backHref="/mai-mult"
           desktop={{
             actiune: actiuneDesktop,
-            comutatoare: tab === 'aplicari' || tab === 'capcane' || tab === 'analize' ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
+            comutatoare:
+              tab === 'aplicari' ? (
+                <Segments<'lista' | 'tabel' | 'calendar'>
+                  aria-label="Cum arăt aplicările"
+                  value={calendarActiv ? 'calendar' : vedere}
+                  onValueChange={(next) => (next === 'calendar' ? setVedereUrl('calendar') : setVedere(next))}
+                  options={[...OPTIUNI_VEDERE, { value: 'calendar' as const, label: 'Calendar' }]}
+                  className="w-[270px]"
+                />
+              ) : tab === 'capcane' || tab === 'analize' ? (
+                <ComutatorVedere vedere={vedere} onVedere={setVedere} />
+              ) : null,
             alte: (
               <>
                 {tab === 'capcane' && poateScrie && !capcane.indisponibil && !capcane.loading ? (
@@ -764,6 +782,9 @@ export function TratamentePageClient() {
         {/* Pe desktop bara de jos nu există: butonul stă în pagină (ca la Recoltări). */}
         <div className="hidden md:block lg:hidden">{addButton}</div>
 
+        {/* Calendarul arată toate aplicările din an (făcute și planificate, orice metodă): fără filă și fără filtru. */}
+        {calendarActiv ? null : (
+        <>
         <Segments
           aria-label="Ce tratamente arăt"
           options={[
@@ -784,6 +805,8 @@ export function TratamentePageClient() {
           value={filtru}
           onValueChange={setFiltru}
         />
+        </>
+        )}
 
         {loadingAll ? (
           <div className="space-y-2" aria-busy="true" aria-label="Se încarcă tratamentele">
@@ -791,6 +814,21 @@ export function TratamentePageClient() {
             <div className="h-[88px] animate-pulse rounded-box bg-surface-muted" />
             <div className="h-[88px] animate-pulse rounded-box bg-surface-muted" />
           </div>
+        ) : calendarActiv && azi ? (
+          <CalendarTratamente
+            jurnal={toateAplicarile}
+            azi={azi}
+            ordineParcele={ordineParcele}
+            numeParcele={numeParcele}
+            onDeschide={(cheie) => {
+              const rand = toateAplicarile.find((item) => item.key === cheie)
+              if (!rand) return
+              setFila(rand.stare === 'planificat' ? 'planificate' : 'facute')
+              setFiltru('toate')
+              setVedereUrl(null)
+              alegeId(cheie, { push: true })
+            }}
+          />
         ) : esteDesktop && vedere === 'tabel' ? (
           <TabelDate<RandJurnal>
             eticheta="Aplicările"
