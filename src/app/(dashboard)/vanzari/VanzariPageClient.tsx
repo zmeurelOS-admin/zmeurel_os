@@ -25,6 +25,7 @@ import { useVanzareFisa } from '@/components/vanzari/useVanzareFisa'
 import { VanzariDesktop } from '@/components/vanzari/VanzariDesktop'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { track } from '@/lib/analytics/track'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { groupByDay, isSameMonth, monthOfIso, shiftMonthRef, type MonthRef } from '@/lib/financial/view'
@@ -141,6 +142,7 @@ export function VanzariPageClient() {
   const loading = todayIso === null || vanzariQuery.isLoading
   // Desktop (promptul 35, §8): vânzarea aleasă și vederea, în adresă.
   const [idAles, alegeId] = useIdDinUrl()
+  const esteDesktop = useEsteDesktop()
   const [vedere, setVedere] = useVedereDinUrl()
 
   const navLuna = (
@@ -192,7 +194,7 @@ export function VanzariPageClient() {
         ) : undefined
       }
     >
-      {!loading && todayIso ? (
+      {esteDesktop && !loading && todayIso ? (
         <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
           <VanzariDesktop
             randuri={tabRows}
@@ -224,7 +226,7 @@ export function VanzariPageClient() {
           />
         </div>
       ) : null}
-      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', !loading && todayIso && 'lg:hidden')}>
+      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !loading && todayIso && 'lg:hidden')}>
         {/* Luna: schimbă cardul „Încasat” și lista „Toate”. */}
         {navLuna}
 

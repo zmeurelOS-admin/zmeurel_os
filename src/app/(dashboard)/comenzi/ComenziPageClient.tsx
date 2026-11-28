@@ -57,6 +57,7 @@ import { culturileFermei } from '@/lib/parcele/culturi-ferma'
 import { etichetaStocFerma } from '@/lib/stocuri/pe-cultura'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { FiltruComenziDesktop } from '@/lib/comenzi/tabel'
 import { cn } from '@/lib/utils'
 
@@ -404,7 +405,8 @@ export function ComenziPageClient() {
   const loading = todayIso === null || isLoading
   const hasAny = comenzi.length > 0
   // Pe desktop, lista + fișa înlocuiesc pagina de telefon după ce datele au venit (până atunci, același schelet).
-  const desktopGata = !loading && !isError
+  const esteDesktop = useEsteDesktop()
+  const desktopGata = esteDesktop && !loading && !isError
 
   const addButton = (
     <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={openCreate}>
@@ -637,7 +639,7 @@ export function ComenziPageClient() {
           title="Comenzi"
           subtitle={todayIso ? capitalizeRo(longDayRo(todayIso)) : undefined}
           contentVariant="workspace"
-          actiune={canWrite ? { label: 'Comandă', onClick: openCreate } : null}
+          actiune={canWrite ? { label: 'Comandă nouă', onClick: openCreate } : null}
           alteActiuni={
             canWrite ? (
               <Button type="button" variant="neutral" size="touch" onClick={openDinMesaj}>

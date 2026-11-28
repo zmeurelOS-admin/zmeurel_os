@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { AntetDesktop, kitFocus, kitText, type AntetDesktopProps } from '@/components/kit'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 /**
@@ -79,6 +80,7 @@ export function ScreenHeader({
   large?: boolean
 }) {
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
 
   return (
     <header className="bg-page pt-[max(var(--safe-t),8px)]">
@@ -105,19 +107,12 @@ export function ScreenHeader({
         ) : null}
         <div className="min-w-0 flex-1">
           <h1 className={cn('truncate font-extrabold text-fg', large ? kitText.screen : kitText.section)}>
-            {titleDesktop ? (
-              <>
-                <span className="lg:hidden">{title}</span>
-                <span className="hidden lg:inline">{titleDesktop}</span>
-              </>
-            ) : (
-              title
-            )}
+            {titleDesktop && esteDesktop ? titleDesktop : title}
           </h1>
           {subtitle ? <p className={cn('mt-0.5 break-words text-fg-muted', kitText.helper)}>{subtitle}</p> : null}
         </div>
         {right ? <div className="flex shrink-0 items-center gap-2">{right}</div> : null}
-        <AntetDesktop {...desktop} className="ml-2" />
+        <AntetDesktop {...desktop} className="ml-2 min-w-0 shrink" />
       </div>
     </header>
   )

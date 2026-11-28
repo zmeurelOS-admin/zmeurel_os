@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Plus, Search } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 import { kitFocus, kitText } from './text'
@@ -62,6 +63,9 @@ export function CampCautare({ className }: { className?: string }) {
  * principală. Se vede doar de la 1024 px (`hidden lg:flex`); pe telefon nu apare nimic.
  */
 export function AntetDesktop({ comutatoare, actiune, alte, faraCautare = false, className }: AntetDesktopProps) {
+  // Sub 1024 px nu se randează deloc: pe telefon DOM-ul rămâne cel de dinainte (promptul 35).
+  const esteDesktop = useEsteDesktop()
+  if (!esteDesktop) return null
   return (
     <div className={cn('hidden min-w-0 flex-wrap items-center justify-end gap-2 lg:flex', className)}>
       {faraCautare ? null : <CampCautare />}

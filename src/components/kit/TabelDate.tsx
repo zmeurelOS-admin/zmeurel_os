@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Download } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { catreCsv, descarcaCsv, numeFisierCsv, type CelulaCsv } from '@/lib/export/csv'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 import { kitFocus, kitText } from './text'
@@ -92,6 +93,7 @@ export function TabelDate<T>({
   const [sortare, setSortare] = useState<SortingState>([])
   const [bife, setBife] = useState<RowSelectionState>({})
   const [pagina, setPagina] = useState(0)
+  const esteDesktop = useEsteDesktop()
 
   const definitii = useMemo<ColumnDef<T>[]>(
     () =>
@@ -147,6 +149,8 @@ export function TabelDate<T>({
 
   const toateBifate = toate.length > 0 && toate.every((rand) => rand.getIsSelected())
   const catevaBifate = !toateBifate && toate.some((rand) => rand.getIsSelected())
+
+  if (!esteDesktop) return null
 
   return (
     <div className={cn('hidden space-y-3 lg:block', className)}>

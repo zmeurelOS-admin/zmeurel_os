@@ -20,12 +20,14 @@ import { queryKeys } from '@/lib/query-keys'
 import { getMagazieStoc, MagazieIndisponibilaError } from '@/lib/supabase/queries/magazie'
 import { getProduseFitosanitare } from '@/lib/supabase/queries/tratamente'
 import { aziRo } from '@/lib/tratamente/zile'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 /** Magazia (`/tratamente/magazie`): stocul produselor de tratament, „+ Am cumpărat” și „Am numărat”. */
 export function MagaziePageClient() {
   useTrackModuleView('magazie')
   const router = useRouter()
+  const esteDesktop = useEsteDesktop()
   const { memberRole, memberAccess } = useDashboardAuth()
   const esteProprietar = memberRole !== 'operator'
   const poateScrie = esteProprietar || accessLevelForModule(memberAccess, 'tratamente') === 'write'
@@ -70,6 +72,7 @@ export function MagaziePageClient() {
     >
       <ScreenBody className="space-y-3.5 pb-28">
         {/* Desktop (promptul 35, §7): aceleași file ca în Tratamente, Magazia aleasă. */}
+        {esteDesktop ? (
         <Segments<'aplicari' | 'plan' | 'capcane' | 'analize' | 'magazia'>
           aria-label="Tratamente"
           options={[
@@ -83,6 +86,7 @@ export function MagaziePageClient() {
           onValueChange={(next) => router.push(next === 'magazia' ? '/tratamente/magazie' : next === 'aplicari' ? '/tratamente' : `/tratamente?tab=${next}`)}
           className="hidden max-w-[680px] lg:grid"
         />
+        ) : null}
         {indisponibila ? (
           <MagazieIndisponibila />
         ) : stocQuery.isError ? (

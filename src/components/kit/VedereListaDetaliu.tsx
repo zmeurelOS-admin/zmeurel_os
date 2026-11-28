@@ -2,6 +2,7 @@
 
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 import { kitFocus, kitText } from './text'
@@ -57,6 +58,7 @@ export function VedereListaDetaliu<T>({
   className,
 }: VedereListaDetaliuProps<T>) {
   const baza = useId()
+  const esteDesktop = useEsteDesktop()
   const fisaRef = useRef<HTMLDivElement>(null)
   const listaRef = useRef<HTMLDivElement>(null)
   const ales = elementAles(elemente, cheie, idAles)
@@ -90,6 +92,8 @@ export function VedereListaDetaliu<T>({
       fisaRef.current?.focus()
     }
   }
+
+  if (!esteDesktop) return null
 
   return (
     <div className={cn('hidden gap-4 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[420px_minmax(0,1fr)]', className)}>

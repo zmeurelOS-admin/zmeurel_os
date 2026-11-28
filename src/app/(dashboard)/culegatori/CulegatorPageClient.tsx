@@ -395,7 +395,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           title="Culegători"
           subtitle={todayIso ? capitalizeRo(longDayRo(todayIso)) : undefined}
           contentVariant="workspace"
-          actiune={{ label: 'Culegător', onClick: openCreate }}
+          actiune={{ label: 'Culegător nou', onClick: openCreate }}
         />
       }
       bottomBarFixed

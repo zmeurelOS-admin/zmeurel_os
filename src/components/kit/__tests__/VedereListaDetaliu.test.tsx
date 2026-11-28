@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+// Componentele de desktop se randează doar de la 1024 px.
+vi.mock('@/lib/ui/useEsteDesktop', () => ({ useEsteDesktop: () => true }))
+
 import { VedereListaDetaliu, elementAles } from '@/components/kit/VedereListaDetaliu'
 
 type El = { id: string; nume: string }

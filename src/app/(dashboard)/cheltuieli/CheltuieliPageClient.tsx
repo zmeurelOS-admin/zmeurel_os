@@ -447,7 +447,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           title="Cheltuieli"
           subtitle={periodLabel || undefined}
           contentVariant="workspace"
-          actiune={canWrite && !loading ? { label: isCheltuieli ? 'Cheltuială' : 'Investiție', onClick: openCreate } : null}
+          actiune={canWrite && !loading ? { label: isCheltuieli ? 'Adaugă cheltuială' : 'Adaugă investiție', onClick: openCreate } : null}
           comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
         />
       }
@@ -461,7 +461,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
         ) : undefined
       }
     >
-      {!loading ? (
+      {esteDesktop && !loading ? (
         <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
           <CheltuieliDesktop
             randuri={visibleRows}
@@ -500,7 +500,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           />
         </div>
       ) : null}
-      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', !loading && 'lg:hidden')}>
+      <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !loading && 'lg:hidden')}>
         <Segments<Tab>
           aria-label="Ce arăt"
           panelId="cheltuieli-lista"

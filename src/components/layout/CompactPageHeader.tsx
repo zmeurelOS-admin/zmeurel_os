@@ -52,7 +52,10 @@ export function CompactPageHeader({ title, phoneTitle, subtitle, rightSlot, summ
             {subtitle ? <p className={cn('mt-0.5 break-words text-fg-muted', kitText.helper)}>{subtitle}</p> : null}
           </div>
         ) : null}
-        {rightSlot ? <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-fg">{rightSlot}</div> : null}
+        {rightSlot ? (
+          // De la 1024 px partea din dreapta (căutarea, comutatoarele, acțiunea) trece pe rândul următor când nu încape.
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-fg lg:min-w-0 lg:shrink">{rightSlot}</div>
+        ) : null}
       </div>
       {summary ? <div className="mx-auto mt-2 w-full max-w-modul">{summary}</div> : null}
     </header>

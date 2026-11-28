@@ -64,7 +64,7 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
   return (
     <div className="space-y-4">
       <AntetFisa titlu={clientName} context={context} />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
           <SectiuneFisa>
             <div className="space-y-4">
@@ -144,7 +144,7 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
         </div>
 
         {canWrite ? (
-          <aside aria-label="Ce faci cu comanda" className="self-start rounded-box border border-border bg-surface p-4 xl:sticky xl:top-4">
+          <aside aria-label="Ce faci cu comanda" className="order-first self-start rounded-box border border-border bg-surface p-4 2xl:sticky 2xl:top-4 2xl:order-none">
             {fisa.butoane}
           </aside>
         ) : null}

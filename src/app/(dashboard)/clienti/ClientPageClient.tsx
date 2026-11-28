@@ -600,7 +600,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           title="Clienți"
           subtitle={`${clienti.length} ${clienti.length === 1 ? 'client' : 'clienți'}`}
           contentVariant="workspace"
-          actiune={{ label: 'Client', onClick: openCreate }}
+          actiune={{ label: 'Client nou', onClick: openCreate }}
           comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
           alteActiuni={
             <Button type="button" variant="neutral" size="icon-touch" aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp" onClick={() => setMenuOpen(true)}>

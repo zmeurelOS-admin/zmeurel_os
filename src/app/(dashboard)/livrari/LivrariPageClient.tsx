@@ -604,7 +604,7 @@ export function LivrariPageClient() {
       {/* Pe desktop: traseul în stânga (aceeași listă), fișa comenzii alese în dreapta. */}
       <div className="mx-auto w-full max-w-modul pt-3 lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <div className="space-y-4">{body}</div>
-        {opritAles && todayIso ? (
+        {!esteDesktop ? null : opritAles && todayIso ? (
           <div className="hidden min-w-0 lg:block">
             <ComandaFisa
               key={opritAles.comanda.id}

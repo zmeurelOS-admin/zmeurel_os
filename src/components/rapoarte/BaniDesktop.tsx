@@ -10,6 +10,7 @@ import { documentHtml, documentRegistruCasa, numeFisier } from '@/lib/rapoarte/e
 import { ETICHETA_COMUNE, profitPeParcele, REGULA_PROFIT_PARCELA, TITLU_PROFIT_PARCELA, type IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
 import { luniRaport, peClienti, peCulegatori, perioadaRaport, sumarRaport, type DateRaport, type TipPerioada } from '@/lib/rapoarte/raport'
 import { luniCuMiscari, registruCasa } from '@/lib/rapoarte/registru-casa'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
@@ -85,6 +86,8 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
     [date.butasi, date.cheltuieli, date.investitii, date.vanzari, luna, numeClienti],
   )
   const docRegistru = () => documentRegistruCasa(registru)
+  const esteDesktop = useEsteDesktop()
+  if (!esteDesktop) return null
 
   return (
     <div className="hidden space-y-4 pb-8 pt-3 lg:block">

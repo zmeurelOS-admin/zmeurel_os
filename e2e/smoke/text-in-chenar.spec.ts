@@ -46,7 +46,10 @@ async function inchideFereastra(page: Page) {
 
 async function deschideFisa(page: Page) {
   await mergiLa(page, '/parcele')
-  await page.getByRole('button', { name: /^Maravilla/ }).first().click()
+  // Pe desktop (promptul 35, §6) parcelele sunt rânduri de listă cu fișa alături; pe telefon, butoane spre fișă.
+  const randDesktop = page.getByRole('option', { name: /^Maravilla/ }).first()
+  if (await randDesktop.isVisible().catch(() => false)) await randDesktop.click()
+  else await page.getByRole('button', { name: /^Maravilla/ }).first().click()
   await expect(page.getByRole('button', { name: 'Actualizează' })).toBeVisible()
   await astepta(page)
 }
@@ -96,7 +99,9 @@ const ECRANE: Ecran[] = [
       await mergiLa(p, '/lucrari')
       await apasaPrimul(p, /^Lucrare$|Lucrare nouă/)
       await p.getByRole('dialog').getByRole('radio', { name: /Altele/ }).click()
-      await p.getByRole('dialog').getByRole('button', { name: 'Continuă' }).click()
+      // Pe desktop (promptul 35, §9) lucrarea e pe o singură pagină: nu există „Continuă”.
+      const continua = p.getByRole('dialog').getByRole('button', { name: 'Continuă' })
+      if (await continua.isVisible().catch(() => false)) await continua.click()
       await astepta(p)
     },
     inchide: inchideFereastra,

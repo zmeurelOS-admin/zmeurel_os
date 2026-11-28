@@ -544,7 +544,7 @@ export function TratamentePageClient() {
             ? analizeIndisponibile
               ? null
               : { label: 'Analiză nouă', onClick: () => deschideAnalizaNoua() }
-            : { label: 'Tratament', onClick: () => deschideFormular(null) }
+            : { label: 'Tratament nou', onClick: () => deschideFormular(null) }
       : null
 
   return (
@@ -596,6 +596,7 @@ export function TratamentePageClient() {
           className="lg:hidden"
         />
         {/* Desktop (promptul 35, §7): Magazia e a cincea filă (pe telefon rămâne rândul „Magazia: …”). */}
+        {esteDesktop ? (
         <Segments<TabTratamente | 'magazia'>
           aria-label="Tratamente"
           options={[
@@ -609,6 +610,7 @@ export function TratamentePageClient() {
           onValueChange={(next) => (next === 'magazia' ? router.push('/tratamente/magazie') : schimbaTab(next))}
           className="hidden max-w-[680px] lg:grid"
         />
+        ) : null}
 
         {tab === 'plan' && azi ? (
           <>
