@@ -103,6 +103,8 @@ export const KIT_RULE_DIRS = [
   'src/app/(onboarding)/start',
   'src/app/(auth)',
   'src/app/(dashboard)/planuri',
+  // Material săditor pe desktop (prompt 36, §A5): doar fișa nouă de desktop; pagina de telefon nu e refăcută.
+  'src/components/vanzari-butasi/desktop',
 ]
 
 /**

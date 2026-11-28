@@ -9,17 +9,24 @@ import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { PageHeader } from '@/components/app/PageHeader'
 import {
+  ActiuniFisa,
+  AntetFisa,
   Button,
   CalendarSheet,
   EmptyState,
   ListRow,
   Notice,
   StatHero,
+  TabelDate,
+  VedereListaDetaliu,
   addDaysIso,
+  elementAles,
   kitText,
   longDayRo,
   todayIso as readTodayIso,
+  type ColoanaTabel,
 } from '@/components/kit'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { CulegatorCantaririSheet } from '@/components/recoltari/CulegatorCantaririSheet'
 import { RecoltareStepForm, type RecoltareAiPrefill } from '@/components/recoltari/RecoltareStepForm'
 import { useRecoltareDeleteWithUndo } from '@/components/recoltari/useRecoltareDeleteWithUndo'
@@ -34,9 +41,12 @@ import {
   shortDayLabel,
   summarizeRecoltariDay,
 } from '@/lib/recoltari/day-view'
+import { randuriTabelRecoltari, totaluriRecoltari, zileRecoltare, type RandTabelRecoltare, type ZiRecoltare } from '@/lib/recoltari/tabel'
 import { getCulegatori } from '@/lib/supabase/queries/culegatori'
 import { getParcele } from '@/lib/supabase/queries/parcele'
 import { getRecoltari, type Recoltare } from '@/lib/supabase/queries/recoltari'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 // ─── Legătura cu chatul AI (prin URL) ──────────────────────────────────────────
@@ -105,7 +115,12 @@ export function RecoltariPageClient() {
   // Pagina arată o singură zi: azi, sau una anterioară aleasă din calendar (pentru corecturi).
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [dayPickerOpen, setDayPickerOpen] = useState(false)
-  const day = todayIso && selectedDay && selectedDay < todayIso ? selectedDay : todayIso
+  // Desktop (promptul 36, §A5): ziua aleasă din lista zilelor e în adresă (`?id=YYYY-MM-DD`), plus vederea Tabel.
+  const esteDesktop = useEsteDesktop()
+  const [ziDinUrl, alegeZi] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
+  const ziDesktop = esteDesktop && ziDinUrl && /^\d{4}-\d{2}-\d{2}$/.test(ziDinUrl) ? ziDinUrl : null
+  const day = ziDesktop && todayIso && ziDesktop <= todayIso ? ziDesktop : todayIso && selectedDay && selectedDay < todayIso ? selectedDay : todayIso
   const isToday = day === todayIso
 
   const [formOpen, setFormOpen] = useState(false)
@@ -259,6 +274,110 @@ export function RecoltariPageClient() {
       </div>
     ) : null
 
+  // ─── Desktop: zilele anului în stânga, ziua aleasă în dreapta; sau tabelul cântăririlor anului ───
+  const an = todayIso ? Number(todayIso.slice(0, 4)) : new Date().getFullYear()
+  const zile = useMemo(() => {
+    const lista = zileRecoltare(recoltari, an)
+    // Azi apare mereu sus, ca să poți nota și într-o zi fără recoltări încă.
+    return todayIso && !lista.some((zi) => zi.zi === todayIso) ? [{ zi: todayIso, kg: 0, culegatori: 0, lei: 0 }, ...lista] : lista
+  }, [an, recoltari, todayIso])
+  const numeCulegatori = useMemo(() => new Map(culegatori.map((c) => [c.id, c.nume_prenume?.trim() || 'Culegător'])), [culegatori])
+  const randuriTabel = useMemo(() => randuriTabelRecoltari(recoltari, { an, numeParcele: parcelaNames, numeCulegatori }), [an, numeCulegatori, parcelaNames, recoltari])
+  const coloaneRecoltari: ColoanaTabel<RandTabelRecoltare>[] = [
+    { id: 'zi', titlu: 'Data', valoare: (rand) => rand.zi, afisare: (rand) => (todayIso ? shortDayLabel(rand.zi, todayIso) : rand.zi) },
+    { id: 'parcela', titlu: 'Parcelă', valoare: (rand) => rand.parcela },
+    { id: 'culegator', titlu: 'Culegător', valoare: (rand) => rand.culegator },
+    { id: 'cal1', titlu: 'Cal. I (kg)', valoare: (rand) => rand.cal1, aliniere: 'dreapta', total: (randuri) => formatKg(totaluriRecoltari(randuri).cal1) },
+    { id: 'cal2', titlu: 'Cal. II (kg)', valoare: (rand) => rand.cal2, aliniere: 'dreapta', total: (randuri) => formatKg(totaluriRecoltari(randuri).cal2) },
+    { id: 'lei', titlu: 'De plată (lei)', valoare: (rand) => rand.lei, aliniere: 'dreapta', total: (randuri) => formatLei(totaluriRecoltari(randuri).lei) },
+  ]
+  const fisaZilei = () => (
+    <div className="space-y-4">
+      <AntetFisa
+        titlu={capitalize(dayName)}
+        context={hasRows ? `${formatKg(summary.totalKg)} · ${summary.workerCount} ${summary.workerCount === 1 ? 'culegător' : 'culegători'}` : 'Nimic notat'}
+        actiuni={canWriteRecoltari ? <ActiuniFisa principala={{ cheie: 'adauga', eticheta: 'Adaugă kg', icon: <Plus aria-hidden />, onClick: openForm }} /> : null}
+      />
+      {hasRows ? (
+        <>
+          <StatHero
+            label={isToday ? 'Total azi' : `Total ${dayName}`}
+            value={formatKgValue(summary.totalKg)}
+            unit="kg"
+            items={[
+              { label: 'De plată', value: formatLei(summary.paymentLei) },
+              { label: 'Culegători', value: summary.workerCount },
+              { label: 'Calitatea 1', value: formatKg(summary.cal1Kg) },
+              { label: 'Calitatea 2', value: formatKg(summary.cal2Kg) },
+            ]}
+          />
+          <section aria-label="Culegătorii zilei" className="space-y-2">
+            <h3 className={cn('px-1 font-extrabold text-fg', kitText.card)}>Culegătorii</h3>
+            <ul className="grid gap-2 xl:grid-cols-2">
+              {workers.map((worker) => (
+                <li key={worker.workerKey}>
+                  <ListRow
+                    title={worker.workerName}
+                    detail={workerDetail(worker)}
+                    onClick={() => setOpenWorkerKey(worker.workerKey)}
+                    chevron={false}
+                    aria-label={`${worker.workerName}, ${formatKg(worker.totalKg)}, ${formatLei(worker.totalPaymentLei)}. Vezi cântăririle`}
+                    trailing={
+                      <span className="flex flex-col items-end">
+                        <span className={cn('font-extrabold text-fg', kitText.base)}>{formatKg(worker.totalKg)}</span>
+                        <span className={cn('text-fg-muted', kitText.secondary)}>{formatLei(worker.totalPaymentLei)}</span>
+                      </span>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      ) : (
+        <EmptyState icon={<Scale />} title={isToday ? 'Nimic notat azi' : `Nimic notat ${dayName}`} description="Notează kilogramele culese de fiecare culegător." />
+      )}
+    </div>
+  )
+  const desktop =
+    esteDesktop && !loading && !isError ? (
+      vedere === 'tabel' ? (
+        <TabelDate<RandTabelRecoltare>
+          eticheta={`Cântăririle din ${an}`}
+          coloane={coloaneRecoltari}
+          randuri={randuriTabel}
+          cheie={(rand) => rand.id}
+          onDeschide={(rand) => {
+            setVedere('lista')
+            alegeZi(rand.zi, { push: true })
+          }}
+          numeExport="recoltari"
+          aziIso={todayIso ?? undefined}
+          gol={<EmptyState icon={<Scale />} title={`Nicio recoltare în ${an}`} description="Cântăririle notate apar aici." />}
+        />
+      ) : (
+        <VedereListaDetaliu<ZiRecoltare>
+          etichetaLista="Zilele de recoltare"
+          elemente={zile}
+          cheie={(zi) => zi.zi}
+          idAles={elementAles(zile, (zi) => zi.zi, ziDinUrl)?.zi ?? null}
+          onAlege={(id, { push }) => alegeZi(id, { push })}
+          randeazaRand={(zi) => (
+            <div className="flex items-start justify-between gap-2">
+              <span className="min-w-0 flex-1">
+                <span className="block break-words font-bold text-fg">{todayIso ? capitalize(shortDayLabel(zi.zi, todayIso)) : zi.zi}</span>
+                <span className={cn('block text-fg-muted', kitText.helper)}>
+                  {zi.culegatori > 0 ? `${zi.culegatori} ${zi.culegatori === 1 ? 'culegător' : 'culegători'} · ${formatLei(zi.lei)}` : 'Nimic notat'}
+                </span>
+              </span>
+              <span className="shrink-0 font-bold text-fg">{formatKg(zi.kg)}</span>
+            </div>
+          )}
+          randeazaFisa={fisaZilei}
+        />
+      )
+    ) : null
+
   const addButton = (
     <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={openForm}>
       <Plus aria-hidden />
@@ -274,6 +393,8 @@ export function RecoltariPageClient() {
           // Ziua afișată, nu neapărat azi: aceeași cu pastila de dată de sub antet.
           subtitle={day ? capitalize(longDayRo(day)) : undefined}
           contentVariant="workspace"
+          actiune={canWriteRecoltari && !loading ? { label: 'Adaugă kg', onClick: openForm } : null}
+          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
         />
       }
       bottomBarFixed
@@ -286,6 +407,8 @@ export function RecoltariPageClient() {
         ) : undefined
       }
     >
+      {desktop ? <div className="mx-auto w-full max-w-modul pt-3">{desktop}</div> : null}
+      {desktop ? null : (
       <div className="mx-auto w-full max-w-modul space-y-4 pt-3">
         {isError ? (
           <Notice
@@ -361,6 +484,7 @@ export function RecoltariPageClient() {
           </>
         )}
       </div>
+      )}
 
       {todayIso && day ? (
         <>

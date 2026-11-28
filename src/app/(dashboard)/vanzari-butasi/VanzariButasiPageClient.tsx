@@ -42,6 +42,10 @@ import {
 import { buildButasiOrderDeleteLabel } from '@/lib/ui/delete-labels'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
+import { ButasiDesktop } from '@/components/vanzari-butasi/desktop/ButasiDesktop'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { SharedContact } from '@/lib/vanzari-butasi/shared-contact'
 
 // Dialoguri mari deschise doar la interacțiune — code-split (ssr:false), ca în
@@ -413,6 +417,10 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
     }
   }, [])
   const [addOpen, setAddOpen] = useState(false)
+  // Desktop (promptul 36, §A5): listă + fișa comenzii, sau Tabel; comanda aleasă în `?id=`.
+  const esteDesktop = useEsteDesktop()
+  const [idAles, alegeId] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
   const [editingVanzare, setEditingVanzare] = useState<VanzareButasi | null>(null)
   const [deletingVanzare, setDeletingVanzare] = useState<VanzareButasi | null>(null)
 
@@ -635,10 +643,12 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
           title="Material săditor"
           subtitle="Comenzi material săditor"
           rightSlot={<Sprout className="h-5 w-5 shrink-0 text-[var(--agri-text-muted)]" aria-hidden />}
+          actiune={{ label: 'Comandă nouă', onClick: () => setAddOpen(true) }}
+          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
         />
       }
     >
-      <div className="mx-auto mt-2 w-full max-w-4xl space-y-3 px-0 pb-24 pt-3 sm:mt-0 sm:px-3">
+      <div className={cn('mx-auto mt-2 w-full space-y-3 px-0 pb-24 pt-3 sm:mt-0 sm:px-3', esteDesktop ? 'max-w-modul' : 'max-w-4xl')}>
 
         {/* Cifre */}
         <div className="grid grid-cols-3 gap-2.5">
@@ -774,8 +784,28 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
           </div>
         ) : null}
 
+        {/* Desktop: listă + fișă sau Tabel (în locul cardurilor). */}
+        {esteDesktop && !isLoading && !isError && vanzari.length > 0 ? (
+          <ButasiDesktop
+            comenzi={filteredVanzari}
+            numeClient={(vanzare) => (vanzare.client_id ? clientMap[vanzare.client_id] : undefined) ?? vanzare.client_nume_manual ?? '—'}
+            desktop={{
+              idAles,
+              onAlege: (id, { push }) => alegeId(id, { push }),
+              vedere,
+              onDeschideDinTabel: (id) => {
+                setVedere('lista')
+                alegeId(id, { push: true })
+              },
+            }}
+            onEditeaza={(vanzare) => setEditingVanzare(vanzare)}
+            onLivreaza={(vanzare) => setDeliveringVanzare(vanzare)}
+            onSterge={(vanzare) => setDeletingVanzare(vanzare)}
+          />
+        ) : null}
+
         {/* Cards */}
-        {!isLoading && !isError && filteredVanzari.length > 0 ? (
+        {!esteDesktop && !isLoading && !isError && filteredVanzari.length > 0 ? (
           <div className="space-y-3">
             {filteredVanzari.map((vanzare) => (
               <ButasiOrderCard

@@ -8,24 +8,33 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { AppShell } from '@/components/app/AppShell'
 import {
+  ActiuniFisa,
+  AntetFisa,
   BottomSheet,
   Button,
   EmptyState,
   ListRow,
   Notice,
+  SectiuneFisa,
   Segments,
   StatusPill,
   SummaryList,
   SummaryRow,
+  TabelDate,
+  VedereListaDetaliu,
+  elementAles,
   kitFocus,
   kitText,
+  type ColoanaTabel,
 } from '@/components/kit'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { LucrareStepForm, type PrecompletareLucrare } from '@/components/lucrari/LucrareStepForm'
 import { TipLucrareIcon } from '@/components/lucrari/TipLucrareIcon'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { textCine } from '@/lib/lucrari/formular'
 import { construiesteJurnalLucrari, type RandLucrare } from '@/lib/lucrari/jurnal'
+import { randuriTabelLucrari, type RandTabelLucrare } from '@/lib/lucrari/tabel'
 import { ETICHETA_LUCRARE, tipLucrareDin, titluLucrare } from '@/lib/lucrari/tipuri'
 import { queryKeys } from '@/lib/query-keys'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
@@ -35,6 +44,8 @@ import { textParcele } from '@/lib/tratamente/jurnal'
 import { ZiCuDataRo, ziRelativaRo } from '@/lib/tratamente/zile'
 import { useAziRo } from '@/hooks/useAziRo'
 import { toast } from '@/lib/ui/toast'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 /** Parametrii trimiși de chatul AI (și păstrați de redirecționarea din `/activitati-agricole`). */
@@ -65,6 +76,10 @@ export function LucrariPageClient() {
   const [editing, setEditing] = useState<RandLucrare | null>(null)
   const [precompletare, setPrecompletare] = useState<PrecompletareLucrare | null>(null)
   const [busy, setBusy] = useState<'facut' | 'sterge' | null>(null)
+  const esteDesktop = useEsteDesktop()
+  const [idAles, alegeId] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
+  const [stergeDesktop, setStergeDesktop] = useState<string | null>(null)
 
   const lucrariQuery = useQuery({ queryKey: queryKeys.lucrari, queryFn: getLucrari, staleTime: 30_000, refetchOnWindowFocus: false })
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele, staleTime: 30_000, refetchOnWindowFocus: false })
@@ -214,11 +229,76 @@ export function LucrariPageClient() {
   const loadingAll = lucrariQuery.isLoading || parceleQuery.isLoading || !azi
   const eroare = lucrariQuery.isError
 
+  // Desktop (promptul 36, §A5): lista lucrărilor cu fișa în dreapta (aceleași detalii și acțiuni ca foaia), sau Tabel.
+  const alesDesktop = esteDesktop ? elementAles(lista, (rand) => rand.key, idAles) : null
+  const coloaneLucrari: ColoanaTabel<RandTabelLucrare>[] = [
+    { id: 'data', titlu: 'Data', valoare: (rand) => rand.zi, afisare: (rand) => (rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată') },
+    { id: 'parcele', titlu: 'Parcele', valoare: (rand) => rand.parcele },
+    { id: 'ce', titlu: 'Ce', valoare: (rand) => rand.ce },
+    { id: 'cine', titlu: 'Cine', valoare: (rand) => rand.cine },
+    {
+      id: 'stare',
+      titlu: 'Stare',
+      valoare: (rand) => rand.stare,
+      afisare: (rand) => (rand.stare === 'Întârziată' ? <StatusPill tone="warning">Planificată, întârziată</StatusPill> : rand.stare),
+    },
+  ]
+  const fisaLucrare = (rand: RandLucrare) => {
+    if (stergeDesktop === rand.key) {
+      return (
+        <div className="space-y-4">
+          <AntetFisa titlu="Ștergi lucrarea?" context={`${titluLucrare(rand)} · ${textParcele(rand.parcelaIds, numeParcele)}`} />
+          <SectiuneFisa className="max-w-xl">
+            <p className={cn('text-fg', kitText.base)}>Se șterge de pe toate parcelele ei.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="danger" size="touch" loading={busy === 'sterge'} onClick={() => void sterge(rand)}>
+                Șterge lucrarea
+              </Button>
+              <Button type="button" variant="neutral" size="touch" onClick={() => setStergeDesktop(null)}>
+                Renunță
+              </Button>
+            </div>
+          </SectiuneFisa>
+        </div>
+      )
+    }
+    return (
+      <div className="space-y-4">
+        <AntetFisa
+          titlu={`${titluLucrare(rand)}${rand.zi ? ` · ${ZiCuDataRo(rand.zi)}` : ''}`}
+          actiuni={
+            <ActiuniFisa
+              principala={rand.stare === 'planificata' ? { cheie: 'facut', eticheta: 'Marchează făcut', loading: busy === 'facut', onClick: () => void marcheaza(rand) } : null}
+              rand={[{ cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => deschideFormular(rand) }]}
+              meniu={vedeProprietarul ? [{ cheie: 'sterge', eticheta: 'Șterge lucrarea', icon: <Trash2 aria-hidden />, pericol: true, onClick: () => setStergeDesktop(rand.key) }] : []}
+              etichetaMeniu="Mai multe acțiuni pentru lucrare"
+            />
+          }
+        />
+        <SectiuneFisa className="max-w-xl">
+          <SummaryList>
+            <SummaryRow label="Unde" value={<span className="block whitespace-normal">{textParcele(rand.parcelaIds, numeParcele)}</span>} />
+            <SummaryRow label={rand.stare === 'planificata' ? 'Planificată' : 'Când'} value={rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată'} />
+            <SummaryRow label="Cine" value={textCine(rand.cine, vedeProprietarul) ?? '—'} />
+            {rand.tipOriginal ? <SummaryRow label="Notată ca" value={rand.tipOriginal} /> : null}
+            {rand.nota ? <SummaryRow label="Notă" value={<span className="block whitespace-normal">{rand.nota}</span>} /> : null}
+          </SummaryList>
+        </SectiuneFisa>
+      </div>
+    )
+  }
+
   const sheetTitle = deschis ? `${titluLucrare(deschis)}${deschis.zi ? ` · ${ZiCuDataRo(deschis.zi)}` : ''}` : 'Lucrare'
 
   return (
     <AppShell
-      header={<ScreenHeader title="Lucrări" backHref="/mai-mult" />}
+      header={
+        <ScreenHeader
+          title="Lucrări"
+          backHref="/mai-mult"
+          desktop={{ actiune: !loadingAll ? { label: 'Lucrare nouă', onClick: () => deschideFormular(null) } : null, comutatoare: <ComutatorVedere vedere={vedere} onVedere={setVedere} /> }}
+        />
+      }
       bottomBarFixed
       bottomBar={
         !loadingAll ? (
@@ -230,7 +310,7 @@ export function LucrariPageClient() {
     >
       <ScreenBody className="space-y-3.5 pb-28">
         {/* Pe desktop bara de jos nu există: butonul stă în pagină. */}
-        <div className="hidden md:block lg:max-w-md">{addButton}</div>
+        {esteDesktop ? null : <div className="hidden md:block lg:max-w-md">{addButton}</div>}
 
         <Segments
           aria-label="Ce lucrări arăt"
@@ -266,6 +346,50 @@ export function LucrariPageClient() {
             <div className="h-[76px] animate-pulse rounded-box bg-surface-muted" />
             <div className="h-[76px] animate-pulse rounded-box bg-surface-muted" />
           </div>
+        ) : esteDesktop && vedere === 'tabel' ? (
+          <TabelDate<RandTabelLucrare>
+            eticheta="Lucrările"
+            coloane={coloaneLucrari}
+            randuri={randuriTabelLucrari(lista, numeParcele, { azi, vedeProprietarul })}
+            cheie={(rand) => rand.id}
+            onDeschide={(rand) => {
+              setVedere('lista')
+              alegeId(rand.id, { push: true })
+            }}
+            numeExport={fila === 'facute' ? 'lucrari-facute' : 'lucrari-planificate'}
+            aziIso={azi ?? undefined}
+            gol={<EmptyState icon={<Shovel />} title="Nimic aici" description="Nicio lucrare în această filă." />}
+          />
+        ) : esteDesktop && lista.length > 0 && alesDesktop ? (
+          <VedereListaDetaliu<RandLucrare>
+            etichetaLista="Lucrările"
+            elemente={lista}
+            cheie={(rand) => rand.key}
+            idAles={idAles}
+            onAlege={(id, { push }) => {
+              setStergeDesktop(null)
+              alegeId(id, { push })
+            }}
+            randeazaRand={(rand) => {
+              const intarziata = rand.stare === 'planificata' && azi !== null && rand.zi !== null && rand.zi < azi
+              return (
+                <div className="flex items-start gap-3">
+                  <TipLucrareIcon tip={rand.tip} />
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 flex-1 break-words font-bold text-fg">{titluLucrare(rand)}</span>
+                      <span className="shrink-0 text-fg-muted">{rand.zi ? ziRelativaRo(rand.zi, azi ?? rand.zi) : 'Fără dată'}</span>
+                    </span>
+                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>
+                      {[textParcele(rand.parcelaIds, numeParcele, parcele.length), textCine(rand.cine, vedeProprietarul)].filter(Boolean).join(' · ')}
+                    </span>
+                    {intarziata ? <StatusPill tone="warning">Planificată, întârziată</StatusPill> : null}
+                  </span>
+                </div>
+              )
+            }}
+            randeazaFisa={fisaLucrare}
+          />
         ) : lista.length > 0 ? (
           <ul className="space-y-2">{randuri}</ul>
         ) : (
