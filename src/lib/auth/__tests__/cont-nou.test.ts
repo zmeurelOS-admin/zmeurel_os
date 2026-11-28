@@ -10,7 +10,7 @@ describe('contul nou', () => {
     expect(esteNumeImplicit("Ion Popescu's Farm")).toBe(true)
     expect(esteNumeImplicit('tenant_demo_ab12cd34')).toBe(true)
     expect(esteNumeImplicit('')).toBe(true)
-    expect(esteNumeImplicit('Ferma Zmeurel')).toBe(false)
+    expect(esteNumeImplicit('Ferma Livada')).toBe(false)
   })
 
   it('numele propus în câmp', () => {

@@ -90,7 +90,7 @@ vi.mock('@/lib/supabase/admin', () => ({ getSupabaseAdmin: () => makeAdmin() }))
 async function livreaza(orderId: string, token: string) {
   const { POST } = await import('@/app/api/livrator/deliver/route')
   const response = await POST(
-    new Request('https://zmeurel.ro/api/livrator/deliver', {
+    new Request('https://caietulfermei.ro/api/livrator/deliver', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order_id: orderId, token }),

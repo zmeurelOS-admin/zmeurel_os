@@ -10,7 +10,7 @@ describe('farmDisplayName', () => {
 
   it('lasă neschimbat un nume real', () => {
     expect(farmDisplayName('Ferma Popa')).toBe('Ferma Popa')
-    expect(farmDisplayName(' Zmeurel ')).toBe('Zmeurel')
+    expect(farmDisplayName(' Livada ')).toBe('Livada')
     expect(farmDisplayName('Ferma tenant_demo_x')).toBe('Ferma tenant_demo_x')
   })
 

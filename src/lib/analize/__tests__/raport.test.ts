@@ -41,7 +41,7 @@ function intrare(analiza: Partial<IntrareRaport['analiza']> = {}, extra: Partial
       rest_nedetectate: true,
       ...analiza,
     },
-    ferma: { nume: 'Ferma Zmeurel', localitate: 'Văratec, SV' },
+    ferma: { nume: 'Ferma Livada', localitate: 'Văratec, SV' },
     atestat: { serie: 'SV', valabilPana: '2031-07-15' },
     telefon: '0740123456',
     optiuniFerma: null,
@@ -54,7 +54,7 @@ function intrare(analiza: Partial<IntrareRaport['analiza']> = {}, extra: Partial
       { substanta: 'Ciprodinil', valoare_mg_kg: 0.08, lmr_mg_kg: 10, ordine: 0 },
     ],
     tratamente: [{ key: 'k', zi: '2026-06-24', nume: 'Switch 62.5 WG', parcelaIds: ['m1'], pauzaZile: 7, pauzaPanaLa: '2026-07-01', respectata: true }],
-    url: 'https://app.zmeurel.ro/a/tok_1234567890abcdef',
+    url: 'https://caietulfermei.ro/a/tok_1234567890abcdef',
     pozaBuletinUrl: 'https://semnat.example/buletin',
     ...extra,
   }

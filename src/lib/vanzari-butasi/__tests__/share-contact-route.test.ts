@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { POST } from '@/app/api/share/contact/route'
 
 function shareRequest(form: FormData) {
-  return new Request('https://www.zmeurel.ro/api/share/contact', { method: 'POST', body: form })
+  return new Request('https://www.caietulfermei.ro/api/share/contact', { method: 'POST', body: form })
 }
 
 describe('POST /api/share/contact', () => {
@@ -15,7 +15,7 @@ describe('POST /api/share/contact', () => {
     const res = await POST(shareRequest(form))
     expect(res.status).toBe(303)
     const location = res.headers.get('location') ?? ''
-    expect(location.startsWith('https://www.zmeurel.ro/vanzari-butasi#contact=')).toBe(true)
+    expect(location.startsWith('https://www.caietulfermei.ro/vanzari-butasi#contact=')).toBe(true)
     const payload = JSON.parse(decodeURIComponent(location.split('#contact=')[1]))
     expect(payload).toEqual({ n: 'Puiu BOTOȘANI', t: '+393491943590' })
   })
@@ -23,6 +23,6 @@ describe('POST /api/share/contact', () => {
   it('trimite la eroare când nu primește nimic util', async () => {
     const res = await POST(shareRequest(new FormData()))
     expect(res.status).toBe(303)
-    expect(res.headers.get('location')).toBe('https://www.zmeurel.ro/vanzari-butasi#contact-eroare')
+    expect(res.headers.get('location')).toBe('https://www.caietulfermei.ro/vanzari-butasi#contact-eroare')
   })
 })

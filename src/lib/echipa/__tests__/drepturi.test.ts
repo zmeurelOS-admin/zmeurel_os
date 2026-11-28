@@ -79,16 +79,16 @@ describe('ciorna Nu / Citește / Scrie', () => {
 
 describe('invitația pe WhatsApp', () => {
   it('fără telefon: wa.me/?text=', () => {
-    const url = linkWhatsApp({ rol: 'operator', link: 'https://zmeurel.ro/invite/abc' })
+    const url = linkWhatsApp({ rol: 'operator', link: 'https://caietulfermei.ro/invite/abc' })
     expect(url.startsWith('https://wa.me/?text=')).toBe(true)
-    expect(decodeURIComponent(url.split('text=')[1])).toContain('https://zmeurel.ro/invite/abc')
+    expect(decodeURIComponent(url.split('text=')[1])).toContain('https://caietulfermei.ro/invite/abc')
   })
 
   it('cu telefon: numărul cu 40 în față', () => {
     expect(telefonWhatsApp('0744 123 456')).toBe('40744123456')
     expect(telefonWhatsApp('+40 744 123 456')).toBe('40744123456')
     expect(telefonWhatsApp('')).toBeNull()
-    const url = linkWhatsApp({ rol: 'livrator', nume: 'Ion', telefon: '0744123456', link: 'https://zmeurel.ro/livrator/x' })
+    const url = linkWhatsApp({ rol: 'livrator', nume: 'Ion', telefon: '0744123456', link: 'https://caietulfermei.ro/livrator/x' })
     expect(url.startsWith('https://wa.me/40744123456?text=')).toBe(true)
     expect(decodeURIComponent(url.split('text=')[1])).toContain('Salut Ion!')
   })

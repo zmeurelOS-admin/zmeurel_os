@@ -195,7 +195,7 @@ describe('mesajele WhatsApp', () => {
     expect(whatsappMessageUrl(null, message)).toBeNull()
   })
 
-  // Promptul 33: semnătura e numele fermei care trimite, nu „Ferma Zmeurel” scris fix.
+  // Promptul 33: semnătura e numele fermei care trimite, nu un nume de fermă scris fix.
   it('semnează cu numele fermei; fără nume (sau cu cel pus automat), mesajul e neutru', () => {
     const comanda = makeComanda({ cantitate_kg: 2, total: 60, created_at: '2026-06-19T09:00:00.000Z' })
     expect(deliveryAnnouncementMessage(comanda, 'Ion', 'Ferma Popescu')).toContain('Mulțumim! — Ferma Popescu 🌿')
@@ -205,8 +205,9 @@ describe('mesajele WhatsApp', () => {
       const confirmare = orderConfirmationMessage(comanda, 'Ion', nume)
       expect(anunt).toContain('Mulțumim! 🌿')
       expect(confirmare).toContain('Mulțumim! 🌿')
-      expect(`${anunt}${confirmare}`).not.toMatch(/zmeurel/i)
+      // Fără nume: nicio semnătură („— <nume>”) și niciun „ați ales <nume>”.
+      expect(`${anunt}${confirmare}`).not.toMatch(/— \S|ați ales/)
     }
-    expect(numeFermaPentruMesaj('  Ferma Zmeurel ')).toBe('Ferma Zmeurel')
+    expect(numeFermaPentruMesaj('  Ferma Livada ')).toBe('Ferma Livada')
   })
 })

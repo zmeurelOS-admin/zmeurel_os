@@ -129,7 +129,7 @@ function seedFerme() {
   mocks.users = [
     { id: 'u1', email: 'ferma1@example.com' },
     { id: 'u2', email: 'ferma2@example.com' },
-    { id: 'u-demo', email: 'guest+abc@demo.zmeurel.local' },
+    { id: 'u-demo', email: 'guest+abc@demo.caietulfermei.local' },
   ]
   mocks.db.tenants = [
     { id: 't1', owner_user_id: 'u1', is_demo: false },

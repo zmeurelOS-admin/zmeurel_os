@@ -1,7 +1,7 @@
 /**
  * Operatorul din link, într-un demo nou (promptul 33, secțiunea 7): proprietarul demo-ului invită un operator cu
  * „Recoltări: Scrie” și „Tratamente: Citește”, operatorul intră din link („Intră în fermă”, cont ascuns
- * `@operator.zmeurel.local`, legat doar de ferma demo, șters odată cu ea de curățarea demo-urilor) și NU vede bani
+ * pe domeniul operatorilor din link, `src/lib/auth/domenii-ascunse.ts`, legat doar de ferma demo, șters odată cu ea de curățarea demo-urilor) și NU vede bani
  * (Vânzări, Cheltuieli, Rapoarte), nici prețurile din Magazie, nici actele fermei. Totul prin interfață, fără service
  * role. Nu rulează în CI; local, pe `next start` (baza e cea de producție: se scrie doar în demo-ul nou).
  */
