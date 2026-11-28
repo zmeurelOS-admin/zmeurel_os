@@ -1,7 +1,7 @@
 /**
  * Mesajele WhatsApp trimise clientului despre o comandă. Textele sunt cele de dinaintea refacerii
  * (erau în `UnifiedOrderCard`); s-a schimbat doar locul din care se trimit: foaia comenzii și meniul opririi.
- * Promptul 33: mesajul e semnat cu numele fermei care trimite (nu „Ferma Zmeurel” scris fix); fără nume, neutru.
+ * Promptul 33: mesajul e semnat cu numele fermei care trimite (nu numele unei ferme scris fix); fără nume, neutru.
  */
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { farmDisplayName } from '@/lib/tenant/farm-display-name'

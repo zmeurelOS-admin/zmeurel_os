@@ -10,7 +10,7 @@ import {
   associationShopProdusePath,
   ASSOCIATION_SHOP_PRODUCATORI_PATH,
 } from '@/lib/shop/association-routes'
-import { ZMEUREL_TECH_PLATFORM } from '@/lib/shop/association/tech-platform'
+import { PLATFORMA_TEHNICA } from '@/lib/shop/association/tech-platform'
 
 /* DRAFT_LEGAL_REVIEW */
 
@@ -49,26 +49,26 @@ export default async function MagazinAsociatieDesprePage() {
 
       <AssociationLegalSection title="Furnizorul platformei tehnice">
         <p>
-          <strong>{ZMEUREL_TECH_PLATFORM.productName}</strong> ({ZMEUREL_TECH_PLATFORM.websiteLabel}) oferă
+          <strong>{PLATFORMA_TEHNICA.productName}</strong> ({PLATFORMA_TEHNICA.websiteLabel}) oferă
           infrastructura software prin care sunt afișate produsele și transmise comenzile către comerciant. Nu este
           parte în contractul de vânzare-cumpărare încheiat între dumneavoastră și {m.legalName}.
         </p>
         <p className="mt-2">
           Contact tehnic:{' '}
-          <a href={`mailto:${ZMEUREL_TECH_PLATFORM.contactEmail}`} className="font-semibold underline underline-offset-2">
-            {ZMEUREL_TECH_PLATFORM.contactEmail}
+          <a href={`mailto:${PLATFORMA_TEHNICA.contactEmail}`} className="font-semibold underline underline-offset-2">
+            {PLATFORMA_TEHNICA.contactEmail}
           </a>
           {' · '}
           <a
-            href={ZMEUREL_TECH_PLATFORM.websiteUrl}
+            href={PLATFORMA_TEHNICA.websiteUrl}
             className="font-semibold underline underline-offset-2"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {ZMEUREL_TECH_PLATFORM.websiteUrl.replace('https://', '')}
+            {PLATFORMA_TEHNICA.websiteUrl.replace('https://', '')}
           </a>
         </p>
-        <p className="mt-2 text-[12px] text-[#6B7A72]">{ZMEUREL_TECH_PLATFORM.operatorLine}</p>
+        <p className="mt-2 text-[12px] text-[#6B7A72]">{PLATFORMA_TEHNICA.operatorLine}</p>
         {/* DRAFT_LEGAL_REVIEW — identitate juridică operator tehnic */}
       </AssociationLegalSection>
 

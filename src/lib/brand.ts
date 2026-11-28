@@ -1,10 +1,10 @@
 /**
- * Numele și adresa platformei, într-un singur loc (promptul 32: Zmeurel OS → Caietul Fermei).
+ * Numele și adresa platformei, într-un singur loc (promptul 32: Caietul Fermei; promptul 36: numele vechi scos din cod).
  * Tot ce vede omul și numește platforma ia numele de aici, nu scris de mână.
  *
- * Rămân „Zmeurel” (nu se iau de aici): magazinul de pe `comanda.zmeurel.ro`, „Ferma Zmeurel” și datele fermei
- * lui Andrei. Numele interne (`zmeurel_*` din `localStorage`, antetele `x-zmeurel-*`, cookie-urile, tabelele,
- * evenimentele din analytics) nu se schimbă.
+ * Rămân cu numele vechi (nu se iau de aici): magazinul lui Andrei (`src/app/comanda/magazin.ts`), ferma lui Andrei și
+ * datele ei, tabelele și funcțiile din bază, evenimentele din analytics. Lista completă și motivele: `CLAUDE.md`,
+ * „Numele platformei”, și excepțiile din `scripts/check-brand.mjs`.
  */
 export const APP_NAME = 'Caietul Fermei'
 

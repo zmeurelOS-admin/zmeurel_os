@@ -17,6 +17,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { destinatieRedirect, flagRedirectActiv } from '@/lib/redirect-domeniu'
 import { getNonOperatorTenantIdOrNull, getTenantIdByUserIdOrNull } from '@/lib/tenant/get-tenant'
 import type { Database } from '@/types/supabase'
+import { DOMENIU_MAGAZIN_IMPLICIT } from '@/app/comanda/magazin'
 
 function clearStaleSupabaseAuthCookies(request: NextRequest, response: NextResponse) {
   const authCookieRegex = /^sb-.*-auth-token(?:\.\d+)?$/
@@ -50,8 +51,7 @@ function redirectToLogin(request: NextRequest, cookieSource: NextResponse | null
   return withSessionCookies(NextResponse.redirect(new URL(buildLoginUrl({ next }), request.url)), cookieSource)
 }
 
-const DEFAULT_SHOP_DOMAIN = 'comanda.zmeurel.ro'
-const SHOP_DOMAIN = (process.env.SHOP_DOMAIN?.trim() || DEFAULT_SHOP_DOMAIN).toLowerCase()
+const SHOP_DOMAIN = (process.env.SHOP_DOMAIN?.trim() || DOMENIU_MAGAZIN_IMPLICIT).toLowerCase()
 
 function normalizeHost(host: string | null): string {
   return (host ?? '').split(':')[0]?.toLowerCase() ?? ''
@@ -75,7 +75,7 @@ function isPurePublicNoAuthBypassRoute(pathname: string, request: NextRequest): 
 }
 
 export async function proxy(request: NextRequest) {
-  // Adresele vechi (zmeurel.ro → caietulfermei.ro), doar cu REDIRECT_OLD_DOMAIN=1. Primul pas: fără sesiune, fără bază.
+  // Adresele vechi (domeniul de dinainte → APP_URL, `redirect-domeniu.ts`), doar cu REDIRECT_OLD_DOMAIN=1. Primul pas: fără sesiune, fără bază.
   const redirectDomeniu = destinatieRedirect({
     host: request.headers.get('host'),
     pathname: request.nextUrl.pathname,

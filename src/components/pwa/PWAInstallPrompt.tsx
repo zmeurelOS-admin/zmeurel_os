@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { isPublicNoPwaInstallPath } from '@/lib/pwa/public-install-paths'
 import { esteInstalata } from '@/lib/pwa/instalare'
+import { NUME_MAGAZIN } from '@/app/comanda/magazin'
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -57,7 +58,7 @@ export default function PWAInstallPrompt({
   iconSrc = '/shop-icon-192.png',
   title = 'Fructe proaspete la o atingere',
   subtitle = 'Salvează magazinul pe ecran pentru când ai poftă.',
-  iconAlt = 'Zmeurel',
+  iconAlt = NUME_MAGAZIN,
 }: PWAInstallPromptProps) {
   const pathname = usePathname()
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null)

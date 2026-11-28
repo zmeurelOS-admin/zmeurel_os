@@ -4,7 +4,7 @@ dotenv.config({ path: '.env.local' })
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Playwright Configuration for Zmeurel OS Security Tests
+ * Playwright Configuration for Caietul Fermei Security Tests
  * Testing RLS-First Architecture with strict tenant isolation
  */
 export default defineConfig({

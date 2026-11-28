@@ -9,8 +9,7 @@
  * Nimic de aici nu aruncă: fără `window` (pe server), cu stocarea blocată (Safari privat, setări) sau plină, citirea
  * întoarce ce se poate (sau `null`), iar scrierea / ștergerea nu fac nimic.
  *
- * Excepție: cheile magazinului `comanda.zmeurel.ro` (`src/app/comanda/`, `src/lib/shop/useNotificationPrompt.ts`)
- * rămân cum sunt.
+ * Excepție: cheile magazinului lui Andrei (`src/app/comanda/`, `src/lib/shop/useNotificationPrompt.ts`) rămân cum sunt.
  */
 
 export type TipStocare = 'local' | 'session'

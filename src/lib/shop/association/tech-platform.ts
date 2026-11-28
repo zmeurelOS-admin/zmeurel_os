@@ -2,8 +2,8 @@
 
 import { APP_HOST, APP_NAME, APP_URL, CONTACT_EMAIL } from '@/lib/brand'
 
-/** Numele constantei e intern (nu se redenumește); valorile vin din `src/lib/brand.ts`. */
-export const ZMEUREL_TECH_PLATFORM = {
+/** Valorile vin din `src/lib/brand.ts`. */
+export const PLATFORMA_TEHNICA = {
   productName: APP_NAME,
   websiteLabel: APP_HOST,
   websiteUrl: APP_URL,

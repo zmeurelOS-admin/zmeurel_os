@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 
-const PRODUCTION_URL = 'https://zmeurel.ro'
+const PRODUCTION_URL = 'https://caietulfermei.ro'
 const PREVIEW_URL = 'https://zmeurel-git-perf-bundle-pwa-op-0e8878-zmeurelos-admins-projects.vercel.app'
 const VERCEL_PROTECTION_BYPASS_TOKEN = process.env.VERCEL_PROTECTION_BYPASS_TOKEN ?? ''
 
@@ -188,7 +188,7 @@ async function inspectProtection(url) {
     const response = await fetch(url, {
       redirect: 'follow',
       headers: {
-        'user-agent': 'zmeurel-perf-compare/1.0',
+        'user-agent': 'caiet-perf-compare/1.0',
       },
     })
     const text = await response.text()
@@ -481,7 +481,7 @@ function buildHtmlReport({ routeResults, startedAt, generatedAt, summary, modeLa
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Zmeurel OS Performance Comparison</title>
+    <title>Caietul Fermei — comparația de performanță</title>
     <style>
       :root {
         --bg: #f6f5f2;
@@ -570,7 +570,7 @@ function buildHtmlReport({ routeResults, startedAt, generatedAt, summary, modeLa
   </head>
   <body>
     <main>
-      <h1>Zmeurel OS Performance Comparison</h1>
+      <h1>Caietul Fermei — comparația de performanță</h1>
       <p>Rulat la: ${escapeHtml(generatedAt.toLocaleString('ro-RO'))}</p>
       <p>Config: ${escapeHtml(modeLabel)} | Lighthouse performance only | rute publice fără autentificare</p>
 

@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE } from '@/lib/brand'
+import { DOMENIU_MAGAZIN_IMPLICIT, NUME_MAGAZIN } from '@/app/comanda/magazin'
 
-const DEFAULT_SHOP_DOMAIN = 'comanda.zmeurel.ro'
-const SHOP_DOMAIN = (process.env.SHOP_DOMAIN?.trim() || DEFAULT_SHOP_DOMAIN).toLowerCase()
+const SHOP_DOMAIN = (process.env.SHOP_DOMAIN?.trim() || DOMENIU_MAGAZIN_IMPLICIT).toLowerCase()
 
 function normalizeHost(host: string | null): string {
   return (host ?? '').split(':')[0]?.toLowerCase() ?? ''
@@ -40,8 +40,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   if (host === SHOP_DOMAIN) {
     return {
       id: '/',
-      name: 'Zmeurel',
-      short_name: 'Zmeurel',
+      name: NUME_MAGAZIN,
+      short_name: NUME_MAGAZIN,
       description: 'Produse proaspete din Văratec, Suceava',
       start_url: '/',
       scope: '/',

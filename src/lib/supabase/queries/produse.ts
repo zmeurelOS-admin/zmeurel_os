@@ -63,10 +63,9 @@ function mapProductMutationError(error: unknown): Error {
       ? error.message
       : 'Operațiunea pe produs a eșuat.'
 
-  if (
-    message.includes('Completează documentele legale înainte de publicarea produselor') ||
-    message.includes('Completează documentele legale înainte de publicarea produselor în Zmeurel OS')
-  ) {
+  // Începutul mesajului din `enforce_produse_requires_legal_docs`, fără numele platformei: merge cu mesajul vechi și cu
+  // cel din migrarea 20261128100000_mesaje_fara_nume_vechi.sql.
+  if (message.includes('Completează documentele legale înainte de publicarea produselor')) {
     return new Error('Completează documentele legale înainte de a publica produse.')
   }
 

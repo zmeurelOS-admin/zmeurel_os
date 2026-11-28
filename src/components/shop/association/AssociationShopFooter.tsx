@@ -16,7 +16,7 @@ import {
   associationShopProdusePath,
   ASSOCIATION_SHOP_PRODUCATORI_PATH,
 } from '@/lib/shop/association-routes'
-import { ZMEUREL_TECH_PLATFORM } from '@/lib/shop/association/tech-platform'
+import { PLATFORMA_TEHNICA } from '@/lib/shop/association/tech-platform'
 
 type Props = {
   settings: AssociationPublicSettings
@@ -159,29 +159,29 @@ export function AssociationShopFooter({ settings }: Props) {
         <div className="rounded-[24px] border border-white/14 bg-white/8 p-5 text-[12px] text-white/78">
           <p className="assoc-heading font-semibold text-white/92">Furnizor serviciu informatic</p>
           <p className="mt-1">
-            Platformă tehnică: <span className="font-semibold text-white">{ZMEUREL_TECH_PLATFORM.productName}</span>
+            Platformă tehnică: <span className="font-semibold text-white">{PLATFORMA_TEHNICA.productName}</span>
           </p>
           <p className="mt-0.5">
             Contact tehnic:{' '}
             <a
-              href={`mailto:${ZMEUREL_TECH_PLATFORM.contactEmail}`}
+              href={`mailto:${PLATFORMA_TEHNICA.contactEmail}`}
               className="font-medium underline underline-offset-2 hover:text-white"
             >
-              {ZMEUREL_TECH_PLATFORM.contactEmail}
+              {PLATFORMA_TEHNICA.contactEmail}
             </a>
           </p>
           <p className="mt-0.5">
             Web:{' '}
             <Link
-              href={ZMEUREL_TECH_PLATFORM.websiteUrl}
+              href={PLATFORMA_TEHNICA.websiteUrl}
               className="font-medium underline underline-offset-2 hover:text-white"
               target="_blank"
               rel="noopener noreferrer"
             >
-              {ZMEUREL_TECH_PLATFORM.websiteLabel}
+              {PLATFORMA_TEHNICA.websiteLabel}
             </Link>
           </p>
-          <p className="mt-2 text-white/66">{ZMEUREL_TECH_PLATFORM.operatorLine}</p>
+          <p className="mt-2 text-white/66">{PLATFORMA_TEHNICA.operatorLine}</p>
         </div>
 
         <div className="border-t border-white/15 pt-4 text-center text-[12px] text-white/78 sm:flex sm:items-center sm:justify-between sm:text-left">
