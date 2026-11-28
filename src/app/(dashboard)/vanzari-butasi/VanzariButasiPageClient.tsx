@@ -643,7 +643,6 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
           title="Material săditor"
           subtitle="Comenzi material săditor"
           rightSlot={<Sprout className="h-5 w-5 shrink-0 text-[var(--agri-text-muted)]" aria-hidden />}
-          actiune={{ label: 'Comandă nouă', onClick: () => setAddOpen(true) }}
           comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
         />
       }

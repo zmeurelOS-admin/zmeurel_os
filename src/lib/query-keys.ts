@@ -24,6 +24,8 @@ export const queryKeys = {
   comenziStockSummaryAzi: ['comenzi', 'stock-summary-azi'] as const,
   culegatori: ['culegatori'] as const,
   dashboard: ['dashboard'] as const,
+  /** Profitul estimat pe parcelă, pe un an (fișa parcelei pe desktop, promptul 36, §A6). */
+  profitParcele: (an: number) => ['rapoarte', 'profit-parcele', an] as const,
   investitii: ['investitii'] as const,
   /** Lucrările (rândurile din `activitati_agricole`, cu planificatele, după migrarea `20261121180000`). */
   lucrari: ['lucrari'] as const,

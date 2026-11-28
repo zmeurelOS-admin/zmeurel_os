@@ -15,6 +15,8 @@ import {
   BigTextarea,
   GraficBare,
   SectiuneFisa,
+  SummaryList,
+  SummaryRow,
   BottomSheet,
   Button,
   EmptyState,
@@ -39,7 +41,7 @@ import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { recoltaPeSaptamani } from '@/lib/dashboard/acasa-desktop'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ParceleDesktop } from '@/components/parcele/ParceleDesktop'
-import { formatNumber } from '@/lib/format-ro'
+import { formatLei, formatNumber } from '@/lib/format-ro'
 import { textCine } from '@/lib/lucrari/formular'
 import { antetParcela, esteParcelaPersonala } from '@/lib/parcele/card'
 import { ETICHETA_MOD_LASTARI, MODURI_LASTARI, etichetaFaraLastar, etichetaLastar, type ModLastari } from '@/lib/parcele/lastari'
@@ -49,6 +51,9 @@ import { formatStadiuFenologicLabel, grupBiologicParcela } from '@/lib/parcele/s
 import { IntrebareStadiuParcela } from '@/components/plan/IntrebareStadiuParcela'
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { queryKeys } from '@/lib/query-keys'
+import { citesteProfitAn, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
+import { REGULA_PROFIT_PARCELA, TITLU_PROFIT_PARCELA } from '@/lib/rapoarte/profit-parcela'
+import { getSupabase } from '@/lib/supabase/client'
 import { desfiinteazaCultura, getCulturiForSolar, type Cultura } from '@/lib/supabase/queries/culturi'
 import { normalizeCohort, setModLastari } from '@/lib/supabase/queries/parcela-stadii'
 import { deleteParcela } from '@/lib/supabase/queries/parcele'
@@ -117,6 +122,16 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   const poateScrie = !esteOperator || accessLevel === 'write'
   const poateSterge = !esteOperator
   const vedeProprietarul = !esteOperator
+  // Promptul 36, §A6: profitul estimat al parcelei, pe anul curent, cu același calcul ca în Bani. Doar pe desktop (în
+  // panou) și doar la proprietar: la operator și pe telefon cererea nici nu pornește.
+  const anProfit = Number((azi ?? '').slice(0, 4)) || new Date().getFullYear()
+  const profitQuery = useQuery({
+    queryKey: queryKeys.profitParcele(anProfit),
+    queryFn: () => citesteProfitAn(getSupabase() as unknown as ClientCitireProfit, anProfit),
+    enabled: inPanou && vedeProprietarul && Boolean(azi),
+    staleTime: 60_000,
+  })
+  const profitAles = profitQuery.data ? profitParcela(profitQuery.data, parcelaId) : null
 
   const stare = useParceleStare(azi)
   const parcela = stare.parcele.find((item) => item.id === parcelaId) ?? null
@@ -613,13 +628,42 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
               </SectiuneFisa>
             ) : null}
             {vedeProprietarul && !personala ? (
-              <SectiuneFisa titlu="Profit pe parcelă (estimat)">
-                <p className={cn('text-fg-muted', kitText.secondary)}>
-                  Estimarea (kg × prețul mediu încasat, minus culesul și tratamentele din Magazie, cu rândul „Comune, neîmpărțite pe parcele”) e în Bani și rapoarte.
-                </p>
-                <Button type="button" variant="neutral" size="touch" onClick={() => router.push('/rapoarte')}>
-                  Deschide Bani și rapoarte
-                </Button>
+              <SectiuneFisa
+                titlu={`${TITLU_PROFIT_PARCELA} · ${anProfit}`}
+                dreapta={
+                  <Button type="button" variant="quiet" size="touch" onClick={() => router.push('/rapoarte')}>
+                    Bani și rapoarte
+                  </Button>
+                }
+              >
+                {profitQuery.isLoading ? (
+                  <div className="h-24 animate-pulse rounded-box bg-surface-muted" aria-busy="true" aria-label="Se calculează profitul" />
+                ) : profitQuery.isError || !profitAles ? (
+                  <p className={cn('text-fg-muted', kitText.secondary)}>Profitul nu s-a putut calcula acum. Îl vezi în Bani și rapoarte.</p>
+                ) : (
+                  <>
+                    <SummaryList>
+                      <SummaryRow label="Recoltat" value={`${formatNumber(profitAles.rand?.kg ?? 0)} kg`} />
+                      <SummaryRow
+                        label="Venit estimat"
+                        value={profitAles.rand?.venit !== null && profitAles.rand?.venit !== undefined ? formatLei(profitAles.rand.venit) : 'nu se poate estima'}
+                      />
+                      <SummaryRow label="Plata culesului" value={`− ${formatLei(profitAles.rand?.cules ?? 0)}`} />
+                      <SummaryRow label="Tratamente (Magazia)" value={`− ${formatLei(profitAles.rand?.tratamente ?? 0)}`} />
+                      <SummaryRow
+                        label="Rezultat direct"
+                        value={profitAles.rand?.rezultat !== null && profitAles.rand?.rezultat !== undefined ? formatLei(profitAles.rand.rezultat) : '—'}
+                      />
+                    </SummaryList>
+                    {profitAles.pretMediuKg === null ? (
+                      <p className={cn('text-fg-muted', kitText.secondary)}>Venitul nu se poate estima: nicio vânzare încasată în {anProfit}.</p>
+                    ) : null}
+                    <p className={cn('text-fg-muted', kitText.secondary)}>
+                      Cheltuielile comune ale fermei ({formatLei(profitAles.comune)} în {anProfit}) nu sunt împărțite pe parcele.
+                    </p>
+                    <p className={cn('text-fg-muted', kitText.helper)}>{REGULA_PROFIT_PARCELA}</p>
+                  </>
+                )}
               </SectiuneFisa>
             ) : null}
           </div>
