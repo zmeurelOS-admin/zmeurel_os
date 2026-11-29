@@ -105,7 +105,8 @@ export function ScreenHeader({
             <ChevronLeft className="size-6" strokeWidth={2.2} aria-hidden />
           </Link>
         ) : null}
-        <div className="min-w-0 flex-1">
+        {/* Pe desktop titlul nu se taie: acțiunile din antet trec pe rândul următor (promptul 36). */}
+        <div className="min-w-0 flex-1 lg:min-w-fit">
           <h1 className={cn('truncate font-extrabold text-fg', large ? kitText.screen : kitText.section)}>
             {titleDesktop && esteDesktop ? titleDesktop : title}
           </h1>

@@ -825,8 +825,8 @@ export function TratamentePageClient() {
               if (!rand) return
               setFila(rand.stare === 'planificat' ? 'planificate' : 'facute')
               setFiltru('toate')
-              setVedereUrl(null)
-              alegeId(cheie, { push: true })
+              // O singură scriere în adresă: fără `vedere` (înapoi la listă), cu aplicarea aleasă.
+              router.push(`/tratamente?id=${encodeURIComponent(cheie)}`, { scroll: false })
             }}
           />
         ) : esteDesktop && vedere === 'tabel' ? (

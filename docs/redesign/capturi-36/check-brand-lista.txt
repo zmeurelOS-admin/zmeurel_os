@@ -1,0 +1,258 @@
+scripts/__tests__/check-brand.test.ts:7	testul verificării
+scripts/__tests__/check-brand.test.ts:9	testul verificării
+scripts/__tests__/check-brand.test.ts:11	testul verificării
+scripts/__tests__/check-brand.test.ts:12	testul verificării
+scripts/__tests__/check-brand.test.ts:13	testul verificării
+scripts/__tests__/check-brand.test.ts:14	testul verificării
+scripts/__tests__/check-brand.test.ts:15	testul verificării
+scripts/__tests__/check-brand.test.ts:28	testul verificării
+scripts/__tests__/check-brand.test.ts:29	testul verificării
+scripts/__tests__/check-brand.test.ts:30	testul verificării
+scripts/check-brand-reguli.mjs:6	verificarea însăși
+scripts/check-brand-reguli.mjs:21	verificarea însăși
+scripts/check-brand-reguli.mjs:22	verificarea însăși
+scripts/check-brand-reguli.mjs:39	verificarea însăși
+scripts/check-brand-reguli.mjs:41	verificarea însăși
+scripts/check-brand-reguli.mjs:44	verificarea însăși
+scripts/check-brand-reguli.mjs:48	verificarea însăși
+scripts/check-brand-reguli.mjs:67	verificarea însăși
+scripts/check-brand-reguli.mjs:76	verificarea însăși
+scripts/check-brand-reguli.mjs:78	verificarea însăși
+scripts/check-brand.mjs:3	verificarea însăși
+scripts/check-brand.mjs:39	verificarea însăși
+scripts/check-brand.mjs:46	verificarea însăși
+scripts/check-staging-readiness.mjs:12	listele de domenii de test (și cele vechi); numele proiectului de staging
+scripts/check-staging-readiness.mjs:32	listele de domenii de test (și cele vechi); numele proiectului de staging
+scripts/check-staging-readiness.mjs:33	listele de domenii de test (și cele vechi); numele proiectului de staging
+scripts/check-staging-readiness.mjs:331	listele de domenii de test (și cele vechi); numele proiectului de staging
+scripts/kit-rules.mjs:115	comentariul despre invitația de instalare a magazinului lui Andrei
+scripts/perf/compare-perf.mjs:11	adresa preview-ului Vercel (numele proiectului) și un raport vechi generat
+scripts/perf/report-2026-05-08.html:6	adresa preview-ului Vercel (numele proiectului) și un raport vechi generat
+scripts/perf/report-2026-05-08.html:95	adresa preview-ului Vercel (numele proiectului) și un raport vechi generat
+scripts/seed-production-test-account.mjs:21	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:119	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:171	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:253	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:257	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:266	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:275	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:287	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:294	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:301	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:311	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:319	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:330	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:340	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:350	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:360	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:370	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:387	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:400	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:413	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:426	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:439	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/seed-production-test-account.mjs:452	contul de test existent: emailul și cheile din care se fac UUID-urile stabile
+scripts/sensitive-hardcoding-guard.mjs:62	listele de domenii de test (și cele vechi); numele proiectului de staging
+scripts/sensitive-hardcoding-guard.mjs:63	listele de domenii de test (și cele vechi); numele proiectului de staging
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:204	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:278	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:309	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:310	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:311	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:396	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:397	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:440	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:456	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:470	curățarea demo-urilor pe domeniul vechi
+src/app/api/cron/__tests__/demo-tenant-cleanup.route.test.ts:549	curățarea demo-urilor pe domeniul vechi
+src/app/api/invite/__tests__/accept.route.test.ts:95	reconectarea unui operator de pe domeniul vechi
+src/app/api/invite/__tests__/accept.route.test.ts:151	reconectarea unui operator de pe domeniul vechi
+src/app/comanda/ShopClient.tsx:59	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:198	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:202	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:332	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:342	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:353	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:360	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1029	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1108	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1357	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1446	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1825	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/ShopClient.tsx:1831	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/campaign-sections.test.tsx:23	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:23	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:32	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:42	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:44	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:67	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/__tests__/customer-cache.test.ts:79	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:23	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:24	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:36	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:39	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:40	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:46	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:51	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:61	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/layout.tsx:96	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/magazin.ts:2	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/magazin.ts:8	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/magazin.ts:11	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/manifest.ts:6	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/manifest.ts:7	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/opengraph-image.tsx:3	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/opengraph-image.tsx:10	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/app/comanda/opengraph-image.tsx:80	magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser
+src/components/landing/story.tsx:22	semnătura poveștii de pe prima pagină: ferma lui Andrei
+src/docs/gdpr-data-mapping.md:31	numele vechi al platformei, ca istoric
+src/hooks/__tests__/useDemoBannerVisible.test.tsx:34	bannerul pe domeniul vechi; preluarea cheii vechi
+src/hooks/__tests__/useLastDashboardContext.test.tsx:91	bannerul pe domeniul vechi; preluarea cheii vechi
+src/hooks/__tests__/useLastDashboardContext.test.tsx:99	bannerul pe domeniul vechi; preluarea cheii vechi
+src/lib/__tests__/brand-origine.test.ts:26	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/brand-origine.test.ts:60	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/operator-link.test.ts:98	operatorii din link de pe domeniul vechi
+src/lib/__tests__/operator-link.test.ts:99	operatorii din link de pe domeniul vechi
+src/lib/__tests__/operator-link.test.ts:103	operatorii din link de pe domeniul vechi
+src/lib/__tests__/operator-link.test.ts:108	operatorii din link de pe domeniul vechi
+src/lib/__tests__/operator-link.test.ts:112	operatorii din link de pe domeniul vechi
+src/lib/__tests__/operator-link.test.ts:124	operatorii din link de pe domeniul vechi
+src/lib/__tests__/redirect-domeniu.test.ts:14	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:19	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:20	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:21	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:22	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:26	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:27	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:31	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:32	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:35	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:36	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:37	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:38	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:47	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:48	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:49	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:56	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:57	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:61	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:62	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:65	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:66	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:67	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:68	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:77	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:78	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:85	testele redirecționării de pe domeniile vechi
+src/lib/__tests__/redirect-domeniu.test.ts:91	testele redirecționării de pe domeniile vechi
+src/lib/auth/__tests__/domenii-ascunse.test.ts:16	testul domeniilor vechi
+src/lib/auth/__tests__/domenii-ascunse.test.ts:17	testul domeniilor vechi
+src/lib/auth/__tests__/domenii-ascunse.test.ts:33	testul domeniilor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:60	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:63	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:68	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:69	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:70	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:71	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:73	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:81	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:82	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:83	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:84	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:89	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:95	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:96	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:194	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:198	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:199	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:200	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:204	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:205	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:206	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:214	testul antetelor vechi
+src/lib/auth/__tests__/proxy-headers.test.ts:216	testul antetelor vechi
+src/lib/auth/domenii-ascunse.ts:18	domeniile vechi ale conturilor demo / operator, încă recunoscute (conturile nu se rescriu)
+src/lib/auth/domenii-ascunse.ts:20	domeniile vechi ale conturilor demo / operator, încă recunoscute (conturile nu se rescriu)
+src/lib/auth/proxy-headers.ts:7	ștergerea la intrare a antetelor vechi `x-zmeurel-*`; numele vechi al confirmării pentru ștergeri
+src/lib/auth/proxy-headers.ts:12	ștergerea la intrare a antetelor vechi `x-zmeurel-*`; numele vechi al confirmării pentru ștergeri
+src/lib/brand.ts:91	`CONTACT_EMAIL` implicit (contact@zmeurel.ro) până la NEXT_PUBLIC_CONTACT_EMAIL nouă
+src/lib/integrations/google-contacts-push.ts:20	rezervarea Google veche, scrisă în bază, încă recunoscută
+src/lib/notifications/zilnice/__tests__/zilnice.test.ts:400	notificările zilnice sar demo-urile de pe domeniul vechi
+src/lib/notifications/zilnice/__tests__/zilnice.test.ts:401	notificările zilnice sar demo-urile de pe domeniul vechi
+src/lib/parcele/__tests__/formular-parcela.test.ts:7	testele marcajelor din notele parcelei
+src/lib/parcele/__tests__/formular-parcela.test.ts:59	testele marcajelor din notele parcelei
+src/lib/parcele/crop-config.ts:4	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:5	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:6	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:7	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:10	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:13	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/crop-config.ts:14	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/parcele/formular-parcela.ts:6	marcajele din notele parcelei (`[zmeurel:…]`): format de date în bază, citit și de funcția SQL a stocului
+src/lib/redirect-domeniu.ts:2	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:9	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:10	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:11	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:13	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:18	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:21	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:23	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:35	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/redirect-domeniu.ts:61	redirecționarea de pe domeniile vechi pe caietulfermei.ro
+src/lib/shop/__tests__/b2c-order-helpers.test.ts:39	testele magazinului lui Andrei
+src/lib/shop/__tests__/useNotificationPrompt.test.ts:44	testele magazinului lui Andrei
+src/lib/shop/__tests__/useNotificationPrompt.test.ts:50	testele magazinului lui Andrei
+src/lib/shop/b2c-order-helpers.ts:175	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/campaign-mock.ts:99	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/campaign-mock.ts:105	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/campaign-mock.ts:111	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/campaign-mock.ts:117	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/campaign-mock.ts:123	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/pricing.ts:1	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/useNotificationPrompt.ts:3	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/shop/useNotificationPrompt.ts:4	magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser
+src/lib/storage/__tests__/chei.test.ts:5	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:16	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:17	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:18	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:24	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:27	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:37	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:41	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:45	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:49	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:52	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:58	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:61	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:65	testul preluării cheilor vechi
+src/lib/storage/__tests__/chei.test.ts:71	testul preluării cheilor vechi
+src/lib/storage/chei.ts:5	preluarea cheilor vechi din browser (`zmeurel_*` → `caiet_*`)
+src/lib/storage/chei.ts:19	preluarea cheilor vechi din browser (`zmeurel_*` → `caiet_*`)
+src/lib/tenant/__tests__/demo-cleanup.test.ts:38	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:39	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:40	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:45	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:47	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:51	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:58	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:59	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:77	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:91	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:92	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:98	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:106	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:116	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:127	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:134	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:135	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:136	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:156	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:159	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:233	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:238	curățarea demo-urilor pe domeniul vechi
+src/lib/tenant/__tests__/demo-cleanup.test.ts:269	curățarea demo-urilor pe domeniul vechi
+src/lib/tratamente/__tests__/recoltare-pauza.test.ts:17	testele marcajelor din notele parcelei
+src/lib/tratamente/__tests__/recoltare-pauza.test.ts:18	testele marcajelor din notele parcelei
+src/lib/tratamente/__tests__/recoltare-pauza.test.ts:33	testele marcajelor din notele parcelei
+
+256 apariții rămase intenționat.
