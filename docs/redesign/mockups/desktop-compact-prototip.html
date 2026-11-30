@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop compact · Caietul Fermei</title>
+<style>
+/* VOICE: unealtă de birou, calmă, densă
+   IDEA: registrul fermierului pe un singur ecran
+   PICTURE: lista + fișa care încap întregi la 1440×900
+   COLOUR and TYPE: tokenii aplicației (noapte implicit), Inter 13–15 px
+   LAYOUT: antet 52 px, bară de unelte 44 px, restul = listă + fișă cu derulare proprie */
+:root{--page:#0d1015;--surface:#12161d;--muted:#171c23;--raised:#1d232c;--fg:#f5f6f7;--fg2:#949ba4;--fg3:#6c737d;--bd:#20262f;--bd2:#2d343e;--pr:#5ca882;--prc:#08140e;--prs:#0f2218;--ok:#6fbe95;--okb:#0f1d16;--wa:#c9a154;--wab:#1d1812;--da:#e0796a;--dab:#1f1416;--in:#6fa3e0;--inb:#131a26}
+.zi{--page:#f4f5f2;--surface:#fff;--muted:#f0f1ee;--raised:#fff;--fg:#102015;--fg2:#3d4a41;--fg3:#64748b;--bd:#e1e7e2;--bd2:#c8d4cb;--pr:#3d7a5f;--prc:#fff;--prs:#e6f3ea;--ok:#15803d;--okb:#ecfdf3;--wa:#b45309;--wab:#fffbeb;--da:#b91c1c;--dab:#fef2f2;--in:#1d4ed8;--inb:#eff6ff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--fg);height:100vh;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+.proto{height:36px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#06120c;color:#cfe3d6;font-size:12.5px}
+.proto .seg button{padding:3px 10px;border-radius:5px;color:#cfe3d6}.proto .seg button.on{background:#e6f3ea;color:#06120c;font-weight:600}
+.proto .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:7px;padding:2px}
+.proto .sp{flex:1}.proto .t{padding:3px 9px;border-radius:5px;background:rgba(255,255,255,.08)}
+.app{display:flex;height:calc(100vh - 36px)}
+/* bara laterală */
+.side{width:216px;flex:none;background:var(--surface);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:14px}
+.logo i{width:24px;height:24px;border-radius:6px;background:var(--pr);color:var(--prc);display:grid;place-items:center;font-style:normal;font-size:11px}
+.logo .b{margin-left:auto;color:var(--fg3)}
+.farm{margin:0 10px 6px;padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:13px;display:flex;justify-content:space-between}
+.nav{flex:1;overflow:auto;padding:2px 6px}
+.nav h6{font-size:11px;color:var(--fg3);padding:10px 8px 3px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:9px;height:32px;padding:0 9px;border-radius:6px;color:var(--fg2);font-size:13.5px;cursor:pointer;text-decoration:none}
+.nav a:hover{background:var(--muted)}.nav a.on{background:var(--prs);color:var(--pr);font-weight:600}
+.nav svg{width:16px;height:16px;flex:none}
+.me{border-top:1px solid var(--bd);padding:8px 12px;display:flex;gap:8px;align-items:center;font-size:13px}
+.av{width:26px;height:26px;border-radius:50%;background:var(--prs);color:var(--pr);display:grid;place-items:center;font-weight:700;font-size:11px}
+/* conținut */
+.main{flex:1;display:flex;flex-direction:column}
+.head{height:52px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--bd)}
+.head h1{font-size:18px;font-weight:700;white-space:nowrap}
+.kpi{display:flex;gap:18px;font-size:13px;color:var(--fg2);white-space:nowrap}.kpi b{color:var(--fg);font-size:15px;font-variant-numeric:tabular-nums}.kpi .w b{color:var(--wa)}
+.sezon{height:30px;padding:0 10px;border:1px solid var(--bd);border-radius:7px;font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.head .sp{flex:1}
+.srch{height:32px;width:220px;padding:0 10px;border:1px solid var(--bd);border-radius:7px;display:flex;align-items:center;gap:8px;color:var(--fg3);font-size:13px}
+.srch kbd{margin-left:auto;font:11px ui-monospace,monospace;border:1px solid var(--bd2);border-radius:4px;padding:0 4px}
+.btn{height:32px;padding:0 12px;border-radius:7px;border:1px solid var(--bd2);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--surface)}
+.btn.p{background:var(--pr);color:var(--prc);border-color:var(--pr)}
+.btn.q{border-color:transparent;background:none;width:32px;padding:0;justify-content:center}
+.btn svg{width:15px;height:15px}
+.tools{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--bd)}
+.tabs{display:inline-flex;background:var(--muted);border-radius:7px;padding:2px}
+.tabs button{height:28px;padding:0 11px;border-radius:5px;font-size:13px;color:var(--fg2);white-space:nowrap}.tabs button.on{background:var(--raised);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tabs em{font-style:normal;color:var(--fg3);margin-left:4px}
+.fld{height:30px;width:230px;padding:0 9px;border:1px solid var(--bd);border-radius:7px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg3)}
+.chip{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--bd);font-size:12.5px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--fg2)}.chip.on{background:var(--prs);border-color:var(--pr);color:var(--pr);font-weight:600}
+.tools .sp{flex:1}
+.old{font-size:12.5px;color:var(--wa);background:var(--wab);border:1px solid var(--bd);border-radius:6px;padding:4px 9px;white-space:nowrap;cursor:pointer}
+.body{flex:1;display:grid;grid-template-columns:360px 1fr;overflow:hidden}
+.list{border-right:1px solid var(--bd);overflow:auto}
+.lc{font-size:12px;color:var(--fg3);padding:8px 14px 4px}
+.r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 14px;border-left:3px solid transparent;cursor:pointer;border-bottom:1px solid var(--bd)}
+.r:hover{background:var(--muted)}.r.on{background:var(--prs);border-left-color:var(--pr)}
+.r b{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r .s{font-size:12.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.wa{background:var(--wab);color:var(--wa)}.pill.in{background:var(--inb);color:var(--in)}.pill.da{background:var(--dab);color:var(--da)}.pill.mu{background:var(--muted);color:var(--fg2)}
+.det{overflow:auto;padding:16px 22px}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dh h2{font-size:20px;font-weight:700}.dh .m{color:var(--fg3);font-size:13px}
+.dh .sp{flex:1}
+.acts{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--bd);border-radius:9px;margin-top:14px;overflow:hidden}
+.grid div{padding:8px 12px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.grid div:nth-child(3n){border-right:0}
+.grid small{display:block;font-size:12px;color:var(--fg3)}.grid b{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.grid .w b{color:var(--wa)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}
+.box{border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.box h3{font-size:13px;font-weight:600;color:var(--fg2);padding:8px 12px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+.box h3 a{color:var(--pr);font-weight:500;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:12px;color:var(--fg3);font-weight:600;text-align:left;padding:6px 12px;border-bottom:1px solid var(--bd)}
+td{padding:7px 12px;border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.tl{padding:8px 12px;font-size:13px;display:grid;gap:6px}.tl div{display:flex;gap:8px}.tl span{color:var(--fg3);width:58px;flex:none}
+.note{font-size:13px;color:var(--fg2);padding:8px 12px}
+.menu{position:absolute;right:22px;top:150px;width:220px;background:var(--raised);border:1px solid var(--bd2);border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:4px;display:none;z-index:5}
+.menu.on{display:block}.menu button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:6px;font-size:13.5px}.menu button:hover{background:var(--muted)}.menu .x{color:var(--da)}
+.det{position:relative}
+.notes{position:fixed;right:14px;bottom:14px;width:360px;max-height:62vh;overflow:auto;background:var(--raised);border:1px solid var(--bd2);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.4);font-size:13px;z-index:9}
+.notes.min .nb{display:none}
+.notes .nh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:700;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--raised)}
+.nb{padding:8px 12px 12px}.nb h4{font-size:12.5px;color:var(--pr);margin:8px 0 4px}.nb li{margin:0 0 5px 16px;line-height:1.4}
+.tbl{overflow:auto}
+.srch svg,.fld svg{width:15px;height:15px;flex:none}.srch,.fld{white-space:nowrap}.srch kbd{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="proto"><b>Prototip · desktop compact</b><div class="seg" id="ecr"><button data-e="butasi" class="on">Material săditor</button><button data-e="comenzi">Comenzi</button></div><span style="opacity:.7">date din ferma ta / exemplu</span><div class="sp"></div><button class="t" id="tz">Zi / noapte</button><button class="t" id="tn">Ce se schimbă</button></div>
+<div class="app">
+ <aside class="side">
+  <div class="logo"><i>CF</i>Caietul Fermei<span class="b">🔔</span></div>
+  <div class="farm"><span>🌱 Zmeurel</span><span>›</span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="me"><div class="av">PA</div><div>Popa Andrei<br><span style="color:var(--fg3)">Proprietar</span></div></div>
+ </aside>
+ <main class="main" id="main"></main>
+</div>
+<div class="notes" id="notes"><div class="nh">Ce se schimbă · întrebări<button id="nm">–</button></div><div class="nb">
+ <h4>Față de acum</h4><ul>
+ <li>Text 13–15 px și butoane de 32 px pe desktop (pe telefon rămân mari).</li>
+ <li>Cifrele trec în antet, pe o linie (erau 3 plăci de 100 px).</li>
+ <li>Filele, căutarea, sortarea și sursele: un singur rând (erau 4).</li>
+ <li>Lista și fișa încep la 98 px de sus și umplu ecranul; derulează doar ele, nu pagina.</li>
+ <li>Fișa: capul cu acțiunile pe o linie, apoi o grilă de 3 coloane și tabelul soiurilor. O comandă obișnuită încape întreagă la 1440×900.</li>
+ <li>„Încasează” apare în capul fișei cât timp e rest de încasat (și la comanda livrată).</li></ul>
+ <h4>Material săditor</h4><ul>
+ <li>Selectorul „Sezonul 2026–2027” în antet: implicit sezonul curent de butași (de la intrarea în extrasezon până în primăvară).</li>
+ <li>Rândul galben „Din sezonul trecut…” apare doar dacă a rămas ceva neîncasat sau nelivrat de atunci.</li></ul>
+ <h4>Întrebări</h4><ul>
+ <li><b>1.</b> Mărimea e bună sau încă prea mare / prea mică? Recomand așa.</li>
+ <li><b>2.</b> Rândul „Din sezonul trecut” — îl vrei? Recomand da (să nu se piardă bani).</li>
+ <li><b>3.</b> Aplicăm aceeași densitate pe toate ecranele de desktop? Recomand da.</li></ul>
+</div></div>
+<script>
+{
+const ic={
+acasa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+com:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+cli:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.2 2.6 3.5 5.5"/>',
+stoc:'<path d="M4 7h16v13H4zM3 3h18v4H3zM9 11h6"/>',
+van:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+prod:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+but:'<path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19zM5 19l7-7"/>',
+par:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15M15 6v15"/>',
+tra:'<path d="M9 3h6M10 3v4l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 16l-5-9V3"/>',
+rec:'<path d="M12 3v18M5 7h14M3 15l2-8 2 8a2 2 0 0 1-4 0zM17 15l2-8 2 8a2 2 0 0 1-4 0z"/>',
+luc:'<path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 13c0-3-2-5-5-5 0 3 2 5 5 5z"/>',
+bani:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+chk:'<path d="M5 12l5 5 9-10"/>',ed:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',lei:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 9v6M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/>',
+wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>',mut:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+src:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',sort:'<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const I=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+const NAV=[[null,[['acasa','Acasă']]],['Vânzări',[['com','Comenzi și livrări','comenzi'],['cli','Clienți'],['stoc','Stocuri'],['van','Vânzări'],['prod','Produse'],['but','Material săditor','butasi']]],['Ferma',[['par','Parcele'],['tra','Tratamente'],['rec','Recoltări'],['luc','Lucrări']]],['Bani',[['bani','Bani și rapoarte']]]];
+let E='butasi',sel={butasi:0,comenzi:0},tab={butasi:0,comenzi:1};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lei=n=>n.toLocaleString('ro-RO')+' lei';
+
+const BUT=[
+ {n:'Ilie Cati',tel:'0741 220 118',st:'Nouă',stc:'in',cmd:'17 nov.',liv:'1 mar. 2027',adr:'Buzău, sat Brădeanu, str. Morii nr. 710',src:'WhatsApp',soi:[['Delniwa',300,3]],av:0,note:'Vrea și 50 de Maravilla dacă rămân.'},
+ {n:'Cătălin Bordianu',tel:'0752 114 903',st:'Nouă',stc:'in',cmd:'18 nov.',liv:'22 nov.',adr:'La poartă',src:'Telefon',soi:[['Delniwa',15,1]],av:0,note:'—'},
+ {n:'Puiu Botoșani · vrea să facă plantație',tel:'0744 908 221',st:'Livrată',stc:'ok',cmd:'18 nov.',liv:'18 nov.',adr:'Botoșani',src:'WhatsApp',soi:[['Delniwa',50,5],['Mure',5,5]],av:275,note:'Revine în martie pentru 1.000 buc.'},
+ {n:'Vecin Văratec',tel:'—',st:'Livrată',stc:'ok',cmd:'18 nov.',liv:'18 nov.',adr:'La poartă',src:'La poartă',soi:[['Delniwa',40,5]],av:200,note:'—'}];
+const CMD=[
+ {n:'Mega Image Suceava',tel:'0744 112 233',st:'De pregătit',stc:'wa',zi:'Azi 10:00',adr:'Str. Universității 21, Suceava',kg:12,pr:28,plata:'Neîncasat',av:0,note:'Ambalaj caserole 250 g.'},
+ {n:'Selgros Suceava',tel:'0230 555 010',st:'În livrare',stc:'in',zi:'Azi 12:30',adr:'Calea Unirii 42',kg:15,pr:26,plata:'Avans 100 lei',av:100,note:'—'},
+ {n:'Piața Centrală · Ana',tel:'0751 220 114',st:'De pregătit',stc:'wa',zi:'Mâine 08:00',adr:'La poartă',kg:18,pr:30,plata:'Neîncasat',av:0,note:'—'},
+ {n:'Restaurant Bucovina',tel:'0740 998 001',st:'De pregătit',stc:'wa',zi:'Mâine 11:00',adr:'Str. Ștefan cel Mare 8',kg:6,pr:32,plata:'Neîncasat',av:0,note:'Factură pe firmă.'},
+ {n:'Cofetăria Dulce',tel:'0745 600 700',st:'Livrată',stc:'ok',zi:'24 oct.',adr:'Str. Mărășești 3',kg:8,pr:29,plata:'Neîncasat · 37 zile',av:0,note:'—'}];
+
+function nav(){document.getElementById('nav').innerHTML=NAV.map(([h,it])=>(h?`<h6>${h}</h6>`:'')+it.map(([i,l,k])=>`<a class="${k===E?'on':''}" data-go="${k||''}">${I(i)}${l}</a>`).join('')).join('')}
+
+function butasi(){
+ const tabs=[['De livrat',2],['Luna asta',4],['Toate',4]];
+ const L=tab.butasi===0?BUT.filter(x=>x.st!=='Livrată'):BUT;
+ const c=L[Math.min(sel.butasi,L.length-1)];
+ const tot=c.soi.reduce((s,x)=>s+x[1]*x[2],0),rest=tot-c.av,buc=c.soi.reduce((s,x)=>s+x[1],0);
+ return `<div class="head"><h1>Material săditor</h1><button class="sezon">Sezonul 2026–2027 ▾</button>
+  <div class="kpi"><span><b>4</b> comenzi luna asta</span><span><b>410</b> butași</span><span class="w"><b>915 lei</b> de încasat</span></div>
+  <div class="sp"></div><div class="srch">${I('src')}Caută…<kbd>Ctrl K</kbd></div><button class="btn p">${I('plus')}Vânzare nouă</button></div>
+ <div class="tools"><div class="tabs">${tabs.map((t,i)=>`<button class="${i===tab.butasi?'on':''}" data-tab="${i}">${t[0]}<em>${t[1]}</em></button>`).join('')}</div>
+  <div class="fld">${I('src')}Client sau soi</div><button class="btn">${I('sort')}Cele mai noi</button>
+  <span class="chip on">Toate sursele 4</span><span class="chip">WhatsApp 2</span>
+  <div class="sp"></div><span class="old" title="Apare doar când a rămas ceva din sezonul trecut">Din sezonul trecut: nimic de încasat ✓</span>
+  <div class="tabs"><button class="on">Listă</button><button>Tabel</button></div></div>
+ <div class="body"><div class="list"><div class="lc">${L.length} comenzi · sezonul 2026–2027</div>${L.map((x,i)=>{const t=x.soi.reduce((s,y)=>s+y[1]*y[2],0);return `<div class="r ${x===c?'on':''}" data-sel="${i}"><b>${esc(x.n)}</b><span class="v">${lei(t)}</span><span class="s">${x.soi.map(s=>s[0]+' · '+s[1]+' buc').join(', ')} · ${x.liv}</span><span><span class="pill ${x.stc}">${x.st}</span></span></div>`}).join('')}</div>
+ <div class="det"><div class="dh"><h2>${esc(c.n)}</h2><span class="pill ${c.stc}">${c.st}</span><span class="m">comandată ${c.cmd} · ${c.src}</span><div class="sp"></div>
+  <div class="acts">${c.st!=='Livrată'?`<button class="btn p">${I('chk')}Marchează livrată</button>`:''}${rest>0?`<button class="btn">${I('lei')}Încasează</button>`:''}<button class="btn">${I('ed')}Editează</button><button class="btn">${I('wa')}WhatsApp</button><button class="btn q" data-menu>${I('dots')}</button></div></div>
+  <div class="menu" id="menu"><button>Mută data livrării</button><button>Salvează contactul în telefon</button><button>Copiază adresa</button><button class="x">Anulează comanda</button><button class="x">Șterge</button></div>
+  <div class="grid"><div><small>Livrare</small><b>${c.liv}</b></div><div><small>Telefon</small><b>${c.tel}</b></div><div><small>Butași</small><b>${buc} buc</b></div>
+   <div style="grid-column:span 2"><small>Adresă</small><b>${esc(c.adr)}</b></div><div><small>Total</small><b>${lei(tot)}</b></div>
+   <div><small>Avans / încasat</small><b>${c.av?lei(c.av):'—'}</b></div><div class="${rest>0?'w':''}"><small>De încasat</small><b>${rest>0?lei(rest):'Încasat ✓'}</b></div><div><small>Sursa</small><b>${c.src}</b></div></div>
+  <div class="two"><div class="box"><h3>Soiurile</h3><table><tr><th>Soi</th><th class="n">Bucăți</th><th class="n">Preț / buc</th><th class="n">Total</th></tr>${c.soi.map(s=>`<tr><td>${s[0]}</td><td class="n">${s[1]}</td><td class="n">${s[2]} lei</td><td class="n">${lei(s[1]*s[2])}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${buc}</b></td><td></td><td class="n"><b>${lei(tot)}</b></td></tr></table></div>
+  <div class="box"><h3>Istoric</h3><div class="tl"><div><span>${c.cmd}</span>Comandă primită (${c.src})</div>${c.av?`<div><span>${c.liv}</span>Încasat ${lei(c.av)}</div>`:''}${c.st==='Livrată'?`<div><span>${c.liv}</span>Livrată</div>`:`<div><span>${c.liv}</span><em style="color:var(--fg3);font-style:normal">Livrare programată</em></div>`}</div><h3 style="border-top:1px solid var(--bd)">Notă</h3><div class="note">${esc(c.note)}</div></div></div>
+ </div></div>`}
+
+function comenzi(){
+ const tabs=[['Toate',5],['Azi',2],['Mâine',2],['De pregătit',3],['În livrare',1],['Neîncasate',4]];
+ const c=CMD[sel.comenzi];const tot=c.kg*c.pr,rest=c.st==='Livrată'||c.av?tot-c.av:tot;
+ return `<div class="head"><h1>Comenzi și livrări</h1><div class="tabs"><button class="on">Comenzi</button><button>Livrări azi</button></div>
+  <div class="kpi"><span><b>59 kg</b> deschise</span><span><b>256 kg</b> în stoc</span><span class="w"><b>1.638 lei</b> de încasat</span></div>
+  <div class="sp"></div><div class="srch">${I('src')}Caută…<kbd>Ctrl K</kbd></div><button class="btn">Din mesaj</button><button class="btn p">${I('plus')}Comandă nouă</button></div>
+ <div class="tools"><div class="tabs">${tabs.map((t,i)=>`<button class="${i===tab.comenzi?'on':''}" data-tab="${i}">${t[0]}<em>${t[1]}</em></button>`).join('')}</div>
+  <div class="fld">${I('src')}Client, telefon, adresă</div><div class="sp"></div><div class="tabs"><button class="on">Listă</button><button>Tabel</button></div></div>
+ <div class="body"><div class="list"><div class="lc">${CMD.length} comenzi</div>${CMD.map((x,i)=>`<div class="r ${i===sel.comenzi?'on':''}" data-sel="${i}"><b>${esc(x.n)}</b><span class="v">${x.kg} kg</span><span class="s">${x.zi} · ${esc(x.adr)}</span><span><span class="pill ${x.stc}">${x.st}</span></span></div>`).join('')}</div>
+ <div class="det"><div class="dh"><h2>${esc(c.n)}</h2><span class="pill ${c.stc}">${c.st}</span><span class="m">#104${sel.comenzi+1} · ${c.zi}</span><div class="sp"></div>
+  <div class="acts">${c.st==='De pregătit'?`<button class="btn p">${I('chk')}Pune în livrare</button>`:c.st==='În livrare'?`<button class="btn p">${I('chk')}Marchează livrată</button>`:''}${rest>0?`<button class="btn ${c.st==='Livrată'?'p':''}">${I('lei')}Încasează</button>`:''}<button class="btn">${I('ed')}Editează</button><button class="btn">${I('mut')}Mută</button><button class="btn">${I('wa')}WhatsApp</button><button class="btn q" data-menu>${I('dots')}</button></div></div>
+  <div class="menu" id="menu"><button>Am livrat-o deja</button><button>Marchează prioritară</button><button>Salvează contactul în telefon</button><button class="x">Anulează comanda</button><button class="x">Șterge</button></div>
+  <div class="grid"><div><small>Cantitate</small><b>${c.kg} kg</b></div><div><small>Preț</small><b>${c.pr} lei/kg</b></div><div><small>Total</small><b>${lei(tot)}</b></div>
+   <div><small>Livrare</small><b>${c.zi}</b></div><div><small>Telefon</small><b>${c.tel}</b></div><div class="${rest>0?'w':''}"><small>De încasat</small><b>${rest>0?lei(rest):'Încasat ✓'}</b></div>
+   <div style="grid-column:span 2"><small>Adresă</small><b>${esc(c.adr)}</b></div><div><small>Plată</small><b>${c.plata}</b></div></div>
+  <div class="two"><div class="box"><h3>Livrările de azi, în ordine<a>Livrări azi</a></h3><table>${CMD.filter(x=>x.zi.startsWith('Azi')).map((x,i)=>`<tr><td style="width:28px;color:var(--fg3)">${i+1}</td><td>${esc(x.n)}<br><span style="color:var(--fg3);font-size:12.5px">${x.zi.slice(4)} · ${esc(x.adr)}</span></td><td class="n">${x.kg} kg</td></tr>`).join('')}</table></div>
+  <div class="box"><h3>Clientul<a>Fișa clientului</a></h3><div class="tl"><div><span>2026</span>14 comenzi · 186 kg</div><div><span>Plătește</span>de obicei la livrare</div><div><span>Ultima</span>18 nov. · 12 kg</div></div><h3 style="border-top:1px solid var(--bd)">Notă</h3><div class="note">${esc(c.note)}</div></div></div>
+ </div></div>`}
+
+function render(){nav();document.getElementById('main').innerHTML=E==='butasi'?butasi():comenzi()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-sel],[data-tab],[data-menu],[data-go],[data-e]');const m=document.getElementById('menu');
+ if(!t){m&&m.classList.remove('on');return}
+ if(t.dataset.sel!==undefined){sel[E]=+t.dataset.sel;render()}
+ else if(t.dataset.tab!==undefined){tab[E]=+t.dataset.tab;sel[E]=0;render()}
+ else if(t.dataset.menu!==undefined){m.classList.toggle('on')}
+ else if(t.dataset.go){E=t.dataset.go;syncE();render()}
+ else if(t.dataset.e){E=t.dataset.e;syncE();render()}
+});
+function syncE(){document.querySelectorAll('#ecr button').forEach(b=>b.classList.toggle('on',b.dataset.e===E))}
+document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const n=(E==='butasi'?BUT:CMD).length;sel[E]=Math.max(0,Math.min(n-1,sel[E]+(e.key==='ArrowDown'?1:-1)));render()});
+document.getElementById('tz').onclick=()=>document.documentElement.classList.toggle('zi');
+document.getElementById('tn').onclick=()=>document.getElementById('notes').classList.toggle('min');
+document.getElementById('nm').onclick=()=>document.getElementById('notes').classList.toggle('min');
+render();
+}
+</script>
+</body>
+</html>
