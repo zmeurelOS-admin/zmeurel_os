@@ -37,6 +37,27 @@
   --kit-fs-base: 17px;
   --kit-fs-secondary: 15px;
   --kit-fs-helper: 13px;
+
+  /*
+   * Densitatea de desktop (promptul 37, §1): doar componentele de desktop (`src/components/kit/desktop/`, fișierele
+   * `*Desktop*.tsx`) folosesc clasele `text-d-*` / `h-d-*` / `w-d-*` / `rounded-d*`; pe telefon nu ajung
+   * (`npm run check:kit`, regula `d-only`). „Mărimea: Mare” le urcă (mai jos).
+   */
+  --d-fs-titlu: 18px;
+  --d-fs-fisa: 20px;
+  --d-fs-cifra: 15px;
+  --d-fs-baza: 13.5px;
+  --d-fs-secundar: 12.5px;
+  --d-fs-eticheta: 12px;
+  --d-h-control: 32px;
+  --d-h-fila: 28px;
+  --d-h-antet: 52px;
+  --d-h-unelte: 46px;
+  --d-pad: 12px;
+  --d-icon: 15px;
+  --d-lista: 360px;
+  --d-panou: 480px;
+  --d-sidebar: 216px;
 }
 
 @theme inline {
@@ -103,6 +124,30 @@
   /* Atingere: h-touch / min-h-touch / size-touch (48) și *-touch-lg (56); urmează densitatea și vizibilitatea ridicată */
   --spacing-touch: var(--touch-control-h);
   --spacing-touch-lg: var(--touch-control-h-lg);
+
+  /* Desktop (promptul 37, §1): text-d-*, h-d-control / h-d-fila / h-d-antet / h-d-unelte, p-d, size-d-icon, w-d-lista. */
+  --text-d-titlu: var(--d-fs-titlu);
+  --text-d-titlu--line-height: 1.25;
+  --text-d-fisa: var(--d-fs-fisa);
+  --text-d-fisa--line-height: 1.25;
+  --text-d-cifra: var(--d-fs-cifra);
+  --text-d-cifra--line-height: 1.3;
+  --text-d-baza: var(--d-fs-baza);
+  --text-d-baza--line-height: 1.4;
+  --text-d-secundar: var(--d-fs-secundar);
+  --text-d-secundar--line-height: 1.4;
+  --text-d-eticheta: var(--d-fs-eticheta);
+  --text-d-eticheta--line-height: 1.35;
+  --spacing-d-control: var(--d-h-control);
+  --spacing-d-fila: var(--d-h-fila);
+  --spacing-d-antet: var(--d-h-antet);
+  --spacing-d-unelte: var(--d-h-unelte);
+  --spacing-d: var(--d-pad);
+  --spacing-d-icon: var(--d-icon);
+  --spacing-d-lista: var(--d-lista);
+  --spacing-d-panou: var(--d-panou);
+  --radius-d: 7px;
+  --radius-d-caseta: 9px;
 }
 
 /*
@@ -138,6 +183,16 @@
     --container-modul: var(--container-desktop);
     --app-nav-clearance: 0px;
     --mobile-scroll-padding: 0px;
+  }
+
+  /*
+   * Pagina de desktop pe toată înălțimea (promptul 37, §2, `PaginaDesktop` / `AppShell desktop=…`): pagina nu
+   * derulează, derulează doar lista, fișa sau tabelul. Carcasa nu mai cere înălțimea ecranului (bannerul demo ar
+   * împinge pagina cu înălțimea lui).
+   */
+  main:has([data-pagina-desktop]),
+  div:has(> main [data-pagina-desktop]) {
+    min-height: 0;
   }
 }
 
@@ -365,6 +420,17 @@ html[data-density='large'] {
   --kit-fs-base: 19px;
   --kit-fs-secondary: 17px;
   --kit-fs-helper: 15px;
+  --d-fs-titlu: 20px;
+  --d-fs-fisa: 22px;
+  --d-fs-cifra: 17px;
+  --d-fs-baza: 15px;
+  --d-fs-secundar: 14px;
+  --d-fs-eticheta: 13px;
+  --d-h-control: 36px;
+  --d-h-fila: 32px;
+  --d-h-antet: 56px;
+  --d-h-unelte: 50px;
+  --d-icon: 17px;
 }
 
 html[data-density='large'] body {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ActiuniFisa } from '@/components/kit/ActiuniFisa'
+import { ActiuniFisa } from '@/components/kit/desktop/ActiuniFisa'
 
 describe('ActiuniFisa (promptul 36, §A1)', () => {
   it('rândul: principala, apoi acțiunile din rând; meniul „⋯” cu eticheta dată', () => {

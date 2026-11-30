@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitText } from './text'
+import { kitText } from '../text'
 
 export interface AntetFisaProps {
   /** Numele elementului (clientul comenzii, parcela). */

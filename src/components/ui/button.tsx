@@ -46,8 +46,15 @@ const buttonVariants = cva(
         "touch-lg":
           "h-touch-lg rounded-box px-6 text-[17px] font-extrabold has-[>svg]:px-5 [&_svg:not([class*='size-'])]:size-5",
         "icon-touch": "size-touch rounded-full [&_svg:not([class*='size-'])]:size-5",
+        // Desktop (promptul 37, §1): 32 px, text 13.5 px; acțiunea principală tot 32 px, diferențiată prin culoare.
+        d: "h-d-control gap-1.5 rounded-d px-3 text-d-baza font-semibold active:scale-100 has-[>svg]:px-2.5 [&_svg:not([class*='size-'])]:size-d-icon",
+        "d-icon": "size-d-control rounded-d active:scale-100 [&_svg:not([class*='size-'])]:size-4",
       },
     },
+    compoundVariants: [
+      // Pe desktop bordura butonului neutru are 1 px (prototipul 37).
+      { variant: "neutral", size: ["d", "d-icon"], class: "border" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

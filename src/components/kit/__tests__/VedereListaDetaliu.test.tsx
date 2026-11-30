@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 // Componentele de desktop se randează doar de la 1024 px.
 vi.mock('@/lib/ui/useEsteDesktop', () => ({ useEsteDesktop: () => true }))
 
-import { VedereListaDetaliu, elementAles } from '@/components/kit/VedereListaDetaliu'
+import { VedereListaDetaliu, elementAles } from '@/components/kit/desktop/VedereListaDetaliu'
 
 type El = { id: string; nume: string }
 const ELEMENTE: El[] = [

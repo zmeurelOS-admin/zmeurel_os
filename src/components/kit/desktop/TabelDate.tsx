@@ -17,7 +17,7 @@ import { catreCsv, descarcaCsv, numeFisierCsv, type CelulaCsv } from '@/lib/expo
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { kitFocus, kitText } from '../text'
 
 export interface ColoanaTabel<T> {
   id: string

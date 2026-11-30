@@ -5,7 +5,7 @@ import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { kitFocus, kitText } from '../text'
 
 export interface VedereListaDetaliuProps<T> {
   elemente: readonly T[]

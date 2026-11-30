@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { kitFocus, kitText } from '../text'
 
 /** Evenimentul care deschide căutarea globală (ascultat de `CautareGlobala`). Kitul nu citește date. */
 export const EVENIMENT_CAUTARE = 'caietul:deschide-cautarea'

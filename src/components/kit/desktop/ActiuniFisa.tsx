@@ -8,7 +8,7 @@ import { DropdownMenu } from 'radix-ui'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { kitFocus, kitText } from '../text'
 
 export interface ActiuneFisa {
   cheie: string

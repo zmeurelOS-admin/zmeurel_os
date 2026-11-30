@@ -51,11 +51,11 @@ export {
   deschideCautarea,
   type ActiuneAntet,
   type AntetDesktopProps,
-} from './AntetDesktop'
-export { AntetFisa, OPTIUNI_VEDERE, SectiuneFisa, type AntetFisaProps } from './AntetFisa'
-export { ActiuniFisa, type ActiuneFisa, type ActiuniFisaProps } from './ActiuniFisa'
-export { VedereListaDetaliu, elementAles, type VedereListaDetaliuProps } from './VedereListaDetaliu'
-export { TabelDate, randuriCsv, type ColoanaTabel, type TabelDateProps } from './TabelDate'
+} from './desktop/AntetDesktop'
+export { AntetFisa, OPTIUNI_VEDERE, SectiuneFisa, type AntetFisaProps } from './desktop/AntetFisa'
+export { ActiuniFisa, type ActiuneFisa, type ActiuniFisaProps } from './desktop/ActiuniFisa'
+export { VedereListaDetaliu, elementAles, type VedereListaDetaliuProps } from './desktop/VedereListaDetaliu'
+export { TabelDate, randuriCsv, type ColoanaTabel, type TabelDateProps } from './desktop/TabelDate'
 export { GraficBare, type BaraGrafic, type GraficBareProps } from './GraficBare'
 
 // Compuse (Etapa B)
@@ -98,3 +98,7 @@ export {
   todayIso,
   type DateShortcut,
 } from './lib/date'
+
+// Desktop compact (promptul 37, §1)
+export { dFocus, dText } from './desktop/text'
+export { MeniuActiuni, ordoneazaMeniu, type ElementMeniu, type MeniuActiuniProps } from './desktop/Meniu'

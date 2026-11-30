@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // Componentele de desktop se randează doar de la 1024 px.
 vi.mock('@/lib/ui/useEsteDesktop', () => ({ useEsteDesktop: () => true }))
 
-import { TabelDate, randuriCsv, type ColoanaTabel } from '@/components/kit/TabelDate'
+import { TabelDate, randuriCsv, type ColoanaTabel } from '@/components/kit/desktop/TabelDate'
 import * as csv from '@/lib/export/csv'
 
 type Rand = { id: string; client: string; kg: number; pret: number }
