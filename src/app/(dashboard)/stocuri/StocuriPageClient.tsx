@@ -6,7 +6,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Ban, Home, Map as MapIcon, Minus, MoreHorizontal, Plus, Snowflake, SlidersHorizontal, Soup } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { Button, EmptyState, ListRow, Notice, Segments, StatHero, buttonVariants, kitText } from '@/components/kit'
+import { Button, CasetaFisa, CorpDesktop, EmptyState, FileDesktop, GrilaDetalii, ListRow, Notice, PastilaStare, Segments, StatHero, TabelMic, buttonVariants, kitText } from '@/components/kit'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { AjustareStocForm } from '@/components/stocuri/AjustareStocForm'
 import { PierdereStocForm } from '@/components/stocuri/PierdereStocForm'
@@ -162,9 +163,120 @@ export function StocuriPageClient() {
     ajusteazaButton
   )
 
+  // Desktop (promptul 37, §3): tabloul stocului — descompunerea în grilă, ajustările într-un tabel mic.
+  const esteDesktop = useEsteDesktop()
+  const randuriAjustari = zile.flatMap((grupa) => grupa.randuri.map((rand) => ({ ...rand, zi: grupa.zi })))
+  const corpDesktop = !esteDesktop ? null : (
+    <CorpDesktop derulare>
+      <div className="space-y-3.5 px-5 py-4">
+        {summaryQuery.isError ? (
+          <Notice tone="danger" title="Stocul nu s-a încărcat">
+            Verifică internetul și încearcă din nou.
+          </Notice>
+        ) : null}
+        {loading ? (
+          <div className="space-y-3" aria-busy="true" aria-label="Se încarcă stocul">
+            <div className="h-24 animate-pulse rounded-box bg-surface-muted" />
+            <div className="h-40 animate-pulse rounded-box bg-surface-muted" />
+          </div>
+        ) : null}
+        {stare.mod === 'fara-parcele' ? (
+          <EmptyState
+            icon={<MapIcon />}
+            title="Adaugă întâi o parcelă"
+            description="Stocul se ține pe cultura parcelelor: alegi cultura și soiul când pui parcela."
+            action={
+              <Link href="/parcele?nou=1" className={buttonVariants({ variant: 'primary', size: 'd' })}>
+                Adaugă o parcelă
+              </Link>
+            }
+          />
+        ) : null}
+        {stoc ? (
+          <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="min-w-0 space-y-3.5">
+              <GrilaDetalii
+                coloane={2}
+                elemente={[
+                  { cheie: 'disponibil', eticheta: eticheta || 'Cal. I disponibil', valoare: formatKg(stoc.disponibil), ton: stoc.disponibil < 0 ? 'pericol' : undefined, lat: 2 },
+                  { cheie: 'recoltat', eticheta: 'Recoltat cal. I', valoare: formatKg(stoc.recoltat) },
+                  { cheie: 'livrat', eticheta: 'Livrat', valoare: semnKg('−', stoc.livrat) },
+                  { cheie: 'inlivrare', eticheta: 'În livrare', valoare: semnKg('−', stoc.inLivrare) },
+                  { cheie: 'ajustari', eticheta: 'Ajustări', valoare: semnKg(stoc.ajustari < 0 ? '−' : '+', stoc.ajustari) },
+                  { cheie: 'cal2', eticheta: 'Cal. II în sezon (informativ)', valoare: cal2 === null ? '…' : formatKg(cal2) },
+                  {
+                    cheie: 'pierderi',
+                    eticheta: 'Pierderi în sezon',
+                    valoare: pierderi ? formatKg(pierderi.totalKg) : '—',
+                    ascuns: !(pierderi && pierderi.totalKg > 0),
+                  },
+                ]}
+              />
+              <p className="text-fg-muted">
+                {stoc.disponibil > 0 ? 'Poți pune în livrare acum.' : stoc.disponibil < 0 ? 'Comenzile depășesc ce ai recoltat.' : 'Nimic de pus în livrare acum.'} Cal. II nu intră în comenzi.
+              </p>
+            </div>
+            <CasetaFisa titlu="Ajustări" padding={false}>
+              {ajustariQuery.isError ? (
+                <p className="p-3 text-danger-text">Istoricul ajustărilor nu s-a încărcat.</p>
+              ) : (
+                <TabelMic
+                  eticheta="Ajustările stocului"
+                  randuri={randuriAjustari}
+                  cheie={(rand) => rand.id}
+                  gol={cuPierderi ? 'Nicio ajustare. Pierderile le notezi cu „Pierdere”; congelat, procesat sau corecții, cu „Ajustează”.' : 'Nicio ajustare. Congelat, procesat, pierderi sau consum propriu: le notezi cu „Ajustează stocul”.'}
+                  coloane={[
+                    { id: 'zi', titlu: 'Ziua', afisare: (rand) => (azi ? ziRelativaRo(rand.zi, azi) : rand.zi) },
+                    {
+                      id: 'tip',
+                      titlu: 'Ce',
+                      afisare: (rand) => (
+                        <PastilaStare tone={rand.tip === 'pierdere' ? 'danger' : rand.tip === 'corectie_plus' ? 'success' : 'neutral'}>
+                          {etichetaRandPierdere(rand as { tip: string; categorie_pierdere?: string | null }) ?? etichetaAjustare(rand.tip)}
+                        </PastilaStare>
+                      ),
+                    },
+                    { id: 'motiv', titlu: 'Motiv', afisare: (rand) => <span className="text-fg-muted">{rand.motiv?.trim() || '—'}</span> },
+                    { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => deltaKgText(Number(rand.delta_kg)) },
+                  ]}
+                />
+              )}
+            </CasetaFisa>
+          </div>
+        ) : null}
+      </div>
+    </CorpDesktop>
+  )
+
   return (
     <AppShell
-      header={<ScreenHeader title="Stocuri" backHref="/mai-mult" />}
+      desktop={esteDesktop ? 'panou' : undefined}
+      header={
+        <ScreenHeader
+          title="Stocuri"
+          backHref="/mai-mult"
+          desktop={{
+            comutatoare:
+              stare.mod === 'pe-cultura' && file.length > 1 && fila ? (
+                <FileDesktop aria-label="Cultura" options={file.map((item) => ({ value: item.cheie, label: item.nume }))} value={fila.cheie} onValueChange={setFilaAleasa} />
+              ) : null,
+            cifre: stoc
+              ? [
+                  { cheie: 'disponibil', valoare: formatKg(stoc.disponibil), eticheta: eticheta ? eticheta.toLocaleLowerCase('ro-RO') : 'disponibile' },
+                  { cheie: 'cal2', valoare: cal2 === null ? '…' : formatKg(cal2), eticheta: 'cal. II în sezon' },
+                ]
+              : [],
+            actiune: stoc ? { label: cuPierderi ? 'Ajustează' : 'Ajustează stocul', onClick: () => setFormOpen(true), icon: <SlidersHorizontal aria-hidden /> } : null,
+            alte:
+              stoc && cuPierderi ? (
+                <Button type="button" variant="neutral" size="d" onClick={() => setPierdereOpen(true)}>
+                  <Ban aria-hidden />
+                  Pierdere
+                </Button>
+              ) : null,
+          }}
+        />
+      }
       bottomBarFixed
       bottomBar={
         stoc ? (
@@ -174,6 +286,7 @@ export function StocuriPageClient() {
         ) : undefined
       }
     >
+      {esteDesktop ? corpDesktop : (
       <ScreenBody className="space-y-3.5 pb-28">
         {summaryQuery.isError ? (
           <Notice
@@ -319,6 +432,7 @@ export function StocuriPageClient() {
           </>
         ) : null}
       </ScreenBody>
+      )}
 
       <AjustareStocForm
         open={formOpen}

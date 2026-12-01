@@ -3,10 +3,34 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { Package, Plus, Search } from 'lucide-react'
+import { Package, Pencil, Plus, Search } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { BigInput, Button, EmptyState, ListRow, Notice, Segments, kitText } from '@/components/kit'
+import {
+  ActiuniFisa,
+  AntetFisa,
+  BaraUnelte,
+  BigInput,
+  Button,
+  CasetaFisa,
+  CautareLista,
+  CorpDesktop,
+  EmptyState,
+  FileDesktop,
+  GrilaDetalii,
+  ListRow,
+  Notice,
+  PastilaStare,
+  RandLista,
+  Segments,
+  TabelDate,
+  TitluLista,
+  VedereListaDetaliu,
+  kitText,
+} from '@/components/kit'
+import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { ProdusForm } from '@/components/produse/ProdusForm'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
@@ -51,9 +75,127 @@ export function ProdusePageClient() {
     </Button>
   )
 
+  // Desktop (promptul 37, §3): listă + fișa produsului (sau Tabel), pe toată înălțimea.
+  const esteDesktop = useEsteDesktop()
+  const [idAles, alegeId] = useIdDinUrl()
+  const [vedere, setVedere] = useVedereDinUrl()
+  const corpDesktop = !esteDesktop ? null : (
+    <CorpDesktop
+      unelte={
+        <BaraUnelte
+          file={
+            <FileDesktop<FilaProduse>
+              aria-label="Ce produse arăt"
+              options={[
+                { value: 'activ', label: 'Active', count: active },
+                { value: 'inactiv', label: 'Inactive', count: inactive },
+              ]}
+              value={fila}
+              onValueChange={setFila}
+            />
+          }
+          cautare={<CautareLista aria-label="Caută un produs" placeholder="Nume sau descriere" value={cautare} onChange={setCautare} />}
+          mesaj={
+            <Link href="/settings/pret-standard" className="whitespace-nowrap text-primary hover:underline">
+              Prețul la comenzi vine din „Prețul standard”
+            </Link>
+          }
+          vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+        />
+      }
+    >
+      {isError ? (
+        <div className="p-5">
+          <Notice tone="danger" title="Produsele nu s-au încărcat">
+            Verifică internetul și încearcă din nou.
+          </Notice>
+        </div>
+      ) : isLoading ? (
+        <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă produsele">
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+        </div>
+      ) : vedere === 'tabel' ? (
+        <TabelDate<Produs>
+          eticheta="Produsele"
+          coloane={[
+            { id: 'nume', titlu: 'Produs', valoare: (produs) => produs.nume },
+            { id: 'detaliu', titlu: 'Unitate · categorie', valoare: (produs) => detaliuProdus(produs) },
+            { id: 'pret', titlu: 'Preț de listă', valoare: (produs) => Number(produs.pret_unitar) || null, afisare: (produs) => pretProdus(produs), aliniere: 'dreapta' },
+            { id: 'status', titlu: 'Stare', valoare: (produs) => (produs.status === 'activ' ? 'Activ' : 'Inactiv') },
+          ]}
+          randuri={lista}
+          cheie={(produs) => produs.id}
+          onDeschide={(produs) => {
+            setVedere('lista')
+            alegeId(produs.id, { push: true })
+          }}
+          numeExport="produse"
+          gol={<EmptyState icon={<Package />} title="Niciun produs aici" description="Schimbă fila sau căutarea." />}
+        />
+      ) : lista.length === 0 ? (
+        <div className="p-6">
+          <EmptyState
+            icon={<Package />}
+            title={cautare.trim() ? 'Niciun produs găsit' : fila === 'activ' ? 'Niciun produs activ' : 'Niciun produs inactiv'}
+            description={cautare.trim() ? 'Încearcă alt nume.' : fila === 'activ' ? 'Adaugă ce vinzi: fructe, legume, gem. Apar la comenzi și vânzări.' : 'Produsele dezactivate apar aici.'}
+          />
+        </div>
+      ) : (
+        <VedereListaDetaliu<Produs>
+          etichetaLista="Produsele"
+          elemente={lista}
+          cheie={(produs) => produs.id}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          capLista={<TitluLista>{lista.length} {lista.length === 1 ? 'produs' : 'produse'}</TitluLista>}
+          randeazaRand={(produs) => <RandLista nume={produs.nume} valoare={pretProdus(produs)} detalii={detaliuProdus(produs)} />}
+          randeazaFisa={(produs) => (
+            <div className="space-y-3.5">
+              <AntetFisa
+                titlu={produs.nume}
+                stare={<PastilaStare tone={produs.status === 'activ' ? 'success' : 'neutral'}>{produs.status === 'activ' ? 'Activ' : 'Inactiv'}</PastilaStare>}
+                context={detaliuProdus(produs)}
+                actiuni={<ActiuniFisa principala={{ cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => deschide(produs) }} />}
+              />
+              <GrilaDetalii
+                elemente={[
+                  { cheie: 'pret', eticheta: 'Preț de listă', valoare: pretProdus(produs) },
+                  { cheie: 'unitate', eticheta: 'Unitate · categorie', valoare: detaliuProdus(produs) },
+                  { cheie: 'gramaj', eticheta: 'Gramaj', valoare: produs.gramaj_per_unitate ? `${produs.gramaj_per_unitate} g` : '—' },
+                  { cheie: 'descriere', eticheta: 'Descriere', valoare: produs.descriere?.trim() || '—', lat: 3 },
+                ]}
+              />
+              <CasetaFisa titlu="Prețul la comenzi" className="max-w-2xl">
+                Comenzile iau prețul din{' '}
+                <Link href="/settings/pret-standard" className="font-semibold text-primary hover:underline">
+                  Setări › Prețul standard
+                </Link>
+                ; aici e prețul de listă al produsului.
+              </CasetaFisa>
+            </div>
+          )}
+        />
+      )}
+    </CorpDesktop>
+  )
+
   return (
     <AppShell
-      header={<ScreenHeader title="Produse" backHref="/mai-mult" />}
+      desktop={esteDesktop ? 'plin' : undefined}
+      header={
+        <ScreenHeader
+          title="Produse"
+          backHref="/mai-mult"
+          desktop={{
+            cifre: [
+              { cheie: 'active', valoare: active, eticheta: active === 1 ? 'activ' : 'active' },
+              { cheie: 'inactive', valoare: inactive, eticheta: inactive === 1 ? 'inactiv' : 'inactive' },
+            ],
+            actiune: !isLoading ? { label: 'Produs', onClick: () => deschide(null) } : null,
+          }}
+        />
+      }
       bottomBarFixed
       bottomBar={
         !isLoading ? (
@@ -63,6 +205,7 @@ export function ProdusePageClient() {
         ) : undefined
       }
     >
+      {esteDesktop ? corpDesktop : (
       <ScreenBody className="space-y-3.5 pb-28">
         <div className="hidden md:block lg:max-w-md">{addButton}</div>
 
@@ -143,6 +286,7 @@ export function ProdusePageClient() {
           ; aici e prețul de listă al produsului.
         </Notice>
       </ScreenBody>
+      )}
 
       <ProdusForm open={formOpen} onOpenChange={setFormOpen} produs={editat} />
     </AppShell>

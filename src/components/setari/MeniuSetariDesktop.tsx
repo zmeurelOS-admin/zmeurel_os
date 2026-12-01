@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Bell, Eye, FileText, House, Settings, Star, Tag, User, Users, Warehouse } from 'lucide-react'
 
-import { kitFocus, kitText } from '@/components/kit'
+import { dFocus, dText } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
 const GRUPURI: ReadonlyArray<{ titlu: string; intrari: ReadonlyArray<{ href: string; label: string; icon: ReactNode }> }> = [
@@ -54,28 +54,28 @@ export function intrareActivaSetari(pathname: string): string | null {
 }
 
 /**
- * Setările pe desktop (promptul 35, §10): meniul setărilor în stânga, pagina aleasă în dreapta. Pe telefon nu apare
- * (lista din `/settings` rămâne cum e).
+ * Setările pe desktop (promptul 35, §10; compacte din 37, §3): meniul setărilor în stânga (216 px, rânduri de 32 px),
+ * pagina aleasă în dreapta. Pe telefon nu apare (lista din `/settings` rămâne cum e).
  */
 export function CarcasaSetari({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const activ = intrareActivaSetari(pathname)
   return (
-    <div className="lg:mx-auto lg:grid lg:max-w-desktop lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-2 lg:px-6 lg:pt-4">
-      <nav aria-label="Setări" className="sticky top-4 hidden self-start rounded-box border border-border bg-surface p-2 lg:block">
+    <div className="lg:mx-auto lg:grid lg:max-w-desktop lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-3 lg:px-5 lg:pt-3">
+      <nav aria-label="Setări" className="sticky top-3 hidden self-start rounded-d-caseta border border-border bg-surface p-1.5 lg:block">
         {GRUPURI.map((grup) => (
-          <div key={grup.titlu || 'toate'} className="space-y-0.5 pb-2">
-            {grup.titlu ? <p className={cn('px-2 pb-1 pt-2 font-bold text-fg-subtle', kitText.helper)}>{grup.titlu}</p> : null}
+          <div key={grup.titlu || 'toate'} className="space-y-px pb-1.5">
+            {grup.titlu ? <p className={cn('px-2 pb-0.5 pt-2 font-semibold text-fg-subtle', dText.eticheta)}>{grup.titlu}</p> : null}
             {grup.intrari.map((intrare) => (
               <Link
                 key={intrare.href}
                 href={intrare.href}
                 aria-current={activ === intrare.href ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-touch items-center gap-2.5 rounded-control px-2 font-semibold [&_svg]:size-5',
-                  activ === intrare.href ? 'bg-primary-soft text-fg' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-                  kitText.secondary,
-                  kitFocus,
+                  'flex h-d-control items-center gap-2 rounded-[6px] px-2 font-medium [&_svg]:size-4',
+                  activ === intrare.href ? 'bg-primary-soft font-semibold text-primary' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+                  dText.baza,
+                  dFocus,
                 )}
               >
                 <span aria-hidden>{intrare.icon}</span>
