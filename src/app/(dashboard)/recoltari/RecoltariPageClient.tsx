@@ -11,6 +11,13 @@ import { PageHeader } from '@/components/app/PageHeader'
 import {
   ActiuniFisa,
   AntetFisa,
+  BaraUnelte,
+  CasetaFisa,
+  CorpDesktop,
+  GrilaDetalii,
+  RandLista,
+  TabelMic,
+  TitluLista,
   Button,
   CalendarSheet,
   EmptyState,
@@ -291,48 +298,39 @@ export function RecoltariPageClient() {
     { id: 'cal2', titlu: 'Cal. II (kg)', valoare: (rand) => rand.cal2, aliniere: 'dreapta', total: (randuri) => formatKg(totaluriRecoltari(randuri).cal2) },
     { id: 'lei', titlu: 'De plată (lei)', valoare: (rand) => rand.lei, aliniere: 'dreapta', total: (randuri) => formatLei(totaluriRecoltari(randuri).lei) },
   ]
+  // Fișa zilei pe desktop (promptul 37, §3): grila cifrelor și culegătorii într-un tabel mic (clic → cântăririle).
   const fisaZilei = () => (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <AntetFisa
         titlu={capitalize(dayName)}
-        context={hasRows ? `${formatKg(summary.totalKg)} · ${summary.workerCount} ${summary.workerCount === 1 ? 'culegător' : 'culegători'}` : 'Nimic notat'}
+        context={hasRows ? `${summary.workerCount} ${summary.workerCount === 1 ? 'culegător' : 'culegători'}` : 'Nimic notat'}
         actiuni={canWriteRecoltari ? <ActiuniFisa principala={{ cheie: 'adauga', eticheta: 'Adaugă kg', icon: <Plus aria-hidden />, onClick: openForm }} /> : null}
       />
       {hasRows ? (
         <>
-          <StatHero
-            label={isToday ? 'Total azi' : `Total ${dayName}`}
-            value={formatKgValue(summary.totalKg)}
-            unit="kg"
-            items={[
-              { label: 'De plată', value: formatLei(summary.paymentLei) },
-              { label: 'Culegători', value: summary.workerCount },
-              { label: 'Calitatea 1', value: formatKg(summary.cal1Kg) },
-              { label: 'Calitatea 2', value: formatKg(summary.cal2Kg) },
+          <GrilaDetalii
+            elemente={[
+              { cheie: 'total', eticheta: isToday ? 'Total azi' : `Total ${dayName}`, valoare: formatKg(summary.totalKg) },
+              { cheie: 'cal1', eticheta: 'Calitatea 1', valoare: formatKg(summary.cal1Kg) },
+              { cheie: 'cal2', eticheta: 'Calitatea 2', valoare: formatKg(summary.cal2Kg) },
+              { cheie: 'culegatori', eticheta: 'Culegători', valoare: String(summary.workerCount) },
+              { cheie: 'plata', eticheta: 'De plată', valoare: formatLei(summary.paymentLei), lat: 2 },
             ]}
           />
-          <section aria-label="Culegătorii zilei" className="space-y-2">
-            <h3 className={cn('px-1 font-extrabold text-fg', kitText.card)}>Culegătorii</h3>
-            <ul className="grid gap-2 xl:grid-cols-2">
-              {workers.map((worker) => (
-                <li key={worker.workerKey}>
-                  <ListRow
-                    title={worker.workerName}
-                    detail={workerDetail(worker)}
-                    onClick={() => setOpenWorkerKey(worker.workerKey)}
-                    chevron={false}
-                    aria-label={`${worker.workerName}, ${formatKg(worker.totalKg)}, ${formatLei(worker.totalPaymentLei)}. Vezi cântăririle`}
-                    trailing={
-                      <span className="flex flex-col items-end">
-                        <span className={cn('font-extrabold text-fg', kitText.base)}>{formatKg(worker.totalKg)}</span>
-                        <span className={cn('text-fg-muted', kitText.secondary)}>{formatLei(worker.totalPaymentLei)}</span>
-                      </span>
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <CasetaFisa titlu="Culegătorii" padding={false} className="max-w-3xl">
+            <TabelMic
+              eticheta="Culegătorii zilei"
+              randuri={workers}
+              cheie={(worker) => worker.workerKey}
+              onDeschide={(worker) => setOpenWorkerKey(worker.workerKey)}
+              coloane={[
+                { id: 'nume', titlu: 'Culegător', afisare: (worker) => <span className="font-medium">{worker.workerName}</span> },
+                { id: 'detaliu', titlu: 'Cântăriri', afisare: (worker) => <span className="text-fg-muted">{workerDetail(worker)}</span> },
+                { id: 'kg', titlu: 'kg', dreapta: true, afisare: (worker) => formatKg(worker.totalKg), total: formatKg(summary.totalKg) },
+                { id: 'lei', titlu: 'De plată', dreapta: true, afisare: (worker) => formatLei(worker.totalPaymentLei), total: formatLei(summary.paymentLei) },
+              ]}
+            />
+          </CasetaFisa>
         </>
       ) : (
         <EmptyState icon={<Scale />} title={isToday ? 'Nimic notat azi' : `Nimic notat ${dayName}`} description="Notează kilogramele culese de fiecare culegător." />
@@ -362,16 +360,13 @@ export function RecoltariPageClient() {
           cheie={(zi) => zi.zi}
           idAles={elementAles(zile, (zi) => zi.zi, ziDinUrl)?.zi ?? null}
           onAlege={(id, { push }) => alegeZi(id, { push })}
+          capLista={<TitluLista>{`Zilele de recoltare din ${an}`}</TitluLista>}
           randeazaRand={(zi) => (
-            <div className="flex items-start justify-between gap-2">
-              <span className="min-w-0 flex-1">
-                <span className="block break-words font-bold text-fg">{todayIso ? capitalize(shortDayLabel(zi.zi, todayIso)) : zi.zi}</span>
-                <span className={cn('block text-fg-muted', kitText.helper)}>
-                  {zi.culegatori > 0 ? `${zi.culegatori} ${zi.culegatori === 1 ? 'culegător' : 'culegători'} · ${formatLei(zi.lei)}` : 'Nimic notat'}
-                </span>
-              </span>
-              <span className="shrink-0 font-bold text-fg">{formatKg(zi.kg)}</span>
-            </div>
+            <RandLista
+              nume={todayIso ? capitalize(shortDayLabel(zi.zi, todayIso)) : zi.zi}
+              valoare={formatKg(zi.kg)}
+              detalii={zi.culegatori > 0 ? `${zi.culegatori} ${zi.culegatori === 1 ? 'culegător' : 'culegători'} · ${formatLei(zi.lei)}` : 'Nimic notat'}
+            />
           )}
           randeazaFisa={fisaZilei}
         />
@@ -387,6 +382,7 @@ export function RecoltariPageClient() {
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Recoltări"
@@ -394,7 +390,11 @@ export function RecoltariPageClient() {
           subtitle={day ? capitalize(longDayRo(day)) : undefined}
           contentVariant="workspace"
           actiune={canWriteRecoltari && !loading ? { label: 'Adaugă kg', onClick: openForm } : null}
-          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          cifre={[
+            { cheie: 'kg', valoare: formatKg(zile.reduce((suma, zi) => suma + zi.kg, 0)), eticheta: `în ${an}` },
+            { cheie: 'zile', valoare: zile.filter((zi) => zi.kg > 0).length, eticheta: 'zile de cules' },
+            { cheie: 'lei', valoare: formatLei(zile.reduce((suma, zi) => suma + zi.lei, 0)), eticheta: 'plata culesului' },
+          ]}
         />
       }
       bottomBarFixed
@@ -407,7 +407,7 @@ export function RecoltariPageClient() {
         ) : undefined
       }
     >
-      {desktop ? <div className="mx-auto w-full max-w-modul pt-3">{desktop}</div> : null}
+      {desktop ? <CorpDesktop unelte={<BaraUnelte vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />} />}>{desktop}</CorpDesktop> : null}
       {desktop ? null : (
       <div className="mx-auto w-full max-w-modul space-y-4 pt-3">
         {isError ? (

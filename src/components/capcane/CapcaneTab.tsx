@@ -3,7 +3,7 @@
 import { Bug } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { EmptyState, ListRow, Notice, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { EmptyState, ListRow, Notice, PastilaStare, RandLista, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
 import { GrupCapcaneClient } from '@/app/(dashboard)/tratamente/capcane/[grupId]/GrupCapcaneClient'
 import {
   capcaneDeVerificat,
@@ -156,12 +156,14 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
         id: 'stare',
         titlu: 'Stare',
         valoare: (rand) => (rand.pestePrag ? 'Peste prag' : rand.activa ? 'Montate' : 'Scoase'),
-        afisare: (rand) => (rand.pestePrag ? <StatusPill tone="warning">peste prag</StatusPill> : rand.activa ? 'Montate' : 'Scoase'),
+        afisare: (rand) => (rand.pestePrag ? <PastilaStare tone="warning">peste prag</PastilaStare> : rand.activa ? 'Montate' : 'Scoase'),
       },
     ]
+    // Promptul 37, §3: pe toată înălțimea corpului de desktop; nota „de verificat” deasupra, pe un rând.
     return (
-      <div className="space-y-3.5">
-        {notitaDeVerificat}
+      <div className="flex h-full min-h-0 flex-col">
+        {notitaDeVerificat ? <div className="shrink-0 border-b border-border px-5 py-2">{notitaDeVerificat}</div> : null}
+        <div className="min-h-0 flex-1">
         {desktop.vedere === 'tabel' ? (
           <TabelDate<RandTabelCapcane>
             eticheta="Capcanele"
@@ -174,11 +176,13 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
             gol={<EmptyState icon={<Bug />} title="Nicio capcană" description="Montează capcane pe parcele." />}
           />
         ) : toate.length === 0 ? (
+          <div className="p-6">
           <EmptyState
             icon={<Bug />}
             title="Nicio capcană montată"
             description={poateScrie ? 'Montează capcane pe parcele: aplicația îți amintește când le verifici și te anunță când trec de prag.' : 'Când se montează capcane, apar aici cu capturile pe săptămână.'}
           />
+          </div>
         ) : (
           <VedereListaDetaliu<GrupCapcane>
             etichetaLista="Capcanele"
@@ -186,24 +190,27 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
             cheie={(grup) => grup.id}
             idAles={desktop.idAles}
             onAlege={desktop.onAlege}
+            capLista={<TitluLista>{active.length} {active.length === 1 ? 'grup montat' : 'grupuri montate'}{scoase.length > 0 ? ` · ${scoase.length} scoase` : ''}</TitluLista>}
             randeazaRand={(grup) => {
               const stare = starePeGrup.get(grup.id)
               return (
-                <div className="flex items-start gap-3">
-                  <IconitaTip tip={grup.tip} ton={stare?.pestePrag ? 'warning' : grup.status === 'scoasa' ? 'neutral' : 'primary'} />
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block break-words font-bold text-fg">{titluGrup(nume(grup), grup.tip, grup.nr_bucati)}</span>
-                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>
-                      {grup.status === 'scoasa' ? `Scoase · montate ${ziCuDataRo(grup.data_montare)}` : detaliuGrup(grup, stare, azi)}
-                    </span>
-                    {stare?.pestePrag && grup.status === 'activa' ? <StatusPill tone="warning">peste prag</StatusPill> : null}
-                  </span>
-                </div>
+                <RandLista
+                  nume={titluGrup(nume(grup), grup.tip, grup.nr_bucati)}
+                  detalii={grup.status === 'scoasa' ? `Scoase · montate ${ziCuDataRo(grup.data_montare)}` : detaliuGrup(grup, stare, azi)}
+                  stare={
+                    stare?.pestePrag && grup.status === 'activa' ? (
+                      <PastilaStare tone="warning">peste prag</PastilaStare>
+                    ) : grup.status === 'scoasa' ? (
+                      <PastilaStare>scoase</PastilaStare>
+                    ) : null
+                  }
+                />
               )
             }}
             randeazaFisa={(grup) => <GrupCapcaneClient key={grup.id} grupId={grup.id} inPanou />}
           />
         )}
+        </div>
       </div>
     )
   }

@@ -157,9 +157,6 @@ export const KIT_DESKTOP_PENDING_FILES = [
   'src/components/ui/desktop/DesktopSplitPane.tsx',
   'src/components/ui/desktop/DesktopToolbar.tsx',
   // Se convertesc în §2 / §3.
-  'src/components/acasa/AcasaDesktop.tsx',
-  'src/components/cheltuieli/CheltuieliDesktop.tsx',
-  'src/components/parcele/ParceleDesktop.tsx',
 ]
 
 /** Componentele de telefon care nu se mai folosesc în fișierele de desktop. */

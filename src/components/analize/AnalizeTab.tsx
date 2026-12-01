@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleAlert, FlaskConical, Hourglass } from 'lucide-react'
 
-import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, SectiuneFisa, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, PastilaStare, RandLista, SectiuneFisa, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
 import { AnalizaFisaContinut } from '@/components/analize/AnalizaFisa'
 import { RaportSheet } from '@/components/analize/RaportSheet'
 import type { ParcelaAnaliza } from '@/components/analize/AnalizaNouaStepForm'
@@ -132,21 +132,24 @@ export function AnalizeTab(props: AnalizeTabProps) {
         titlu: 'Stare',
         valoare: (rand) => ETICHETA_STARE_ANALIZA[rand.stare],
         afisare: (rand) => (
-          <StatusPill tone={rand.stare === 'conform' ? 'success' : rand.stare === 'neconform' ? 'danger' : 'info'}>{ETICHETA_STARE_ANALIZA[rand.stare]}</StatusPill>
+          <PastilaStare tone={rand.stare === 'conform' ? 'success' : rand.stare === 'neconform' ? 'danger' : 'info'}>{ETICHETA_STARE_ANALIZA[rand.stare]}</PastilaStare>
         ),
       },
       { id: 'buletin', titlu: 'Buletin', valoare: (rand) => rand.buletin },
     ]
+    // Promptul 37, §3: pe toată înălțimea corpului de desktop.
     return (
-      <div className="space-y-3">
+      <div className="h-full min-h-0">
         {analizeQuery.isLoading ? (
-          <div className="space-y-2" aria-busy="true" aria-label="Se încarcă analizele">
-            <div className="h-[96px] animate-pulse rounded-box bg-surface-muted" />
+          <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă analizele">
+            <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
           </div>
         ) : analizeQuery.isError ? (
+          <div className="p-5">
           <Notice tone="danger" title="Analizele nu s-au încărcat">
             Verifică internetul și deschide din nou pagina.
           </Notice>
+          </div>
         ) : desktop.vedere === 'tabel' ? (
           <TabelDate<RandTabelAnaliza>
             eticheta="Analizele"
@@ -159,11 +162,13 @@ export function AnalizeTab(props: AnalizeTabProps) {
             gol={<EmptyState icon={<FlaskConical />} title="Nicio analiză încă" description="Notează prima analiză." />}
           />
         ) : analize.length === 0 ? (
+          <div className="p-6">
           <EmptyState
             icon={<FlaskConical />}
             title="Nicio analiză încă"
             description="Treci fiecare analiză de la prelevare până la rezultat. Din rezultat faci raportul pentru clienți: link, PDF și afiș cu QR."
           />
+          </div>
         ) : (
           <VedereListaDetaliu<AnalizaRow>
             etichetaLista="Analizele"
@@ -171,17 +176,20 @@ export function AnalizeTab(props: AnalizeTabProps) {
             cheie={(analiza) => analiza.id}
             idAles={desktop.idAles}
             onAlege={desktop.onAlege}
+            capLista={<TitluLista>{analize.length} {analize.length === 1 ? 'analiză' : 'analize'}</TitluLista>}
             randeazaRand={(analiza) => (
-              <div className="flex items-start gap-3">
-                <Insigna status={analiza.status} />
-                <span className="min-w-0 flex-1 space-y-1">
-                  <span className="block break-words font-bold text-fg">{titluAnaliza(analiza, numeParcele, azi)}</span>
-                  <span className={cn('block break-words text-fg-muted', kitText.helper)}>{detaliuRand(analiza, azi)}</span>
-                </span>
-              </div>
+              <RandLista
+                nume={titluAnaliza(analiza, numeParcele, azi)}
+                detalii={detaliuRand(analiza, azi)}
+                stare={
+                  <PastilaStare tone={analiza.status === 'conform' ? 'success' : analiza.status === 'neconform' ? 'danger' : 'info'}>
+                    {ETICHETA_STARE_ANALIZA[analiza.status as keyof typeof ETICHETA_STARE_ANALIZA] ?? analiza.status}
+                  </PastilaStare>
+                }
+              />
             )}
             randeazaFisa={(analiza) => (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <AntetFisa
                   titlu={`${nume(analiza)} · ${dataScurtaAnaliza(analiza.data_prelevare, azi)}`}
                   context={analiza.laborator ?? undefined}

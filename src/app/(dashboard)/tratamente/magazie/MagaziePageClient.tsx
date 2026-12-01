@@ -7,7 +7,7 @@ import { ClipboardCheck, Package, Plus } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, EmptyState, FilterPills, Notice, Segments, StatTile, StatusPill, TabelDate, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { BaraUnelte, Button, CorpDesktop, EmptyState, FileDesktop, FilterPills, Notice, PastilaStare, RandLista, StatTile, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
@@ -90,18 +90,124 @@ export function MagaziePageClient() {
     </div>
   )
 
+  // Desktop (promptul 37, §3): filele Tratamentelor în antet, banda de cifre, bara de unelte, lista + fișa pe toată înălțimea.
+  const corpDesktop = !esteDesktop ? null : (
+    <CorpDesktop
+      unelte={
+        indisponibila ? null : (
+          <BaraUnelte
+            file={
+              <FileDesktop<typeof filtru>
+                aria-label="Filtrează produsele"
+                options={[
+                  { value: 'toate', label: 'Toate', count: stoc.length },
+                  { value: 'pe_terminate', label: 'Pe terminate', count: rezumat.peTerminate },
+                  { value: 'fertilizanti', label: 'Fertilizanți' },
+                  { value: 'protectie', label: 'Protecție' },
+                ]}
+                value={filtru}
+                onValueChange={setFiltru}
+              />
+            }
+            vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          />
+        )
+      }
+    >
+      {indisponibila ? (
+        <div className="p-6">
+          <MagazieIndisponibila />
+        </div>
+      ) : stocQuery.isError ? (
+        <div className="p-5">
+          <Notice tone="danger" title="Magazia nu s-a încărcat">
+            Verifică internetul și deschide din nou pagina.
+          </Notice>
+        </div>
+      ) : stocQuery.isLoading ? (
+        <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă magazia">
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+        </div>
+      ) : vedere === 'tabel' ? (
+        // Valoarea doar la proprietar (operatorul nu primește prețuri), și în CSV.
+        <TabelDate<RandTabelMagazie>
+          eticheta="Produsele din magazie"
+          coloane={coloaneMagazie}
+          randuri={randuriTabelMagazie(lista, { esteProprietar })}
+          cheie={(rand) => rand.id}
+          onDeschide={(rand) => {
+            setVedere('lista')
+            alegeId(rand.id, { push: true })
+          }}
+          numeExport="magazia"
+          aziIso={azi}
+          gol={<EmptyState icon={<Package />} title="Nimic aici" description="Niciun produs pentru filtrul ales." />}
+        />
+      ) : lista.length > 0 ? (
+        <VedereListaDetaliu<StocProdus>
+          etichetaLista="Produsele din magazie"
+          elemente={lista}
+          cheie={(rand) => rand.produs_id}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          capLista={<TitluLista>{lista.length} {lista.length === 1 ? 'produs' : 'produse'} · „ajunge pentru” din ultima aplicare</TitluLista>}
+          randeazaRand={(rand) => (
+            <RandLista
+              nume={rand.nume}
+              valoare={formatCantitateStoc(rand.stoc, rand.unitate)}
+              valoareAvertizare={rand.pe_terminate}
+              detalii={rand.pe_terminate ? 'pe terminate' : 'în magazie'}
+              stare={rand.pe_terminate ? <PastilaStare tone="warning">pe terminate</PastilaStare> : null}
+            />
+          )}
+          randeazaFisa={(rand) => <ProdusMagazieClient key={rand.produs_id} produsId={rand.produs_id} inPanou />}
+        />
+      ) : (
+        <div className="p-6">
+          <EmptyState
+            icon={<Package />}
+            title={stoc.length === 0 ? 'Magazia e goală' : 'Nimic aici'}
+            description={stoc.length === 0 ? 'Notează ce ai cumpărat sau numără ce ai în magazie. Apoi fiecare tratament făcut scade singur.' : 'Niciun produs pentru filtrul ales.'}
+          />
+        </div>
+      )}
+    </CorpDesktop>
+  )
+
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <ScreenHeader
           title="Magazia"
           backHref="/tratamente"
           desktop={{
             actiune: poateScrie && !indisponibila && !stocQuery.isLoading ? { label: 'Am cumpărat', onClick: () => setCumparatOpen(true) } : null,
-            comutatoare: !indisponibila ? <ComutatorVedere vedere={vedere} onVedere={setVedere} /> : null,
+            comutatoare: (
+              <FileDesktop<'aplicari' | 'plan' | 'capcane' | 'analize' | 'magazia'>
+                aria-label="Tratamente"
+                options={[
+                  { value: 'aplicari', label: 'Aplicări' },
+                  { value: 'plan', label: 'Plan' },
+                  { value: 'capcane', label: 'Capcane' },
+                  { value: 'analize', label: 'Analize' },
+                  { value: 'magazia', label: 'Magazia' },
+                ]}
+                value="magazia"
+                onValueChange={(next) => router.push(next === 'magazia' ? '/tratamente/magazie' : next === 'aplicari' ? '/tratamente' : `/tratamente?tab=${next}`)}
+              />
+            ),
+            cifre: indisponibila
+              ? []
+              : [
+                  { cheie: 'produse', valoare: stocQuery.isLoading ? '…' : formatNumber(rezumat.produse), eticheta: 'produse' },
+                  { cheie: 'terminate', valoare: rezumat.peTerminate, eticheta: 'pe terminate', ton: rezumat.peTerminate > 0 ? 'avertizare' : undefined },
+                  { cheie: 'valoare', valoare: areValoare ? `${formatNumber(valoare, 0)} lei` : '—', eticheta: 'în magazie', ascuns: !esteProprietar },
+                ],
             alte:
               poateScrie && !indisponibila && !stocQuery.isLoading ? (
-                <Button type="button" variant="neutral" size="touch" onClick={() => setNumaratOpen(true)}>
+                <Button type="button" variant="neutral" size="d" onClick={() => setNumaratOpen(true)}>
                   <ClipboardCheck aria-hidden />
                   Am numărat
                 </Button>
@@ -118,23 +224,8 @@ export function MagaziePageClient() {
         ) : undefined
       }
     >
+      {esteDesktop ? corpDesktop : (
       <ScreenBody className="space-y-3.5 pb-28">
-        {/* Desktop (promptul 35, §7): aceleași file ca în Tratamente, Magazia aleasă. */}
-        {esteDesktop ? (
-        <Segments<'aplicari' | 'plan' | 'capcane' | 'analize' | 'magazia'>
-          aria-label="Tratamente"
-          options={[
-            { value: 'aplicari', label: 'Aplicări' },
-            { value: 'plan', label: 'Plan' },
-            { value: 'capcane', label: 'Capcane' },
-            { value: 'analize', label: 'Analize' },
-            { value: 'magazia', label: 'Magazia' },
-          ]}
-          value="magazia"
-          onValueChange={(next) => router.push(next === 'magazia' ? '/tratamente/magazie' : next === 'aplicari' ? '/tratamente' : `/tratamente?tab=${next}`)}
-          className="hidden max-w-[680px] lg:grid"
-        />
-        ) : null}
         {indisponibila ? (
           <MagazieIndisponibila />
         ) : stocQuery.isError ? (
@@ -234,6 +325,7 @@ export function MagaziePageClient() {
           </>
         ) : null}
       </ScreenBody>
+      )}
 
       <AmCumparatStepForm open={cumparatOpen} onOpenChange={setCumparatOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} esteProprietar={esteProprietar} />
       <AmNumaratStepForm open={numaratOpen} onOpenChange={setNumaratOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} />

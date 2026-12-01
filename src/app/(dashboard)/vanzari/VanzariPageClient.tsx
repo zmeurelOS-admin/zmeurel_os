@@ -12,7 +12,9 @@ import {
   BottomSheet,
   Button,
   EmptyState,
+  FileDesktop,
   ListRow,
+  NavigarePerioada,
   Notice,
   Segments,
   StatTile,
@@ -175,13 +177,18 @@ export function VanzariPageClient() {
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Vânzări"
           subtitle={monthLabel ? capitalizeRo(monthLabel) : undefined}
           contentVariant="workspace"
           actiune={canWrite && todayIso ? { label: 'Vânzare rapidă', onClick: () => setRapidaOpen(true), icon: <Zap aria-hidden /> } : null}
-          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          cifre={[
+            { cheie: 'incasat', valoare: formatLei(incasat.lei), eticheta: `încasat ${monthLabel ? `în ${monthLabel}` : 'luna asta'}` },
+            { cheie: 'kg', valoare: formatKg(incasat.kg), eticheta: 'vândute' },
+            { cheie: 'rest', valoare: formatLei(rest.lei), eticheta: 'de încasat', ton: rest.lei > 0 ? 'avertizare' : undefined },
+          ]}
         />
       }
       bottomBarFixed
@@ -195,36 +202,41 @@ export function VanzariPageClient() {
       }
     >
       {esteDesktop && !loading && todayIso ? (
-        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
-          <VanzariDesktop
-            randuri={tabRows}
-            todayIso={todayIso}
-            canWrite={canWrite}
-            vanzariPlataPartiala={vanzariPlataPartiala}
-            vedere={vedere}
-            idAles={idAles}
-            onAlege={(id, { push }) => alegeId(id, { push })}
-            onDeschideDinTabel={(id) => {
-              setVedere('lista')
-              alegeId(id, { push: true })
-            }}
-            sus={
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="w-[300px]">{navLuna}</div>
-                <Segments<Tab>
-                  aria-label="Ce vânzări arăt"
-                  value={tab}
-                  onValueChange={setTab}
-                  options={[
-                    { value: 'toate', label: 'Luna' },
-                    { value: 'neincasate', label: 'Neîncasate', count: rest.count },
-                  ]}
-                  className="w-[260px]"
-                />
-              </div>
-            }
-          />
-        </div>
+        <VanzariDesktop
+          randuri={tabRows}
+          todayIso={todayIso}
+          canWrite={canWrite}
+          vanzariPlataPartiala={vanzariPlataPartiala}
+          vedere={vedere}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          onDeschideDinTabel={(id) => {
+            setVedere('lista')
+            alegeId(id, { push: true })
+          }}
+          file={
+            <FileDesktop<Tab>
+              aria-label="Ce vânzări arăt"
+              value={tab}
+              onValueChange={setTab}
+              options={[
+                { value: 'toate', label: 'Luna' },
+                { value: 'neincasate', label: 'Neîncasate', count: rest.count },
+              ]}
+            />
+          }
+          luna={
+            tab === 'toate' ? (
+              <NavigarePerioada
+                eticheta={monthLabel ? capitalizeRo(monthLabel) : '…'}
+                onInapoi={() => setMonthOffset((value) => value - 1)}
+                onInainte={() => setMonthOffset((value) => value + 1)}
+                inainteDezactivat={atPresent}
+              />
+            ) : null
+          }
+          comutatorVedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+        />
       ) : null}
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !loading && todayIso && 'lg:hidden')}>
         {/* Luna: schimbă cardul „Încasat” și lista „Toate”. */}

@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import Link from 'next/link'
 import { Banknote, Receipt, Scale, Shovel, SprayCan } from 'lucide-react'
 
-import { EmptyState, GraficBare, SectiuneFisa, StatTile, buttonVariants, kitFocus, kitText } from '@/components/kit'
+import { CasetaFisa, CorpDesktop, EmptyState, GraficBare, PlacaCifra, TabelMic, dFocus, dText } from '@/components/kit'
 import { cifreSezon, comenziPeZile, recoltaPeSaptamani, ultimeleInregistrari, type Inregistrare, type TipInregistrare } from '@/lib/dashboard/acasa-desktop'
 import { zilePrognoza } from '@/lib/dashboard/prognoza'
 import { formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
@@ -62,9 +62,10 @@ const ICONITA: Record<TipInregistrare, ReactNode> = {
 }
 
 /**
- * Acasă pe desktop (promptul 35, §3, varianta B): rândul de cifre, recolta pe săptămâni, „De făcut azi”, producția pe
- * parcelă, comenzile pe zilele următoare, vremea pe 3 zile și ultimele înregistrări. Banii (venit, de încasat,
- * cheltuieli, profit, încasări) doar la proprietar. Fără widgeturi mutabile.
+ * Acasă pe desktop (promptul 35, §3, varianta B; compact din 37, §3): plăcile joase ale sezonului, recolta pe
+ * săptămâni lângă „De făcut azi”, producția pe parcelă, comenzile pe zilele următoare, vremea pe 3 zile și ultimele
+ * înregistrări. La 1440 × 900 plăcile, graficul, „De făcut azi” și comenzile încap în primul ecran; restul după o
+ * derulare scurtă. Banii (venit, de încasat, cheltuieli, profit, încasări) doar la proprietar.
  */
 export function AcasaDesktop(props: AcasaDesktopProps) {
   const { todayIso, proprietar, vede, comenzi, recoltari, vanzari, vanzariButasi, cheltuieli, parcele, aplicari, lucrari, stocKg, culturi, meteoZile, faraLoc, deFacut } = props
@@ -175,142 +176,157 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
   const placi: ReactNode[] = []
   if (proprietar) {
     placi.push(
-      <StatTile key="venit" tone="inverse" value={formatLei(cifre.sumar.incasat)} label={['Venit sezon', procentText(cifre.venitProcent, an)].filter(Boolean).join(' · ')} />,
+      <PlacaCifra key="venit" ton="principal" valoare={formatLei(cifre.sumar.incasat)} eticheta={['Venit sezon', procentText(cifre.venitProcent, an)].filter(Boolean).join(' · ')} />,
     )
   }
   if (vede.recoltari) {
     placi.push(
-      <StatTile key="recoltat" value={formatNumber(cifre.sumar.recoltatKg)} unit="kg" label={['Recoltat în sezon', procentText(cifre.recoltatProcent, an)].filter(Boolean).join(' · ')} />,
+      <PlacaCifra key="recoltat" valoare={formatNumber(cifre.sumar.recoltatKg)} unitate="kg" eticheta={['Recoltat în sezon', procentText(cifre.recoltatProcent, an)].filter(Boolean).join(' · ')} />,
     )
   }
   if (proprietar) {
     placi.push(
-      <StatTile
+      <PlacaCifra
         key="incasat"
-        tone={cifre.deIncasatPeste30 > 0 ? 'warning' : 'neutral'}
-        value={formatLei(cifre.deIncasatLei)}
-        label={cifre.deIncasatPeste30 > 0 ? `De încasat · ${cifre.deIncasatPeste30} peste 30 zile` : 'De încasat'}
+        ton={cifre.deIncasatPeste30 > 0 ? 'avertizare' : undefined}
+        valoare={formatLei(cifre.deIncasatLei)}
+        eticheta={cifre.deIncasatPeste30 > 0 ? `De încasat · ${cifre.deIncasatPeste30} peste 30 zile` : 'De încasat'}
       />,
     )
   }
   if (vede.stocuri || vede.comenzi) {
     placi.push(
       faraParcele ? (
-        <StatTile key="stoc" value="—" label="Adaugă întâi o parcelă" />
+        <PlacaCifra key="stoc" valoare="—" eticheta="Adaugă întâi o parcelă" />
       ) : (
-        <StatTile
+        <PlacaCifra
           key="stoc"
-          value={stocKg === null ? '…' : formatNumber(stocKg)}
-          unit="kg"
-          label={vede.comenzi ? `${etichetaStoc} · ${formatKg(cifre.comandatKg)} comandate` : etichetaStoc}
+          valoare={stocKg === null ? '…' : formatNumber(stocKg)}
+          unitate="kg"
+          eticheta={vede.comenzi ? `${etichetaStoc} · ${formatKg(cifre.comandatKg)} comandate` : etichetaStoc}
         />
       ),
     )
   }
   if (proprietar) {
     placi.push(
-      <StatTile key="cheltuieli" value={formatLei(cifre.sumar.cheltuieli)} label={`Cheltuieli sezon · profit ${cifre.sumar.profit < 0 ? `− ${formatLei(Math.abs(cifre.sumar.profit))}` : formatLei(cifre.sumar.profit)}`} />,
+      <PlacaCifra key="cheltuieli" valoare={formatLei(cifre.sumar.cheltuieli)} eticheta={`Cheltuieli sezon · profit ${cifre.sumar.profit < 0 ? `− ${formatLei(Math.abs(cifre.sumar.profit))}` : formatLei(cifre.sumar.profit)}`} />,
     )
   }
 
+  const legatura = cn('font-medium text-primary hover:underline', dText.secundar, dFocus)
+
   return (
-    <div className="space-y-4 pb-8 pt-3">
-      {placi.length > 0 ? (
-        <section aria-label="Cifrele sezonului" className={cn('grid gap-3', placi.length >= 5 ? 'grid-cols-5' : placi.length === 4 ? 'grid-cols-4' : placi.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
-          {placi}
-        </section>
-      ) : null}
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {vede.recoltari ? (
-          <SectiuneFisa className="self-start" titlu={`Recolta pe săptămâni · ${an}`} dreapta={<Link href="/recoltari" className={buttonVariants({ variant: 'quiet', size: 'touch' })}>Recoltări</Link>}>
-            {saptamani.length < 2 ? (
-              <EmptyState
-                icon={<Scale />}
-                title="Graficul apare după primele recoltări din sezon"
-                description="Fiecare săptămână de cules devine o bară; dacă ai recoltări de anul trecut, le vezi alături."
-              />
-            ) : (
-              <GraficBare
-                eticheta={`Recolta pe săptămâni în ${an}, în kilograme`}
-                bare={saptamani.map((s) => ({ cheie: s.cheie, eticheta: s.eticheta, valoare: s.kg, comparatie: s.kgAnTrecut }))}
-                formatare={(valoare) => formatKg(valoare)}
-                legenda={[String(an), String(an - 1)]}
-                inaltime={200}
-              />
-            )}
-          </SectiuneFisa>
+    <CorpDesktop derulare>
+      <div className="space-y-3.5 px-5 py-4">
+        {placi.length > 0 ? (
+          <section aria-label="Cifrele sezonului" className={cn('grid gap-3', placi.length >= 5 ? 'grid-cols-5' : placi.length === 4 ? 'grid-cols-4' : placi.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+            {placi}
+          </section>
         ) : null}
 
-        <section aria-label="De făcut azi" className="min-w-0 space-y-3">
-          {deFacut}
-        </section>
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          {vede.recoltari ? (
+            <CasetaFisa className="self-start" titlu={`Recolta pe săptămâni · ${an}`} dreapta={<Link href="/recoltari" className={legatura}>Recoltări</Link>}>
+              {saptamani.length < 2 ? (
+                <EmptyState
+                  icon={<Scale />}
+                  title="Graficul apare după primele recoltări din sezon"
+                  description="Fiecare săptămână de cules devine o bară; dacă ai recoltări de anul trecut, le vezi alături."
+                />
+              ) : (
+                <GraficBare
+                  eticheta={`Recolta pe săptămâni în ${an}, în kilograme`}
+                  bare={saptamani.map((sapt) => ({ cheie: sapt.cheie, eticheta: sapt.eticheta, valoare: sapt.kg, comparatie: sapt.kgAnTrecut }))}
+                  formatare={(valoare) => formatKg(valoare)}
+                  legenda={[String(an), String(an - 1)]}
+                  inaltime={170}
+                />
+              )}
+            </CasetaFisa>
+          ) : null}
+
+          <section aria-label="De făcut azi" className="min-w-0 space-y-3">
+            {deFacut}
+          </section>
+        </div>
+
+        <div className="grid gap-3.5 xl:grid-cols-3">
+          {vede.comenzi ? (
+            <CasetaFisa titlu="Comenzi pe zilele următoare" dreapta={<Link href="/comenzi" className={legatura}>Comenzi</Link>} padding={false}>
+              {zileComenzi.every((ziua) => ziua.count === 0) ? (
+                <p className={cn('p-3 text-fg-muted', dText.baza)}>Nicio comandă deschisă în următoarele 7 zile.</p>
+              ) : (
+                <TabelMic
+                  eticheta="Comenzi pe zilele următoare"
+                  faraCap
+                  randuri={zileComenzi}
+                  cheie={(ziua) => ziua.ziua}
+                  coloane={[
+                    {
+                      id: 'zi',
+                      titlu: 'Ziua',
+                      afisare: (ziua) => {
+                        const index = zileComenzi.indexOf(ziua)
+                        return (
+                          <Link href={index === 0 ? '/comenzi' : index === 1 ? '/comenzi?filter=maine' : '/comenzi?filter=viitoare'} className={cn('font-medium hover:underline', dFocus)}>
+                            {index === 0 ? 'Azi' : index === 1 ? 'Mâine' : weekdayDateRo(ziua.ziua)}
+                          </Link>
+                        )
+                      },
+                    },
+                    {
+                      id: 'cate',
+                      titlu: 'Comenzi',
+                      dreapta: true,
+                      afisare: (ziua) => <span className={ziua.count === 0 ? 'text-fg-subtle' : 'font-semibold'}>{ziua.count === 0 ? '—' : `${ziua.count} · ${formatKg(ziua.kg)}`}</span>,
+                    },
+                  ]}
+                />
+              )}
+            </CasetaFisa>
+          ) : null}
+
+          {vede.recoltari ? (
+            <CasetaFisa titlu={`Producție pe parcelă · ${an}`}>
+              {productie.length === 0 ? (
+                <p className="text-fg-muted">{faraParcele ? 'Adaugă întâi o parcelă.' : `Nicio recoltare notată în ${an}.`}</p>
+              ) : (
+                <GraficBare
+                  orientare="orizontala"
+                  eticheta={`Kilograme recoltate pe parcelă în ${an}`}
+                  bare={productie.map((rand) => ({ cheie: rand.id, eticheta: rand.nume, valoare: rand.kg }))}
+                  formatare={(valoare) => formatKg(valoare)}
+                />
+              )}
+            </CasetaFisa>
+          ) : null}
+
+          <CasetaFisa titlu="Vremea pe 3 zile">
+            {faraLoc ? <PuneLoculFermei /> : <PrognozaZile zile={zilePrognoza(meteoZile, todayIso)} azi={todayIso} />}
+          </CasetaFisa>
+        </div>
+
+        <CasetaFisa titlu="Ultimele înregistrări" padding={false}>
+          {inregistrari.length === 0 ? (
+            <p className={cn('p-3 text-fg-muted', dText.baza)}>Recoltările, tratamentele și lucrările notate apar aici.</p>
+          ) : (
+            <ul className="grid xl:grid-cols-2">
+              {inregistrari.map((item) => (
+                <li key={item.id} className="border-b border-border">
+                  <Link href={item.href} className={cn('flex min-h-d-control items-center gap-2.5 px-3 py-1.5 hover:bg-surface-muted', dFocus)}>
+                    <span className="flex size-6 shrink-0 items-center justify-center text-fg-muted [&_svg]:size-4">{ICONITA[item.tip]}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className={cn('font-medium text-fg', dText.baza)}>{item.titlu}</span>
+                      <span className={cn('text-fg-subtle', dText.secundar)}>{` · ${[item.detaliu, shortDateRo(item.ziua)].filter(Boolean).join(' · ')}`}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CasetaFisa>
       </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        {vede.recoltari ? (
-          <SectiuneFisa titlu={`Producție pe parcelă · ${an}`}>
-            {productie.length === 0 ? (
-              <p className={cn('text-fg-muted', kitText.secondary)}>{faraParcele ? 'Adaugă întâi o parcelă.' : `Nicio recoltare notată în ${an}.`}</p>
-            ) : (
-              <GraficBare
-                orientare="orizontala"
-                eticheta={`Kilograme recoltate pe parcelă în ${an}`}
-                bare={productie.map((rand) => ({ cheie: rand.id, eticheta: rand.nume, valoare: rand.kg }))}
-                formatare={(valoare) => formatKg(valoare)}
-              />
-            )}
-          </SectiuneFisa>
-        ) : null}
-
-        {vede.comenzi ? (
-          <SectiuneFisa titlu="Comenzi pe zilele următoare" dreapta={<Link href="/comenzi" className={buttonVariants({ variant: 'quiet', size: 'touch' })}>Comenzi</Link>}>
-            {zileComenzi.every((ziua) => ziua.count === 0) ? (
-              <p className={cn('text-fg-muted', kitText.secondary)}>Nicio comandă deschisă în următoarele 7 zile.</p>
-            ) : (
-              <ul className="space-y-1">
-                {zileComenzi.map((ziua, index) => (
-                  <li key={ziua.ziua}>
-                    <Link
-                      href={index === 0 ? '/comenzi' : index === 1 ? '/comenzi?filter=maine' : '/comenzi?filter=viitoare'}
-                      className={cn('flex min-h-touch flex-wrap items-center justify-between gap-2 rounded-control px-2 text-fg hover:bg-surface-muted', kitText.secondary, kitFocus)}
-                    >
-                      <span className="font-semibold">{index === 0 ? 'Azi' : index === 1 ? 'Mâine' : weekdayDateRo(ziua.ziua)}</span>
-                      <span className={ziua.count === 0 ? 'text-fg-muted' : 'font-bold'}>
-                        {ziua.count === 0 ? '—' : `${ziua.count} ${ziua.count === 1 ? 'comandă' : 'comenzi'} · ${formatKg(ziua.kg)}`}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SectiuneFisa>
-        ) : null}
-
-        <SectiuneFisa titlu="Vremea pe 3 zile">
-          {faraLoc ? <PuneLoculFermei /> : <PrognozaZile zile={zilePrognoza(meteoZile, todayIso)} azi={todayIso} />}
-        </SectiuneFisa>
-      </div>
-
-      <SectiuneFisa titlu="Ultimele înregistrări">
-        {inregistrari.length === 0 ? (
-          <p className={cn('text-fg-muted', kitText.secondary)}>Recoltările, tratamentele și lucrările notate apar aici.</p>
-        ) : (
-          <ul className="grid gap-1 xl:grid-cols-2">
-            {inregistrari.map((item) => (
-              <li key={item.id}>
-                <Link href={item.href} className={cn('flex min-h-touch items-center gap-3 rounded-control px-2 py-1.5 hover:bg-surface-muted', kitFocus)}>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5">{ICONITA[item.tip]}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn('block break-words font-semibold text-fg', kitText.secondary)}>{item.titlu}</span>
-                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>{[item.detaliu, shortDateRo(item.ziua)].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </SectiuneFisa>
-    </div>
+    </CorpDesktop>
   )
 }

@@ -11,12 +11,13 @@ import { CulesSiAnalizaParcela } from '@/components/analize/CulesSiAnalizaParcel
 import {
   ActiuniFisa,
   AntetFisa,
+  CasetaFisa,
+  GrilaDetalii,
+  IstoricMic,
   BigInput,
   BigTextarea,
   GraficBare,
   SectiuneFisa,
-  SummaryList,
-  SummaryRow,
   BottomSheet,
   Button,
   EmptyState,
@@ -428,6 +429,83 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             ) : null}
           </>
         )
+  // Fișa de desktop (promptul 37, §3): grila detaliilor, stadiul, jurnalul pe zile în casete compacte.
+  const corpDesktop =
+    !parcela || !azi ? (
+      <div className="space-y-2" aria-busy="true" aria-label="Se încarcă parcela">
+        <div className="h-24 animate-pulse rounded-box bg-surface-muted" />
+        <div className="h-40 animate-pulse rounded-box bg-surface-muted" />
+      </div>
+    ) : (
+      <>
+        <GrilaDetalii
+          elemente={[
+            { cheie: 'stadiu', eticheta: 'Stadiul', valoare: stadiu.text ?? 'Fără stadiu notat' },
+            { cheie: 'actualizat', eticheta: 'Notat', valoare: actualizat(stadiu.ziua, azi) },
+            {
+              cheie: 'lastari',
+              eticheta: 'Lăstarii',
+              valoare: stadiu.mod && stare.modLastariDisponibil ? ETICHETA_MOD_LASTARI[stadiu.mod].titlu : '—',
+              ascuns: !(stadiu.mod && stare.modLastariDisponibil),
+            },
+            { cheie: 'kg', eticheta: personala ? 'Recoltat (personal)' : `Recoltat ${azi.slice(0, 4)}`, valoare: sezon ? `${formatNumber(sezon.kg, 0)} kg` : '—' },
+            { cheie: 'planta', eticheta: 'Pe plantă', valoare: sezon && sezon.kgPePlanta !== null ? `${formatNumber(sezon.kgPePlanta, 1)} kg` : '—' },
+            { cheie: 'tratamente', eticheta: `Tratamente ${azi.slice(0, 4)}`, valoare: sezon ? String(sezon.tratamente) : '—' },
+            { cheie: 'fertirigare', eticheta: 'Ultima fertirigare', valoare: sezon?.ultimaFertirigare ? ziScurtaFisa(sezon.ultimaFertirigare, azi) : '—' },
+          ]}
+        />
+        {poateScrie || (stadiu.mod && stare.modLastariDisponibil) ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {poateScrie ? (
+              <Button type="button" variant="neutral" size="d" onClick={() => setForm('stadiu')}>
+                <Sprout aria-hidden />
+                Actualizează
+              </Button>
+            ) : null}
+            {stadiu.mod && stare.modLastariDisponibil && poateScrie ? (
+              <Button type="button" variant="quiet" size="d" onClick={() => setFoaie('lastari')}>
+                Cum lucrezi lăstarii
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {!personala ? <IntrebareStadiuParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} /> : null}
+        {!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} /> : null}
+        {pauza ? (
+          <Notice tone="warning" title={`Pauză până ${ziCuDataRo(pauza.panaLa)}`}>
+            {`${detaliuPauza(pauza, azi)} Recoltările de azi doar cu motiv.`}
+          </Notice>
+        ) : null}
+        {solar ? (
+          <>
+            <CulturiSolar parcelaId={parcelaId} poateScrie={poateScrie} onAdauga={() => setForm('cultura')} onDesfiinteaza={alegeDesfiintare} />
+            <MicroclimatSolar parcelaId={parcelaId} tipUnitate={parcela.tip_unitate} coords={coords} poateScrie={poateScrie} onAdauga={() => setForm('microclimat')} />
+          </>
+        ) : null}
+        <CasetaFisa titlu="Jurnal" padding={false}>
+          {stare.detaliiLoading ? (
+            <div className="space-y-2 p-3" aria-busy="true" aria-label="Se încarcă jurnalul">
+              <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
+              <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
+            </div>
+          ) : zile.length > 0 ? (
+            <IstoricMic
+              pasi={zile.flatMap((zi) =>
+                zi.intrari.map((intrare, index) => ({
+                  cheie: intrare.key,
+                  cand: index === 0 ? ziScurtaFisa(zi.zi, azi) : '',
+                  ce: [intrare.titlu, intrare.detaliu].filter(Boolean).join(' · '),
+                })),
+              )}
+            />
+          ) : (
+            <p className="p-3 text-fg-muted">Nimic notat încă. Recoltările, tratamentele, lucrările și stadiile parcelei apar aici, pe zile.</p>
+          )}
+        </CasetaFisa>
+        {stare.start ? <p className="text-fg-subtle">{`Sezonul de la ${ziCuDataRo(stare.start)} (prima recoltare din an).`}</p> : null}
+      </>
+    )
+
   const ferestre = (
     <>
       {/* Meniul ⋯ */}
@@ -572,7 +650,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   // Desktop (promptul 35, §6): aceeași fișă în dreapta listei, cu acțiunile în cap; fără carcasa paginii.
   if (inPanou) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <AntetFisa
           titlu={stare.loading ? 'Parcelă' : titlu}
           context={parcela ? `${antetParcela(parcela)}${personala ? ' · Personal' : ''}` : undefined}
@@ -613,9 +691,9 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             ) : null
           }
         />
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-3.5">{corp}</div>
-          <div className="min-w-0 space-y-4">
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-3.5">{corpDesktop}</div>
+          <div className="min-w-0 space-y-3.5">
             {saptamani.length > 0 ? (
               <SectiuneFisa titlu={`Recolta pe săptămâni · ${azi?.slice(0, 4) ?? ''}`}>
                 <GraficBare
@@ -631,7 +709,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
               <SectiuneFisa
                 titlu={`${TITLU_PROFIT_PARCELA} · ${anProfit}`}
                 dreapta={
-                  <Button type="button" variant="quiet" size="touch" onClick={() => router.push('/rapoarte')}>
+                  <Button type="button" variant="quiet" size="d" onClick={() => router.push('/rapoarte')}>
                     Bani și rapoarte
                   </Button>
                 }
@@ -639,29 +717,33 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                 {profitQuery.isLoading ? (
                   <div className="h-24 animate-pulse rounded-box bg-surface-muted" aria-busy="true" aria-label="Se calculează profitul" />
                 ) : profitQuery.isError || !profitAles ? (
-                  <p className={cn('text-fg-muted', kitText.secondary)}>Profitul nu s-a putut calcula acum. Îl vezi în Bani și rapoarte.</p>
+                  <p className="text-fg-muted">Profitul nu s-a putut calcula acum. Îl vezi în Bani și rapoarte.</p>
                 ) : (
                   <>
-                    <SummaryList>
-                      <SummaryRow label="Recoltat" value={`${formatNumber(profitAles.rand?.kg ?? 0)} kg`} />
-                      <SummaryRow
-                        label="Venit estimat"
-                        value={profitAles.rand?.venit !== null && profitAles.rand?.venit !== undefined ? formatLei(profitAles.rand.venit) : 'nu se poate estima'}
-                      />
-                      <SummaryRow label="Plata culesului" value={`− ${formatLei(profitAles.rand?.cules ?? 0)}`} />
-                      <SummaryRow label="Tratamente (Magazia)" value={`− ${formatLei(profitAles.rand?.tratamente ?? 0)}`} />
-                      <SummaryRow
-                        label="Rezultat direct"
-                        value={profitAles.rand?.rezultat !== null && profitAles.rand?.rezultat !== undefined ? formatLei(profitAles.rand.rezultat) : '—'}
-                      />
-                    </SummaryList>
-                    {profitAles.pretMediuKg === null ? (
-                      <p className={cn('text-fg-muted', kitText.secondary)}>Venitul nu se poate estima: nicio vânzare încasată în {anProfit}.</p>
-                    ) : null}
-                    <p className={cn('text-fg-muted', kitText.secondary)}>
+                    <GrilaDetalii
+                      coloane={2}
+                      elemente={[
+                        { cheie: 'kg', eticheta: 'Recoltat', valoare: `${formatNumber(profitAles.rand?.kg ?? 0)} kg` },
+                        {
+                          cheie: 'venit',
+                          eticheta: 'Venit estimat',
+                          valoare: profitAles.rand?.venit !== null && profitAles.rand?.venit !== undefined ? formatLei(profitAles.rand.venit) : 'nu se poate estima',
+                        },
+                        { cheie: 'cules', eticheta: 'Plata culesului', valoare: `− ${formatLei(profitAles.rand?.cules ?? 0)}` },
+                        { cheie: 'tratamente', eticheta: 'Tratamente (Magazia)', valoare: `− ${formatLei(profitAles.rand?.tratamente ?? 0)}` },
+                        {
+                          cheie: 'rezultat',
+                          eticheta: 'Rezultat direct',
+                          valoare: profitAles.rand?.rezultat !== null && profitAles.rand?.rezultat !== undefined ? formatLei(profitAles.rand.rezultat) : '—',
+                          lat: 2,
+                        },
+                      ]}
+                    />
+                    {profitAles.pretMediuKg === null ? <p className="text-fg-muted">Venitul nu se poate estima: nicio vânzare încasată în {anProfit}.</p> : null}
+                    <p className="text-fg-muted">
                       Cheltuielile comune ale fermei ({formatLei(profitAles.comune)} în {anProfit}) nu sunt împărțite pe parcele.
                     </p>
-                    <p className={cn('text-fg-muted', kitText.helper)}>{REGULA_PROFIT_PARCELA}</p>
+                    <p className="text-fg-subtle">{REGULA_PROFIT_PARCELA}</p>
                   </>
                 )}
               </SectiuneFisa>

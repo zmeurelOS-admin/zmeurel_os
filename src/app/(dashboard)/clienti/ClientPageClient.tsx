@@ -28,6 +28,17 @@ import { ClientStepForm, type ClientPrefill } from '@/components/clienti/ClientS
 import { ImportClientiSheet, WhatsappMessageSheet } from '@/components/clienti/ClientiMenuSheets'
 import {
   ActiuniFisa,
+  AntetFisa,
+  BaraUnelte,
+  CasetaFisa,
+  CautareLista,
+  CorpDesktop,
+  FileDesktop,
+  GrilaDetalii,
+  PastilaStare,
+  RandLista,
+  TabelMic,
+  TitluLista,
   BigInput,
   BottomSheet,
   Button,
@@ -307,6 +318,8 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
   // ─── Fișa clientului ───
   let body: React.ReactNode
   let bottomButton: React.ReactNode = null
+  // Fișa de desktop (promptul 37, §3): grila detaliilor și casetele, pe densitatea de desktop.
+  let fisaDesktop: React.ReactNode = null
 
   if (openClient) {
     const clientMetrics = metricsOf(metrics, openClient.id)
@@ -349,6 +362,64 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
         ]}
         etichetaMeniu="Mai multe acțiuni pentru client"
       />
+    )
+
+    const vedeBani = memberRole !== 'operator'
+    fisaDesktop = (
+      <div className="space-y-3.5">
+        <AntetFisa
+          titlu={openClient.nume_client}
+          stare={<PastilaStare tone={isB2b ? 'info' : 'neutral'}>{pretLabel ?? CLIENT_TIP_LABEL[openClient.tip]}</PastilaStare>}
+          context={localitateScurta(openClient.adresa) || undefined}
+          actiuni={actiuniDesktop}
+        />
+        <GrilaDetalii
+          elemente={[
+            { cheie: 'telefon', eticheta: 'Telefon', valoare: openClient.telefon?.trim() || '—' },
+            { cheie: 'email', eticheta: 'Email', valoare: openClient.email?.trim() || '—' },
+            { cheie: 'tip', eticheta: 'Tip', valoare: pretLabel ?? CLIENT_TIP_LABEL[openClient.tip] },
+            { cheie: 'adresa', eticheta: 'Adresă de livrare', valoare: openClient.adresa?.trim() || 'Fără adresă', lat: 2 },
+            {
+              cheie: 'neincasat',
+              eticheta: 'Neîncasat',
+              valoare: clientMetrics.neincasatLei > 0 ? formatLei(clientMetrics.neincasatLei) : 'Nimic ✓',
+              ton: clientMetrics.neincasatLei > 0 ? 'avertizare' : 'succes',
+              ascuns: !vedeBani,
+            },
+            { cheie: 'comenzi', eticheta: `Comenzi ${year}`, valoare: String(clientMetrics.comenziAn) },
+            { cheie: 'kg', eticheta: `Livrate ${year}`, valoare: formatKg(clientMetrics.kgAn) },
+            { cheie: 'incasat', eticheta: `Încasat ${year}`, valoare: formatLei(clientMetrics.incasatAn), ascuns: !vedeBani },
+          ]}
+        />
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <CasetaFisa titlu="Ultimele comenzi" padding={false}>
+            <TabelMic
+              eticheta="Ultimele comenzi ale clientului"
+              randuri={orders}
+              cheie={(comanda) => comanda.id}
+              gol="Nicio comandă încă."
+              onDeschide={(comanda) => router.push(`/comenzi?id=${comanda.id}`)}
+              coloane={[
+                { id: 'zi', titlu: 'Livrare', afisare: (comanda) => (comanda.data_livrare ? relativeDayRo(comanda.data_livrare, todayIso ?? '') : 'Fără dată') },
+                { id: 'kg', titlu: 'kg', dreapta: true, afisare: (comanda) => formatKg(comanda.cantitate_kg) },
+                ...(vedeBani ? [{ id: 'lei', titlu: 'Total', dreapta: true, afisare: (comanda: (typeof orders)[number]) => formatLei(comanda.total) }] : []),
+                {
+                  id: 'stare',
+                  titlu: 'Stare',
+                  afisare: (comanda) => {
+                    const status = comandaStatus(comanda, todayIso ?? '')
+                    return <PastilaStare tone={status.tone}>{status.label}</PastilaStare>
+                  },
+                },
+              ]}
+            />
+          </CasetaFisa>
+          <CasetaFisa titlu="Observații">
+            <p className="whitespace-pre-line break-words text-fg-muted">{openClient.observatii?.trim() || '—'}</p>
+            {phone ? null : <p className="mt-2 text-fg-muted">Fără telefon: adaugă numărul din „Editează”, ca să poți suna și scrie pe WhatsApp.</p>}
+          </CasetaFisa>
+        </div>
+      </div>
     )
 
     body = (
@@ -628,15 +699,19 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Clienți"
           subtitle={`${clienti.length} ${clienti.length === 1 ? 'client' : 'clienți'}`}
           contentVariant="workspace"
           actiune={{ label: 'Client nou', onClick: openCreate }}
-          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          cifre={[
+            { cheie: 'clienti', valoare: clienti.length, eticheta: clienti.length === 1 ? 'client' : 'clienți' },
+            { cheie: 'neincasat', valoare: counts.neincasat, eticheta: 'cu bani de încasat', ton: counts.neincasat > 0 ? 'avertizare' : undefined, ascuns: memberRole === 'operator' },
+          ]}
           alteActiuni={
-            <Button type="button" variant="neutral" size="icon-touch" aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp" onClick={() => setMenuOpen(true)}>
+            <Button type="button" variant="neutral" size={esteDesktop ? 'd-icon' : 'icon-touch'} aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp" onClick={() => setMenuOpen(true)}>
               <Ellipsis aria-hidden />
             </Button>
           }
@@ -654,7 +729,28 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
     >
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !isError && 'lg:hidden')}>{body}</div>
       {esteDesktop && !isError ? (
-        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
+        <CorpDesktop
+          unelte={
+            <BaraUnelte
+              file={
+                <FileDesktop<ClientFilter>
+                  aria-label="Ce clienți arăt"
+                  value={filter}
+                  onValueChange={setFilter}
+                  options={[
+                    { value: 'toti', label: 'Toți', count: counts.toti },
+                    { value: 'persoane', label: 'Persoane', count: counts.persoane },
+                    { value: 'patiserii', label: 'Patiserii', count: counts.patiserii },
+                    { value: 'magazine', label: 'Magazine', count: counts.magazine },
+                    ...(memberRole === 'operator' ? [] : [{ value: 'neincasat' as const, label: 'Neîncasat', count: counts.neincasat }]),
+                  ]}
+                />
+              }
+              cautare={<CautareLista aria-label="Caută după nume sau telefon" placeholder="Nume sau telefon" value={search} onChange={setSearch} />}
+              vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+            />
+          }
+        >
           {vedere === 'tabel' ? (
             <TabelDate<Client>
               eticheta="Clienții"
@@ -693,13 +789,6 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               }}
               numeExport="clienti"
               aziIso={todayIso ?? undefined}
-              sus={
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="w-[min(320px,100%)]">
-                    <BigInput aria-label="Caută după nume sau telefon" placeholder="Nume sau telefon" value={search} onChange={(event) => setSearch(event.target.value)} leading={<Search aria-hidden />} autoComplete="off" />
-                  </div>
-                </div>
-              }
               gol={<EmptyState icon={<Search />} title="Niciun client găsit" description="Schimbă filtrul sau căutarea." />}
             />
           ) : (
@@ -709,47 +798,25 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               cheie={(client) => client.id}
               idAles={openClient?.id ?? null}
               onAlege={(id, { push }) => alegeId(id, { push })}
-              capLista={
-                <>
-                  <BigInput aria-label="Caută după nume sau telefon" placeholder="Nume sau telefon" value={search} onChange={(event) => setSearch(event.target.value)} leading={<Search aria-hidden />} autoComplete="off" />
-                  <FilterPills<ClientFilter>
-                    aria-label="Ce clienți arăt"
-                    wrap
-                    value={filter}
-                    onValueChange={setFilter}
-                    options={[
-                      { value: 'toti', label: 'Toți', count: counts.toti },
-                      { value: 'persoane', label: 'Persoane', count: counts.persoane },
-                      { value: 'patiserii', label: 'Patiserii', count: counts.patiserii },
-                      { value: 'magazine', label: 'Magazine', count: counts.magazine },
-                      { value: 'neincasat', label: 'Neîncasat', count: counts.neincasat },
-                    ]}
-                  />
-                </>
-              }
+              capLista={<TitluLista>{visible.length} {visible.length === 1 ? 'client' : 'clienți'}</TitluLista>}
               gol={<EmptyState icon={<Search />} title="Niciun client găsit" description="Schimbă filtrul sau căutarea." />}
               randeazaRand={(client) => {
                 const clientMetrics = metricsOf(metrics, client.id)
+                const datorie = memberRole !== 'operator' && clientMetrics.neincasatLei > 0
                 return (
-                  <div className="space-y-0.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="min-w-0 flex-1 break-words font-bold text-fg">{client.nume_client}</span>
-                      {clientMetrics.neincasatLei > 0 ? <span className="shrink-0 font-bold text-warning-text">{formatLei(clientMetrics.neincasatLei)}</span> : null}
-                    </div>
-                    <span className={cn('block break-words text-fg-muted', kitText.helper)}>
-                      {[client.telefon?.trim(), localitateScurta(client.adresa)].filter(Boolean).join(' · ') || 'Fără detalii'}
-                    </span>
-                  </div>
+                  <RandLista
+                    nume={client.nume_client}
+                    valoare={datorie ? formatLei(clientMetrics.neincasatLei) : null}
+                    valoareAvertizare={datorie}
+                    detalii={[client.telefon?.trim(), localitateScurta(client.adresa)].filter(Boolean).join(' · ') || 'Fără detalii'}
+                    stare={client.tip !== 'standard' ? <PastilaStare tone="info">{CLIENT_TIP_LABEL[client.tip]}</PastilaStare> : null}
+                  />
                 )
               }}
-              randeazaFisa={() => (
-                <div className="max-w-3xl space-y-4">
-                  {body}
-                </div>
-              )}
+              randeazaFisa={() => fisaDesktop}
             />
           )}
-        </div>
+        </CorpDesktop>
       ) : null}
 
       <ClientStepForm open={formOpen} onOpenChange={setFormOpen} clienti={clienti} editing={editing} prefill={prefill} />

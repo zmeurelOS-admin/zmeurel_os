@@ -10,6 +10,14 @@ import { AppShell } from '@/components/app/AppShell'
 import {
   ActiuniFisa,
   AntetFisa,
+  BaraUnelte,
+  CorpDesktop,
+  FileDesktop,
+  GrilaDetalii,
+  MesajUnelte,
+  PastilaStare,
+  RandLista,
+  TitluLista,
   BottomSheet,
   Button,
   EmptyState,
@@ -240,21 +248,21 @@ export function LucrariPageClient() {
       id: 'stare',
       titlu: 'Stare',
       valoare: (rand) => rand.stare,
-      afisare: (rand) => (rand.stare === 'Întârziată' ? <StatusPill tone="warning">Planificată, întârziată</StatusPill> : rand.stare),
+      afisare: (rand) => (rand.stare === 'Întârziată' ? <PastilaStare tone="warning">Planificată, întârziată</PastilaStare> : rand.stare),
     },
   ]
   const fisaLucrare = (rand: RandLucrare) => {
     if (stergeDesktop === rand.key) {
       return (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           <AntetFisa titlu="Ștergi lucrarea?" context={`${titluLucrare(rand)} · ${textParcele(rand.parcelaIds, numeParcele)}`} />
           <SectiuneFisa className="max-w-xl">
-            <p className={cn('text-fg', kitText.base)}>Se șterge de pe toate parcelele ei.</p>
+            <p>Se șterge de pe toate parcelele ei.</p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="danger" size="touch" loading={busy === 'sterge'} onClick={() => void sterge(rand)}>
+              <Button type="button" variant="danger" size="d" loading={busy === 'sterge'} onClick={() => void sterge(rand)}>
                 Șterge lucrarea
               </Button>
-              <Button type="button" variant="neutral" size="touch" onClick={() => setStergeDesktop(null)}>
+              <Button type="button" variant="neutral" size="d" onClick={() => setStergeDesktop(null)}>
                 Renunță
               </Button>
             </div>
@@ -263,9 +271,18 @@ export function LucrariPageClient() {
       )
     }
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <AntetFisa
           titlu={`${titluLucrare(rand)}${rand.zi ? ` · ${ZiCuDataRo(rand.zi)}` : ''}`}
+          stare={
+            rand.stare === 'planificata' ? (
+              <PastilaStare tone={azi !== null && rand.zi !== null && rand.zi < azi ? 'warning' : 'info'}>
+                {azi !== null && rand.zi !== null && rand.zi < azi ? 'Planificată, întârziată' : 'Planificată'}
+              </PastilaStare>
+            ) : (
+              <PastilaStare tone="success">Făcută</PastilaStare>
+            )
+          }
           actiuni={
             <ActiuniFisa
               principala={rand.stare === 'planificata' ? { cheie: 'facut', eticheta: 'Marchează făcut', loading: busy === 'facut', onClick: () => void marcheaza(rand) } : null}
@@ -275,15 +292,15 @@ export function LucrariPageClient() {
             />
           }
         />
-        <SectiuneFisa className="max-w-xl">
-          <SummaryList>
-            <SummaryRow label="Unde" value={<span className="block whitespace-normal">{textParcele(rand.parcelaIds, numeParcele)}</span>} />
-            <SummaryRow label={rand.stare === 'planificata' ? 'Planificată' : 'Când'} value={rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată'} />
-            <SummaryRow label="Cine" value={textCine(rand.cine, vedeProprietarul) ?? '—'} />
-            {rand.tipOriginal ? <SummaryRow label="Notată ca" value={rand.tipOriginal} /> : null}
-            {rand.nota ? <SummaryRow label="Notă" value={<span className="block whitespace-normal">{rand.nota}</span>} /> : null}
-          </SummaryList>
-        </SectiuneFisa>
+        <GrilaDetalii
+          elemente={[
+            { cheie: 'cand', eticheta: rand.stare === 'planificata' ? 'Planificată' : 'Când', valoare: rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată' },
+            { cheie: 'cine', eticheta: 'Cine', valoare: textCine(rand.cine, vedeProprietarul) ?? '—' },
+            { cheie: 'notata', eticheta: 'Notată ca', valoare: rand.tipOriginal ?? titluLucrare(rand) },
+            { cheie: 'unde', eticheta: 'Unde', valoare: textParcele(rand.parcelaIds, numeParcele), lat: 3 },
+            { cheie: 'nota', eticheta: 'Notă', valoare: rand.nota || '—', lat: 3 },
+          ]}
+        />
       </div>
     )
   }
@@ -292,11 +309,18 @@ export function LucrariPageClient() {
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <ScreenHeader
           title="Lucrări"
           backHref="/mai-mult"
-          desktop={{ actiune: !loadingAll ? { label: 'Lucrare nouă', onClick: () => deschideFormular(null) } : null, comutatoare: <ComutatorVedere vedere={vedere} onVedere={setVedere} /> }}
+          desktop={{
+            actiune: !loadingAll ? { label: 'Lucrare nouă', onClick: () => deschideFormular(null) } : null,
+            cifre: [
+              { cheie: 'facute', valoare: jurnal.facute.length, eticheta: 'făcute' },
+              { cheie: 'planificate', valoare: jurnal.planificate.length, eticheta: 'planificate' },
+            ],
+          }}
         />
       }
       bottomBarFixed
@@ -308,6 +332,90 @@ export function LucrariPageClient() {
         ) : undefined
       }
     >
+      {esteDesktop ? (
+        <CorpDesktop
+          unelte={
+            <BaraUnelte
+              file={
+                <FileDesktop<typeof fila>
+                  aria-label="Ce lucrări arăt"
+                  options={[
+                    { value: 'facute', label: 'Făcute', count: jurnal.facute.length },
+                    { value: 'planificate', label: 'Planificate', count: jurnal.planificate.length },
+                  ]}
+                  value={fila}
+                  onValueChange={setFila}
+                />
+              }
+              mesaj={
+                <MesajUnelte ton="info" onClick={() => router.push('/tratamente')}>
+                  Stropirile și fertirigarea sunt în Tratamente
+                </MesajUnelte>
+              }
+              vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+            />
+          }
+        >
+          {eroare ? (
+            <div className="p-5">
+              <Notice tone="danger" title="Lucrările nu s-au încărcat">
+                Verifică internetul și deschide din nou pagina.
+              </Notice>
+            </div>
+          ) : loadingAll ? (
+            <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă lucrările">
+              <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+              <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+            </div>
+          ) : vedere === 'tabel' ? (
+            <TabelDate<RandTabelLucrare>
+              eticheta="Lucrările"
+              coloane={coloaneLucrari}
+              randuri={randuriTabelLucrari(lista, numeParcele, { azi, vedeProprietarul })}
+              cheie={(rand) => rand.id}
+              onDeschide={(rand) => {
+                setVedere('lista')
+                alegeId(rand.id, { push: true })
+              }}
+              numeExport={fila === 'facute' ? 'lucrari-facute' : 'lucrari-planificate'}
+              aziIso={azi ?? undefined}
+              gol={<EmptyState icon={<Shovel />} title="Nimic aici" description="Nicio lucrare în această filă." />}
+            />
+          ) : lista.length > 0 && alesDesktop ? (
+            <VedereListaDetaliu<RandLucrare>
+              etichetaLista="Lucrările"
+              elemente={lista}
+              cheie={(rand) => rand.key}
+              idAles={idAles}
+              onAlege={(id, { push }) => {
+                setStergeDesktop(null)
+                alegeId(id, { push })
+              }}
+              capLista={<TitluLista>{lista.length} {lista.length === 1 ? 'lucrare' : 'lucrări'}</TitluLista>}
+              randeazaRand={(rand) => {
+                const intarziata = rand.stare === 'planificata' && azi !== null && rand.zi !== null && rand.zi < azi
+                return (
+                  <RandLista
+                    nume={titluLucrare(rand)}
+                    valoare={rand.zi ? ziRelativaRo(rand.zi, azi ?? rand.zi) : 'Fără dată'}
+                    detalii={[textParcele(rand.parcelaIds, numeParcele, parcele.length), textCine(rand.cine, vedeProprietarul)].filter(Boolean).join(' · ')}
+                    stare={intarziata ? <PastilaStare tone="warning">întârziată</PastilaStare> : null}
+                  />
+                )
+              }}
+              randeazaFisa={fisaLucrare}
+            />
+          ) : (
+            <div className="p-6">
+              <EmptyState
+                icon={<Shovel />}
+                title={fila === 'facute' ? 'Nicio lucrare notată' : 'Nimic planificat'}
+                description={fila === 'facute' ? 'Notează tăierile, palisarea, prășitul sau irigația: apar și în fișa fiecărei parcele.' : 'Planifică o lucrare pe o zi: apare în Acasă la „De făcut azi”.'}
+              />
+            </div>
+          )}
+        </CorpDesktop>
+      ) : (
       <ScreenBody className="space-y-3.5 pb-28">
         {/* Pe desktop bara de jos nu există: butonul stă în pagină. */}
         {esteDesktop ? null : <div className="hidden md:block lg:max-w-md">{addButton}</div>}
@@ -404,6 +512,7 @@ export function LucrariPageClient() {
           />
         )}
       </ScreenBody>
+      )}
 
       <BottomSheet
         open={sheetOpen}

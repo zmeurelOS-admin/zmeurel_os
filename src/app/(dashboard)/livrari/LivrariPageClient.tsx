@@ -23,6 +23,13 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { PageHeader } from '@/components/app/PageHeader'
 import {
   ActionCard,
+  BaraUnelte,
+  CorpDesktop,
+  MesajUnelte,
+  PastilaStare,
+  RandLista,
+  TitluLista,
+  VedereListaDetaliu,
   ActionCardChip,
   BottomSheet,
   Button,
@@ -590,18 +597,136 @@ export function LivrariPageClient() {
     )
   }
 
+  // Desktop (promptul 37, §3): opririle în ordine (apoi cele livrate azi) ca listă compactă, fișa comenzii alese în
+  // dreapta, pe toată înălțimea. „Aranjează traseul” folosește lista de azi (săgețile) în coloana din stânga.
+  type ElementTraseu = { cheie: string; stop: RouteStop | null; comanda: Comanda }
+  const elementeTraseu: ElementTraseu[] = [
+    ...stops.map((stop) => ({ cheie: stop.comanda.id, stop, comanda: stop.comanda })),
+    ...delivered.map((comanda) => ({ cheie: comanda.id, stop: null, comanda })),
+  ]
+  const fisaTraseu = (comanda: Comanda) =>
+    todayIso ? (
+      <ComandaFisa
+        key={comanda.id}
+        comanda={comanda}
+        comenzi={comenzi}
+        clientName={comandaClientName(comanda, clientMap)}
+        numeClient={(item) => comandaClientName(item, clientMap)}
+        clientTelefon={(comanda.client_id ? clientMap.get(comanda.client_id)?.telefon : null) ?? null}
+        todayIso={todayIso}
+        canWrite={canWrite}
+        canDelete={memberRole !== 'operator'}
+        hasPrioritara={features.comenziPrioritara}
+        onEdit={(item) => router.push(`/comenzi?edit=${item.id}`)}
+        onAlege={(id) => alegeId(id, { push: true })}
+      />
+    ) : null
+  const corpDesktop = !esteDesktop ? null : (
+    <CorpDesktop
+      unelte={
+        <BaraUnelte
+          mesaj={notInDelivery.length > 0 ? <MesajUnelte ton="info" onClick={() => router.push('/comenzi?filter=azi')}>{`${notInDelivery.length} ${notInDelivery.length === 1 ? 'comandă de azi nu e' : 'comenzi de azi nu sunt'} în livrare`}</MesajUnelte> : null}
+          dreapta={
+            <>
+              {stops.length > 0 && batchUrl ? (
+                <Button asChild variant="neutral" size="d">
+                  <a
+                    href={batchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      if (batchIndex + 1 < batches.length) setMapsBatch({ anchor, index: batchIndex + 1 })
+                    }}
+                  >
+                    <MapPinned aria-hidden />
+                    {batches.length > 1 ? `Pornește în Maps: ${batchFrom}–${batchTo}` : 'Pornește în Maps'}
+                  </a>
+                </Button>
+              ) : null}
+              {canWrite && stops.length > 1 ? (
+                <Button type="button" variant={arranging ? 'primary' : 'neutral'} size="d" onClick={() => setArranging((value) => !value)}>
+                  <ListOrdered aria-hidden />
+                  {arranging ? 'Gata' : 'Aranjează traseul'}
+                </Button>
+              ) : null}
+              <Button type="button" variant="quiet" size="d-icon" aria-label="Setările traseului" onClick={() => setMenuOpen(true)}>
+                <Ellipsis aria-hidden />
+              </Button>
+            </>
+          }
+        />
+      }
+    >
+      {arranging || isError || loading ? (
+        <div className="grid h-full min-h-0 grid-cols-[380px_minmax(0,1fr)]">
+          <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain border-r border-border p-4">{body}</div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-[22px] py-4">{opritAles ? fisaTraseu(opritAles.comanda) : null}</div>
+        </div>
+      ) : elementeTraseu.length === 0 ? (
+        <div className="p-6">
+          <EmptyState icon={<Truck />} title="Nicio comandă în livrare acum" description="Pune comenzile de azi în livrare din Comenzi; fișa celei alese apare aici." />
+        </div>
+      ) : (
+        <VedereListaDetaliu<ElementTraseu>
+          etichetaLista="Opririle de azi"
+          elemente={elementeTraseu}
+          cheie={(item) => item.cheie}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          capLista={<TitluLista>{`${stops.length} ${stops.length === 1 ? 'oprire' : 'opriri'} rămase · ${delivered.length} ${delivered.length === 1 ? 'livrată' : 'livrate'}`}</TitluLista>}
+          randeazaRand={(item) => {
+            const lei = leiDeIncasat(item.comanda)
+            return (
+              <RandLista
+                semn={item.stop ? <span className="w-5 shrink-0 text-fg-subtle tabular-nums">{item.stop.position}</span> : null}
+                nume={comandaClientName(item.comanda, clientMap)}
+                valoare={formatKg(item.comanda.cantitate_kg)}
+                detalii={[item.comanda.locatie_livrare?.trim() || item.stop?.client?.adresa?.trim() || 'Fără adresă', lei > 0 ? formatLei(lei) : null].filter(Boolean).join(' · ')}
+                stare={
+                  !item.stop ? (
+                    <PastilaStare tone="success">{comandaNeincasata(item.comanda) ? 'Livrată · neîncasat' : 'Livrată'}</PastilaStare>
+                  ) : noAnswerTimes[item.comanda.id] ? (
+                    <PastilaStare tone="warning">N-a răspuns</PastilaStare>
+                  ) : item.stop === next ? (
+                    <PastilaStare tone="info">Următoarea</PastilaStare>
+                  ) : item.comanda.prioritara ? (
+                    <PastilaStare tone="warning">Prioritară</PastilaStare>
+                  ) : null
+                }
+              />
+            )
+          }}
+          randeazaFisa={(item) => fisaTraseu(item.comanda)}
+        />
+      )}
+    </CorpDesktop>
+  )
+
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title={arranging ? 'Aranjează traseul' : 'Livrări'}
           subtitle={todayIso ? capitalizeRo(longDayRo(todayIso)) : undefined}
           contentVariant="workspace"
           comutatoare={<ComutatorComenziLivrari activ="livrari" />}
+          cifre={[
+            { cheie: 'opriri', valoare: stops.length, eticheta: stops.length === 1 ? 'oprire rămasă' : 'opriri rămase' },
+            { cheie: 'kg', valoare: formatKg(stops.reduce((suma, stop) => suma + (Number(stop.comanda.cantitate_kg) || 0), 0)), eticheta: 'de livrat' },
+            {
+              cheie: 'lei',
+              valoare: formatLei(stops.reduce((suma, stop) => suma + leiDeIncasat(stop.comanda), 0)),
+              eticheta: 'de încasat la livrare',
+              ton: 'avertizare',
+            },
+          ]}
         />
       }
     >
-      {/* Pe desktop: traseul în stânga (aceeași listă), fișa comenzii alese în dreapta. */}
+      {corpDesktop}
+      {/* Pe telefon (și între 768 și 1023 px): traseul, ca înainte. */}
+      {esteDesktop ? null : (
       <div className="mx-auto w-full max-w-modul pt-3 lg:grid lg:grid-cols-[440px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <div className="space-y-4">{body}</div>
         {!esteDesktop ? null : opritAles && todayIso ? (
@@ -631,6 +756,7 @@ export function LivrariPageClient() {
           </div>
         )}
       </div>
+      )}
 
       {todayIso ? (
         <StopSheet

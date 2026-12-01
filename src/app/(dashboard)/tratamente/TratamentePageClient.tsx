@@ -9,7 +9,16 @@ import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { accessLevelForModule } from '@/lib/farm-members/access'
 import {
+  BaraUnelte,
   BottomSheet,
+  CasetaFisa,
+  ChipuriFiltru,
+  CorpDesktop,
+  FileDesktop,
+  MesajUnelte,
+  PastilaStare,
+  RandLista,
+  TitluLista,
   Button,
   EmptyState,
   FilterPills,
@@ -584,35 +593,249 @@ export function TratamentePageClient() {
             : { label: 'Tratament nou', onClick: () => deschideFormular(null) }
       : null
 
+  // ─── Desktop (promptul 37, §3): filele în antet, bara de unelte, corpul pe toată înălțimea ───
+  const fileTratamente = (
+    <FileDesktop<TabTratamente | 'magazia'>
+      aria-label="Tratamente"
+      options={[
+        { value: 'aplicari', label: 'Aplicări' },
+        { value: 'plan', label: 'Plan' },
+        { value: 'capcane', label: 'Capcane' },
+        { value: 'analize', label: 'Analize' },
+        { value: 'magazia', label: 'Magazia', count: rezumatMag && rezumatMag.peTerminate > 0 ? rezumatMag.peTerminate : undefined },
+      ]}
+      value={tab}
+      onValueChange={(next) => (next === 'magazia' ? router.push('/tratamente/magazie') : schimbaTab(next))}
+    />
+  )
+  const comutatorVedereFila = <ComutatorVedere vedere={vedere} onVedere={setVedere} />
+  const pauzeText =
+    pauzeLista.length > 0
+      ? `În pauză: ${pauzeLista
+          .slice(0, 2)
+          .map((pauza) => numeParcele.get(pauza.parcelaId) ?? 'Parcelă')
+          .join(', ')}${pauzeLista.length > 2 ? ` și încă ${pauzeLista.length - 2}` : ''}`
+      : null
+  const corpDesktop = !esteDesktop ? null : tab === 'plan' && azi ? (
+    <CorpDesktop derulare={plan.planuri.length === 0}>
+      {plan.planuri.length > 0 ? (
+        <div className="grid h-full min-h-0 grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+          <div className="min-h-0 overflow-y-auto overscroll-contain border-r border-border p-4">
+            <PlanTab
+              azi={azi}
+              data={plan}
+              poateScrie={poateScrie}
+              onDeschideLinie={deschideDinPlan}
+              onPlanNou={(varianta) => deschidePlanNou(varianta)}
+              onDeschidePlan={(planId) => alegeId(planId, { push: true })}
+            />
+          </div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-[22px] py-4">
+            <PlanIntregClient key={planAles ?? 'niciunul'} planId={planAles ?? ''} inPanou />
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-3xl p-5">
+          <PlanTab azi={azi} data={plan} poateScrie={poateScrie} onDeschideLinie={deschideDinPlan} onPlanNou={(varianta) => deschidePlanNou(varianta)} />
+        </div>
+      )}
+    </CorpDesktop>
+  ) : tab === 'capcane' && azi ? (
+    <CorpDesktop unelte={<BaraUnelte vedere={comutatorVedereFila} />}>
+      <CapcaneTab
+        desktop={vedereDesktopFila}
+        azi={azi}
+        grupuri={capcane.grupuri}
+        starePeGrup={capcane.starePeGrup}
+        numeParcele={numeParcele}
+        loading={capcane.loading}
+        error={capcane.error}
+        indisponibil={capcane.indisponibil}
+        poateScrie={poateScrie}
+      />
+    </CorpDesktop>
+  ) : tab === 'analize' && azi ? (
+    <CorpDesktop unelte={<BaraUnelte vedere={comutatorVedereFila} />}>
+      <AnalizeTab
+        desktop={vedereDesktopFila}
+        azi={azi}
+        parcele={parceleDeVanzare}
+        numeParcele={numeParcele}
+        aplicari={aplicari}
+        activitati={activitati}
+        poateScrie={poateScrie}
+        esteProprietar={esteProprietar}
+        onAnalizaNoua={() => deschideAnalizaNoua()}
+        onEditeazaPrelevarea={(analiza) => {
+          setAnalizaEditata(analiza)
+          setParceleAnalizaInitiale([])
+          setAnalizaNouaOpen(true)
+        }}
+        onAdaugaRezultat={(analiza) => {
+          setAnalizaRezultat(analiza)
+          setRezultatOpen(true)
+        }}
+        raportDeschis={raportDeschis}
+        onRaportDeschisChange={setRaportDeschis}
+      />
+    </CorpDesktop>
+  ) : tab === 'aplicari' ? (
+    <CorpDesktop
+      unelte={
+        <BaraUnelte
+          file={
+            calendarActiv ? null : (
+              <FileDesktop<'facute' | 'planificate'>
+                aria-label="Ce tratamente arăt"
+                options={[
+                  { value: 'facute', label: 'Făcute' },
+                  { value: 'planificate', label: 'Planificate', count: jurnal.planificate.length > 0 ? jurnal.planificate.length : undefined },
+                ]}
+                value={fila}
+                onValueChange={setFila}
+              />
+            )
+          }
+          filtre={
+            calendarActiv ? null : (
+              <ChipuriFiltru<typeof filtru>
+                aria-label="Filtrează după metodă"
+                options={[
+                  { value: 'toate', label: 'Toate' },
+                  { value: 'stropire', label: 'Stropiri' },
+                  { value: 'fertirigare', label: 'Fertirigare' },
+                  { value: 'altele', label: 'Altele' },
+                ]}
+                value={filtru}
+                onValueChange={setFiltru}
+              />
+            )
+          }
+          mesaj={
+            planRezumat ? (
+              <MesajUnelte ton="info" onClick={() => schimbaTab('plan')}>
+                {planRezumat}
+              </MesajUnelte>
+            ) : pauzeText ? (
+              <MesajUnelte>{pauzeText}</MesajUnelte>
+            ) : null
+          }
+          vedere={
+            <FileDesktop<'lista' | 'tabel' | 'calendar'>
+              aria-label="Cum arăt aplicările"
+              value={calendarActiv ? 'calendar' : vedere}
+              onValueChange={(next) => (next === 'calendar' ? setVedereUrl('calendar') : setVedere(next))}
+              options={[...OPTIUNI_VEDERE, { value: 'calendar' as const, label: 'Calendar' }]}
+            />
+          }
+        />
+      }
+    >
+      {eroare ? (
+        <div className="p-5">
+          <Notice tone="danger" title="Parcelele nu s-au încărcat">
+            Verifică internetul și deschide din nou pagina.
+          </Notice>
+        </div>
+      ) : loadingAll ? (
+        <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă tratamentele">
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+        </div>
+      ) : calendarActiv && azi ? (
+        <div className="h-full overflow-auto overscroll-contain p-4">
+          <CalendarTratamente
+            jurnal={toateAplicarile}
+            azi={azi}
+            ordineParcele={ordineParcele}
+            numeParcele={numeParcele}
+            onDeschide={(cheie) => {
+              const rand = toateAplicarile.find((item) => item.key === cheie)
+              if (!rand) return
+              setFila(rand.stare === 'planificat' ? 'planificate' : 'facute')
+              setFiltru('toate')
+              // O singură scriere în adresă: fără `vedere` (înapoi la listă), cu aplicarea aleasă.
+              router.push(`/tratamente?id=${encodeURIComponent(cheie)}`, { scroll: false })
+            }}
+          />
+        </div>
+      ) : vedere === 'tabel' ? (
+        <TabelDate<RandJurnal>
+          eticheta="Aplicările"
+          coloane={coloaneAplicari}
+          randuri={lista}
+          cheie={(rand) => rand.key}
+          onDeschide={(rand) => {
+            setVedere('lista')
+            alegeId(rand.key, { push: true })
+          }}
+          numeExport={fila === 'facute' ? 'tratamente-facute' : 'tratamente-planificate'}
+          aziIso={azi ?? undefined}
+          gol={<EmptyState icon={<SprayCan />} title="Nimic aici" description="Schimbă filtrul." />}
+        />
+      ) : lista.length > 0 ? (
+        <VedereListaDetaliu<RandJurnal>
+          etichetaLista="Aplicările"
+          elemente={lista}
+          cheie={(rand) => rand.key}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          capLista={<TitluLista>{lista.length} {fila === 'facute' ? (lista.length === 1 ? 'aplicare făcută' : 'aplicări făcute') : lista.length === 1 ? 'aplicare planificată' : 'aplicări planificate'}</TitluLista>}
+          randeazaRand={(rand) => {
+            const stare = azi ? stareRand(rand, azi) : null
+            return (
+              <RandLista
+                nume={`${ETICHETA_TIP[rand.tip]} · ${textParcele(rand.parcelaIds, numeParcele, parcele.length)}`}
+                valoare={rand.zi ? ziRelativaRo(rand.zi, azi ?? rand.zi) : 'Fără dată'}
+                detalii={textProduse(rand.produse) || '—'}
+                stare={stare ? <PastilaStare tone={stare.tone}>{stare.text}</PastilaStare> : null}
+              />
+            )
+          }}
+          randeazaFisa={() => (
+            <div className="space-y-3.5">
+              <AntetFisa titlu={titluAplicare} actiuni={actiuniAplicareDesktop} />
+              <CasetaFisa className="max-w-2xl">{continutAplicare}</CasetaFisa>
+            </div>
+          )}
+        />
+      ) : (
+        <div className="p-6">
+          <EmptyState
+            icon={<SprayCan />}
+            title={fila === 'facute' ? 'Niciun tratament notat' : 'Nimic planificat'}
+            description={
+              filtru !== 'toate'
+                ? 'Nimic pentru filtrul ales.'
+                : fila === 'facute'
+                  ? 'Notează stropirile și fertirigările: pauza apare singură în Acasă și în Recoltări.'
+                  : 'Planifică un tratament pe o zi: apare în Acasă la „De făcut azi”.'
+            }
+          />
+        </div>
+      )}
+    </CorpDesktop>
+  ) : null
+
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <ScreenHeader
           title="Tratamente"
           backHref="/mai-mult"
           desktop={{
             actiune: actiuneDesktop,
-            comutatoare:
-              tab === 'aplicari' ? (
-                <Segments<'lista' | 'tabel' | 'calendar'>
-                  aria-label="Cum arăt aplicările"
-                  value={calendarActiv ? 'calendar' : vedere}
-                  onValueChange={(next) => (next === 'calendar' ? setVedereUrl('calendar') : setVedere(next))}
-                  options={[...OPTIUNI_VEDERE, { value: 'calendar' as const, label: 'Calendar' }]}
-                  className="w-[270px]"
-                />
-              ) : tab === 'capcane' || tab === 'analize' ? (
-                <ComutatorVedere vedere={vedere} onVedere={setVedere} />
-              ) : null,
+            comutatoare: fileTratamente,
             alte: (
               <>
                 {tab === 'capcane' && poateScrie && !capcane.indisponibil && !capcane.loading ? (
-                  <Button type="button" variant="neutral" size="touch" disabled={grupuriDeVerificat.length === 0} onClick={() => setVerificaOpen(true)}>
+                  <Button type="button" variant="neutral" size="d" disabled={grupuriDeVerificat.length === 0} onClick={() => setVerificaOpen(true)}>
                     Verifică acum
                   </Button>
                 ) : null}
                 {esteProprietar ? (
-                  <Button type="button" variant="neutral" size="touch" onClick={() => router.push('/rapoarte#registre')}>
+                  <Button type="button" variant="neutral" size="d" onClick={() => router.push('/rapoarte#registre')}>
                     Registrul de tratamente
                   </Button>
                 ) : null}
@@ -630,6 +853,7 @@ export function TratamentePageClient() {
         ) : undefined
       }
     >
+      {esteDesktop ? corpDesktop : (
       <ScreenBody className="space-y-3.5 pb-28">
         <Segments
           aria-label="Tratamente"
@@ -890,6 +1114,7 @@ export function TratamentePageClient() {
           </>
         ) : null}
       </ScreenBody>
+      )}
 
       <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={titluAplicare} footer={butoaneAplicare}>
         {continutAplicare}

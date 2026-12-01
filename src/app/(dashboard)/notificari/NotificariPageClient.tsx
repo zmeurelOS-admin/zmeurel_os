@@ -8,8 +8,8 @@ import { Check, SlidersHorizontal } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { ActiuniFisa, AntetFisa, Button, Notice, SectiuneFisa, Segments, VedereListaDetaliu, kitFocus, kitText } from '@/components/kit'
-import { RandNotificare, iconNotificare, type NotificareRand } from '@/components/notifications/RandNotificare'
+import { ActiuniFisa, AntetFisa, BaraUnelte, Button, CasetaFisa, CorpDesktop, FileDesktop, Notice, PastilaStare, RandLista, Segments, TitluLista, VedereListaDetaliu, kitFocus, kitText } from '@/components/kit'
+import { RandNotificare, type NotificareRand } from '@/components/notifications/RandNotificare'
 import { IconBadge, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { getNotificationHref } from '@/lib/notifications/navigation'
 import { unreadNotificationsQueryKey } from '@/lib/notifications/useUnreadCount'
@@ -158,24 +158,125 @@ export function NotificariPageClient() {
     </Link>
   )
 
+  // Desktop (promptul 37, §3): filele în bara de unelte, lista + notificarea întreagă pe toată înălțimea.
+  const corpDesktop = !esteDesktop ? null : (
+    <CorpDesktop
+      unelte={
+        <BaraUnelte
+          file={
+            <FileDesktop<Filter>
+              aria-label="Ce notificări arăt"
+              value={filter}
+              onValueChange={setFilter}
+              options={[
+                { value: 'toate', label: 'Toate' },
+                { value: 'necitite', label: 'Necitite', count: unreadCount > 0 ? unreadCount : undefined },
+              ]}
+            />
+          }
+          dreapta={
+            <>
+              {hasMore ? (
+                <Button type="button" variant="quiet" size="d" loading={loadingMore} onClick={() => void loadMore()}>
+                  Arată mai vechi
+                </Button>
+              ) : null}
+              {unreadCount > 0 && !loading ? (
+                <Button type="button" variant="neutral" size="d" loading={markingAll} onClick={() => void markAll()}>
+                  Marchează toate ca citite
+                </Button>
+              ) : null}
+            </>
+          }
+        />
+      }
+    >
+      {error ? (
+        <div className="p-5">
+          <Notice tone="danger" title={error} />
+        </div>
+      ) : loading ? (
+        <div className="space-y-2 p-5" aria-busy="true" aria-label="Se încarcă notificările">
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+          <div className="h-14 animate-pulse rounded-box bg-surface-muted" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center gap-2.5 px-6 pt-14 text-center">
+          <IconBadge tone="primary" className="size-16 rounded-card [&_svg]:size-8">
+            <Check strokeWidth={2.4} />
+          </IconBadge>
+          <p className="font-bold text-fg">Le-ai citit pe toate</p>
+          <p className="text-fg-muted">Când apare ceva nou, îl vezi aici și pe telefon.</p>
+        </div>
+      ) : (
+        <VedereListaDetaliu<Row>
+          etichetaLista="Notificările"
+          elemente={items}
+          cheie={(row) => row.id}
+          idAles={idAles}
+          onAlege={(id, { push }) => {
+            alegeId(id, { push })
+            const row = items.find((item) => item.id === id)
+            if (row && push) marcheazaCitita(row)
+          }}
+          capLista={<TitluLista>{items.length} {items.length === 1 ? 'notificare' : 'notificări'}</TitluLista>}
+          randeazaRand={(row) => (
+            <RandLista
+              nume={row.title}
+              valoare={notificationTimeLabel(row.created_at)}
+              detalii={row.body || '—'}
+              stare={row.read ? null : <PastilaStare tone="info">nouă</PastilaStare>}
+            />
+          )}
+          randeazaFisa={(row) => {
+            const href = getNotificationHref(row, associationRole ?? null)
+            return (
+              <div className="space-y-3.5">
+                <AntetFisa
+                  titlu={row.title}
+                  stare={row.read ? null : <PastilaStare tone="info">necitită</PastilaStare>}
+                  context={`${groupNotificationsByDay([row])[0]?.title ?? ''} · ${notificationTimeLabel(row.created_at)}`}
+                  actiuni={
+                    <ActiuniFisa
+                      principala={href !== '/notificari' ? { cheie: 'deschide', eticheta: 'Deschide', onClick: () => openRow(row) } : null}
+                      rand={row.read ? [] : [{ cheie: 'citita', eticheta: 'Marchează citită', icon: <Check aria-hidden />, onClick: () => marcheazaCitita(row) }]}
+                    />
+                  }
+                />
+                <CasetaFisa className="max-w-2xl">
+                  <p className="whitespace-pre-line break-words">{row.body || 'Fără alte detalii.'}</p>
+                </CasetaFisa>
+              </div>
+            )
+          }}
+        />
+      )}
+    </CorpDesktop>
+  )
+
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <ScreenHeader
           title="Notificări"
           backHref="/mai-mult"
           right={settingsButton}
           desktop={{
+            cifre: [{ cheie: 'necitite', valoare: unreadCount, eticheta: unreadCount === 1 ? 'necitită' : 'necitite' }],
             alte: (
-              <Link href="/notificari/setari" className={cn('inline-flex h-touch items-center gap-2 rounded-box border border-border-strong bg-surface px-4 font-semibold text-fg', kitText.base, kitFocus)}>
-                <SlidersHorizontal className="size-5" aria-hidden />
-                Ce primești
-              </Link>
+              <Button asChild variant="neutral" size="d">
+                <Link href="/notificari/setari">
+                  <SlidersHorizontal aria-hidden />
+                  Ce primești
+                </Link>
+              </Button>
             ),
           }}
         />
       }
     >
+      {esteDesktop ? corpDesktop : (
       <ScreenBody className="space-y-2">
         <Segments<Filter>
           aria-label="Ce notificări arăt"
@@ -209,55 +310,6 @@ export function NotificariPageClient() {
             </div>
           ) : null}
 
-          {!loading && esteDesktop && items.length > 0 ? (
-            <VedereListaDetaliu<Row>
-              etichetaLista="Notificările"
-              elemente={items}
-              cheie={(row) => row.id}
-              idAles={idAles}
-              onAlege={(id, { push }) => {
-                alegeId(id, { push })
-                const row = items.find((item) => item.id === id)
-                if (row && push) marcheazaCitita(row)
-              }}
-              randeazaRand={(row) => {
-                const { icon, tone } = iconNotificare(row.type)
-                return (
-                  <div className="flex items-start gap-3">
-                    <IconBadge tone={tone}>{icon}</IconBadge>
-                    <span className="min-w-0 flex-1 space-y-0.5">
-                      <span className="flex items-start justify-between gap-2">
-                        <span className={cn('min-w-0 flex-1 break-words text-fg', row.read ? 'font-semibold' : 'font-extrabold')}>{row.title}</span>
-                        <span className={cn('shrink-0 text-fg-muted', kitText.helper)}>{notificationTimeLabel(row.created_at)}</span>
-                      </span>
-                      {row.body ? <span className={cn('line-clamp-2 block text-fg-muted', kitText.helper)}>{row.body}</span> : null}
-                    </span>
-                  </div>
-                )
-              }}
-              randeazaFisa={(row) => {
-                const href = getNotificationHref(row, associationRole ?? null)
-                return (
-                  <div className="space-y-4">
-                    <AntetFisa
-                      titlu={row.title}
-                      context={`${groupNotificationsByDay([row])[0]?.title ?? ''} · ${notificationTimeLabel(row.created_at)}${row.read ? '' : ' · necitită'}`}
-                      actiuni={
-                        <ActiuniFisa
-                          principala={href !== '/notificari' ? { cheie: 'deschide', eticheta: 'Deschide', onClick: () => openRow(row) } : null}
-                          rand={row.read ? [] : [{ cheie: 'citita', eticheta: 'Marchează citită', icon: <Check aria-hidden />, onClick: () => marcheazaCitita(row) }]}
-                        />
-                      }
-                    />
-                    <SectiuneFisa className="max-w-2xl">
-                      <p className={cn('whitespace-pre-line break-words text-fg', kitText.base)}>{row.body || 'Fără alte detalii.'}</p>
-                    </SectiuneFisa>
-                  </div>
-                )
-              }}
-            />
-          ) : null}
-
           {!loading && !esteDesktop
             ? sections.map((section) => (
                 <section key={section.title} className="space-y-1.5">
@@ -284,6 +336,7 @@ export function NotificariPageClient() {
           </div>
         ) : null}
       </ScreenBody>
+      )}
     </AppShell>
   )
 }

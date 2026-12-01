@@ -13,6 +13,16 @@ import { CulegatorStepForm } from '@/components/culegatori/CulegatorStepForm'
 import {
   BottomSheet,
   ActiuniFisa,
+  AntetFisa,
+  BaraUnelte,
+  CasetaFisa,
+  CorpDesktop,
+  FileDesktop,
+  GrilaDetalii,
+  PastilaStare,
+  RandLista,
+  TabelMic,
+  TitluLista,
   Button,
   EmptyState,
   ListRow,
@@ -177,6 +187,8 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
   let body: React.ReactNode
   let bottomButton: React.ReactNode = null
 
+  // Fișa de desktop (promptul 37, §3).
+  let fisaDesktop: React.ReactNode = null
   if (opened) {
     const own = statsOf(stats, opened.id)
     const phone = phoneForLinks(opened.telefon)
@@ -217,6 +229,51 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
         ]}
         etichetaMeniu="Mai multe acțiuni pentru culegător"
       />
+    )
+
+    // Fișa de desktop (promptul 37, §3): grila cifrelor și ultimele zile într-un tabel mic.
+    fisaDesktop = (
+      <div className="space-y-3.5">
+        <AntetFisa
+          titlu={opened.nume_prenume}
+          stare={<PastilaStare tone={opened.status_activ ? 'success' : 'neutral'}>{opened.status_activ ? 'Activ' : 'Inactiv'}</PastilaStare>}
+          context={normalizeTipAngajare(opened.tip_angajare)}
+          actiuni={actiuniDesktop}
+        />
+        {actionError && !deleteOpen ? (
+          <Notice tone="danger" title="Nu s-a putut face">
+            {actionError}
+          </Notice>
+        ) : null}
+        <GrilaDetalii
+          elemente={[
+            { cheie: 'tarif', eticheta: 'Tarif', valoare: Number.isFinite(tarif) ? `${formatNumber(tarif)} lei/kg` : '—' },
+            { cheie: 'azi', eticheta: 'Azi', valoare: own.kgAzi > 0 ? formatKg(own.kgAzi) : '—' },
+            { cheie: 'telefon', eticheta: 'Telefon', valoare: opened.telefon?.trim() || '—' },
+            { cheie: 'sezon', eticheta: 'Sezon', valoare: formatKg(own.kgSezon) },
+            { cheie: 'platit', eticheta: 'Plătit în sezon', valoare: formatLei(own.platitSezon) },
+            { cheie: 'tip', eticheta: 'Angajare', valoare: normalizeTipAngajare(opened.tip_angajare) },
+          ]}
+        />
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <CasetaFisa titlu="Ultimele zile" padding={false}>
+            <TabelMic
+              eticheta="Ultimele zile ale culegătorului"
+              randuri={own.zile.slice(0, 10)}
+              cheie={(zi) => `${zi.data}-${zi.parcelaId ?? ''}`}
+              gol="Nicio recoltare notată în acest sezon."
+              coloane={[
+                { id: 'zi', titlu: 'Ziua', afisare: (zi) => capitalizeRo(weekdayDateRo(zi.data)) },
+                { id: 'parcela', titlu: 'Parcelă', afisare: (zi) => (zi.parcelaId ? (parcelaNames.get(zi.parcelaId) ?? 'Parcelă necunoscută') : 'Fără parcelă') },
+                { id: 'kg', titlu: 'kg', dreapta: true, afisare: (zi) => formatKg(zi.kg) },
+              ]}
+            />
+          </CasetaFisa>
+          <CasetaFisa titlu="Notă">
+            <p className="whitespace-pre-line break-words text-fg-muted">{opened.observatii?.trim() || '—'}</p>
+          </CasetaFisa>
+        </div>
+      </div>
     )
 
     body = (
@@ -424,12 +481,18 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Culegători"
           subtitle={todayIso ? capitalizeRo(longDayRo(todayIso)) : undefined}
           contentVariant="workspace"
           actiune={{ label: 'Culegător nou', onClick: openCreate }}
+          cifre={[
+            { cheie: 'activi', valoare: activi.length, eticheta: activi.length === 1 ? 'activ' : 'activi' },
+            { cheie: 'kg', valoare: formatKg(summary.kgSezon), eticheta: 'în sezon' },
+            { cheie: 'platit', valoare: formatLei(summary.platitSezon), eticheta: 'plătit' },
+          ]}
         />
       }
       bottomBarFixed
@@ -444,7 +507,23 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
     >
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && 'lg:hidden')}>{body}</div>
       {esteDesktop ? (
-        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
+        <CorpDesktop
+          unelte={
+            <BaraUnelte
+              file={
+                <FileDesktop<StatusTab>
+                  aria-label="Ce culegători arăt"
+                  value={tab}
+                  onValueChange={setTab}
+                  options={[
+                    { value: 'activi', label: 'Activi', count: activi.length },
+                    { value: 'inactivi', label: 'Inactivi', count: inactivi.length },
+                  ]}
+                />
+              }
+            />
+          }
+        >
           <VedereListaDetaliu<Culegator>
             etichetaLista="Culegătorii"
             elemente={visible}
@@ -454,36 +533,21 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
               setActionError(null)
               alegeId(id, { push })
             }}
-            capLista={
-              <Segments<StatusTab>
-                aria-label="Ce culegători arăt"
-                value={tab}
-                onValueChange={setTab}
-                options={[
-                  { value: 'activi', label: 'Activi', count: activi.length },
-                  { value: 'inactivi', label: 'Inactivi', count: inactivi.length },
-                ]}
-              />
-            }
+            capLista={<TitluLista>{visible.length} {visible.length === 1 ? 'culegător' : 'culegători'} · azi / sezon</TitluLista>}
             gol={<EmptyState icon={<Users />} title={tab === 'activi' ? 'Niciun culegător activ' : 'Niciun culegător inactiv'} />}
             randeazaRand={(culegator) => {
               const own = statsOf(stats, culegator.id)
               return (
-                <div className="flex items-start justify-between gap-2">
-                  <span className="min-w-0 flex-1">
-                    <span className="block break-words font-bold text-fg">{culegator.nume_prenume}</span>
-                    <span className={cn('block text-fg-muted', kitText.helper)}>{normalizeTipAngajare(culegator.tip_angajare)}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block font-bold text-fg">{own.kgAzi > 0 ? formatKg(own.kgAzi) : '—'}</span>
-                    <span className={cn('block text-fg-muted', kitText.helper)}>{formatKg(own.kgSezon)}</span>
-                  </span>
-                </div>
+                <RandLista
+                  nume={culegator.nume_prenume}
+                  valoare={own.kgAzi > 0 ? formatKg(own.kgAzi) : '—'}
+                  detalii={`${normalizeTipAngajare(culegator.tip_angajare)} · sezon ${formatKg(own.kgSezon)}`}
+                />
               )
             }}
-            randeazaFisa={() => <div className="max-w-3xl space-y-4">{body}</div>}
+            randeazaFisa={() => fisaDesktop}
           />
-        </div>
+        </CorpDesktop>
       ) : null}
 
       <CulegatorStepForm open={formOpen} onOpenChange={setFormOpen} editing={editing} />

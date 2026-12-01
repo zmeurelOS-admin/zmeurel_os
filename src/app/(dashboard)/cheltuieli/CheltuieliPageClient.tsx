@@ -22,6 +22,8 @@ import {
   elementAles,
   Button,
   EmptyState,
+  FileDesktop,
+  NavigarePerioada,
   ListRow,
   Notice,
   Segments,
@@ -475,13 +477,35 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Cheltuieli"
           subtitle={periodLabel || undefined}
           contentVariant="workspace"
           actiune={canWrite && !loading ? { label: isCheltuieli ? 'Adaugă cheltuială' : 'Adaugă investiție', onClick: openCreate } : null}
-          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          comutatoare={
+            <FileDesktop<Tab>
+              aria-label="Ce arăt"
+              value={tab}
+              onValueChange={(next) => {
+                setTab(next)
+                setQuery('')
+              }}
+              options={[
+                { value: 'cheltuieli', label: 'Cheltuieli' },
+                { value: 'investitii', label: 'Investiții' },
+              ]}
+            />
+          }
+          cifre={[
+            {
+              cheie: 'total',
+              valoare: formatLei(rows.reduce((suma, item) => suma + (Number(item.row.suma_lei) || 0), 0)),
+              eticheta: `${isCheltuieli ? 'cheltuit' : 'investit'} ${periodLabel ? periodLabel.toLowerCase().replace(/^anul /, 'în ') : ''}`.trim(),
+            },
+            { cheie: 'nr', valoare: rows.length, eticheta: isCheltuieli ? (rows.length === 1 ? 'cheltuială' : 'cheltuieli') : rows.length === 1 ? 'investiție' : 'investiții' },
+          ]}
         />
       }
       bottomBarFixed
@@ -495,44 +519,33 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
       }
     >
       {esteDesktop && !loading ? (
-        <div className="mx-auto hidden w-full max-w-modul pt-3 lg:block">
-          <CheltuieliDesktop
-            randuri={visibleRows}
-            parcelaNames={parcelaNames}
-            todayIso={todayIso ?? ''}
-            vedere={vedere}
-            idAles={idAles}
-            onAlege={(id, { push }) => alegeId(id, { push })}
-            onDeschideDinTabel={(id) => {
-              setVedere('lista')
-              alegeId(id, { push: true })
-            }}
-            titluFisa={titluFisa}
-            descriereFisa={descriereFisa}
-            continutFisa={continutFisaPentru(true)}
-            actiuniFisa={actiuniFisaDesktop}
-            sus={
-              <div className="flex flex-wrap items-center gap-2">
-                <Segments<Tab>
-                  aria-label="Ce arăt"
-                  value={tab}
-                  onValueChange={(next) => {
-                    setTab(next)
-                    setQuery('')
-                  }}
-                  options={[
-                    { value: 'cheltuieli', label: 'Cheltuieli' },
-                    { value: 'investitii', label: 'Investiții' },
-                  ]}
-                  className="w-[260px]"
-                />
-                <div className="w-[300px]">{navPerioada}</div>
-              </div>
-            }
-            cautare={query}
-            onCautare={setQuery}
-          />
-        </div>
+        <CheltuieliDesktop
+          randuri={visibleRows}
+          parcelaNames={parcelaNames}
+          todayIso={todayIso ?? ''}
+          vedere={vedere}
+          idAles={idAles}
+          onAlege={(id, { push }) => alegeId(id, { push })}
+          onDeschideDinTabel={(id) => {
+            setVedere('lista')
+            alegeId(id, { push: true })
+          }}
+          confirmareStergere={confirmingDelete ? continutFisaPentru(true) : null}
+          actiuniFisa={actiuniFisaDesktop}
+          perioada={
+            <NavigarePerioada
+              eticheta={periodLabel || '…'}
+              etichetaInapoi={isCheltuieli ? 'Luna dinainte' : 'Anul dinainte'}
+              etichetaInainte={isCheltuieli ? 'Luna următoare' : 'Anul următor'}
+              onInapoi={() => (isCheltuieli ? setMonthOffset((value) => value - 1) : setYearOffset((value) => value - 1))}
+              onInainte={() => (isCheltuieli ? setMonthOffset((value) => value + 1) : setYearOffset((value) => value + 1))}
+              inainteDezactivat={atPresent}
+            />
+          }
+          cautare={query}
+          onCautare={setQuery}
+          comutatorVedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+        />
       ) : null}
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !loading && 'lg:hidden')}>
         <Segments<Tab>

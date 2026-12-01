@@ -10,6 +10,7 @@ import { NeincasatePeste30Acasa } from '@/components/acasa/NeincasatePeste30Acas
 import { PrimiiPasi } from '@/components/acasa/PrimiiPasi'
 import { MementoAcasa } from '@/components/analize/MementoAcasa'
 import { AppShell } from '@/components/app/AppShell'
+import { cn } from '@/lib/utils'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { ErrorState } from '@/components/app/ErrorState'
 import { PageHeader } from '@/components/app/PageHeader'
@@ -246,8 +247,9 @@ export default function DashboardPage() {
   }, [memberAccess, proprietar])
 
   return (
-    <AppShell header={<PageHeader title="Acasă" subtitle={todayLabel} />}>
-      <div className="mx-auto w-full max-w-modul space-y-3 pb-6">
+    <AppShell desktop={esteDesktop ? 'panou' : undefined} header={<PageHeader title="Acasă" subtitle={todayLabel} />}>
+      {/* Desktop (promptul 37, §3): tabloul umple fereastra și derulează ca un singur panou (`AcasaDesktop`). */}
+      <div className={cn('mx-auto w-full max-w-modul space-y-3 pb-6', esteDesktop && 'flex min-h-0 max-w-none flex-1 flex-col space-y-0 pb-0')}>
         {hasError ? <ErrorState title="Acasă nu s-a încărcat" message={errorMessage ?? 'Verifică internetul și deschide din nou pagina.'} /> : null}
         {isLoading ? (
           <div className="space-y-3 pt-3" aria-busy="true" aria-label="Se încarcă Acasă">

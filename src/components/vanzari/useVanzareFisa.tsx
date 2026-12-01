@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { MessageCircle, Phone, ShoppingBasket } from 'lucide-react'
 
-import { BigInput, Button, Notice, StatusPill, SummaryList, SummaryRow, buttonVariants, kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
+import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, buttonVariants, kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'
@@ -16,7 +16,7 @@ import { aplicaPlata } from '@/lib/vanzari/incasari'
 import type { VanzareRow } from '@/lib/vanzari/view'
 import { cn } from '@/lib/utils'
 
-type SheetView = 'detalii' | 'parte'
+type SheetView = 'detalii' | 'parte' | 'incaseaza'
 
 /** Vânzările care depind de o plată: registrul, comenzile (statusul plății) și Acasă. */
 const PAYMENT_INVALIDATED = [queryKeys.vanzari, queryKeys.comenzi, queryKeys.dashboard] as const
@@ -118,6 +118,53 @@ export function useVanzareFisa({
     }
   }
 
+  // Desktop (promptul 37, §5): „Încasează” = tot restul sau o parte, cu data, în același panou ca la comenzi.
+  const deschideIncasare = () => {
+    plataIdRef.current = generateClientId()
+    setSheetError(null)
+    setSheetView('incaseaza')
+  }
+  const incaseazaDesktop = async (row: VanzareRow, plata: { sumaLei: number; dataIso: string; completeaza: boolean }) => {
+    if (busy) return
+    if (plata.completeaza && plata.dataIso === todayIso && row.primit === 0) {
+      await markStatus(row, 'platit')
+      return
+    }
+    if (!vanzariPlataPartiala) {
+      if (!plata.completeaza) {
+        setSheetError('Plățile pe bucăți se activează după actualizarea bazei de date. Deocamdată se poate încasa doar tot.')
+        return
+      }
+      setBusy('incasat')
+      setSheetError(null)
+      try {
+        await setVanzareStatusPlata(row.id, 'platit', plata.dataIso)
+        toast.success(`Încasat: ${formatLei(row.total)}`)
+        setSheetView('detalii')
+      } catch (cause) {
+        setSheetError(errorText(cause, 'Nu s-a salvat. Verifică internetul și încearcă din nou.'))
+      } finally {
+        refreshPayments()
+        setBusy(null)
+      }
+      return
+    }
+    if (!plataIdRef.current) plataIdRef.current = generateClientId()
+    setBusy('parte')
+    setSheetError(null)
+    try {
+      await adaugaPlataVanzare({ vanzareId: row.id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current })
+      plataIdRef.current = null
+      toast.success(plata.completeaza ? `Încasat tot: ${formatLei(row.total)}` : `A dat ${formatLei(plata.sumaLei)} · rest ${formatLei(Math.max(0, row.rest - plata.sumaLei))}`)
+      setSheetView('detalii')
+    } catch (cause) {
+      setSheetError(errorText(cause, 'Nu s-a salvat. Verifică internetul și încearcă din nou.'))
+    } finally {
+      refreshPayments()
+      setBusy(null)
+    }
+  }
+
   const phone = opened ? phoneForLinks(opened.telefon) : null
 
   if (!opened) return null
@@ -129,7 +176,21 @@ export function useVanzareFisa({
               : `${capitalizeRo(weekdayDateRo(opened.data))} · ${opened.rapida ? 'vânzare rapidă' : opened.comanda_id ? 'din comanda livrată' : 'vânzare directă'}`
             : undefined
   const content = (
-          sheetView === 'parte' ? (
+          sheetView === 'incaseaza' ? (
+            <PanouIncasare
+              total={opened.total}
+              primit={opened.primit}
+              rest={opened.rest}
+              aziIso={todayIso ?? new Date().toISOString().slice(0, 10)}
+              eroare={sheetError}
+              ocupat={busy !== null}
+              onRenunta={() => {
+                setSheetError(null)
+                setSheetView('detalii')
+              }}
+              onIncaseaza={(plata) => incaseazaDesktop(opened, plata)}
+            />
+          ) : sheetView === 'parte' ? (
             <form
               className="space-y-4"
               onSubmit={(event) => {
@@ -294,24 +355,16 @@ export function useVanzareFisa({
           )
   )
 
-  // Capul fișei de pe desktop: aceleași condiții și aceleași handler-e ca butoanele foii de mai sus.
-  const deschideParte = () => {
-    setSheetError(null)
-    setParteText('')
-    plataIdRef.current = null
-    setSheetView('parte')
-  }
+  // Capul fișei de pe desktop: aceleași condiții ca butoanele foii de mai sus.
   const actiuniDesktop: { principala: ActiuneFisa | null; rand: ActiuneFisa[]; meniu: ActiuneFisa[] } = !opened
     ? { principala: null, rand: [], meniu: [] }
     : {
+        // Promptul 37, §5: pe desktop un singur „Încasează” (tot restul sau o parte, cu data).
         principala:
           canWrite && !opened.incasata
-            ? { cheie: 'incasat', eticheta: 'Marchează încasat azi', loading: busy === 'incasat', disabled: busy !== null, onClick: () => void markStatus(opened, 'platit') }
+            ? { cheie: 'incasat', eticheta: 'Încasează', loading: busy === 'incasat' || busy === 'parte', disabled: busy !== null, onClick: deschideIncasare }
             : null,
         rand: [
-          ...(canWrite && !opened.incasata && vanzariPlataPartiala
-            ? [{ cheie: 'parte', eticheta: 'A dat doar o parte…', disabled: busy !== null, onClick: deschideParte }]
-            : []),
           ...(phone ? [{ cheie: 'whatsapp', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: `https://wa.me/${phone.wa}`, extern: true }] : []),
         ],
         meniu: [
@@ -325,5 +378,5 @@ export function useVanzareFisa({
         ],
       }
 
-  return { title, description, content, view: sheetView, actiuniDesktop }
+  return { title, description, content, view: sheetView, actiuniDesktop, eroare: sheetError }
 }
