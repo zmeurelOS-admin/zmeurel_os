@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-import { AntetDesktop, kitFocus, kitText, type AntetDesktopProps } from '@/components/kit'
+import { AntetPagina, Button, kitFocus, kitText, type AntetPaginaProps } from '@/components/kit'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
@@ -72,7 +72,7 @@ export function ScreenHeader({
   /** Rândul de context de sub titlu; pe telefon apare doar dacă e dat (promptul 35, §1). */
   subtitle?: string
   /** Partea din dreapta a antetului pe desktop (căutarea, comutatoarele, acțiunea principală). */
-  desktop?: AntetDesktopProps
+  desktop?: Omit<AntetPaginaProps, 'titlu'>
   /** Fără `backHref`: fără buton „Înapoi” (ecranul de sus, ex. Mai mult). */
   backHref?: string
   right?: ReactNode
@@ -81,6 +81,33 @@ export function ScreenHeader({
 }) {
   const router = useRouter()
   const esteDesktop = useEsteDesktop()
+
+  // De la 1024 px (promptul 37, §2): antetul compact de 52 px. „Înapoi” spre „Mai mult” nu are sens pe desktop.
+  if (esteDesktop) {
+    const inapoi =
+      backHref && backHref !== '/mai-mult' ? (
+        <Button asChild variant="quiet" size="d-icon">
+          <Link href={backHref} aria-label="Înapoi">
+            <ChevronLeft aria-hidden />
+          </Link>
+        </Button>
+      ) : null
+    return (
+      <AntetPagina
+        {...desktop}
+        titlu={titleDesktop ?? title}
+        inainte={inapoi ?? desktop?.inainte}
+        alte={
+          right || desktop?.alte ? (
+            <>
+              {right}
+              {desktop?.alte}
+            </>
+          ) : null
+        }
+      />
+    )
+  }
 
   return (
     <header className="bg-page pt-[max(var(--safe-t),8px)]">
@@ -108,12 +135,11 @@ export function ScreenHeader({
         {/* Pe desktop titlul nu se taie: acțiunile din antet trec pe rândul următor (promptul 36). */}
         <div className="min-w-0 flex-1 lg:min-w-fit">
           <h1 className={cn('truncate font-extrabold text-fg', large ? kitText.screen : kitText.section)}>
-            {titleDesktop && esteDesktop ? titleDesktop : title}
+            {title}
           </h1>
           {subtitle ? <p className={cn('mt-0.5 break-words text-fg-muted', kitText.helper)}>{subtitle}</p> : null}
         </div>
         {right ? <div className="flex shrink-0 items-center gap-2">{right}</div> : null}
-        <AntetDesktop {...desktop} className="ml-2 min-w-0 shrink" />
       </div>
     </header>
   )

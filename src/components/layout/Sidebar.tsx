@@ -18,10 +18,13 @@ import { useDemoBannerVisible } from '@/hooks/useDemoBannerVisible'
 import { APP_NAME } from '@/lib/brand'
 import { hrefActivDesktop, intrariMeniuDesktop, meniuDesktop, type IntrareMeniu } from '@/lib/navigatie/meniu'
 import { useShopOrdersInLivrareCount, ShopOrdersInLivrareNavBadge } from '@/lib/shop/useShopOrdersInLivrareCount'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
 const STORAGE_KEY = 'sidebar-collapsed'
 const EXPANDED_WIDTH = 232
+/** De la 1024 px (promptul 37, §1): bara laterală compactă, 216 px. Între 768 și 1023 px rămâne cea de 232 px. */
+const EXPANDED_WIDTH_DESKTOP = 216
 const COLLAPSED_WIDTH = 64
 const DEMO_BANNER_HEIGHT = 48
 
@@ -70,8 +73,8 @@ export function SidebarLink({ href, label, emoji, icon, collapsed, active, exter
     <>
       <span
         className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-control [&_svg]:size-5',
-          active ? 'bg-primary text-primary-contrast' : 'text-fg-muted',
+          'flex size-9 shrink-0 items-center justify-center rounded-control [&_svg]:size-5 lg:size-6 lg:rounded-[6px] lg:[&_svg]:size-4',
+          active ? 'bg-primary text-primary-contrast lg:bg-transparent lg:text-primary' : 'text-fg-muted',
         )}
         aria-hidden
       >
@@ -88,8 +91,10 @@ export function SidebarLink({ href, label, emoji, icon, collapsed, active, exter
   )
   const className = cn(
     'flex min-h-touch items-center rounded-control font-semibold transition-colors',
-    collapsed ? 'justify-center px-1' : 'gap-2.5 px-2 py-1',
-    active ? 'bg-primary-soft text-fg' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+    // De la 1024 px: rânduri de 32 px, text de 13.5 px (promptul 37, §1).
+    'lg:min-h-d-control lg:rounded-[6px] lg:text-d-baza',
+    collapsed ? 'justify-center px-1' : 'gap-2.5 px-2 py-1 lg:gap-2 lg:px-1.5 lg:py-0',
+    active ? 'bg-primary-soft text-fg lg:text-primary' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
     kitText.secondary,
     kitFocus,
   )
@@ -109,8 +114,8 @@ export function SidebarLink({ href, label, emoji, icon, collapsed, active, exter
 
 function Grup({ titlu, separat = false, collapsed, children }: { titlu?: string; separat?: boolean; collapsed: boolean; children: ReactNode }) {
   return (
-    <div className="space-y-0.5">
-      {titlu && !collapsed ? <h2 className={cn('px-2 pb-1 pt-3 font-bold text-fg-subtle', kitText.helper)}>{titlu}</h2> : null}
+    <div className="space-y-0.5 lg:space-y-px">
+      {titlu && !collapsed ? <h2 className={cn('px-2 pb-1 pt-3 font-bold text-fg-subtle lg:pb-0.5 lg:pt-2.5 lg:text-d-eticheta lg:font-semibold', kitText.helper)}>{titlu}</h2> : null}
       {(titlu && collapsed) || separat ? <div className="mx-2 my-2 h-px bg-border" aria-hidden /> : null}
       {children}
     </div>
@@ -130,6 +135,8 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const [hash, setHash] = useState('')
   const { data: shopInLivrareCount = 0 } = useShopOrdersInLivrareCount()
+  const esteDesktop = useEsteDesktop()
+  const latimeLarga = esteDesktop ? EXPANDED_WIDTH_DESKTOP : EXPANDED_WIDTH
 
   const searchString = searchParams.toString()
   const inAssociationWorkspace = pathname.startsWith('/asociatie')
@@ -156,8 +163,8 @@ export function Sidebar() {
     } catch {
       // Fără acces la stocare: rămâne lățimea din sesiune.
     }
-    document.documentElement.style.setProperty('--sidebar-width', `${collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}px`)
-  }, [collapsed])
+    document.documentElement.style.setProperty('--sidebar-width', `${collapsed ? COLLAPSED_WIDTH : latimeLarga}px`)
+  }, [collapsed, latimeLarga])
 
   useEffect(() => {
     const updateHash = () => setHash(window.location.hash || '')
@@ -183,16 +190,16 @@ export function Sidebar() {
   return (
     <aside
       className="fixed left-0 top-0 z-nav hidden border-r border-border bg-surface text-fg transition-[width] duration-300 ease-in-out md:flex"
-      style={{ top: bannerOffset, height: `calc(100vh - ${bannerOffset}px)`, width: collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH }}
+      style={{ top: bannerOffset, height: `calc(100vh - ${bannerOffset}px)`, width: collapsed ? COLLAPSED_WIDTH : latimeLarga }}
       aria-label="Navigare desktop"
     >
       <div className="flex h-full w-full flex-col">
-        <div className={cn('flex items-center gap-2 border-b border-border py-3', collapsed ? 'flex-col px-2' : 'px-3')}>
+        <div className={cn('flex items-center gap-2 border-b border-border py-3 lg:py-2', collapsed ? 'flex-col px-2' : 'px-3')}>
           <Link href="/dashboard" aria-label={`${APP_NAME}: Acasă`} className={cn('min-w-0 flex-1 rounded-control py-1', kitFocus)}>
             {collapsed ? (
               <Image src="/icons/icon.svg" alt={APP_NAME} width={40} height={40} className="mx-auto size-10" />
             ) : (
-              <LogoCuNume className="h-10" />
+              <LogoCuNume className="h-10 lg:h-8" />
             )}
           </Link>
           <NotificationBell deschidere="dreapta" />
@@ -204,7 +211,7 @@ export function Sidebar() {
           </div>
         ) : null}
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-2" aria-label="Module">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-2 lg:space-y-0 lg:px-1.5 lg:py-1" aria-label="Module">
           {inAssociationWorkspace ? (
             <AssociationSidebar collapsed={collapsed} pathname={pathname} searchString={searchString} hash={hash} />
           ) : (
@@ -237,7 +244,7 @@ export function Sidebar() {
             type="button"
             aria-label={collapsed ? 'Lărgește bara laterală' : 'Strânge bara laterală'}
             onClick={() => setCollapsed((current) => !current)}
-            className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted hover:bg-surface-muted', kitFocus)}
+            className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted hover:bg-surface-muted lg:size-d-control', kitFocus)}
           >
             {collapsed ? <ChevronRight className="size-5" aria-hidden /> : <ChevronLeft className="size-5" aria-hidden />}
           </button>

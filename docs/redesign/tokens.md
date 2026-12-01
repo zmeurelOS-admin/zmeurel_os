@@ -139,6 +139,60 @@ Reguli:
 
 Rămase pe valori vechi, în afara scării (nu se ciocnesc): `Sidebar` 40, `beta-widget` 40, `PushPermissionBanner` 45, `UserProfileMenu` 60 / 70, `PWAInstallPrompt` 70, `AiBottomSheet` 80 / 81, `RouteTransitionIndicator` 120, foaia din Material săditor 1001 (portal), sugestiile de clienți din Comenzi 1100 (portal), magazinul public (`comanda/ShopClient` 59 / 60, `Gust*` 300, `MarketSuccessOverlay` 1200).
 
+## Desktop (promptul 37)
+
+De la 1024 px, ecranele refăcute folosesc **densitatea de desktop**: tokeni proprii și componente proprii, nu
+componentele de telefon scalate. Sub 1024 px nimic nu se schimbă.
+
+**Tokenii** (`src/app/globals.css`, `--d-*`; „Mărimea: Mare” îi urcă cu un pas):
+
+| Token | Valoare | Clasa | Unde |
+|---|---|---|---|
+| `--d-fs-fisa` | 20 px | `text-d-fisa` | titlul fișei (`h2`) |
+| `--d-fs-titlu` | 18 px | `text-d-titlu` | titlul paginii (`h1`) |
+| `--d-fs-cifra` | 15 px | `text-d-cifra` | cifrele din banda antetului |
+| `--d-fs-baza` | 13.5 px | `text-d-baza` | text de bază, butoane, câmpuri, celule |
+| `--d-fs-secundar` | 12.5 px | `text-d-secundar` | a doua linie din rând, context |
+| `--d-fs-eticheta` | 12 px | `text-d-eticheta` | etichete, capete de tabel, pastile |
+| `--d-h-control` | 32 px | `h-d-control`, `size-d-control` | butoane, câmpuri, rânduri de meniu |
+| `--d-h-fila` | 28 px | `h-d-fila` | file, segmente, chip-uri |
+| `--d-h-antet` | 52 px | `h-d-antet` | antetul paginii |
+| `--d-h-unelte` | 46 px | `h-d-unelte` | bara de unelte |
+| `--d-icon` | 15 px | `size-d-icon` | iconițele din butoane |
+| `--d-lista` | 360 px | — | coloana listei (340 px sub 1280 px) |
+| — | 7 / 9 px | `rounded-d` / `rounded-d-caseta` | butoane / casete |
+
+Culorile rămân tokenii canonici de mai sus (zi și noapte automat). Butonul rămâne `ui/button.tsx`, cu mărimile
+`d` (32 px) și `d-icon`.
+
+**Componentele** (`src/components/kit/desktop/`, exportate din `@/components/kit`):
+
+- carcasa: `AntetPagina` (antetul de 52 px: titlu, comutatoare, selector, `BandaCifre`, căutarea, acțiunile; îl
+  randează `PageHeader` / `ScreenHeader` pe desktop), `CorpDesktop` (sub antet: bara de unelte + restul ferestrei),
+  `BaraUnelte` (un rând de 46 px; ce nu încape trece în „Filtre”), `AppShell desktop="plin" | "panou"` (pagina nu
+  derulează);
+- listă și fișă: `VedereListaDetaliu`, `RandLista`, `TitluLista`, `AntetFisa`, `ActiuniFisa`, `GrilaDetalii`,
+  `CasetaFisa` (= `SectiuneFisa`), `TabelMic`, `IstoricMic`, `PastilaStare`, `TabelDate`;
+- controale: `FileDesktop`, `ChipFiltru` / `ChipuriFiltru`, `CautareLista`, `SelectorMeniu`, `MeniuSortare`,
+  `MeniuActiuni`, `MesajUnelte`, `CampDesktop`, `SelectDesktop`, `ZonaTextDesktop`, `EtichetaCamp`;
+- tablouri: `PlacaCifra` (≤ 64 px), `BandaCifre`.
+
+**Ce nu se mai folosește pe desktop:** `StatTile` / `StatHero` → `PlacaCifra` / `BandaCifre`; `Segments` /
+`FilterPills` → `FileDesktop` / `ChipFiltru`; `ListRow` → `RandLista`; `SummaryRow` / `SummaryList` →
+`GrilaDetalii` / `TabelMic`; `BigInput` → `CampDesktop` / `CautareLista`; `ActionCard` / `Tile` → butoane `d`;
+`size="touch"` → `size="d"`.
+
+**Verificarea** (`npm run check:kit`, `scripts/kit-rules.mjs`):
+
+- `d-only`: clasele `text-d-*` / `h-d-*` / `size-d-*` / `w-d-*` / `rounded-d*` doar în fișierele de desktop
+  (`kit/desktop/**`, fișierele cu „Desktop” în nume) și în `KIT_DESKTOP_MIXED_FILES` (cu motiv);
+- `d-fara-telefon`: un fișier de desktop nu folosește componentele de telefon de mai sus și nici `size="touch"`;
+- `d-text-min`: minimum 12 px; `d-tinta-min`: ținte de clic de cel puțin 32 px (`data-tinta-mica` cu motiv pentru o
+  excepție în interiorul unui câmp);
+- fișierele încă neconvertite stau în `KIT_DESKTOP_PENDING_FILES`.
+
+Regulile de telefon (13 px, 48 px) rămân neschimbate.
+
 ## Tokeni de componentă păstrați (secțiunea 3)
 
 Nu au rol echivalent; își păstrează valoarea de zi. Nu se folosesc în cod nou.

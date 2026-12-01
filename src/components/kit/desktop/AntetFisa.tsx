@@ -4,53 +4,45 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitText } from '../text'
+import { CasetaFisa } from './Elemente'
+import { dText } from './text'
 
 export interface AntetFisaProps {
   /** Numele elementului (clientul comenzii, parcela). */
   titlu: ReactNode
-  /** Rândul de context (ex. „Comanda nr. 1041 · 0744 112 233 · Str. Universității 21”). */
+  /** Contextul mic (ex. „comandată 17 nov. · WhatsApp”). */
   context?: ReactNode
-  /** Starea, lângă titlu (ex. `StatusPill`). */
+  /** Starea, lângă titlu (o `PastilaStare`). */
   stare?: ReactNode
-  /** Acțiunile fișei, butoane în cap („Pune în livrare”, „Încasează”, „Editează”). */
+  /** Acțiunile fișei (`ActiuniFisa`). */
   actiuni?: ReactNode
   className?: string
 }
 
 /**
- * Capul fișei din dreapta în listă + detaliu (promptul 35, §4): titlul, contextul și acțiunile ca butoane. Titlul e
- * `h2` (antetul paginii are `h1`).
+ * Capul fișei din dreapta (promptul 37, §2): pe o linie — titlul (20 px, `h2`), starea, contextul mic, apoi
+ * acțiunile. Când nu încap (fișă îngustă, sub 1280 px), acțiunile trec sub titlu, tot pe un rând.
  */
 export function AntetFisa({ titlu, context, stare, actiuni, className }: AntetFisaProps) {
   return (
-    <div className={cn('space-y-3 border-b border-border-subtle pb-4', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className={cn('min-w-0 break-words font-extrabold text-fg', kitText.section)}>{titlu}</h2>
-            {stare}
-          </div>
-          {context ? <p className={cn('break-words text-fg-muted', kitText.secondary)}>{context}</p> : null}
-        </div>
-      </div>
-      {actiuni ? <div className="flex flex-wrap items-center gap-2">{actiuni}</div> : null}
+    <div className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-2', className)} data-antet-fisa="">
+      <h2 className={cn('min-w-0 break-words font-bold text-fg', dText.fisa)}>{titlu}</h2>
+      {stare}
+      {context ? <span className={cn('min-w-0 text-fg-subtle', dText.baza)}>{context}</span> : null}
+      {actiuni ? <div className="ml-auto flex min-w-0 items-center gap-1.5">{actiuni}</div> : null}
     </div>
   )
 }
 
-/** Cardul fișei din dreapta (o secțiune cu titlu). */
+/**
+ * Secțiunea fișei de desktop. Din promptul 37 e o `CasetaFisa` (titlu mic, bordură de 1 px); numele rămâne
+ * pentru fișele din 35 / 36.
+ */
 export function SectiuneFisa({ titlu, dreapta, children, className }: { titlu?: ReactNode; dreapta?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('space-y-3 rounded-box border border-border bg-surface p-4', className)}>
-      {titlu || dreapta ? (
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          {titlu ? <h3 className={cn('font-bold text-fg', kitText.card)}>{titlu}</h3> : <span />}
-          {dreapta}
-        </div>
-      ) : null}
-      {children}
-    </section>
+    <CasetaFisa titlu={titlu} dreapta={dreapta} className={className}>
+      <div className="space-y-2">{children}</div>
+    </CasetaFisa>
   )
 }
 

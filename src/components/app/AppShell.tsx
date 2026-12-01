@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 
 interface AppShellProps {
   /** Omite slotul de header din shell când e `null` (ex. header randat în client). */
@@ -10,6 +12,12 @@ interface AppShellProps {
   bottomBar?: React.ReactNode
   bottomBarFixed?: boolean
   bottomInset?: string
+  /**
+   * Desktop (promptul 37, §2): pagina pe toată înălțimea ferestrei, fără derulare de pagină. `plin` = lista, fișa și
+   * tabelul derulează fiecare (`CorpDesktop`); `panou` = tablourile (Acasă, Bani), al căror corp derulează ca un panou.
+   * Lipsă = ca înainte (pagina derulează). Pe telefon nu schimbă nimic.
+   */
+  desktop?: 'plin' | 'panou'
 }
 
 /** Distanța barei fixe față de bara de jos (px), aceeași în stil și în spațiul lăsat dedesubt. */
@@ -43,6 +51,31 @@ function useInaltimeBara(activ: boolean) {
   return { ref, inaltime: activ ? inaltime : 0 }
 }
 
+/**
+ * Înălțimea rămasă sub ce stă deasupra paginii (bannerul demo, invitațiile): pagina de desktop se oprește exact la
+ * marginea ferestrei. Se reface la redimensionare și când se schimbă ce e deasupra (bannerul închis).
+ */
+function useInaltimeRamasa(activ: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [sus, setSus] = useState(0)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!activ || !el) return
+    const masoara = () => setSus(Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)))
+    masoara()
+    window.addEventListener('resize', masoara)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(masoara)
+    observer?.observe(document.body)
+    return () => {
+      window.removeEventListener('resize', masoara)
+      observer?.disconnect()
+    }
+  }, [activ])
+
+  return { ref, sus }
+}
+
 export function AppShell({
   header,
   children,
@@ -50,11 +83,30 @@ export function AppShell({
   bottomBar,
   bottomBarFixed = false,
   bottomInset = 'var(--app-nav-clearance)',
+  desktop,
 }: AppShellProps) {
+  const esteDesktop = useEsteDesktop()
+  const paginaDesktop = esteDesktop && Boolean(desktop)
+  const { ref: paginaRef, sus } = useInaltimeRamasa(paginaDesktop)
   const baraFixa = Boolean(bottomBar) && bottomBarFixed
   const { ref: baraRef, inaltime: inaltimeBara } = useInaltimeBara(baraFixa)
   const spatiuJos =
     baraFixa && inaltimeBara > 0 ? `calc(${bottomInset} + ${inaltimeBara + DISTANTA_BARA + AER_SUB_CONTINUT}px)` : bottomInset
+
+  if (paginaDesktop) {
+    return (
+      <div
+        ref={paginaRef}
+        data-pagina-desktop={desktop}
+        className="flex flex-col overflow-hidden bg-page"
+        style={{ height: `calc(100dvh - ${sus}px)` }}
+      >
+        {header != null ? <div className="relative z-bar shrink-0">{header}</div> : null}
+        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        {fab}
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-0 bg-[var(--agri-bg)]">

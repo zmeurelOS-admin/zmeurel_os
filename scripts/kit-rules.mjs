@@ -127,6 +127,121 @@ export const KIT_RULE_PENDING_FILES = [
   'src/components/notifications/NotificationToastProvider.tsx',
 ]
 
+/**
+ * Densitatea de desktop (promptul 37, §1). „Fișierele de desktop pure” = `src/components/kit/desktop/**` și orice
+ * fișier cu „Desktop” în nume: doar ele (plus lista de mai jos) folosesc clasele `text-d-*` / `h-d-*` / `w-d-*` /
+ * `size-d-*` / `rounded-d*`, iar în ele nu se folosesc componentele de telefon.
+ */
+export const KIT_DESKTOP_DIR = 'src/components/kit/desktop/'
+
+/**
+ * Fișiere mixte (telefon + desktop în același fișier) care au voie la clasele de desktop. Ramura de desktop se
+ * randează doar cu `useEsteDesktop()` sau sub `lg:`; telefonul nu primește nimic din ele.
+ */
+export const KIT_DESKTOP_MIXED_FILES = [
+  // Antetul ecranelor: pe desktop randează `AntetPagina` (butonul paginii, `useAddAction`).
+  'src/components/app/PageHeader.tsx',
+  // Bara laterală: clasele de desktop doar sub `lg:` (între 768 și 1023 px rămâne cea de azi).
+  'src/components/layout/Sidebar.tsx',
+  // Butonul unic: definește mărimile `d` / `d-icon`.
+  'src/components/ui/button.tsx',
+]
+
+/**
+ * Fișiere de desktop pure încă neconvertite la densitatea nouă (folosesc componente de telefon). Se scot de aici pe
+ * rând, în §3 al promptului 37.
+ */
+export const KIT_DESKTOP_PENDING_FILES = [
+  // Componentele vechi de desktop ale Asociației (rămâne doar cu carcasa nouă, decizia 14 din promptul 36).
+  'src/components/ui/desktop/DesktopInspectorPanel.tsx',
+  'src/components/ui/desktop/DesktopSplitPane.tsx',
+  'src/components/ui/desktop/DesktopToolbar.tsx',
+  // Se convertesc în §2 / §3.
+  'src/components/acasa/AcasaDesktop.tsx',
+  'src/components/cheltuieli/CheltuieliDesktop.tsx',
+  'src/components/parcele/ParceleDesktop.tsx',
+]
+
+/** Componentele de telefon care nu se mai folosesc în fișierele de desktop. */
+const COMPONENTE_TELEFON = [
+  'BigInput',
+  'BigTextarea',
+  'ListRow',
+  'StatTile',
+  'StatHero',
+  'ActionCard',
+  'Tile',
+  'TileGroup',
+  'Segments',
+  'FilterPills',
+  'SummaryRow',
+  'SummaryList',
+]
+
+/** Minimul de pe desktop: 12 px text ajutător, 32 px ținte de clic. */
+const MIN_TEXT_PX_DESKTOP = 12
+const MIN_TINTA_PX_DESKTOP = 32
+
+const CLASA_DESKTOP = /(?<![\w-])(?:[\w-]+:)*(?:text-d-(?:titlu|fisa|cifra|baza|secundar|eticheta)|(?:min-)?h-d-(?:control|fila|antet|unelte)|size-d-(?:control|icon)|w-d-(?:lista|panou)|rounded-d(?:-caseta)?)(?![\w-])/g
+
+export function esteFisierDesktopPur(filePath) {
+  const nume = filePath.split('/').pop() ?? ''
+  return filePath.startsWith(KIT_DESKTOP_DIR) || /Desktop/.test(nume)
+}
+
+export function areVoieClaseDesktop(filePath) {
+  return esteFisierDesktopPur(filePath) || KIT_DESKTOP_MIXED_FILES.includes(filePath)
+}
+
+/** Regulile de desktop pentru un fișier (pur, testat). */
+export function scanDesktopFileContent({ filePath, content }) {
+  const findings = []
+  const seen = new Set()
+
+  if (!areVoieClaseDesktop(filePath)) {
+    for (const match of content.matchAll(CLASA_DESKTOP)) {
+      pushFinding(
+        findings,
+        seen,
+        filePath,
+        content,
+        match.index,
+        'd-only',
+        `Clasă de desktop (${match[0]}) într-un fișier care nu e de desktop. Pune-o într-o componentă din kit/desktop sau adaugă fișierul în KIT_DESKTOP_MIXED_FILES, cu motiv.`,
+      )
+    }
+    return findings
+  }
+
+  if (!esteFisierDesktopPur(filePath)) return findings
+
+  for (const nume of COMPONENTE_TELEFON) {
+    for (const match of content.matchAll(new RegExp(`<${nume}(?![\\w])`, 'g'))) {
+      pushFinding(findings, seen, filePath, content, match.index, 'd-fara-telefon', `<${nume}> e o componentă de telefon. Pe desktop folosește echivalentul din kit/desktop (docs/redesign/tokens.md, „Desktop”).`)
+    }
+  }
+  for (const match of content.matchAll(/size=["'{]+(touch|touch-lg|icon-touch)["'}]+/g)) {
+    pushFinding(findings, seen, filePath, content, match.index, 'd-fara-telefon', `Mărimea de telefon „${match[1]}” pe desktop. Folosește size="d" / "d-icon".`)
+  }
+  for (const match of content.matchAll(/(?<![\w-])text-\[(\d*\.?\d+)px\]/g)) {
+    if (Number(match[1]) < MIN_TEXT_PX_DESKTOP) {
+      pushFinding(findings, seen, filePath, content, match.index, 'd-text-min', `Text sub ${MIN_TEXT_PX_DESKTOP} px pe desktop (${match[1]}px).`)
+    }
+  }
+  // Ținte de clic: în eticheta unui <button>, o înălțime / mărime numerică sub 32 px (fără `data-tinta-mica`).
+  for (const match of content.matchAll(/<button\b[^>]*>/g)) {
+    const eticheta = match[0]
+    if (eticheta.includes('data-tinta-mica')) continue
+    for (const clasa of eticheta.matchAll(/(?<=[\s"'`{])(?:h|size)-(?:(\d+(?:\.\d+)?)|\[(\d+)px\])(?![\w.-])/g)) {
+      const px = clasa[1] !== undefined ? Number(clasa[1]) * 4 : Number(clasa[2])
+      if (px < MIN_TINTA_PX_DESKTOP) {
+        pushFinding(findings, seen, filePath, content, match.index + (clasa.index ?? 0), 'd-tinta-min', `Țintă de clic de ${px} px pe desktop; minimum ${MIN_TINTA_PX_DESKTOP} px (sau \`data-tinta-mica\`, cu motiv).`)
+      }
+    }
+  }
+  return findings
+}
+
 const TEXT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css'])
 const EXCLUDED_PATH_PATTERNS = [/\/__tests__\//, /\.test\.[cm]?[jt]sx?$/]
 
@@ -279,6 +394,15 @@ export async function runKitRules({ rootDir, dirs = KIT_RULE_DIRS } = {}) {
       scannedFiles.push(filePath)
       findings.push(...scanKitFileContent({ filePath, content }))
     }
+  }
+
+  // Regulile de desktop (promptul 37): `d-only` pe tot `src/`, restul în fișierele de desktop.
+  const pendingDesktop = new Set(KIT_DESKTOP_PENDING_FILES)
+  for (const filePath of await listFiles(root, 'src')) {
+    if (filePath.endsWith('.css')) continue
+    const content = await fs.readFile(path.join(root, filePath), 'utf8')
+    const gasite = scanDesktopFileContent({ filePath, content })
+    findings.push(...(pendingDesktop.has(filePath) ? gasite.filter((finding) => finding.rule === 'd-only') : gasite))
   }
 
   return { rootDir: root, dirs, scannedFiles, findings }

@@ -43,15 +43,15 @@ export {
   type ActionCardSecondaryAction,
 } from './ActionCard'
 
-// Desktop (promptul 35)
+// Desktop (promptul 35; compact din promptul 37, folderul `desktop/`)
 export {
-  AntetDesktop,
+  AntetPagina,
   CampCautare,
   EVENIMENT_CAUTARE,
   deschideCautarea,
   type ActiuneAntet,
-  type AntetDesktopProps,
-} from './desktop/AntetDesktop'
+  type AntetPaginaProps,
+} from './desktop/AntetPagina'
 export { AntetFisa, OPTIUNI_VEDERE, SectiuneFisa, type AntetFisaProps } from './desktop/AntetFisa'
 export { ActiuniFisa, type ActiuneFisa, type ActiuniFisaProps } from './desktop/ActiuniFisa'
 export { VedereListaDetaliu, elementAles, type VedereListaDetaliuProps } from './desktop/VedereListaDetaliu'
@@ -102,3 +102,39 @@ export {
 // Desktop compact (promptul 37, §1)
 export { dFocus, dText } from './desktop/text'
 export { MeniuActiuni, ordoneazaMeniu, type ElementMeniu, type MeniuActiuniProps } from './desktop/Meniu'
+export {
+  BandaCifre,
+  CasetaFisa,
+  GrilaDetalii,
+  IstoricMic,
+  PastilaStare,
+  PlacaCifra,
+  RandLista,
+  TabelMic,
+  TitluCaseta,
+  type CasetaFisaProps,
+  type CifraBanda,
+  type ColoanaMica,
+  type DetaliuGrila,
+  type PasIstoric,
+  type RandListaProps,
+} from './desktop/Elemente'
+export {
+  CampDesktop,
+  ChipFiltru,
+  ChipuriFiltru,
+  CautareLista,
+  EtichetaCamp,
+  FileDesktop,
+  MeniuSortare,
+  NavigarePerioada,
+  SelectDesktop,
+  SelectorMeniu,
+  ZonaTextDesktop,
+  type CautareListaProps,
+  type FileDesktopProps,
+  type OptiuneFila,
+  type SelectorMeniuProps,
+} from './desktop/Controale'
+export { BaraUnelte, CorpDesktop, MesajUnelte, TitluLista, elementePliate, useCorpDesktop, type BaraUnelteProps } from './desktop/BaraUnelte'
+export { PanouIncasare, type PanouIncasareProps } from './desktop/PanouIncasare'

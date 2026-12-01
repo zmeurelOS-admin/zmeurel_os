@@ -3,7 +3,8 @@
 import { type DashboardContentShellVariant } from '@/components/app/DashboardContentShell'
 import { CompactPageHeader } from '@/components/layout/CompactPageHeader'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
-import { AntetDesktop, type ActiuneAntet } from '@/components/kit'
+import { AntetPagina, type ActiuneAntet, type CifraBanda } from '@/components/kit'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { useAddAction } from '@/contexts/AddActionContext'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +30,14 @@ interface PageHeaderProps {
   alteActiuni?: React.ReactNode
   /** Desktop: fără câmpul de căutare globală. */
   faraCautare?: boolean
+  /** Desktop (promptul 37): banda de cifre din antet. */
+  cifre?: readonly CifraBanda[]
+  /** Desktop (promptul 37): selectorul paginii (ex. sezonul). */
+  selector?: React.ReactNode
+  /** Desktop (promptul 37): înaintea titlului (ex. „înapoi”). */
+  inainte?: React.ReactNode
+  /** Desktop: `rightSlot` nu apare în antetul compact (ex. o iconiță decorativă). */
+  faraRightSlotPeDesktop?: boolean
 }
 
 /**
@@ -50,8 +59,49 @@ export function PageHeader({
   comutatoare,
   alteActiuni,
   faraCautare,
+  cifre,
+  selector,
+  inainte,
+  faraRightSlotPeDesktop,
 }: PageHeaderProps) {
   const { triggerAddAction, currentLabel, hasAction } = useAddAction()
+  const esteDesktop = useEsteDesktop()
+
+  // De la 1024 px (promptul 37, §2): antetul compact de 52 px, pe o linie. Pe telefon, antetul de mai jos, neschimbat.
+  if (esteDesktop) {
+    // Cu acțiunea principală dată, butonul de adăugare al paginii (`useAddAction`) nu se mai dublează.
+    const butonAdaugare = hasAction && !actiune
+    const dreapta = (rightSlot && !faraRightSlotPeDesktop) || butonAdaugare
+    return (
+      <AntetPagina
+        titlu={title}
+        inainte={inainte}
+        comutatoare={comutatoare}
+        selector={selector}
+        cifre={cifre}
+        actiune={actiune}
+        faraCautare={faraCautare}
+        className={headerClassName}
+        alte={
+          dreapta || alteActiuni ? (
+            <>
+              {rightSlot && !faraRightSlotPeDesktop ? rightSlot : null}
+              {butonAdaugare ? (
+                <button
+                  type="button"
+                  onClick={triggerAddAction}
+                  className="inline-flex h-d-control items-center rounded-d border border-border bg-surface px-3 text-d-baza font-semibold text-fg hover:bg-surface-muted"
+                >
+                  {currentLabel}
+                </button>
+              ) : null}
+              {alteActiuni}
+            </>
+          ) : null
+        }
+      />
+    )
+  }
 
   return (
     <CompactPageHeader
@@ -80,7 +130,6 @@ export function PageHeader({
               {rightSlot}
             </div>
           ) : null}
-          <AntetDesktop actiune={actiune} comutatoare={comutatoare} alte={alteActiuni} faraCautare={faraCautare} />
         </>
       }
     />

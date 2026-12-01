@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { scanKitFileContent } from '../../../../scripts/kit-rules.mjs'
+import { areVoieClaseDesktop, esteFisierDesktopPur, scanDesktopFileContent, scanKitFileContent } from '../../../../scripts/kit-rules.mjs'
 
 const scan = (content: string) =>
   scanKitFileContent({ filePath: 'src/components/kit/Exemplu.tsx', content }).map((finding) => finding.rule)
@@ -50,5 +50,38 @@ describe('regulile kitului (check:kit)', () => {
 
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({ line: 2, rule: 'text-xs' })
+  })
+})
+
+describe('regulile de desktop (promptul 37, §1)', () => {
+  const reguli = (filePath: string, content: string) => scanDesktopFileContent({ filePath, content }).map((finding) => finding.rule)
+
+  it('clasele de desktop sunt permise doar în fișierele de desktop', () => {
+    expect(reguli('src/components/kit/desktop/Exemplu.tsx', `className="h-d-control text-d-baza rounded-d"`)).toEqual([])
+    expect(reguli('src/components/comenzi/ComenziDesktop.tsx', `className="lg:text-d-eticheta"`)).toEqual([])
+    expect(reguli('src/components/comenzi/ComandaSheet.tsx', `className="text-d-eticheta"`)).toEqual(['d-only'])
+    expect(reguli('src/components/comenzi/ComandaSheet.tsx', `className="lg:h-d-control"`)).toEqual(['d-only'])
+    // Numele variabilelor CSS din globals.css nu sunt clase.
+    expect(reguli('src/components/comenzi/ComandaSheet.tsx', `const x = 'var(--d-fs-baza)'`)).toEqual([])
+  })
+
+  it('fișierele mixte din listă au voie la clase, fără celelalte reguli', () => {
+    expect(areVoieClaseDesktop('src/components/app/PageHeader.tsx')).toBe(true)
+    expect(esteFisierDesktopPur('src/components/app/PageHeader.tsx')).toBe(false)
+    expect(reguli('src/components/app/PageHeader.tsx', `<BigInput /> className="h-d-control"`)).toEqual([])
+  })
+
+  it.each([
+    ['o componentă de telefon', `<StatTile value="1" label="x" />`, 'd-fara-telefon'],
+    ['SummaryRow', `<SummaryRow label="a" value="b" />`, 'd-fara-telefon'],
+    ['mărimea touch', `<Button size="touch">A</Button>`, 'd-fara-telefon'],
+    ['text sub 12 px', `className="text-[11px]"`, 'd-text-min'],
+    ['țintă sub 32 px', `<button className="h-7 px-2">x</button>`, 'd-tinta-min'],
+  ])('într-un fișier de desktop prinde %s', (_label, content, regula) => {
+    expect(reguli('src/components/vanzari/VanzariDesktop.tsx', content)).toContain(regula)
+  })
+
+  it('lasă să treacă 12 px, 32 px și ținta mică marcată', () => {
+    expect(reguli('src/components/kit/desktop/X.tsx', `className="text-[12px]" <button className="h-8">a</button> <button data-tinta-mica="motiv" className="size-5">x</button>`)).toEqual([])
   })
 })
