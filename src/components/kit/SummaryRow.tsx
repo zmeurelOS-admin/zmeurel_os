@@ -33,10 +33,10 @@ export function SummaryRow({ label, value, amount, onChange, changeLabel = 'Schi
     className,
   )
 
-  if (!onChange) return <div className={rowClass}>{content}</div>
+  if (!onChange) return <div data-kit="telefon" data-kit-nume="SummaryRow" className={rowClass}>{content}</div>
 
   return (
-    <button type="button" onClick={onChange} className={cn(rowClass, kitFocus, 'active:bg-surface-muted')}>
+    <button data-kit="telefon" data-kit-nume="SummaryRow" type="button" onClick={onChange} className={cn(rowClass, kitFocus, 'active:bg-surface-muted')}>
       {content}
     </button>
   )
@@ -44,5 +44,5 @@ export function SummaryRow({ label, value, amount, onChange, changeLabel = 'Schi
 
 /** Grupul de rânduri de recapitulare, într-un singur chenar. */
 export function SummaryList({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('overflow-hidden rounded-box border-2 border-border', className)}>{children}</div>
+  return <div data-kit="telefon" data-kit-nume="SummaryList" className={cn('overflow-hidden rounded-box border-2 border-border', className)}>{children}</div>
 }

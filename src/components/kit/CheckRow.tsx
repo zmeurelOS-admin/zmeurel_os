@@ -48,7 +48,7 @@ export function CheckRow({
   const showReason = locked && Boolean(lockedReason)
 
   return (
-    <button
+    <button data-kit="telefon" data-kit-nume="CheckRow"
       type="button"
       role="checkbox"
       aria-checked={checked}

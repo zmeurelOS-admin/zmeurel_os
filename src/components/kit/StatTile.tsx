@@ -18,7 +18,7 @@ export interface StatTileProps {
 /** O cifră cu eticheta ei. `inverse` = placă plină, pentru cifra principală a rândului. */
 export function StatTile({ value, label, unit, tone = 'neutral', className }: StatTileProps) {
   return (
-    <div
+    <div data-kit="telefon" data-kit-nume="StatTile"
       className={cn(
         'flex min-h-[78px] min-w-0 flex-col justify-center gap-0.5 rounded-box p-3',
         tone === 'inverse' ? 'bg-primary text-primary-contrast' : 'border border-border bg-surface',
@@ -64,7 +64,7 @@ export interface StatHeroProps {
 /** Cardul principal, plin, al unei pagini (ex. totalul zilei la Recoltări). */
 export function StatHero({ label, value, unit, items, footer, className }: StatHeroProps) {
   return (
-    <div className={cn('rounded-card bg-primary p-5 text-primary-contrast shadow-2', className)}>
+    <div data-kit="telefon" data-kit-nume="StatHero" className={cn('rounded-card bg-primary p-5 text-primary-contrast shadow-2', className)}>
       <p className={cn('font-semibold opacity-85', kitText.secondary)}>{label}</p>
       <p className="mt-1 flex items-baseline gap-2">
         <span className={cn('font-extrabold', kitText.figure)}>{value}</span>

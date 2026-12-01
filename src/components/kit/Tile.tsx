@@ -104,7 +104,7 @@ export function TileGroup(props: TileGroupProps) {
 
   return (
     <TileGroupContext.Provider value={context}>
-      <div
+      <div data-kit="telefon" data-kit-nume="TileGroup"
         role={props.type === 'single' ? 'radiogroup' : 'group'}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
@@ -163,7 +163,7 @@ export function Tile({
   }
 
   return (
-    <button
+    <button data-kit="telefon" data-kit-nume="Tile"
       type="button"
       role={selectable ? (isRadio ? 'radio' : 'checkbox') : undefined}
       aria-checked={selectable ? selected : undefined}

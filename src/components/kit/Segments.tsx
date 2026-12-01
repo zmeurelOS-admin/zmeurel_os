@@ -49,7 +49,7 @@ export function Segments<T extends string = string>({
   }
 
   return (
-    <div
+    <div data-kit="telefon" data-kit-nume="Segments"
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}

@@ -53,7 +53,7 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
   }
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
+    <div data-kit="telefon" data-kit-nume="CalendarPanel" className={cn('flex flex-col gap-4', className)}>
       {quick.length ? (
         <div className="flex gap-2">
           {quick.map((shortcut) => {

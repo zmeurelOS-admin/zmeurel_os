@@ -100,7 +100,7 @@ export function KgField({ label, value, unit = 'kg', active, onActivate, size = 
   const hero = size === 'hero'
 
   return (
-    <div className={cn('relative', className)}>
+    <div data-kit="telefon" data-kit-nume="KgField" className={cn('relative', className)}>
       <button
         type="button"
         aria-pressed={active}

@@ -85,7 +85,7 @@ export function BigInput({
   const ids = useFieldIds(id, hint, error, ariaDescribedBy)
 
   return (
-    <div className={cn('flex flex-col gap-2', wrapperClassName)}>
+    <div data-kit="telefon" data-kit-nume="BigInput" className={cn('flex flex-col gap-2', wrapperClassName)}>
       {label ? <FieldLabel htmlFor={ids.fieldId}>{label}</FieldLabel> : null}
       <div className="relative">
         {leading ? (
@@ -127,7 +127,7 @@ export function BigTextarea({
   const ids = useFieldIds(id, hint, error, ariaDescribedBy)
 
   return (
-    <div className={cn('flex flex-col gap-2', wrapperClassName)}>
+    <div data-kit="telefon" data-kit-nume="BigTextarea" className={cn('flex flex-col gap-2', wrapperClassName)}>
       {label ? <FieldLabel htmlFor={ids.fieldId}>{label}</FieldLabel> : null}
       <textarea
         id={ids.fieldId}

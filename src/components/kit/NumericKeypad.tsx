@@ -56,7 +56,7 @@ export function NumericKeypad({
   }, [listenToKeyboard, disabled, integerOnly, onKey])
 
   return (
-    <div role="group" aria-label={ariaLabel} className={cn('grid grid-cols-3 gap-2', className)}>
+    <div data-kit="telefon" data-kit-nume="NumericKeypad" role="group" aria-label={ariaLabel} className={cn('grid grid-cols-3 gap-2', className)}>
       {KEYPAD_KEYS.map((key) => {
         if (integerOnly && key === ',') return <span key={key} aria-hidden />
         return (

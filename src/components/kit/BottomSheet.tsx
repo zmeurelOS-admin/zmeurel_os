@@ -49,6 +49,7 @@ export function BottomSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
+        data-kit-nume="BottomSheet"
         showCloseButton={false}
         // Fără descriere, Radix cere marcarea explicită, altfel avertizează în consolă.
         {...(description ? {} : { 'aria-describedby': undefined })}

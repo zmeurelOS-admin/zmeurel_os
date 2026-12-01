@@ -131,7 +131,7 @@ export function NumberStepper({
   )
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
+    <div data-kit="telefon" data-kit-nume="NumberStepper" className={cn('flex flex-col gap-4', className)}>
       <div className="flex items-center gap-2">
         <button
           type="button"

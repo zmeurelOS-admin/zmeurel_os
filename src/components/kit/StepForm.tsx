@@ -268,7 +268,7 @@ export function StepFormFrame({
   }
 
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col bg-surface text-fg', className)}>
+    <div data-kit-nume="StepForm" className={cn('flex min-h-0 flex-1 flex-col bg-surface text-fg', className)}>
       <div className="shrink-0 space-y-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))]">
         <div className="flex min-h-touch items-center justify-between gap-2">
           <Button

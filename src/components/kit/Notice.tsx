@@ -36,7 +36,7 @@ export interface NoticeProps {
 /** Bandă de mesaj în pagină (ex. „2 prioritare azi · 21 kg — de livrat cu prioritate”). */
 export function Notice({ tone = 'info', title, children, icon, action, className }: NoticeProps) {
   return (
-    <div
+    <div data-kit-nume="Notice"
       role={tone === 'danger' ? 'alert' : 'status'}
       className={cn('flex items-start gap-3 rounded-box border px-4 py-3', TONE_CLASS[tone], className)}
     >

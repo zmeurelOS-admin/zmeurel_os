@@ -54,7 +54,7 @@ export function FilterPills<T extends string = string>(props: FilterPillsProps<T
   }
 
   return (
-    <div
+    <div data-kit="telefon" data-kit-nume="FilterPills"
       role="group"
       aria-label={props['aria-label']}
       className={cn(

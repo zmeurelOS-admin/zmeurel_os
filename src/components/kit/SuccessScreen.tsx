@@ -26,7 +26,7 @@ export interface SuccessScreenProps {
 /** Ecranul de după o salvare reușită: ce s-a salvat și ce urmează. */
 export function SuccessScreen({ title, description, icon, primaryAction, secondaryAction, className }: SuccessScreenProps) {
   return (
-    <div
+    <div data-kit="telefon" data-kit-nume="SuccessScreen"
       role="status"
       className={cn('flex min-h-full flex-col items-center justify-center gap-4 py-10 text-center', className)}
     >

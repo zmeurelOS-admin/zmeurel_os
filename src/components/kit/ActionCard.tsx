@@ -109,7 +109,7 @@ export function ActionCard({
   )
 
   return (
-    <div
+    <div data-kit="telefon" data-kit-nume="ActionCard"
       className={cn(
         'overflow-hidden rounded-card bg-surface',
         hero ? 'border-2 border-primary shadow-2' : 'border border-border shadow-1',

@@ -78,7 +78,7 @@ export function ListRow({
   }
 
   return (
-    <button
+    <button data-kit="telefon" data-kit-nume="ListRow"
       type="button"
       onClick={onClick}
       disabled={disabled}

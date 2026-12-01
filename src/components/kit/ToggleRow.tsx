@@ -42,7 +42,7 @@ export function ToggleRow({
   className,
 }: ToggleRowProps) {
   return (
-    <button
+    <button data-kit="telefon" data-kit-nume="ToggleRow"
       type="button"
       role="switch"
       aria-checked={checked}

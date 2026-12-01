@@ -175,6 +175,7 @@ export function NotificationBell({ deschidere = 'stanga' }: { deschidere?: 'stan
         {open && isMd ? (
           <div
             ref={panelRef}
+            data-fereastra="Notificări"
             className={cn(
               'absolute top-full z-popover mt-2 flex max-h-[min(560px,80vh)] w-[400px] flex-col overflow-hidden rounded-card border border-border bg-surface p-3 shadow-2',
               deschidere === 'dreapta' ? 'left-0' : 'right-0',
