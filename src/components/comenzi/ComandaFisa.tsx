@@ -1,10 +1,23 @@
 'use client'
 
 import Link from 'next/link'
+import { Flag } from 'lucide-react'
 
-import { ActiuniFisa, AntetFisa, SectiuneFisa, buttonVariants, kitText } from '@/components/kit'
+import {
+  ActiuniFisa,
+  AntetFisa,
+  CasetaFisa,
+  GrilaDetalii,
+  IstoricMic,
+  Notice,
+  PastilaStare,
+  TabelMic,
+  TitluCaseta,
+  dText,
+} from '@/components/kit'
+import { comandaDayLabel, comandaDinMagazin, comandaKindLabel, comandaNota, comandaPlata, comandaRestDeIncasat, comandaStatus } from '@/lib/comenzi/display'
 import { clientPeScurt, istoricComanda, livrariAzi } from '@/lib/comenzi/tabel'
-import { formatKg, formatLei, shortDateRo } from '@/lib/format-ro'
+import { formatKg, formatLei, formatLeiKg, shortDateRo } from '@/lib/format-ro'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { cn } from '@/lib/utils'
 
@@ -26,10 +39,12 @@ export interface ComandaFisaProps {
   onAlege?: (id: string) => void
 }
 
+const legatura = cn('font-medium text-primary hover:underline', dText.secundar)
+
 /**
- * Fișa comenzii în dreapta, pe desktop (promptul 35, §5; promptul 36, §A1). Același conținut ca foaia de pe telefon
- * (`useComandaFisa`): acțiunile în cap, într-un rând compact cu meniul „⋯”; dedesubt, pe două coloane (de la 1280 px),
- * detaliile și istoricul, apoi clientul pe scurt și livrările de azi în ordine.
+ * Fișa comenzii în dreapta, pe desktop (promptul 35, §5; 36, §A1; compactă din 37, §2, ca în prototip): capul cu
+ * acțiunile pe o linie (aceleași acțiuni ca foaia de pe telefon, din `useComandaFisa`), grila detaliilor pe 3
+ * coloane, apoi „Livrările de azi, în ordine” și clientul pe scurt, cu istoricul și nota.
  */
 export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTelefon, todayIso, canWrite, canDelete, hasPrioritara, onEdit, onAlege }: ComandaFisaProps) {
   const fisa = useComandaFisa({
@@ -47,109 +62,121 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
   })
   if (!fisa) return null
 
-  const context = [comanda.telefon?.trim() || clientTelefon?.trim(), comanda.locatie_livrare?.trim() || 'Fără adresă'].filter(Boolean).join(' · ')
-  const client = clientPeScurt(comenzi, comanda, todayIso)
-  const traseu = livrariAzi(comenzi)
+  const stare = comandaStatus(comanda, todayIso)
+  const plata = comandaPlata(comanda)
+  const rest = comandaRestDeIncasat(comanda)
+  const telefon = comanda.telefon?.trim() || clientTelefon?.trim() || null
+  const fel = comandaKindLabel(comanda)
+  const zeroPret = !(Number(comanda.pret_per_kg) > 0)
+  const nota = comandaNota(comanda)
+  const livrare = comanda.data_livrare ? comandaDayLabel(comanda, todayIso) : 'Fără dată'
+  const context = [comanda.data_comanda ? `notată ${shortDateRo(comanda.data_comanda.slice(0, 10))}` : null, comandaDinMagazin(comanda) ? 'din magazin' : null, fel]
+    .filter(Boolean)
+    .join(' · ')
+
+  const stari = (
+    <>
+      <PastilaStare tone={stare.tone}>{stare.label}</PastilaStare>
+      {comanda.prioritara ? (
+        <PastilaStare tone="warning" icon={<Flag aria-hidden />}>
+          Prioritară
+        </PastilaStare>
+      ) : null}
+    </>
+  )
 
   if (fisa.view !== 'detalii') {
     return (
-      <div className="space-y-4">
-        <AntetFisa titlu={clientName} context={`${formatKg(comanda.cantitate_kg)} · ${context}`} />
-        <SectiuneFisa titlu={VIEW_TITLE[fisa.view]} className="max-w-xl">
+      <div className="space-y-3.5">
+        <AntetFisa titlu={clientName} stare={stari} context={`${formatKg(comanda.cantitate_kg)} · ${comanda.locatie_livrare?.trim() || 'Fără adresă'}`} />
+        <CasetaFisa titlu={VIEW_TITLE[fisa.view]} className="max-w-xl">
           {fisa.content}
-        </SectiuneFisa>
+        </CasetaFisa>
       </div>
     )
   }
 
-  const istoric = (
-    <SectiuneFisa titlu="Istoric">
-      <ol className="space-y-2">
-        {istoricComanda(comanda).map((pas) => (
-          <li key={pas.eticheta} className={cn('flex flex-wrap justify-between gap-2 text-fg', kitText.secondary)}>
-            <span className="font-semibold">{pas.eticheta}</span>
-            <span className="text-fg-muted">{shortDateRo(pas.ziua)}</span>
-          </li>
-        ))}
-      </ol>
-    </SectiuneFisa>
-  )
+  const client = clientPeScurt(comenzi, comanda, todayIso)
+  const traseu = livrariAzi(comenzi)
 
   return (
-    <div className="space-y-4">
-      {/* Promptul 36, §A1: acțiunile în capul fișei, într-un rând compact; restul în „⋯”. */}
+    <div className="space-y-3.5">
       <AntetFisa
         titlu={clientName}
+        stare={stari}
         context={context}
         actiuni={canWrite ? <ActiuniFisa {...fisa.actiuniDesktop} etichetaMeniu="Mai multe acțiuni pentru comandă" /> : null}
       />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <div className="min-w-0 space-y-4">
-          <SectiuneFisa>
-            <div className="space-y-4">{fisa.info}</div>
-          </SectiuneFisa>
-          {istoric}
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          {client ? (
-            <SectiuneFisa
-              titlu="Clientul"
-              dreapta={
-                comanda.client_id ? (
-                  <Link href={`/clienti?id=${comanda.client_id}`} className={buttonVariants({ variant: 'quiet', size: 'touch' })}>
-                    Fișa clientului
-                  </Link>
-                ) : null
-              }
-            >
-              <ul className={cn('space-y-1.5 text-fg', kitText.secondary)}>
-                <li>
-                  {client.comenziAn} {client.comenziAn === 1 ? 'comandă' : 'comenzi'} în {todayIso.slice(0, 4)} · {formatKg(client.kgAn)}
-                </li>
-                {client.ultima ? (
-                  <li>
-                    Ultima livrată: {client.ultima.data_livrare ? shortDateRo(client.ultima.data_livrare) : '—'} · {formatKg(client.ultima.cantitate_kg)}
-                  </li>
-                ) : null}
-                {client.deIncasat > 0 ? <li className="font-semibold text-warning-text">De încasat: {formatLei(client.deIncasat)}</li> : null}
-              </ul>
-            </SectiuneFisa>
-          ) : null}
-
-          <SectiuneFisa
-            titlu="Livrările de azi, în ordine"
-            dreapta={
-              <Link href="/livrari" className={buttonVariants({ variant: 'quiet', size: 'touch' })}>
-                Livrări azi
-              </Link>
-            }
-          >
-            {traseu.length === 0 ? (
-              <p className={cn('text-fg-muted', kitText.secondary)}>Nicio comandă în livrare azi.</p>
-            ) : (
-              <ol className="space-y-1">
-                {traseu.map((item, index) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAlege?.(item.id)}
-                      className={cn(
-                        'flex min-h-touch w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-control px-2 py-1.5 text-left text-fg hover:bg-surface-muted',
-                        item.id === comanda.id && 'bg-primary-soft',
-                        kitText.secondary,
-                      )}
-                    >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-bold">{index + 1}</span>
-                      <span className="min-w-0 flex-1 break-words font-semibold">{numeClient(item)}</span>
-                      <span className="text-fg-muted">{formatKg(item.cantitate_kg)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </SectiuneFisa>
-        </div>
+      {fisa.error ? (
+        <Notice tone="danger" title="Nu s-a putut face">
+          {fisa.error}
+        </Notice>
+      ) : null}
+      <GrilaDetalii
+        elemente={[
+          { cheie: 'kg', eticheta: 'Cantitate', valoare: formatKg(comanda.cantitate_kg) },
+          { cheie: 'pret', eticheta: 'Preț', valoare: zeroPret ? '—' : formatLeiKg(comanda.pret_per_kg) },
+          { cheie: 'total', eticheta: 'Total', valoare: zeroPret ? '—' : formatLei(comanda.total) },
+          { cheie: 'livrare', eticheta: 'Livrare', valoare: livrare },
+          { cheie: 'telefon', eticheta: 'Telefon', valoare: telefon ?? '—' },
+          {
+            cheie: 'rest',
+            eticheta: 'De încasat',
+            valoare: comanda.status === 'livrata' ? (rest > 0 ? formatLei(rest) : 'Încasat ✓') : zeroPret ? '—' : `${formatLei(comanda.total)} la livrare`,
+            ton: comanda.status === 'livrata' ? (rest > 0 ? 'avertizare' : 'succes') : undefined,
+          },
+          { cheie: 'adresa', eticheta: 'Adresă', valoare: comanda.locatie_livrare?.trim() || 'Fără adresă', lat: 2 },
+          { cheie: 'plata', eticheta: 'Plată', valoare: plata ? plata.label : comanda.status === 'livrata' ? '—' : 'La livrare' },
+        ]}
+      />
+      <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <CasetaFisa titlu="Livrările de azi, în ordine" dreapta={<Link href="/livrari" className={legatura}>Livrări azi</Link>} padding={false}>
+          <TabelMic
+            eticheta="Livrările de azi"
+            faraCap
+            randuri={traseu}
+            cheie={(item) => item.id}
+            gol="Nicio comandă în livrare azi."
+            onDeschide={onAlege ? (item) => onAlege(item.id) : undefined}
+            coloane={[
+              { id: 'nr', titlu: 'Nr.', afisare: (item) => <span className="text-fg-subtle">{traseu.indexOf(item) + 1}</span>, className: 'w-8' },
+              {
+                id: 'client',
+                titlu: 'Client',
+                afisare: (item) => (
+                  <>
+                    <span className={cn('font-medium', item.id === comanda.id && 'text-primary')}>{numeClient(item)}</span>
+                    <br />
+                    <span className={cn('text-fg-subtle', dText.secundar)}>{item.locatie_livrare?.trim() || 'Fără adresă'}</span>
+                  </>
+                ),
+              },
+              { id: 'kg', titlu: 'kg', dreapta: true, afisare: (item) => formatKg(item.cantitate_kg) },
+            ]}
+          />
+        </CasetaFisa>
+        <CasetaFisa
+          titlu="Clientul"
+          dreapta={comanda.client_id ? <Link href={`/clienti?id=${comanda.client_id}`} className={legatura}>Fișa clientului</Link> : null}
+          padding={false}
+        >
+          <IstoricMic
+            pasi={[
+              ...(client
+                ? [
+                    { cheie: 'an', cand: todayIso.slice(0, 4), ce: `${client.comenziAn} ${client.comenziAn === 1 ? 'comandă' : 'comenzi'} · ${formatKg(client.kgAn)}` },
+                    ...(client.ultima
+                      ? [{ cheie: 'ultima', cand: 'Ultima', ce: `${client.ultima.data_livrare ? shortDateRo(client.ultima.data_livrare) : '—'} · ${formatKg(client.ultima.cantitate_kg)}` }]
+                      : []),
+                    ...(client.deIncasat > 0 ? [{ cheie: 'datorie', cand: 'De încasat', ce: <span className="font-semibold text-warning-text">{formatLei(client.deIncasat)}</span> }] : []),
+                  ]
+                : [{ cheie: 'fara', cand: '—', ce: 'Client fără fișă (doar nume și telefon pe comandă)' }]),
+              ...istoricComanda(comanda).map((pas) => ({ cheie: pas.eticheta, cand: shortDateRo(pas.ziua), ce: pas.eticheta })),
+            ]}
+          />
+          <TitluCaseta separat>Notă</TitluCaseta>
+          <p className={cn('whitespace-pre-line break-words px-3 py-2 text-fg-muted', dText.secundar)}>{nota || '—'}</p>
+        </CasetaFisa>
       </div>
     </div>
   )

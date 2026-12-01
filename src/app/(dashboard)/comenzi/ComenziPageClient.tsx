@@ -407,6 +407,17 @@ export function ComenziPageClient() {
   // Pe desktop, lista + fișa înlocuiesc pagina de telefon după ce datele au venit (până atunci, același schelet).
   const esteDesktop = useEsteDesktop()
   const desktopGata = esteDesktop && !loading && !isError
+  // Banda de cifre din antetul de desktop (promptul 37, §2); banii doar la proprietar.
+  const cifreAntet = useMemo(() => {
+    const deschise = comenzi.filter((comanda) => comanda.status !== 'livrata' && comanda.status !== 'anulata')
+    const kgDeschise = deschise.reduce((suma, comanda) => suma + (Number(comanda.cantitate_kg) || 0), 0)
+    const deIncasat = comenzi.reduce((suma, comanda) => suma + comandaRestDeIncasat(comanda), 0)
+    return [
+      { cheie: 'deschise', valoare: formatKg(kgDeschise), eticheta: 'deschise' },
+      { cheie: 'stoc', valoare: stocDisponibilKg !== null ? formatKg(stocDisponibilKg) : '—', eticheta: 'în stoc' },
+      { cheie: 'rest', valoare: formatLei(deIncasat), eticheta: 'de încasat', ton: deIncasat > 0 ? ('avertizare' as const) : undefined, ascuns: isOperator },
+    ]
+  }, [comenzi, isOperator, stocDisponibilKg])
 
   const addButton = (
     <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={openCreate}>
@@ -634,6 +645,7 @@ export function ComenziPageClient() {
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Comenzi"
@@ -642,18 +654,14 @@ export function ComenziPageClient() {
           actiune={canWrite ? { label: 'Comandă nouă', onClick: openCreate } : null}
           alteActiuni={
             canWrite ? (
-              <Button type="button" variant="neutral" size="touch" onClick={openDinMesaj}>
+              <Button type="button" variant="neutral" size="d" onClick={openDinMesaj}>
                 <MessageSquareText aria-hidden />
                 Din mesaj
               </Button>
             ) : null
           }
-          comutatoare={
-            <>
-              <ComutatorComenziLivrari activ="comenzi" />
-              <ComutatorVedere vedere={vedere} onVedere={setVedere} />
-            </>
-          }
+          comutatoare={<ComutatorComenziLivrari activ="comenzi" />}
+          cifre={cifreAntet}
         />
       }
       bottomBarFixed
@@ -668,7 +676,6 @@ export function ComenziPageClient() {
     >
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', desktopGata && 'lg:hidden')}>{body}</div>
       {desktopGata && todayIso ? (
-        <div className="hidden pt-3 lg:block">
           <ComenziDesktop
             comenzi={comenzi}
             numeClient={clientName}
@@ -686,8 +693,8 @@ export function ComenziPageClient() {
               alegeId(id, { push: true })
             }}
             filtruInitial={filtruDesktop}
+            comutatorVedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
           />
-        </div>
       ) : null}
 
       {todayIso ? (
