@@ -111,8 +111,9 @@ describe('mementourile și sezonul de butași (promptul 37, §4)', () => {
     expect(memento.orderIds).toEqual(['v1', 'v2'])
     expect(memento.body).toContain('Ana (din sezonul trecut)')
     expect(memento.body).not.toContain('Bogdan (din sezonul trecut)')
-    // Cu „Da, începem” pe 25 noiembrie, comanda din 20 noiembrie ține tot de sezonul trecut.
-    const [cuExtrasezon] = buildDeliveryReminders([noua], new Map(), '2026-12-01', new Map([['t1', '2026-11-25']]))
+    // Cu „Da, începem” pe 20 august, o comandă din 10 august ține de sezonul trecut.
+    const vara = { ...noua, data_comanda: '2026-08-10', data_livrare_estimata: '2026-09-02' }
+    const [cuExtrasezon] = buildDeliveryReminders([vara], new Map(), '2026-09-01', new Map([['t1', '2026-08-20']]))
     expect(cuExtrasezon.body).toContain('Bogdan (din sezonul trecut)')
   })
 })

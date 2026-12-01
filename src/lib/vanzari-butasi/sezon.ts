@@ -3,8 +3,10 @@
  * toamna, la intrarea fermei în extrasezon, și ține până la începutul următorului. Sezoanele sunt lipite unul de
  * altul, fără goluri: o comandă de vară intră în sezonul care urmează (se livrează toamna).
  *
- * - Începutul sezonului din anul N: ziua în care fermierul a apăsat „Da, începem” în Acasă
- *   (`tenant_settings.extrasezon_inceput_la`), dacă e în anul N; altfel 1 octombrie N. Baza ține doar ultima
+ * - Începutul sezonului din anul N: 1 octombrie N, sau mai devreme, dacă fermierul a apăsat „Da, începem” în Acasă
+ *   (`tenant_settings.extrasezon_inceput_la`) înainte de 1 octombrie în anul N. Un „Da, începem” apăsat mai târziu
+ *   nu împinge sezonul: comenzile de butași vin deja din toamnă (ferma lui Andrei a apăsat pe 21 noiembrie 2026, cu
+ *   comenzi din 17 noiembrie, care trebuie să fie în 2026–2027 — prototipul aprobat). Baza ține doar ultima
  *   confirmare, deci anii trecuți merg pe 1 octombrie. Fermele care n-au apăsat niciodată (și demo-urile) merg pe
  *   1 octombrie.
  * - O comandă intră în sezon după `data_comanda` (altfel `created_at`), nu după data livrării: o livrare amânată nu
@@ -38,11 +40,12 @@ export function etichetaSezon(an: number): string {
   return `${an}–${an + 1}`
 }
 
-/** Ziua în care începe sezonul de butași din anul `an`. */
+/** Ziua în care începe sezonul de butași din anul `an`: 1 octombrie sau „Da, începem”, dacă a fost mai devreme. */
 export function inceputSezonButasi(an: number, extrasezonInceputLa: string | null | undefined): string {
+  const implicit = `${an}-${ZIUA_IMPLICITA_SEZON}`
   const confirmat = zi(extrasezonInceputLa)
-  if (confirmat.startsWith(`${an}-`)) return confirmat
-  return `${an}-${ZIUA_IMPLICITA_SEZON}`
+  if (confirmat.startsWith(`${an}-`) && confirmat < implicit) return confirmat
+  return implicit
 }
 
 /** Anul sezonului în care cade ziua `ziIso`. */

@@ -24,10 +24,12 @@ const comanda = (id: string, data_comanda: string, extra: Partial<{ status: stri
 })
 
 describe('sezonul de butași (promptul 37, §4)', () => {
-  it('începe la „Da, începem” din anul acela, altfel la 1 octombrie', () => {
-    expect(inceputSezonButasi(2026, '2026-10-20')).toBe('2026-10-20')
+  it('începe la 1 octombrie, sau mai devreme la „Da, începem” din anul acela', () => {
+    expect(inceputSezonButasi(2026, '2026-08-20')).toBe('2026-08-20')
+    // Apăsat după 1 octombrie: sezonul rămâne de la 1 octombrie (comenzile vin deja din toamnă).
+    expect(inceputSezonButasi(2026, '2026-11-21')).toBe('2026-10-01')
     // Confirmarea e din alt an: anul cerut merge pe 1 octombrie.
-    expect(inceputSezonButasi(2025, '2026-10-20')).toBe('2025-10-01')
+    expect(inceputSezonButasi(2025, '2026-08-20')).toBe('2025-10-01')
     expect(inceputSezonButasi(2026, null)).toBe('2026-10-01')
   })
 
@@ -37,9 +39,28 @@ describe('sezonul de butași (promptul 37, §4)', () => {
     expect(sezonPentruZi('2026-11-30', undefined).eticheta).toBe('2026–2027')
   })
 
-  it('cu extrasezonul pornit pe 20 octombrie: comenzile dinainte rămân în sezonul trecut', () => {
-    expect(sezonPentruZi('2026-10-10', '2026-10-20').an).toBe(2025)
-    expect(sezonPentruZi('2026-10-20', '2026-10-20').an).toBe(2026)
+  it('cu extrasezonul pornit devreme (20 august): sezonul nou începe atunci', () => {
+    expect(sezonPentruZi('2026-08-10', '2026-08-20').an).toBe(2025)
+    expect(sezonPentruZi('2026-08-20', '2026-08-20').an).toBe(2026)
+  })
+
+  it('ferma lui Andrei (citit, nu scris): „Da, începem” pe 21 noiembrie 2026, comenzile din 17–18 noiembrie sunt în 2026–2027', () => {
+    const inceput = '2026-11-21'
+    const noiembrie = [
+      comanda('ilie', '2026-11-17', { status: 'noua', total_lei: 900 }),
+      comanda('puiu', '2026-11-18', { status: 'livrata', total_lei: 275, avans_suma: 275 }),
+      comanda('vecin', '2026-11-18', { status: 'livrata', total_lei: 200, avans_suma: 200 }),
+      comanda('catalin', '2026-11-18', { status: 'noua', total_lei: 15 }),
+    ]
+    const februarieMartie = ['2026-02-01', '2026-02-02', '2026-02-02', '2026-02-09', '2026-03-02'].map((data, index) =>
+      comanda(`v${index}`, data, { status: 'livrata', total_lei: 100, avans_suma: 100 }),
+    )
+    const toate = [...februarieMartie, ...noiembrie]
+    const sezon = sezonPentruZi('2026-12-01', inceput).an
+    expect(sezon).toBe(2026)
+    expect(comenziInSezon(toate, sezon, sezon, inceput).map((c) => c.id)).toEqual(['ilie', 'puiu', 'vecin', 'catalin'])
+    expect(comenziInSezon(toate, 2025, sezon, inceput)).toHaveLength(5)
+    expect(textDinSezonulTrecut(ramasDinSezoaneleTrecute(toate, sezon, inceput), lei)).toBeNull()
   })
 
   it('o comandă din ianuarie e în sezonul trecut, una din noiembrie în cel curent, una din iulie în cel următor', () => {

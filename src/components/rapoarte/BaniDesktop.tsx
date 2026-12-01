@@ -233,7 +233,7 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
               ]}
             />
             <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>
-              Sezonul de butași începe toamna, la „Da, începem” din Acasă (altfel la 1 octombrie). Venitul intră la livrare, cu totalul comenzii.
+              Sezonul de butași începe pe 1 octombrie (sau mai devreme, la „Da, începem” din Acasă). Venitul intră la livrare, cu totalul comenzii.
             </p>
           </CasetaFisa>
         </div>
