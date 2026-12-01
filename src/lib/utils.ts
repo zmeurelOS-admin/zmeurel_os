@@ -9,9 +9,12 @@ import { extendTailwindMerge } from "tailwind-merge"
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ["control", "box", "card", "sheet"],
+      radius: ["control", "box", "card", "sheet", "d", "d-caseta"],
       shadow: ["1", "2", "overlay"],
-      spacing: ["touch", "touch-lg"],
+      spacing: ["touch", "touch-lg", "d", "d-control", "d-fila", "d-antet", "d-unelte", "d-icon", "d-lista", "d-panou"],
+      // Desktopul compact (promptul 37): `text-d-*` sunt mărimi de text, nu culori. Fără ele, o mărime de desktop lângă `text-fg` în același `cn`
+      // ar păstra doar culoarea, iar textul ar rămâne la 16 px.
+      text: ["d-titlu", "d-fisa", "d-cifra", "d-baza", "d-secundar", "d-eticheta"],
     },
     classGroups: {
       z: [{ z: ["sticky", "bar", "nav", "fab", "overlay", "modal", "popover", "toast"] }],

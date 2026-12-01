@@ -199,7 +199,8 @@ for (const latime of [1280, 1440]) {
       const card = page.getByRole('heading', { name: /Profit pe parcelă \(estimat\)/ })
       await expect(card).toBeVisible()
       await expect(page.getByText('Venit estimat')).toBeVisible()
-      await expect(page.getByText(/Cheltuielile comune ale fermei/)).toBeVisible()
+      // Promptul 37: textul e mai scurt („Cheltuielile comune (X lei în 2026) …”), ca fișa să încapă la 1440 × 900.
+      await expect(page.getByText(/Cheltuielile comune \(/)).toBeVisible()
       await ctx.close()
     })
   })
