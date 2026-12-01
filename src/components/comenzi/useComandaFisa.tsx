@@ -5,7 +5,7 @@
  * Îl folosesc foaia de pe telefon (`ComandaSheet`) și fișa din dreapta pe desktop (`ComandaFisa`).
  */
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   CalendarDays,
@@ -26,6 +26,7 @@ import {
   Button,
   CalendarPanel,
   Notice,
+  PanouIncasare,
   Segments,
   StatusPill,
   SummaryList,
@@ -56,13 +57,16 @@ import {
 import { formatKg, formatLei, formatLeiKg, formatNumber, round2, weekdayDateRo } from '@/lib/format-ro'
 import type { Comanda, ComandaPaymentStatus } from '@/lib/supabase/queries/comenzi'
 import { toast } from '@/lib/ui/toast'
+import { adaugaPlataVanzare } from '@/lib/supabase/queries/vanzari'
+import { generateClientId } from '@/lib/offline/generateClientId'
+import { comandaRestDeIncasat } from '@/lib/comenzi/display'
 import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
 import { useComandaActions } from './useComandaActions'
 
-export type SheetView = 'detalii' | 'muta' | 'livreaza' | 'sterge' | 'redeschide' | 'anuleaza'
+export type SheetView = 'detalii' | 'muta' | 'livreaza' | 'sterge' | 'redeschide' | 'anuleaza' | 'incaseaza'
 
 export interface ComandaFisaOptions {
   /** Foaia e deschisă (pe desktop: mereu). La fiecare deschidere sau altă comandă se pornește de la detalii. */
@@ -90,6 +94,7 @@ export const VIEW_TITLE: Record<Exclude<SheetView, 'detalii'>, string> = {
   sterge: 'Ștergi comanda?',
   redeschide: 'Redeschizi comanda?',
   anuleaza: 'Anulezi comanda?',
+  incaseaza: 'Încasează',
 }
 
 /** „Mâine · vin., 20 nov.”; pentru o zi fără nume relativ, data o singură dată. */
@@ -117,6 +122,8 @@ export function useComandaFisa({
   const actions = useComandaActions()
   const { farmName } = useDashboardAuth()
   const [view, setView] = useState<SheetView>('detalii')
+  // Cheia plății din panoul „Încasează” (promptul 37, §5): aceeași cât e deschis panoul, și la reîncercare.
+  const plataIdRef = useRef<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [deliveredKg, setDeliveredKg] = useState('')
@@ -277,6 +284,35 @@ export function useComandaFisa({
       toast.success('Marcată ca încasată')
     })
 
+  // „Încasează” pe desktop (promptul 37, §5): tot restul azi = `mark_comanda_incasata` (ca până acum); o parte sau
+  // altă zi = o plată pe vânzarea comenzii (`adauga_plata_vanzare`), cu cheia plății păstrată la reîncercare.
+  const restIncasare = comandaRestDeIncasat(comanda)
+  const totalVanzare = comanda.linked_vanzare && comanda.linked_vanzare.cantitate_kg != null && comanda.linked_vanzare.pret_lei_kg != null
+    ? round2(Number(comanda.linked_vanzare.cantitate_kg) * Number(comanda.linked_vanzare.pret_lei_kg))
+    : Number(comanda.total) || 0
+  const deschideIncasare = () => {
+    plataIdRef.current = generateClientId()
+    setError(null)
+    setView('incaseaza')
+  }
+  const incaseaza = (plata: { sumaLei: number; dataIso: string; completeaza: boolean }) =>
+    run('incasat', async () => {
+      if (plata.completeaza && plata.dataIso === todayIso) {
+        await actions.markPaid(comanda.id)
+      } else {
+        if (!comanda.linked_vanzare_id) throw new Error('Comanda nu are vânzarea legată; reîncarcă pagina.')
+        if (!plataIdRef.current) plataIdRef.current = generateClientId()
+        try {
+          await adaugaPlataVanzare({ vanzareId: comanda.linked_vanzare_id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current })
+        } finally {
+          actions.refresh()
+        }
+      }
+      plataIdRef.current = null
+      toast.success(plata.completeaza ? 'Încasată toată' : `Încasat ${formatLei(plata.sumaLei)} · rest ${formatLei(round2(restIncasare - plata.sumaLei))}`)
+      setView('detalii')
+    })
+
   const saveClient = () =>
     run('client', async () => {
       await actions.saveClientForComanda(comanda.id, {
@@ -389,6 +425,23 @@ export function useComandaFisa({
         </Button>
         {backToDetails}
       </div>
+    )
+  }
+
+  if (view === 'incaseaza') {
+    content = (
+      <PanouIncasare
+        total={totalVanzare}
+        primit={round2(Math.max(0, totalVanzare - restIncasare))}
+        rest={restIncasare}
+        aziIso={todayIso}
+        eroare={error}
+        ocupat={busy === 'incasat'}
+        onRenunta={() => setView('detalii')}
+        onIncaseaza={async (plata) => {
+          await incaseaza(plata)
+        }}
+      />
     )
   }
 
@@ -616,7 +669,8 @@ export function useComandaFisa({
   const actiune: Record<CheieActiuneComanda, ActiuneFisa> = {
     pune_in_livrare: { cheie: 'pune_in_livrare', eticheta: 'Pune în livrare', icon: <Truck aria-hidden />, loading: busy === 'livrare', onClick: () => void putInDelivery() },
     vezi_livrari: { cheie: 'vezi_livrari', eticheta: 'Vezi în Livrări', icon: <Truck aria-hidden />, href: '/livrari' },
-    incaseaza: { cheie: 'incaseaza', eticheta: 'Marchează încasat', icon: <Check aria-hidden />, loading: busy === 'incasat', onClick: () => void markPaid() },
+    // Pe desktop (promptul 37, §5): „Încasează” deschide panoul (tot restul sau o parte, cu data).
+    incaseaza: { cheie: 'incaseaza', eticheta: 'Încasează', icon: <Check aria-hidden />, loading: busy === 'incasat', onClick: deschideIncasare },
     editeaza: { cheie: 'editeaza', eticheta: 'Editează', icon: <Pencil aria-hidden />, onClick: () => onEdit(comanda) },
     muta: { cheie: 'muta', eticheta: 'Mută', icon: <CalendarDays aria-hidden />, onClick: () => setView('muta') },
     am_livrat: { cheie: 'am_livrat', eticheta: 'Am livrat-o deja', icon: <Check aria-hidden />, onClick: () => setView('livreaza') },

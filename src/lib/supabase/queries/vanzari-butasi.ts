@@ -572,3 +572,98 @@ export async function deleteVanzareButasi(id: string): Promise<void> {
 
   if (error) throw toReadableError(error, 'Nu am putut sterge comanda de butasi.')
 }
+
+// ─── Încasările (promptul 37, §5) ──────────────────────────────────────────────
+
+/** Comanda s-a schimbat între timp (altă fereastră a încasat-o): nimic nu s-a scris, nu se reîncearcă singur. */
+export class ComandaSchimbataError extends Error {
+  constructor() {
+    super('Comanda s-a schimbat între timp, reîncarcă.')
+    this.name = 'ComandaSchimbataError'
+  }
+}
+
+export interface PlataButasi {
+  id: string
+  comanda_id: string
+  suma_lei: number
+  data: string
+}
+
+export interface AdaugaPlataButasiInput {
+  /** Comanda așa cum o vede ecranul (`avans_suma` de acum: pe el se condiționează calea de rezervă). */
+  comanda: Pick<VanzareButasi, 'id' | 'total_lei' | 'avans_suma' | 'status'>
+  sumaLei: number
+  dataIso: string
+  /** Cheia plății: aceeași cât e deschis panoul (și la reîncercare). */
+  plataId: string
+}
+
+type RpcRezultat = { data: unknown; error: { code?: string; message?: string } | null }
+
+const lipsesteRpc = (error: { code?: string } | null | undefined) => error?.code === 'PGRST202' || error?.code === '42883'
+const lipsesteTabel = (error: { code?: string } | null | undefined) => error?.code === '42P01' || error?.code === 'PGRST205'
+
+/**
+ * Încasează o sumă la o comandă de material săditor.
+ * - Cu migrarea `20261201100000_incasari_butasi.sql`: RPC-ul `adauga_plata_butasi` (atomic, idempotent pe cheie,
+ *   cu istoricul plăților).
+ * - Fără ea (`PGRST202`): scrie direct `avans_suma = vechi + suma` și `avans_data`, **doar dacă** `avans_suma` e încă
+ *   cel văzut pe ecran. Dacă nu s-a actualizat niciun rând, aruncă `ComandaSchimbataError` și nu reîncearcă.
+ */
+export async function adaugaPlataButasi(input: AdaugaPlataButasiInput): Promise<{ cuIstoric: boolean }> {
+  const suma = Math.round((Number(input.sumaLei) || 0) * 100) / 100
+  if (!(suma > 0)) throw new Error('Suma primită trebuie să fie mai mare decât 0.')
+  const supabase = getSupabase()
+
+  const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<RpcRezultat>
+  const { error } = await rpc.call(supabase, 'adauga_plata_butasi', {
+    p_comanda_id: input.comanda.id,
+    p_suma_lei: suma,
+    p_data: input.dataIso,
+    p_plata_id: input.plataId,
+  })
+  if (!error) return { cuIstoric: true }
+  if (!lipsesteRpc(error)) throw toReadableError(error, 'Nu am putut nota încasarea.')
+
+  // Calea de rezervă, fără migrare.
+  const vechi = Math.round(Number(input.comanda.avans_suma || 0) * 100) / 100
+  const total = Math.round(Number(input.comanda.total_lei || 0) * 100) / 100
+  if (input.comanda.status === 'anulata') throw new Error('Comanda e anulată.')
+  if (suma > Math.max(0, total - vechi) + 0.001) throw new Error('Suma depășește restul de plată.')
+  const tenantId = await getTenantId(supabase)
+  const { data, error: updateError } = await supabase
+    .from('vanzari_butasi')
+    .update({ avans_suma: Math.round((vechi + suma) * 100) / 100, avans_data: input.dataIso })
+    .eq('id', input.comanda.id)
+    .eq('tenant_id', tenantId)
+    .eq('avans_suma', vechi)
+    .select('id')
+  if (updateError) throw toReadableError(updateError, 'Nu am putut nota încasarea.')
+  if (!data || data.length === 0) throw new ComandaSchimbataError()
+  return { cuIstoric: false }
+}
+
+/** Plățile comenzilor de material săditor (doar proprietarul; fără migrare: listă goală). */
+export async function getPlatiButasi(): Promise<PlataButasi[]> {
+  const supabase = getSupabase()
+  const tenantId = await getTenantId(supabase)
+  const from = supabase.from as unknown as (tabel: string) => {
+    select: (coloane: string) => { eq: (col: string, val: string) => { order: (col: string, opt: { ascending: boolean }) => Promise<RpcRezultat> } }
+  }
+  const { data, error } = await from
+    .call(supabase, 'vanzari_butasi_plati')
+    .select('id, comanda_id, suma_lei, data')
+    .eq('tenant_id', tenantId)
+    .order('data', { ascending: true })
+  if (error) {
+    if (lipsesteTabel(error)) return []
+    throw toReadableError(error, 'Nu am putut încărca încasările.')
+  }
+  return ((data ?? []) as Array<{ id: string; comanda_id: string; suma_lei: number | string; data: string }>).map((rand) => ({
+    id: rand.id,
+    comanda_id: rand.comanda_id,
+    suma_lei: Number(rand.suma_lei) || 0,
+    data: String(rand.data).slice(0, 10),
+  }))
+}

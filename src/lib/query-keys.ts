@@ -86,6 +86,8 @@ export const queryKeys = {
   associationDeliveries: ['association-deliveries'] as const,
   vanzari: ['vanzari'] as const,
   vanzariButasi: ['vanzari-butasi'] as const,
+  /** Încasările comenzilor de material săditor (promptul 37, §5): sub `vanzari-butasi`, se reîncarcă odată cu ele. */
+  vanzariButasiPlati: ['vanzari-butasi', 'plati'] as const,
   shopOrders: ['shop_orders'] as const,
   shopNotifyRequests: ['shop_notify_requests'] as const,
   shopOrdersInLivrare: ['shop_orders', 'in_livrare'] as const,
