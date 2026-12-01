@@ -65,8 +65,12 @@ function useInaltimeRamasa(activ: boolean) {
     const masoara = () => setSus(Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)))
     masoara()
     window.addEventListener('resize', masoara)
+    // Ce stă deasupra (bannerul demo) poate apărea după prima desenare: carcasa din jurul lui `main` își schimbă
+    // atunci înălțimea, iar pagina se remăsoară.
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(masoara)
     observer?.observe(document.body)
+    const carcasa = el.closest('main')?.parentElement
+    if (carcasa) observer?.observe(carcasa)
     return () => {
       window.removeEventListener('resize', masoara)
       observer?.disconnect()
@@ -98,7 +102,7 @@ export function AppShell({
       <div
         ref={paginaRef}
         data-pagina-desktop={desktop}
-        className="flex flex-col overflow-hidden bg-page"
+        className="relative flex flex-col overflow-hidden bg-page"
         style={{ height: `calc(100dvh - ${sus}px)` }}
       >
         {header != null ? <div className="relative z-bar shrink-0">{header}</div> : null}

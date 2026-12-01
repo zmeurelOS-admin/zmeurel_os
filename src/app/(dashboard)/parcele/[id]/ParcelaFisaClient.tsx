@@ -114,6 +114,9 @@ function MenuIcon({ children, danger = false }: { children: React.ReactNode; dan
  * și Sezon; jos „+ Lucrare” și „+ Tratament”. La solarii: culturile și microclimatul, pliate.
  * Meniul ⋯: Editează, Microclimat (solarii), Desființează cultura, Șterge parcela.
  */
+/** Câte intrări din jurnal arată fișa de desktop înainte de „Tot jurnalul”. */
+const JURNAL_SCURT = 4
+
 export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string; inPanou?: boolean }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -148,6 +151,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   const culturiActive = (culturiQuery.data ?? []).filter((cultura) => cultura.activa !== false)
 
   const [fila, setFila] = useState<'jurnal' | 'sezon'>('jurnal')
+  const [jurnalTot, setJurnalTot] = useState(false)
   const [meniu, setMeniu] = useState(false)
   const [foaie, setFoaie] = useState<null | 'sterge' | 'desfiinteaza' | 'lastari'>(null)
   const [form, setForm] = useState<null | 'editeaza' | 'stadiu' | 'lucrare' | 'cultura' | 'microclimat'>(null)
@@ -429,7 +433,17 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             ) : null}
           </>
         )
-  // Fișa de desktop (promptul 37, §3): grila detaliilor, stadiul, jurnalul pe zile în casete compacte.
+  // Fișa de desktop (promptul 37, §3): grila detaliilor, stadiul, jurnalul pe zile în casete compacte. Jurnalul arată
+  // ultimele intrări (fișa încape la 1440 × 900); „Tot jurnalul” le deschide pe toate.
+  const pasiJurnal = azi
+    ? zile.flatMap((zi) =>
+        zi.intrari.map((intrare, index) => ({
+          cheie: intrare.key,
+          cand: index === 0 ? ziScurtaFisa(zi.zi, azi) : '',
+          ce: [intrare.titlu, intrare.detaliu].filter(Boolean).join(' · '),
+        })),
+      )
+    : []
   const corpDesktop =
     !parcela || !azi ? (
       <div className="space-y-2" aria-busy="true" aria-label="Se încarcă parcela">
@@ -482,27 +496,28 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             <MicroclimatSolar parcelaId={parcelaId} tipUnitate={parcela.tip_unitate} coords={coords} poateScrie={poateScrie} onAdauga={() => setForm('microclimat')} />
           </>
         ) : null}
-        <CasetaFisa titlu="Jurnal" padding={false}>
+        <CasetaFisa
+          titlu="Jurnal"
+          padding={false}
+          dreapta={
+            pasiJurnal.length > JURNAL_SCURT ? (
+              <button type="button" onClick={() => setJurnalTot((tot) => !tot)} className="h-8 rounded px-1 font-medium text-primary hover:underline">
+                {jurnalTot ? 'Doar ultimele' : `Tot jurnalul (${pasiJurnal.length})`}
+              </button>
+            ) : null
+          }
+        >
           {stare.detaliiLoading ? (
             <div className="space-y-2 p-3" aria-busy="true" aria-label="Se încarcă jurnalul">
               <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
               <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
             </div>
           ) : zile.length > 0 ? (
-            <IstoricMic
-              pasi={zile.flatMap((zi) =>
-                zi.intrari.map((intrare, index) => ({
-                  cheie: intrare.key,
-                  cand: index === 0 ? ziScurtaFisa(zi.zi, azi) : '',
-                  ce: [intrare.titlu, intrare.detaliu].filter(Boolean).join(' · '),
-                })),
-              )}
-            />
+            <IstoricMic pasi={jurnalTot ? pasiJurnal : pasiJurnal.slice(0, JURNAL_SCURT)} />
           ) : (
             <p className="p-3 text-fg-muted">Nimic notat încă. Recoltările, tratamentele, lucrările și stadiile parcelei apar aici, pe zile.</p>
           )}
         </CasetaFisa>
-        {stare.start ? <p className="text-fg-subtle">{`Sezonul de la ${ziCuDataRo(stare.start)} (prima recoltare din an).`}</p> : null}
       </>
     )
 
@@ -701,7 +716,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                   bare={saptamani.map((item) => ({ cheie: item.cheie, eticheta: item.eticheta, valoare: item.kg, comparatie: item.kgAnTrecut }))}
                   formatare={(valoare) => `${formatNumber(valoare, 0)} kg`}
                   legenda={[azi?.slice(0, 4) ?? '', String(Number(azi?.slice(0, 4) ?? 0) - 1)]}
-                  inaltime={160}
+                  inaltime={110}
                 />
               </SectiuneFisa>
             ) : null}
@@ -739,11 +754,11 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                         },
                       ]}
                     />
-                    {profitAles.pretMediuKg === null ? <p className="text-fg-muted">Venitul nu se poate estima: nicio vânzare încasată în {anProfit}.</p> : null}
-                    <p className="text-fg-muted">
-                      Cheltuielile comune ale fermei ({formatLei(profitAles.comune)} în {anProfit}) nu sunt împărțite pe parcele.
+                    {/* Pe desktop regula lungă stă în `title` (și în Bani și rapoarte), ca fișa să încapă la 1440 × 900. */}
+                    <p className="text-fg-muted" title={REGULA_PROFIT_PARCELA}>
+                      {profitAles.pretMediuKg === null ? `Venitul nu se poate estima: nicio vânzare încasată în ${anProfit}. ` : 'Estimat. '}
+                      Cheltuielile comune ({formatLei(profitAles.comune)} în {anProfit}) nu sunt împărțite pe parcele.
                     </p>
-                    <p className="text-fg-subtle">{REGULA_PROFIT_PARCELA}</p>
                   </>
                 )}
               </SectiuneFisa>

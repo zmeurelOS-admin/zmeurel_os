@@ -56,16 +56,22 @@ export interface RandListaProps {
  * doua (~56 px). Conținutul e text: rândul întreg e opțiunea (`VedereListaDetaliu`).
  */
 export function RandLista({ nume, valoare, detalii, stare, semn, valoareAvertizare = false }: RandListaProps) {
+  // Numele și detaliile se scurtează intenționat cu „…” (ca în prototip): textul întreg e în `title` și în fișă.
+  const titlu = (nod: ReactNode) => (typeof nod === 'string' || typeof nod === 'number' ? String(nod) : undefined)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5">
-      <span className={cn('flex min-w-0 items-center gap-1 truncate font-semibold text-fg', dText.baza)}>
+      <span className={cn('flex min-w-0 items-center gap-1 font-semibold text-fg', dText.baza)}>
         {semn}
-        <span className="min-w-0 truncate">{nume}</span>
+        <span className="min-w-0 truncate" data-text-scurtat="" title={titlu(nume)}>
+          {nume}
+        </span>
       </span>
       <span className={cn('whitespace-nowrap text-right font-semibold tabular-nums', dText.baza, valoareAvertizare ? 'text-warning-text' : 'text-fg')}>
         {valoare}
       </span>
-      <span className={cn('min-w-0 truncate text-fg-muted', dText.secundar)}>{detalii}</span>
+      <span className={cn('min-w-0 truncate text-fg-muted', dText.secundar)} data-text-scurtat="" title={titlu(detalii)}>
+        {detalii}
+      </span>
       <span className="justify-self-end">{stare}</span>
     </div>
   )
@@ -296,6 +302,8 @@ export function PlacaCifra({ valoare, eticheta, ton, unitate, className }: { val
       )}
     >
       <span
+        data-text-scurtat=""
+        title={typeof valoare === 'string' ? valoare : undefined}
         className={cn(
           'truncate font-bold tabular-nums',
           dText.titlu,
@@ -305,7 +313,13 @@ export function PlacaCifra({ valoare, eticheta, ton, unitate, className }: { val
         {valoare}
         {unitate ? <span className={cn('ml-1 font-semibold', dText.baza)}>{unitate}</span> : null}
       </span>
-      <span className={cn('truncate', dText.secundar, ton === 'principal' ? 'opacity-85' : 'text-fg-muted')}>{eticheta}</span>
+      <span
+        data-text-scurtat=""
+        title={typeof eticheta === 'string' ? eticheta : undefined}
+        className={cn('truncate', dText.secundar, ton === 'principal' ? 'opacity-85' : 'text-fg-muted')}
+      >
+        {eticheta}
+      </span>
     </div>
   )
 }

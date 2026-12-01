@@ -34,15 +34,16 @@ export function CampCautare({ className }: { className?: string }) {
       aria-label="Caută comandă, client, parcelă (Ctrl K)"
       aria-keyshortcuts="Control+K Meta+K"
       className={cn(
-        'flex h-d-control w-[min(220px,16vw)] min-w-[132px] shrink items-center gap-2 rounded-d border border-border bg-surface px-2.5 text-left text-fg-subtle hover:bg-surface-muted',
+        // `@container`: când antetul e plin și câmpul se strânge, `Ctrl K` dispare, nu se taie „Caută…”.
+        '@container flex h-d-control w-[min(220px,16vw)] min-w-[110px] shrink items-center gap-2 rounded-d border border-border bg-surface px-2.5 text-left text-fg-subtle hover:bg-surface-muted',
         dText.baza,
         dFocus,
         className,
       )}
     >
       <Search className="size-d-icon shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1 truncate">Caută…</span>
-      <kbd className={cn('shrink-0 whitespace-nowrap rounded border border-border-strong px-1 font-mono', dText.eticheta)}>Ctrl K</kbd>
+      <span className="min-w-0 flex-1 whitespace-nowrap">Caută…</span>
+      <kbd className={cn('hidden shrink-0 whitespace-nowrap rounded border border-border-strong px-1 font-mono @[170px]:inline', dText.eticheta)}>Ctrl K</kbd>
     </button>
   )
 }

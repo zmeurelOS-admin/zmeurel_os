@@ -22,7 +22,13 @@ export interface ProblemaText {
 }
 
 /** Excepțiile, cu motiv. Selectorul se potrivește cu `element.closest(selector)`. */
-export const EXCEPTII_TEXT: ReadonlyArray<{ selector: string; motiv: string }> = []
+export const EXCEPTII_TEXT: ReadonlyArray<{ selector: string; motiv: string }> = [
+  {
+    selector: '[data-text-scurtat]',
+    motiv:
+      'Desktopul compact (promptul 37): numele și a doua linie din rândul de listă, etichetele plăcilor joase și rândurile din „Ultimele înregistrări” se scurtează intenționat cu „…”, ca în prototipul aprobat; textul întreg e în `title` și în fișa din dreapta.',
+  },
+]
 
 export async function cautaTextIesit(page: Page): Promise<ProblemaText[]> {
   return page.evaluate((exceptii) => {

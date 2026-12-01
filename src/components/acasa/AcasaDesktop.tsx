@@ -316,7 +316,7 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
                 <li key={item.id} className="border-b border-border">
                   <Link href={item.href} className={cn('flex min-h-d-control items-center gap-2.5 px-3 py-1.5 hover:bg-surface-muted', dFocus)}>
                     <span className="flex size-6 shrink-0 items-center justify-center text-fg-muted [&_svg]:size-4">{ICONITA[item.tip]}</span>
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 truncate" data-text-scurtat="" title={`${item.titlu} · ${[item.detaliu, shortDateRo(item.ziua)].filter(Boolean).join(' · ')}`}>
                       <span className={cn('font-medium text-fg', dText.baza)}>{item.titlu}</span>
                       <span className={cn('text-fg-subtle', dText.secundar)}>{` · ${[item.detaliu, shortDateRo(item.ziua)].filter(Boolean).join(' · ')}`}</span>
                     </span>
