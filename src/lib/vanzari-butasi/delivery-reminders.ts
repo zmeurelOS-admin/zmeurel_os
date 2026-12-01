@@ -4,6 +4,8 @@
 //   (livrarea e la cel puțin 14 zile după data comenzii, ex. comenzi de toamnă pentru primăvară).
 // Logică pură (fără DB), ca să poată fi testată.
 
+import { anSezonComanda, anSezonPentruZi } from './sezon'
+
 export type ReminderKind = 'maine' | 'saptamana'
 
 export interface ReminderOrderInput {
@@ -58,19 +60,25 @@ function formatDeliveryDay(ymd: string): string {
   })
 }
 
-function describeOrder(order: ReminderOrderInput, clientName: string): string {
+function describeOrder(order: ReminderOrderInput, clientName: string, dinSezonulTrecut = false): string {
   const items = order.items.map((it) => `${it.soi} ${Number(it.cantitate || 0)}`).join(', ')
   const rest = Math.max(0, Number(order.total_lei || 0) - Number(order.avans_suma || 0))
   const restLabel = rest > 0 ? ` · rest ${formatLeiShort(rest)}` : ''
-  return `${clientName}${items ? ` — ${items} buc` : ''}${restLabel}`
+  return `${clientName}${dinSezonulTrecut ? ' (din sezonul trecut)' : ''}${items ? ` — ${items} buc` : ''}${restLabel}`
 }
 
 const isActive = (status: string) => status !== 'livrata' && status !== 'anulata'
 
+/**
+ * Mementourile rămân pe data livrării, pentru orice comandă activă (și din sezonul de butași trecut: o livrare de
+ * mâine se anunță oricum). Promptul 37, §4: comenzile din sezonul trecut au „(din sezonul trecut)” în text;
+ * `inceputExtrasezon` = ziua „Da, începem” a fiecărei ferme (lipsă = regula implicită, 1 octombrie).
+ */
 export function buildDeliveryReminders(
   orders: ReminderOrderInput[],
   clientNames: Map<string, string>,
   today: string,
+  inceputExtrasezon: ReadonlyMap<string, string | null> = new Map(),
 ): TenantReminder[] {
   const tomorrow = addDaysYmd(today, 1)
   const inAWeek = addDaysYmd(today, 7)
@@ -103,7 +111,13 @@ export function buildDeliveryReminders(
     const title =
       count === 1 ? `${when} livrezi butași` : `${when} ai ${count} livrări de butași`
 
-    const shown = group.orders.slice(0, 3).map((o) => describeOrder(o, name(o)))
+    const inceput = inceputExtrasezon.get(group.tenantId) ?? null
+    const sezonCurent = anSezonPentruZi(today, inceput)
+    const dinTrecut = (o: ReminderOrderInput) => {
+      const an = anSezonComanda({ data_comanda: o.data_comanda }, inceput)
+      return an !== null && an < sezonCurent
+    }
+    const shown = group.orders.slice(0, 3).map((o) => describeOrder(o, name(o), dinTrecut(o)))
     const more = count > 3 ? ` și încă ${count - 3}` : ''
     const prefix = group.kind === 'saptamana' ? `${formatDeliveryDay(group.date)}: ` : ''
     const body = `${prefix}${shown.join('; ')}${more}.`

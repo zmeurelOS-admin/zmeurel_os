@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react'
 import { Download } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { Button, EmptyState, ListRow, Segments, StatHero, StatTile, kitText } from '@/components/kit'
+import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitText } from '@/components/kit'
 import { BaniDesktop } from '@/components/rapoarte/BaniDesktop'
 import { ExportRaportSheet } from '@/components/rapoarte/ExportRaportSheet'
 import type { IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
@@ -164,6 +164,7 @@ export function RapoartePageClient({
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'panou' : undefined}
       header={
         <ScreenHeader
           title="Rapoarte"
@@ -176,7 +177,7 @@ export function RapoartePageClient({
           }
           desktop={{
             comutatoare: (
-              <Segments
+              <FileDesktop
                 aria-label="Perioada"
                 options={[
                   { value: 'luna', label: 'Luna' },
@@ -185,11 +186,10 @@ export function RapoartePageClient({
                 ]}
                 value={tipDesktop}
                 onValueChange={setTipDesktop}
-                className="w-[300px]"
               />
             ),
             alte: (
-              <Button type="button" variant="neutral" size="touch" disabled={!perioada} onClick={() => setExportOpen(true)}>
+              <Button type="button" variant="neutral" size="d" disabled={!perioada} onClick={() => setExportOpen(true)}>
                 <Download aria-hidden />
                 Exportă
               </Button>
@@ -199,9 +199,7 @@ export function RapoartePageClient({
       }
     >
       {azi ? (
-        <div className="mx-auto w-full max-w-modul">
-          <BaniDesktop azi={azi} tip={tipDesktop} date={date} magazieMiscari={magazieMiscari} iesiriParcele={iesiriParcele} onExporturi={() => setExportOpen(true)} />
-        </div>
+        <BaniDesktop azi={azi} tip={tipDesktop} date={date} magazieMiscari={magazieMiscari} iesiriParcele={iesiriParcele} onExporturi={() => setExportOpen(true)} />
       ) : null}
       <ScreenBody className="space-y-3.5 pb-8 lg:hidden">
         <Segments

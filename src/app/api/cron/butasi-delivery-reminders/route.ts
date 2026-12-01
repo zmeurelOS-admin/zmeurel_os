@@ -75,7 +75,21 @@ export async function GET(request: Request) {
       }
     }
 
-    const reminders = buildDeliveryReminders(orders, clientNames, today)
+    // Sezonul de butași (promptul 37, §4): ziua „Da, începem” a fiecărei ferme, doar pentru text. Fără coloană
+    // (migrarea nerulată) sau cu eroare: regula implicită.
+    const inceputExtrasezon = new Map<string, string | null>()
+    const tenantIdsComenzi = [...new Set(orders.map((o) => o.tenant_id))]
+    const { data: setari, error: setariError } = await admin
+      .from('tenant_settings')
+      .select('tenant_id, extrasezon_inceput_la')
+      .in('tenant_id', tenantIdsComenzi)
+    if (!setariError) {
+      for (const rand of (setari ?? []) as Array<{ tenant_id: string; extrasezon_inceput_la: string | null }>) {
+        inceputExtrasezon.set(rand.tenant_id, rand.extrasezon_inceput_la)
+      }
+    }
+
+    const reminders = buildDeliveryReminders(orders, clientNames, today, inceputExtrasezon)
 
     const tenantIds = [...new Set(reminders.map((r) => r.tenantId))]
     const { data: tenants, error: tenantsError } = await admin

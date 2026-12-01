@@ -3,7 +3,9 @@
 import { useMemo, useState } from 'react'
 import { Download, FileSpreadsheet, Printer } from 'lucide-react'
 
-import { Button, GraficBare, SectiuneFisa, StatTile, kitText } from '@/components/kit'
+import { Button, CasetaFisa, CorpDesktop, GraficBare, GrilaDetalii, PlacaCifra, SelectDesktop, TabelMic, dText, todayIso } from '@/components/kit'
+import { useFarmSettings } from '@/lib/farm-settings'
+import { sumarSezonButasi } from '@/lib/vanzari-butasi/sezon'
 import { formatKg, formatLei, formatNumber, shortDateRo } from '@/lib/format-ro'
 import type { MiscareStoc } from '@/lib/magazie/stoc'
 import { documentHtml, documentRegistruCasa, numeFisier } from '@/lib/rapoarte/export'
@@ -49,9 +51,10 @@ export interface BaniDesktopProps {
 }
 
 /**
- * Bani și rapoarte pe desktop (promptul 35, §8, varianta B), doar proprietarul: cifrele perioadei, venitul și
- * cheltuielile pe luni, profitul ESTIMAT pe parcelă (cu regula scrisă și rândul „Comune, neîmpărțite pe parcele”),
- * registrul de încasări și plăți pe lună și „Registre și exporturi”.
+ * Bani și rapoarte pe desktop (promptul 35, §8, varianta B; compact din 37, §3), doar proprietarul: plăcile joase ale
+ * perioadei, venitul și cheltuielile pe luni, profitul ESTIMAT pe parcelă (cu regula scrisă și rândul „Comune,
+ * neîmpărțite pe parcele”), registrul de încasări și plăți pe lună, sezonul de butași, pe culegători / clienți și
+ * „Registre și exporturi”. Un tablou: corpul derulează ca un singur panou (`CorpDesktop derulare`).
  */
 export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onExporturi }: BaniDesktopProps) {
   const perioada = useMemo(() => perioadaRaport(tip, azi, date.recoltari), [azi, date.recoltari, tip])
@@ -86,205 +89,198 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
     [date.butasi, date.cheltuieli, date.investitii, date.vanzari, luna, numeClienti],
   )
   const docRegistru = () => documentRegistruCasa(registru)
+  const { settings } = useFarmSettings()
+  // Caseta sezonului de butași (promptul 37, §4): comenzile neanulate, cu `avans_suma` (citite de pagina Rapoarte).
+  const sezonButasi = useMemo(
+    () =>
+      sumarSezonButasi(
+        date.butasi.map((comanda, index) => ({
+          id: comanda.id ?? `b${index}`,
+          status: comanda.status ?? '',
+          total_lei: comanda.total_lei,
+          avans_suma: comanda.avans_suma ?? 0,
+          data_comanda: comanda.data_comanda,
+          created_at: comanda.created_at ?? null,
+        })),
+        todayIso(),
+        settings.extrasezonInceputLa,
+      ),
+    [date.butasi, settings.extrasezonInceputLa],
+  )
   const esteDesktop = useEsteDesktop()
   if (!esteDesktop) return null
 
+  const gol = (text: string) => <p className={cn('text-fg-muted', dText.secundar)}>{text}</p>
+
   return (
-    <div className="hidden space-y-4 pb-8 pt-3 lg:block">
-      <section aria-label={`Cifrele ${perioada.eticheta}`} className="grid grid-cols-5 gap-3">
-        <StatTile tone="inverse" value={formatLei(sumar.incasat)} label={`Venit ${perioada.eticheta}`} />
-        <StatTile value={formatLei(sumar.cheltuieli)} label="Cheltuieli" />
-        <StatTile tone={sumar.profit < 0 ? 'warning' : 'neutral'} value={lei(sumar.profit)} label="Profit · încasat − cheltuieli" />
-        <StatTile value={formatLei(sumar.investitii.totalLei)} label="Investiții · separat, nu scad din profit" />
-        <StatTile value={formatNumber(sumar.recoltatKg)} unit="kg" label="Recoltat" />
-      </section>
+    <CorpDesktop derulare>
+      <div className="space-y-3.5 px-5 py-4">
+        <section aria-label={`Cifrele ${perioada.eticheta}`} className="grid grid-cols-5 gap-3">
+          <PlacaCifra ton="principal" valoare={formatLei(sumar.incasat)} eticheta={`Venit ${perioada.eticheta}`} />
+          <PlacaCifra valoare={formatLei(sumar.cheltuieli)} eticheta="Cheltuieli" />
+          <PlacaCifra ton={sumar.profit < 0 ? 'avertizare' : undefined} valoare={lei(sumar.profit)} eticheta="Profit · încasat − cheltuieli" />
+          <PlacaCifra valoare={formatLei(sumar.investitii.totalLei)} eticheta="Investiții · nu scad din profit" />
+          <PlacaCifra valoare={formatNumber(sumar.recoltatKg)} unitate="kg" eticheta="Recoltat" />
+        </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <SectiuneFisa titlu="Venit și cheltuieli pe luni">
-          {luni.every((item) => item.incasat === 0 && item.cheltuieli === 0) ? (
-            <p className={cn('text-fg-muted', kitText.secondary)}>Nimic încasat sau cheltuit în perioada aleasă.</p>
-          ) : (
-            <GraficBare
-              eticheta="Venitul și cheltuielile pe luni, în lei"
-              bare={luni.map((item) => ({ cheie: item.luna, eticheta: item.eticheta, valoare: item.incasat, comparatie: item.cheltuieli }))}
-              formatare={(valoare) => formatLei(valoare)}
-              legenda={['Venit', 'Cheltuieli']}
-              comparatieTon="alerta"
-              inaltime={200}
+        <div className="grid gap-3.5 xl:grid-cols-2">
+          <CasetaFisa titlu="Venit și cheltuieli pe luni">
+            {luni.every((item) => item.incasat === 0 && item.cheltuieli === 0) ? (
+              gol('Nimic încasat sau cheltuit în perioada aleasă.')
+            ) : (
+              <GraficBare
+                eticheta="Venitul și cheltuielile pe luni, în lei"
+                bare={luni.map((item) => ({ cheie: item.luna, eticheta: item.eticheta, valoare: item.incasat, comparatie: item.cheltuieli }))}
+                formatare={(valoare) => formatLei(valoare)}
+                legenda={['Venit', 'Cheltuieli']}
+                comparatieTon="alerta"
+                inaltime={170}
+              />
+            )}
+          </CasetaFisa>
+
+          <CasetaFisa titlu={TITLU_PROFIT_PARCELA} padding={false}>
+            {profit.parcele.length === 0 ? (
+              <div className="p-3">{gol(`Nicio recoltare și nicio cheltuială directă pe parcele ${perioada.eticheta}.`)}</div>
+            ) : (
+              <TabelMic
+                eticheta={TITLU_PROFIT_PARCELA}
+                randuri={[...profit.parcele.map((rand) => ({ ...rand, comune: false })), { id: '__comune', nume: ETICHETA_COMUNE, kg: null, venit: null, directe: profit.comune, rezultat: -profit.comune, cules: 0, tratamente: 0, comune: true }]}
+                cheie={(rand) => rand.id}
+                coloane={[
+                  { id: 'parcela', titlu: 'Parcelă', afisare: (rand) => <span className={rand.comune ? 'text-fg-muted' : 'font-medium'}>{rand.nume}</span> },
+                  { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => (rand.kg === null ? '' : formatNumber(rand.kg)) },
+                  { id: 'venit', titlu: 'Venit estimat', dreapta: true, afisare: (rand) => (rand.comune ? '' : rand.venit === null ? '—' : formatLei(rand.venit)) },
+                  { id: 'directe', titlu: 'Directe', dreapta: true, afisare: (rand) => formatLei(rand.directe) },
+                  {
+                    id: 'rezultat',
+                    titlu: 'Rezultat',
+                    dreapta: true,
+                    afisare: (rand) => <span className={rand.comune ? 'text-fg-muted' : 'font-semibold'}>{rand.rezultat === null ? '—' : lei(rand.rezultat)}</span>,
+                    total: profit.total === null ? '—' : lei(profit.total),
+                  },
+                ]}
+              />
+            )}
+            <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>
+              {profit.pretMediuKg === null ? 'Nicio vânzare încasată în perioadă: venitul pe parcelă nu se poate estima. ' : `Preț mediu încasat: ${formatLei(profit.pretMediuKg)}/kg. `}
+              {REGULA_PROFIT_PARCELA}
+            </p>
+          </CasetaFisa>
+        </div>
+
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <CasetaFisa
+            titlu={`Registrul de încasări și plăți · ${numeLuna(luna)}`}
+            padding={false}
+            dreapta={
+              <>
+                <label className={cn('flex items-center gap-2 text-fg-muted', dText.secundar)}>
+                  Luna
+                  <SelectDesktop value={luna} onChange={(event) => setLuna(event.target.value)} className="w-auto">
+                    {luniRegistru.map((item) => (
+                      <option key={item} value={item}>
+                        {numeLuna(item)}
+                      </option>
+                    ))}
+                  </SelectDesktop>
+                </label>
+                <Button type="button" variant="neutral" size="d" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
+                  <FileSpreadsheet aria-hidden />
+                  Excel
+                </Button>
+                <Button type="button" variant="neutral" size="d" onClick={() => tipareste(documentHtml(docRegistru(), true))}>
+                  <Printer aria-hidden />
+                  PDF
+                </Button>
+              </>
+            }
+          >
+            <TabelMic
+              eticheta={`Registrul de încasări și plăți, ${numeLuna(luna)}`}
+              randuri={registru.randuri}
+              cheie={(rand) => rand.id}
+              gol={`Nicio încasare și nicio plată în ${numeLuna(luna)}.`}
+              coloane={[
+                { id: 'data', titlu: 'Data', afisare: (rand) => <span className="whitespace-nowrap">{shortDateRo(rand.data)}</span> },
+                { id: 'explicatie', titlu: 'Explicație', afisare: (rand) => rand.explicatie, total: `Total · diferența ${lei(registru.diferenta)}` },
+                { id: 'bon', titlu: 'Bon', afisare: (rand) => <span className="text-fg-muted">{rand.document ? 'Da' : '—'}</span>, total: '' },
+                { id: 'incasari', titlu: 'Încasări', dreapta: true, afisare: (rand) => <span className="text-success-text">{rand.incasare > 0 ? formatLei(rand.incasare) : ''}</span>, total: formatLei(registru.totalIncasari) },
+                { id: 'plati', titlu: 'Plăți', dreapta: true, afisare: (rand) => (rand.plata > 0 ? formatLei(rand.plata) : ''), total: formatLei(registru.totalPlati) },
+              ]}
             />
-          )}
-        </SectiuneFisa>
+            <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>
+              Încasările intră la ziua încasării (ca în Rapoarte), plățile sunt cheltuielile și investițiile. Fără sold: caietul nu știe cât era în casă la început.
+            </p>
+          </CasetaFisa>
 
-        <SectiuneFisa titlu={TITLU_PROFIT_PARCELA}>
-          {profit.parcele.length === 0 ? (
-            <p className={cn('text-fg-muted', kitText.secondary)}>Nicio recoltare și nicio cheltuială directă pe parcele {perioada.eticheta}.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className={cn('w-full border-collapse text-fg', kitText.secondary)}>
-                <caption className="sr-only">{TITLU_PROFIT_PARCELA}</caption>
-                <thead>
-                  <tr className="text-left text-fg-muted">
-                    <th scope="col" className="py-1.5 pr-2 font-bold">Parcelă</th>
-                    <th scope="col" className="py-1.5 pr-2 text-right font-bold">kg</th>
-                    <th scope="col" className="py-1.5 pr-2 text-right font-bold">Venit estimat</th>
-                    <th scope="col" className="py-1.5 pr-2 text-right font-bold">Directe</th>
-                    <th scope="col" className="py-1.5 text-right font-bold">Rezultat</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {profit.parcele.map((rand) => (
-                    <tr key={rand.id} className="border-t border-border-subtle">
-                      <th scope="row" className="py-1.5 pr-2 text-left font-semibold">{rand.nume}</th>
-                      <td className="py-1.5 pr-2 whitespace-nowrap text-right tabular-nums">{formatNumber(rand.kg)}</td>
-                      <td className="py-1.5 pr-2 whitespace-nowrap text-right tabular-nums">{rand.venit === null ? '—' : formatLei(rand.venit)}</td>
-                      <td className="py-1.5 pr-2 whitespace-nowrap text-right tabular-nums" title={`cules ${formatLei(rand.cules)} · tratamente ${formatLei(rand.tratamente)}`}>
-                        {formatLei(rand.directe)}
-                      </td>
-                      <td className="py-1.5 text-right font-bold tabular-nums">{rand.rezultat === null ? '—' : lei(rand.rezultat)}</td>
-                    </tr>
-                  ))}
-                  <tr className="border-t border-border-subtle text-fg-muted">
-                    <th scope="row" className="py-1.5 pr-2 text-left font-semibold">{ETICHETA_COMUNE}</th>
-                    <td className="py-1.5 pr-2" />
-                    <td className="py-1.5 pr-2" />
-                    <td className="py-1.5 pr-2 whitespace-nowrap text-right tabular-nums">{formatLei(profit.comune)}</td>
-                    <td className="py-1.5 whitespace-nowrap text-right tabular-nums">{lei(-profit.comune)}</td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-border font-bold">
-                    <th scope="row" className="py-1.5 pr-2 text-left">Total estimat</th>
-                    <td colSpan={3} />
-                    <td className="py-1.5 whitespace-nowrap text-right tabular-nums">{profit.total === null ? '—' : lei(profit.total)}</td>
-                  </tr>
-                </tfoot>
-              </table>
+          <CasetaFisa titlu={`Material săditor · sezonul ${sezonButasi.sezon.eticheta}`} padding={false}>
+            <GrilaDetalii
+              coloane={2}
+              className="rounded-none border-0"
+              elemente={[
+                { cheie: 'comenzi', eticheta: 'Comenzi', valoare: `${sezonButasi.comenzi} · ${sezonButasi.livrate} livrate` },
+                { cheie: 'valoare', eticheta: 'Valoare', valoare: formatLei(sezonButasi.valoareLei) },
+                { cheie: 'incasat', eticheta: 'Încasat', valoare: formatLei(sezonButasi.incasatLei) },
+                { cheie: 'rest', eticheta: 'De încasat', valoare: formatLei(sezonButasi.deIncasatLei), ton: sezonButasi.deIncasatLei > 0 ? 'avertizare' : undefined },
+                {
+                  cheie: 'trecut',
+                  eticheta: 'Din sezoanele trecute',
+                  valoare: sezonButasi.ramasTrecutLei > 0 ? `${formatLei(sezonButasi.ramasTrecutLei)} de încasat` : 'Nimic de încasat',
+                  ton: sezonButasi.ramasTrecutLei > 0 ? 'avertizare' : undefined,
+                  lat: 2,
+                },
+              ]}
+            />
+            <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>
+              Sezonul de butași începe toamna, la „Da, începem” din Acasă (altfel la 1 octombrie). Venitul intră la livrare, cu totalul comenzii.
+            </p>
+          </CasetaFisa>
+        </div>
+
+        <div className="grid gap-3.5 xl:grid-cols-3">
+          <CasetaFisa titlu="Pe culegători" padding={false}>
+            <TabelMic
+              eticheta="Pe culegători"
+              faraCap
+              randuri={culegatori}
+              cheie={(rand) => rand.id}
+              gol="Nicio recoltare în perioadă."
+              coloane={[
+                { id: 'nume', titlu: 'Culegător', afisare: (rand) => <span className="font-medium">{rand.nume}</span> },
+                { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => formatKg(rand.kg) },
+                { id: 'plata', titlu: 'Plata', dreapta: true, afisare: (rand) => formatLei(rand.plata) },
+              ]}
+            />
+          </CasetaFisa>
+          <CasetaFisa titlu="Pe clienți (încasat)" padding={false}>
+            <TabelMic
+              eticheta="Pe clienți"
+              faraCap
+              randuri={clienti}
+              cheie={(rand) => rand.id}
+              gol="Nicio vânzare încasată în perioadă."
+              coloane={[
+                { id: 'nume', titlu: 'Client', afisare: (rand) => <span className="font-medium">{rand.nume}</span> },
+                { id: 'incasat', titlu: 'Încasat', dreapta: true, afisare: (rand) => formatLei(rand.incasat) },
+              ]}
+            />
+          </CasetaFisa>
+          <CasetaFisa titlu="Registre și exporturi" className="scroll-mt-4">
+            <div id="registre" className="grid gap-2">
+              <p className={cn('text-fg-muted', dText.secundar)}>Raportul perioadei și registrul de tratamente (ANSVSA), în Excel sau PDF.</p>
+              <Button type="button" variant="primary" size="d" onClick={onExporturi}>
+                <Download aria-hidden />
+                Exportă raportul sau registrul de tratamente
+              </Button>
+              <Button type="button" variant="neutral" size="d" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
+                <FileSpreadsheet aria-hidden />
+                Registrul de încasări și plăți · {numeLuna(luna)}
+              </Button>
             </div>
-          )}
-          <p className={cn('text-fg-muted', kitText.helper)}>
-            {profit.pretMediuKg === null ? 'Nicio vânzare încasată în perioadă: venitul pe parcelă nu se poate estima. ' : `Preț mediu încasat: ${formatLei(profit.pretMediuKg)}/kg. `}
-            {REGULA_PROFIT_PARCELA}
-          </p>
-        </SectiuneFisa>
+          </CasetaFisa>
+        </div>
       </div>
-
-      <SectiuneFisa
-        titlu={`Registrul de încasări și plăți · ${numeLuna(luna)}`}
-        dreapta={
-          <div className="flex flex-wrap items-center gap-2">
-            <label className={cn('flex items-center gap-2 text-fg-muted', kitText.secondary)}>
-              Luna
-              <select
-                value={luna}
-                onChange={(event) => setLuna(event.target.value)}
-                className={cn('h-touch rounded-control border border-border bg-surface px-3 text-fg', kitText.base)}
-              >
-                {luniRegistru.map((item) => (
-                  <option key={item} value={item}>
-                    {numeLuna(item)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button type="button" variant="neutral" size="touch" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
-              <FileSpreadsheet aria-hidden />
-              Excel
-            </Button>
-            <Button type="button" variant="neutral" size="touch" onClick={() => tipareste(documentHtml(docRegistru(), true))}>
-              <Printer aria-hidden />
-              PDF
-            </Button>
-          </div>
-        }
-      >
-        {registru.randuri.length === 0 ? (
-          <p className={cn('text-fg-muted', kitText.secondary)}>Nicio încasare și nicio plată în {numeLuna(luna)}.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className={cn('w-full border-collapse text-fg', kitText.secondary)}>
-              <caption className="sr-only">Registrul de încasări și plăți, {numeLuna(luna)}</caption>
-              <thead>
-                <tr className="text-left text-fg-muted">
-                  <th scope="col" className="py-1.5 pr-3 font-bold">Data</th>
-                  <th scope="col" className="py-1.5 pr-3 font-bold">Explicație</th>
-                  <th scope="col" className="py-1.5 pr-3 font-bold">Bon</th>
-                  <th scope="col" className="py-1.5 pr-3 text-right font-bold">Încasări</th>
-                  <th scope="col" className="py-1.5 text-right font-bold">Plăți</th>
-                </tr>
-              </thead>
-              <tbody>
-                {registru.randuri.map((rand) => (
-                  <tr key={rand.id} className="border-t border-border-subtle">
-                    <td className="whitespace-nowrap py-1.5 pr-3">{shortDateRo(rand.data)}</td>
-                    <td className="py-1.5 pr-3">{rand.explicatie}</td>
-                    <td className="py-1.5 pr-3 text-fg-muted">{rand.document ? 'Da' : '—'}</td>
-                    <td className="py-1.5 pr-3 whitespace-nowrap text-right tabular-nums text-success-text">{rand.incasare > 0 ? formatLei(rand.incasare) : ''}</td>
-                    <td className="py-1.5 whitespace-nowrap text-right tabular-nums">{rand.plata > 0 ? formatLei(rand.plata) : ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-border font-bold">
-                  <th scope="row" colSpan={3} className="py-1.5 pr-3 text-left">
-                    Total · diferența {lei(registru.diferenta)}
-                  </th>
-                  <td className="py-1.5 pr-3 whitespace-nowrap text-right tabular-nums">{formatLei(registru.totalIncasari)}</td>
-                  <td className="py-1.5 whitespace-nowrap text-right tabular-nums">{formatLei(registru.totalPlati)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        )}
-        <p className={cn('text-fg-muted', kitText.helper)}>
-          Încasările intră la ziua încasării (ca în Rapoarte), plățile sunt cheltuielile și investițiile. Fără sold: caietul nu știe cât era în casă la început.
-        </p>
-      </SectiuneFisa>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <SectiuneFisa titlu="Pe culegători">
-          {culegatori.length === 0 ? (
-            <p className={cn('text-fg-muted', kitText.secondary)}>Nicio recoltare în perioadă.</p>
-          ) : (
-            <ul className={cn('space-y-1.5 text-fg', kitText.secondary)}>
-              {culegatori.map((rand) => (
-                <li key={rand.id} className="flex flex-wrap justify-between gap-2">
-                  <span className="min-w-0 break-words font-semibold">{rand.nume}</span>
-                  <span className="tabular-nums">
-                    {formatKg(rand.kg)} · {formatLei(rand.plata)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectiuneFisa>
-        <SectiuneFisa titlu="Pe clienți (încasat)">
-          {clienti.length === 0 ? (
-            <p className={cn('text-fg-muted', kitText.secondary)}>Nicio vânzare încasată în perioadă.</p>
-          ) : (
-            <ul className={cn('space-y-1.5 text-fg', kitText.secondary)}>
-              {clienti.map((rand) => (
-                <li key={rand.id} className="flex flex-wrap justify-between gap-2">
-                  <span className="min-w-0 break-words font-semibold">{rand.nume}</span>
-                  <span className="tabular-nums">{formatLei(rand.incasat)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectiuneFisa>
-        <SectiuneFisa titlu="Registre și exporturi" className="scroll-mt-4">
-          <div id="registre" className="space-y-2">
-            <p className={cn('text-fg-muted', kitText.secondary)}>Raportul perioadei și registrul de tratamente (ANSVSA), în Excel sau PDF.</p>
-            <Button type="button" variant="primary" size="touch" onClick={onExporturi}>
-              <Download aria-hidden />
-              Exportă raportul sau registrul de tratamente
-            </Button>
-            <Button type="button" variant="neutral" size="touch" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
-              <FileSpreadsheet aria-hidden />
-              Registrul de încasări și plăți · {numeLuna(luna)}
-            </Button>
-          </div>
-        </SectiuneFisa>
-      </div>
-    </div>
+    </CorpDesktop>
   )
 }

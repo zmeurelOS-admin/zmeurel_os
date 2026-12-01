@@ -23,11 +23,12 @@ export default async function RapoartePage() {
       supabase.from('parcele').select('id,nume_parcela,nr_plante,rol'),
       supabase.from('culegatori').select('id,nume_prenume'),
       supabase.from('clienti').select('id,nume_client'),
-      // Material săditor livrat = venit (la data livrării).
+      // Material săditor: venitul = comenzile livrate (la data livrării, `butasiRevenueDate` ignoră restul); celelalte
+      // comenzi neanulate, cu `avans_suma`, intră doar în caseta sezonului de butași (promptul 37, §4).
       supabase
         .from('vanzari_butasi')
-        .select('id,status,total_lei,data_livrare_estimata,data_comanda')
-        .eq('status', 'livrata'),
+        .select('id,status,total_lei,data_livrare_estimata,data_comanda,avans_suma,created_at')
+        .neq('status', 'anulata'),
       // Investițiile: secțiune proprie, nu intră la cheltuieli și nu scad din profit.
       supabase
         .from('investitii')

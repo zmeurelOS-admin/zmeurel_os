@@ -13,6 +13,7 @@ import { getRecoltareTotalKg, type Recoltare } from '@/lib/supabase/queries/reco
 import type { Vanzare } from '@/lib/supabase/queries/vanzari'
 import type { VanzareButasi } from '@/lib/supabase/queries/vanzari-butasi'
 import { inceputSezon, zileRecoltareDinAn } from '@/lib/sezon'
+import { anSezonComanda, anSezonPentruZi } from '@/lib/vanzari-butasi/sezon'
 import { restDeIncasat, venitIncasat } from '@/lib/vanzari/incasari'
 
 export type Perioada = 'sezon' | 'extrasezon'
@@ -173,8 +174,10 @@ export interface AcasaExtrasezon {
   butasiSaptamanaCount: number
   /** Prima zi de livrare din săptămâna asta. */
   butasiPrimaData: string | null
-  /** Comenzi de butași deschise, în total (de pregătit). */
+  /** Comenzi de butași deschise, în total (de pregătit): sezonul curent + cele rămase nelivrate din trecut. */
   butasiDeschiseCount: number
+  /** Din cele deschise, câte sunt din sezonul de butași trecut (promptul 37, §4). */
+  butasiDinSezonulTrecut: number
   /** Bucăți de pregătit, pe soiuri, din comenzile deschise. */
   butasiPeSoiuri: Array<{ soi: string; buc: number }>
   restLei: number
@@ -195,6 +198,8 @@ export function buildAcasaExtrasezon(input: {
   todayIso: string
   vanzariButasi: readonly VanzareButasi[]
   vanzari: readonly Vanzare[]
+  /** Ziua „Da, începem” (`extrasezon_inceput_la`), pentru sezonul de butași; lipsă = 1 octombrie. */
+  inceputExtrasezon?: string | null
   activitati: ReadonlyArray<Pick<ActivitateAgricola, 'id' | 'data_aplicare' | 'tip_activitate' | 'produs_utilizat'> & { status?: string | null }>
 }): AcasaExtrasezon {
   const weekEnd = endOfWeekIso(input.todayIso)
@@ -231,6 +236,10 @@ export function buildAcasaExtrasezon(input: {
     butasiSaptamanaCount: saptamana.length,
     butasiPrimaData: days[0] ?? null,
     butasiDeschiseCount: deschise.length,
+    butasiDinSezonulTrecut: deschise.filter((order) => {
+      const an = anSezonComanda(order, input.inceputExtrasezon)
+      return an !== null && an < anSezonPentruZi(input.todayIso, input.inceputExtrasezon)
+    }).length,
     butasiPeSoiuri: [...peSoiuri.entries()]
       .map(([soi, buc]) => ({ soi, buc }))
       .sort((left, right) => right.buc - left.buc),

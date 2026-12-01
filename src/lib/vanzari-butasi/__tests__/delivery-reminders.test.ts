@@ -91,3 +91,28 @@ describe('buildDeliveryReminders', () => {
     expect(t1?.body).toContain('Bogdan — Delniwa 300 buc · rest 900 lei')
   })
 })
+
+describe('mementourile și sezonul de butași (promptul 37, §4)', () => {
+  it('o comandă din sezonul trecut se anunță oricum, cu „(din sezonul trecut)” în text', () => {
+    const veche = {
+      id: 'v1',
+      tenant_id: 't1',
+      client_id: null,
+      client_nume_manual: 'Ana',
+      data_comanda: '2026-03-10',
+      data_livrare_estimata: '2026-12-02',
+      status: 'noua',
+      total_lei: 100,
+      avans_suma: 100,
+      items: [{ soi: 'Delniwa', cantitate: 10 }],
+    }
+    const noua = { ...veche, id: 'v2', client_nume_manual: 'Bogdan', data_comanda: '2026-11-20' }
+    const [memento] = buildDeliveryReminders([veche, noua], new Map(), '2026-12-01')
+    expect(memento.orderIds).toEqual(['v1', 'v2'])
+    expect(memento.body).toContain('Ana (din sezonul trecut)')
+    expect(memento.body).not.toContain('Bogdan (din sezonul trecut)')
+    // Cu „Da, începem” pe 25 noiembrie, comanda din 20 noiembrie ține tot de sezonul trecut.
+    const [cuExtrasezon] = buildDeliveryReminders([noua], new Map(), '2026-12-01', new Map([['t1', '2026-11-25']]))
+    expect(cuExtrasezon.body).toContain('Bogdan (din sezonul trecut)')
+  })
+})

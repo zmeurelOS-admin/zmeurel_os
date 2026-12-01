@@ -6,6 +6,10 @@ export interface ButasiRevenueSource {
   total_lei: number | string | null
   data_livrare_estimata: string | null
   data_comanda: string | null
+  /** Pentru sezonul de butași din Bani (promptul 37, §4); lipsesc în citirile vechi. */
+  id?: string
+  avans_suma?: number | string | null
+  created_at?: string | null
 }
 
 export function butasiRevenueDate(order: ButasiRevenueSource): string | null {

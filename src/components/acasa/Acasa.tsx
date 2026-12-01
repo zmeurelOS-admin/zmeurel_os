@@ -141,8 +141,8 @@ export function Acasa({
     [comenzi, parcelStates, recoltari, stocDisponibilKg, todayIso],
   )
   const extrasezon = useMemo(
-    () => buildAcasaExtrasezon({ todayIso, vanzariButasi, vanzari, activitati: lucrari ?? activitati }),
-    [activitati, lucrari, todayIso, vanzari, vanzariButasi],
+    () => buildAcasaExtrasezon({ todayIso, vanzariButasi, vanzari, activitati: lucrari ?? activitati, inceputExtrasezon: settings.extrasezonInceputLa }),
+    [activitati, lucrari, settings.extrasezonInceputLa, todayIso, vanzari, vanzariButasi],
   )
   const peScurt = useMemo(() => sezonPeScurt(todayIso, recoltari, vanzari), [recoltari, todayIso, vanzari])
   const comenziFructe = comenziDeschiseCount(comenzi)
@@ -360,7 +360,11 @@ export function Acasa({
               avatar={false}
               leading={<RowIcon><Sprout aria-hidden /></RowIcon>}
               title={`${extrasezon.butasiDeschiseCount} ${extrasezon.butasiDeschiseCount === 1 ? 'comandă de butași de pregătit' : 'comenzi de butași de pregătit'}`}
-              detail="Deschide Material săditor"
+              detail={
+                extrasezon.butasiDinSezonulTrecut > 0
+                  ? `Din care ${extrasezon.butasiDinSezonulTrecut} din sezonul trecut · Deschide Material săditor`
+                  : 'Deschide Material săditor'
+              }
               onClick={go('/vanzari-butasi')}
             />
           </li>

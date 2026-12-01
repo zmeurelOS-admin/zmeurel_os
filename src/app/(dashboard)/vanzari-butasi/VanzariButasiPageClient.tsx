@@ -31,7 +31,10 @@ import { PageHeader } from '@/components/app/PageHeader'
 import { useAddAction } from '@/contexts/AddActionContext'
 import { getClienți } from '@/lib/supabase/queries/clienti'
 import {
+  ComandaSchimbataError,
   SURSA_COMANDA_BUTASI_LABELS,
+  adaugaPlataButasi,
+  getPlatiButasi,
   SURSE_COMANDA_BUTASI,
   deleteVanzareButasi,
   getVanzariButasi,
@@ -44,6 +47,22 @@ import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { ButasiDesktop } from '@/components/vanzari-butasi/desktop/ButasiDesktop'
+import { BigInput, Button as ButonKit, PanouIncasare, BottomSheet as FoaieKit, BaraUnelte, CautareLista, ChipuriFiltru, FileDesktop, MeniuSortare, MesajUnelte, SelectorMeniu, todayIso } from '@/components/kit'
+import { useFarmSettings } from '@/lib/farm-settings'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { valideazaIncasare } from '@/lib/incasari/incasare'
+import { generateClientId } from '@/lib/offline/generateClientId'
+import { useParametruUrl } from '@/lib/ui/useIdDinUrl'
+import {
+  alegereSezonDinAdresa,
+  anSezonPentruZi,
+  comenziInSezon,
+  etichetaSezon,
+  ramasDinSezoaneleTrecute,
+  sezoaneDisponibile,
+  textDinSezonulTrecut,
+  type AlegereSezon,
+} from '@/lib/vanzari-butasi/sezon'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { SharedContact } from '@/lib/vanzari-butasi/shared-contact'
@@ -130,6 +149,57 @@ function statusInfo(status: string): { label: string; className: string } {
   return { label: 'Nouă', className: 'bg-[var(--soft-info-bg)] text-[var(--soft-info-text)]' }
 }
 
+// ─── Încasează pe telefon (promptul 37, §5) ───────────────────────────────────
+
+function IncasareTelefon({
+  rest,
+  aziIso,
+  eroare,
+  ocupat,
+  onIncaseaza,
+}: {
+  rest: number
+  aziIso: string
+  eroare: string | null
+  ocupat: boolean
+  onIncaseaza: (sumaLei: number, dataIso: string) => void
+}) {
+  const [sumaText, setSumaText] = useState(() => String(Math.round(rest * 100) / 100).replace('.', ','))
+  const [dataIso, setDataIso] = useState(aziIso)
+  const [atins, setAtins] = useState(false)
+  const rezultat = valideazaIncasare(sumaText, rest)
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        setAtins(true)
+        if (rezultat.ok && dataIso && !ocupat) onIncaseaza(rezultat.suma, dataIso)
+      }}
+    >
+      <BigInput
+        label={`Suma încasată (rest ${formatLei(rest)})`}
+        inputMode="decimal"
+        autoComplete="off"
+        value={sumaText}
+        onChange={(event) => setSumaText(event.target.value)}
+        error={atins && !rezultat.ok ? rezultat.mesaj : undefined}
+        hint={rezultat.ok && !rezultat.completeaza ? `Rămân ${formatLei(rezultat.restDupa)} de încasat` : undefined}
+        trailing={<span className="text-[15px] font-semibold text-[var(--text-secondary)]">lei</span>}
+      />
+      <BigInput label="Data" type="date" max={aziIso} value={dataIso} onChange={(event) => setDataIso(event.target.value)} required />
+      {eroare ? (
+        <p role="alert" className="rounded-2xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-[15px] font-semibold text-[var(--status-danger-text)]">
+          {eroare}
+        </p>
+      ) : null}
+      <ButonKit type="submit" variant="primary" size="touch-lg" className="w-full" loading={ocupat}>
+        {rezultat.ok && rezultat.completeaza ? 'Încasează tot' : 'Încasează'}
+      </ButonKit>
+    </form>
+  )
+}
+
 // ─── Card comandă ─────────────────────────────────────────────────────────────
 
 function ButasiOrderCard({
@@ -137,11 +207,14 @@ function ButasiOrderCard({
   clientNume,
   onOpen,
   onDeliver,
+  onIncaseaza,
 }: {
   vanzare: VanzareButasi
   clientNume: string | undefined
   onOpen: () => void
   onDeliver: () => void
+  /** „Încasează” (promptul 37, §5), cât restul > 0; lipsă = fără buton (doar proprietarul îl are). */
+  onIncaseaza?: () => void
 }) {
   const title = clientNume ?? vanzare.client_nume_manual ?? '—'
   const status = statusInfo(vanzare.status)
@@ -248,6 +321,17 @@ function ButasiOrderCard({
         >
           <CheckCircle2 className="h-5 w-5" aria-hidden />
           Marchează livrată
+        </button>
+      </div>
+    ) : null}
+    {onIncaseaza && vanzare.status !== 'anulata' && rest > 0 ? (
+      <div className="px-4 pb-4">
+        <button
+          type="button"
+          onClick={onIncaseaza}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-default)] bg-[var(--surface-card)] text-base font-bold text-[var(--text-primary)] active:opacity-90"
+        >
+          Încasează · rest {formatLei(rest)}
         </button>
       </div>
     ) : null}
@@ -390,6 +474,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
   const [sursaFilter, setSursaFilter] = useState<SursaFilter>('toate')
   const [sortKey, setSortKey] = useState<SortKey>('noi')
   const [sortOpen, setSortOpen] = useState(false)
+  const [sezonOpen, setSezonOpen] = useState(false)
   const closeSort = useCallback(() => setSortOpen(false), [])
   const [deliveringVanzare, setDeliveringVanzare] = useState<VanzareButasi | null>(null)
   const [sharedContact, setSharedContact] = useState<SharedContact | null>(null)
@@ -526,6 +611,70 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
     return map
   }, [clientiData])
 
+  const clientTelefon = useMemo(() => {
+    const map: Record<string, string | null> = {}
+    clientiData.forEach((c) => { map[c.id] = c.telefon ?? null })
+    return map
+  }, [clientiData])
+
+  // Desktop (promptul 37, §2): „Anulează comanda” din meniul fișei.
+  const cancelMutation = useMutation({
+    mutationFn: async (vanzare: VanzareButasi) => updateVanzareButasi(vanzare.id, { status: 'anulata' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.vanzariButasi })
+      toast.success('Comanda e anulată')
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error && err.message ? err.message : 'Nu am putut anula comanda.')
+    },
+  })
+
+  // „Încasează” (promptul 37, §5): doar proprietarul (operatorii nu au modulul; butonul și cererea plăților lipsesc).
+  const { memberRole } = useDashboardAuth()
+  const esteProprietar = memberRole !== 'operator'
+  const [incasareComanda, setIncasareComanda] = useState<VanzareButasi | null>(null)
+  const [eroareIncasare, setEroareIncasare] = useState<string | null>(null)
+  const plataIdRef = useRef<string | null>(null)
+  const deschideIncasare = (vanzare: VanzareButasi) => {
+    plataIdRef.current = generateClientId()
+    setEroareIncasare(null)
+    setIncasareComanda(vanzare)
+  }
+  const { data: platiButasi = [] } = useQuery({
+    queryKey: queryKeys.vanzariButasiPlati,
+    queryFn: getPlatiButasi,
+    enabled: esteProprietar,
+  })
+  const platiPeComanda = useMemo(() => {
+    const map = new Map<string, Array<{ data: string; suma: number }>>()
+    for (const plata of platiButasi) {
+      const lista = map.get(plata.comanda_id) ?? []
+      lista.push({ data: plata.data, suma: plata.suma_lei })
+      map.set(plata.comanda_id, lista)
+    }
+    return map
+  }, [platiButasi])
+  const incasareMutation = useMutation({
+    mutationFn: async ({ vanzare, sumaLei, dataIso }: { vanzare: VanzareButasi; sumaLei: number; dataIso: string }) => {
+      if (!plataIdRef.current) plataIdRef.current = generateClientId()
+      return adaugaPlataButasi({ comanda: vanzare, sumaLei, dataIso, plataId: plataIdRef.current })
+    },
+    onSuccess: (_rezultat, { vanzare, sumaLei }) => {
+      const restNou = Math.max(0, orderRest(vanzare) - sumaLei)
+      toast.success(restNou > 0 ? `Încasat ${formatLei(sumaLei)} · rest ${formatLei(restNou)}` : `Încasat tot: ${formatLei(Number(vanzare.total_lei || 0))}`)
+      plataIdRef.current = null
+      setIncasareComanda(null)
+    },
+    onError: (err: unknown) => {
+      // „Comanda s-a schimbat între timp”: nu reîncercăm singuri; datele se reîncarcă, omul decide.
+      setEroareIncasare(err instanceof Error && err.message ? err.message : 'Nu am putut nota încasarea.')
+      if (err instanceof ComandaSchimbataError) plataIdRef.current = generateClientId()
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.vanzariButasi })
+    },
+  })
+
   const deliverMutation = useMutation({
     mutationFn: async ({ vanzare, incasat }: { vanzare: VanzareButasi; incasat: boolean }) => {
       const today = isoInDays(0)
@@ -554,28 +703,67 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   }, [])
 
+  // Sezonul de butași (promptul 37, §4): implicit sezonul curent; `?sezon=2025` / `toate` / `trecute`.
+  const { settings: setariFerma } = useFarmSettings()
+  const inceputExtrasezon = setariFerma.extrasezonInceputLa
+  const azi = todayIso()
+  const sezonCurent = anSezonPentruZi(azi, inceputExtrasezon)
+  const [sezonDinAdresa, seteazaSezon] = useParametruUrl('sezon')
+  const alegereSezon = alegereSezonDinAdresa(sezonDinAdresa, sezonCurent)
+  const alegeSezon = useCallback(
+    (alegere: AlegereSezon) => seteazaSezon(alegere === sezonCurent ? null : String(alegere)),
+    [seteazaSezon, sezonCurent],
+  )
+  const vanzariSezon = useMemo(
+    () => comenziInSezon(vanzari, alegereSezon, sezonCurent, inceputExtrasezon),
+    [alegereSezon, inceputExtrasezon, sezonCurent, vanzari],
+  )
+  const sezoane = useMemo(() => sezoaneDisponibile(vanzari, sezonCurent, inceputExtrasezon), [inceputExtrasezon, sezonCurent, vanzari])
+  const ramasTrecut = useMemo(() => ramasDinSezoaneleTrecute(vanzari, sezonCurent, inceputExtrasezon), [inceputExtrasezon, sezonCurent, vanzari])
+  const textRamas = alegereSezon === sezonCurent ? textDinSezonulTrecut(ramasTrecut, formatLei) : null
+  const eSezonCurent = alegereSezon === sezonCurent
+  const etichetaAlegere =
+    alegereSezon === 'toate' ? 'Toate sezoanele' : alegereSezon === 'trecute' ? 'Rămase din sezoanele trecute' : `Sezonul ${etichetaSezon(alegereSezon)}`
+  const optiuniSezon: Array<{ value: string; label: string }> = [
+    ...sezoane.map((sezon) => ({ value: String(sezon.an), label: `Sezonul ${sezon.eticheta}` })),
+    ...(alegereSezon === 'trecute' ? [{ value: 'trecute', label: 'Rămase din sezoanele trecute' }] : []),
+    { value: 'toate', label: 'Toate sezoanele' },
+  ]
+  const alegeSezonDinText = (valoare: string) => alegeSezon(valoare === 'toate' || valoare === 'trecute' ? valoare : Number(valoare))
+  const deschideRamase = () => {
+    alegeSezon('trecute')
+    setViewFilter('toate')
+  }
+
   const stats = useMemo(() => {
-    const lunaOrders = vanzari.filter((v) => (v.data_comanda ?? '').startsWith(currentMonth))
+    const lunaOrders = vanzariSezon.filter((v) => (v.data_comanda ?? '').startsWith(currentMonth))
     const totalButasi = lunaOrders.reduce(
       (sum, v) => sum + (v.items ?? []).reduce((s, item) => s + Number(item.cantitate || 0), 0),
       0,
     )
-    // De încasat: tot ce nu e anulat și n-a fost plătit integral (inclusiv livrate cu rest).
-    const deIncasat = vanzari.filter((v) => v.status !== 'anulata').reduce((sum, v) => sum + orderRest(v), 0)
+    const totalButasiSezon = vanzariSezon
+      .filter((v) => v.status !== 'anulata')
+      .reduce((sum, v) => sum + (v.items ?? []).reduce((s, item) => s + Number(item.cantitate || 0), 0), 0)
+    // De încasat: tot ce nu e anulat și n-a fost plătit integral (inclusiv livrate cu rest), în sezonul ales.
+    const deIncasat = vanzariSezon.filter((v) => v.status !== 'anulata').reduce((sum, v) => sum + orderRest(v), 0)
     return {
       nrLuna: lunaOrders.length,
       totalButasi,
+      totalButasiSezon,
       deIncasat,
-      nrActive: vanzari.filter(isActiveOrder).length,
-      nrTotal: vanzari.length,
+      nrActive: vanzariSezon.filter(isActiveOrder).length,
+      nrTotal: vanzariSezon.length,
     }
-  }, [vanzari, currentMonth])
+  }, [vanzariSezon, currentMonth])
+
+  // „Luna asta” are sens doar în sezonul curent.
+  const viewFilterEfectiv: ViewFilter = viewFilter === 'luna' && !eSezonCurent ? 'toate' : viewFilter
 
   const viewRows = useMemo(() => {
-    if (viewFilter === 'active') return vanzari.filter(isActiveOrder)
-    if (viewFilter === 'luna') return vanzari.filter((v) => (v.data_comanda ?? '').startsWith(currentMonth))
-    return vanzari
-  }, [vanzari, viewFilter, currentMonth])
+    if (viewFilterEfectiv === 'active') return vanzariSezon.filter(isActiveOrder)
+    if (viewFilterEfectiv === 'luna') return vanzariSezon.filter((v) => (v.data_comanda ?? '').startsWith(currentMonth))
+    return vanzariSezon
+  }, [vanzariSezon, viewFilterEfectiv, currentMonth])
 
   // Sursele care apar efectiv în vederea aleasă, cu numărul de comenzi.
   const sursaCounts = useMemo(() => {
@@ -638,16 +826,137 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
 
   return (
     <AppShell
+      desktop={esteDesktop ? 'plin' : undefined}
       header={
         <PageHeader
           title="Material săditor"
           subtitle="Comenzi material săditor"
           rightSlot={<Sprout className="h-5 w-5 shrink-0 text-[var(--agri-text-muted)]" aria-hidden />}
-          comutatoare={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          faraRightSlotPeDesktop
+          actiune={{ label: 'Vânzare nouă', onClick: () => setAddOpen(true) }}
+          selector={
+            <SelectorMeniu<string>
+              aria-label="Sezonul de butași"
+              value={String(alegereSezon)}
+              options={optiuniSezon}
+              onValueChange={alegeSezonDinText}
+              eticheta={etichetaAlegere}
+            />
+          }
+          cifre={
+            eSezonCurent
+              ? [
+                  { cheie: 'comenzi', valoare: stats.nrLuna, eticheta: stats.nrLuna === 1 ? 'comandă luna asta' : 'comenzi luna asta' },
+                  { cheie: 'butasi', valoare: stats.totalButasi.toLocaleString('ro-RO'), eticheta: 'butași' },
+                  { cheie: 'rest', valoare: formatLei(stats.deIncasat), eticheta: 'de încasat', ton: stats.deIncasat > 0 ? 'avertizare' : undefined },
+                ]
+              : [
+                  { cheie: 'comenzi', valoare: stats.nrTotal, eticheta: stats.nrTotal === 1 ? 'comandă' : 'comenzi' },
+                  { cheie: 'butasi', valoare: stats.totalButasiSezon.toLocaleString('ro-RO'), eticheta: 'butași' },
+                  { cheie: 'rest', valoare: formatLei(stats.deIncasat), eticheta: 'de încasat', ton: stats.deIncasat > 0 ? 'avertizare' : undefined },
+                ]
+          }
         />
       }
     >
-      <div className={cn('mx-auto mt-2 w-full space-y-3 px-0 pb-24 pt-3 sm:mt-0 sm:px-3', esteDesktop ? 'max-w-modul' : 'max-w-4xl')}>
+      {esteDesktop ? (
+        isError ? (
+          <div className="p-6">
+            <ErrorState title="Eroare" message={(error as Error).message} />
+          </div>
+        ) : isLoading ? (
+          <div className="space-y-2 p-6">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <ListSkeletonCard key={i} className="min-h-[56px]" />
+            ))}
+          </div>
+        ) : (
+          <ButasiDesktop
+            comenzi={filteredVanzari}
+            faraComenzi={vanzari.length === 0}
+            titluLista={`${filteredVanzari.length} ${filteredVanzari.length === 1 ? 'comandă' : 'comenzi'} · ${etichetaAlegere.replace(/^Sezonul/, 'sezonul')}`}
+            numeClient={(vanzare) => (vanzare.client_id ? clientMap[vanzare.client_id] : undefined) ?? vanzare.client_nume_manual ?? '—'}
+            telefonClient={(vanzare) => (vanzare.client_id ? (clientTelefon[vanzare.client_id] ?? null) : null)}
+            desktop={{
+              idAles,
+              onAlege: (id, { push }) => alegeId(id, { push }),
+              vedere,
+              onDeschideDinTabel: (id) => {
+                setVedere('lista')
+                alegeId(id, { push: true })
+              },
+            }}
+            onEditeaza={(vanzare) => setEditingVanzare(vanzare)}
+            onLivreaza={(vanzare) => setDeliveringVanzare(vanzare)}
+            onSterge={(vanzare) => setDeletingVanzare(vanzare)}
+            onAnuleaza={(vanzare) => cancelMutation.mutate(vanzare)}
+            onIncaseaza={esteProprietar ? deschideIncasare : undefined}
+            incasari={(vanzare) => platiPeComanda.get(vanzare.id) ?? []}
+            onCopiazaAdresa={(vanzare) => {
+              const adresa = vanzare.adresa_livrare?.trim()
+              if (!adresa) return
+              void navigator.clipboard
+                ?.writeText(adresa)
+                .then(() => toast.success('Adresa e copiată'))
+                .catch(() => toast.error('Nu am putut copia adresa.'))
+            }}
+            unelte={
+              <BaraUnelte
+                file={
+                  <FileDesktop<ViewFilter>
+                    aria-label="Ce comenzi arăt"
+                    value={viewFilterEfectiv}
+                    onValueChange={setViewFilter}
+                    options={[
+                      { value: 'active', label: 'De livrat', count: stats.nrActive },
+                      ...(eSezonCurent ? [{ value: 'luna' as const, label: 'Luna asta', count: stats.nrLuna }] : []),
+                      { value: 'toate', label: 'Toate', count: stats.nrTotal },
+                    ]}
+                  />
+                }
+                cautare={<CautareLista aria-label="Caută comenzi material săditor" placeholder="Client sau soi" value={searchTerm} onChange={setSearchTerm} />}
+                sortare={
+                  <MeniuSortare<SortKey>
+                    aria-label="Sortare"
+                    value={sortKey}
+                    onValueChange={setSortKey}
+                    options={SORT_OPTIONS.map((option) => ({ value: option.key, label: option.label }))}
+                  />
+                }
+                filtre={
+                  sursaCounts.length > 0 ? (
+                    <ChipuriFiltru<SursaFilter>
+                      aria-label="Filtrează după sursa comenzii"
+                      value={activeSursa}
+                      onValueChange={setSursaFilter}
+                      options={[
+                        { value: 'toate', label: 'Toate sursele', count: viewRows.length },
+                        ...sursaCounts.map(({ key, count }) => ({ value: key, label: SURSA_COMANDA_BUTASI_LABELS[key], count })),
+                      ]}
+                    />
+                  ) : null
+                }
+                mesaj={textRamas ? <MesajUnelte onClick={deschideRamase}>{textRamas}</MesajUnelte> : null}
+                vedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+              />
+            }
+          />
+        )
+      ) : null}
+
+      {esteDesktop ? null : (
+      <div className="mx-auto mt-2 w-full max-w-4xl space-y-3 px-0 pb-24 pt-3 sm:mt-0 sm:px-3">
+
+        {/* Sezonul de butași (promptul 37, §4): rândul de sezon, deasupra cifrelor */}
+        <button
+          type="button"
+          onClick={() => setSezonOpen(true)}
+          aria-label={`${etichetaAlegere}. Schimbă sezonul`}
+          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl border-2 border-[var(--border-default)] bg-[var(--surface-card)] px-4 text-left text-[15px] font-bold text-[var(--text-primary)]"
+        >
+          <span className="min-w-0 break-words">{etichetaAlegere}</span>
+          <span className="shrink-0 text-[var(--agri-primary)]">schimbă</span>
+        </button>
 
         {/* Cifre */}
         <div className="grid grid-cols-3 gap-2.5">
@@ -669,6 +978,16 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
           </div>
         </div>
 
+        {textRamas ? (
+          <button
+            type="button"
+            onClick={deschideRamase}
+            className="w-full rounded-2xl border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-4 py-2.5 text-left text-[15px] font-semibold text-[var(--status-warning-text)]"
+          >
+            {textRamas}
+          </button>
+        ) : null}
+
         {/* Vedere */}
         <div
           role="group"
@@ -686,10 +1005,10 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
               key={value}
               type="button"
               onClick={() => setViewFilter(value)}
-              aria-pressed={viewFilter === value}
+              aria-pressed={viewFilterEfectiv === value}
               className={cn(
                 'h-11 rounded-xl text-[15px] font-bold text-[var(--text-secondary)]',
-                viewFilter === value && 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-[var(--shadow-soft)]',
+                viewFilterEfectiv === value && 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-[var(--shadow-soft)]',
               )}
             >
               {label} <span className="font-semibold opacity-70">{count}</span>
@@ -783,28 +1102,8 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
           </div>
         ) : null}
 
-        {/* Desktop: listă + fișă sau Tabel (în locul cardurilor). */}
-        {esteDesktop && !isLoading && !isError && vanzari.length > 0 ? (
-          <ButasiDesktop
-            comenzi={filteredVanzari}
-            numeClient={(vanzare) => (vanzare.client_id ? clientMap[vanzare.client_id] : undefined) ?? vanzare.client_nume_manual ?? '—'}
-            desktop={{
-              idAles,
-              onAlege: (id, { push }) => alegeId(id, { push }),
-              vedere,
-              onDeschideDinTabel: (id) => {
-                setVedere('lista')
-                alegeId(id, { push: true })
-              },
-            }}
-            onEditeaza={(vanzare) => setEditingVanzare(vanzare)}
-            onLivreaza={(vanzare) => setDeliveringVanzare(vanzare)}
-            onSterge={(vanzare) => setDeletingVanzare(vanzare)}
-          />
-        ) : null}
-
         {/* Cards */}
-        {!esteDesktop && !isLoading && !isError && filteredVanzari.length > 0 ? (
+        {!isLoading && !isError && filteredVanzari.length > 0 ? (
           <div className="space-y-3">
             {filteredVanzari.map((vanzare) => (
               <ButasiOrderCard
@@ -813,11 +1112,80 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
                 clientNume={vanzare.client_id ? clientMap[vanzare.client_id] : (vanzare.client_nume_manual ?? undefined)}
                 onOpen={() => setEditingVanzare(vanzare)}
                 onDeliver={() => setDeliveringVanzare(vanzare)}
+                onIncaseaza={esteProprietar ? () => deschideIncasare(vanzare) : undefined}
               />
             ))}
           </div>
         ) : null}
       </div>
+      )}
+
+      {/* Încasează (promptul 37, §5): fereastră centrată pe desktop, foaie de jos pe telefon */}
+      <FoaieKit
+        open={incasareComanda !== null}
+        onOpenChange={(deschis) => {
+          if (!deschis && !incasareMutation.isPending) setIncasareComanda(null)
+        }}
+        title={incasareComanda ? `Încasează · ${(incasareComanda.client_id ? clientMap[incasareComanda.client_id] : undefined) ?? incasareComanda.client_nume_manual ?? 'Comanda'}` : 'Încasează'}
+      >
+        {incasareComanda ? (
+          esteDesktop ? (
+            <PanouIncasare
+              key={incasareComanda.id}
+              total={Number(incasareComanda.total_lei || 0)}
+              primit={Number(incasareComanda.avans_suma || 0)}
+              rest={orderRest(incasareComanda)}
+              aziIso={azi}
+              eroare={eroareIncasare}
+              ocupat={incasareMutation.isPending}
+              onRenunta={() => setIncasareComanda(null)}
+              onIncaseaza={async ({ sumaLei, dataIso }) => {
+                setEroareIncasare(null)
+                await incasareMutation.mutateAsync({ vanzare: incasareComanda, sumaLei, dataIso }).catch(() => undefined)
+              }}
+            />
+          ) : (
+            <IncasareTelefon
+              key={incasareComanda.id}
+              rest={orderRest(incasareComanda)}
+              aziIso={azi}
+              eroare={eroareIncasare}
+              ocupat={incasareMutation.isPending}
+              onIncaseaza={(sumaLei, dataIso) => {
+                setEroareIncasare(null)
+                incasareMutation.mutate({ vanzare: incasareComanda, sumaLei, dataIso })
+              }}
+            />
+          )
+        ) : null}
+      </FoaieKit>
+
+      {/* Sezonul — foaie de jos (telefon) */}
+      <FoaieKit open={sezonOpen} onOpenChange={setSezonOpen} title="Ce sezon arăt">
+        <div className="space-y-2">
+          {optiuniSezon.map((optiune) => {
+            const on = optiune.value === String(alegereSezon)
+            return (
+              <button
+                key={optiune.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  alegeSezonDinText(optiune.value)
+                  setSezonOpen(false)
+                }}
+                className={cn(
+                  'flex min-h-[56px] w-full items-center justify-between rounded-2xl border-2 px-4 text-left text-[17px] font-bold text-[var(--text-primary)]',
+                  on ? 'border-[var(--agri-primary)]' : 'border-[var(--border-default)] bg-[var(--surface-card)]',
+                )}
+              >
+                {optiune.label}
+                {on ? <Check className="h-5 w-5 text-[var(--agri-primary)]" aria-hidden /> : null}
+              </button>
+            )
+          })}
+        </div>
+      </FoaieKit>
 
       {/* Sortare — foaie de jos */}
       {sortOpen ? (
