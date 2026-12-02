@@ -152,3 +152,223 @@ end;
 $function$;
 revoke execute on function public.corecteaza_pret_vanzare(uuid, numeric) from public, anon;
 grant execute on function public.corecteaza_pret_vanzare(uuid, numeric) to authenticated, service_role;
+
+-- 6. „Livrează și copiază”: comanda nouă păstrează felul celei livrate (până acum era mereu 'manual').
+--    Fără asta, copia unei comenzi „Cadou” / „Consum propriu” (preț 0) ar ieși „Vânzare” cu preț 0 și ar pica
+--    pe constrângerea de la punctul 2, iar butonul ar da eroare și în codul vechi din main.
+--    Corpurile sunt cele din baza de date pe 2.12.2026 (20261121130000 și cel vechi), cu o singură schimbare:
+--    `order_kind` = felul comenzii livrate. Semnăturile și drepturile rămân aceleași.
+create or replace function public.livreaza_si_copiaza_comanda(
+  p_comanda_id uuid,
+  p_new_cantitate_kg numeric,
+  p_new_data_livrare date,
+  p_status_plata text,
+  p_suma_primita_lei numeric default null,
+  p_plata_id uuid default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_tenant_id uuid;
+  v_order public.comenzi;
+  v_delivery_result jsonb;
+  v_delivered_order jsonb;
+  v_sale_id uuid;
+  v_sale public.vanzari;
+  v_new_order public.comenzi;
+  v_suma numeric := round(coalesce(p_suma_primita_lei, 0)::numeric, 2);
+begin
+  if v_user_id is null then
+    raise exception 'Neautorizat';
+  end if;
+  select public.current_tenant_id()
+  into v_tenant_id;
+  if v_tenant_id is null then
+    raise exception 'Tenant invalid pentru utilizatorul curent.';
+  end if;
+  if not (public.is_tenant_owner(v_tenant_id) or public.operator_can_write('comenzi')) then
+    raise exception 'forbidden_read_only';
+  end if;
+  if p_status_plata is null or p_status_plata not in ('platit', 'neplatit') then
+    raise exception 'Status plată invalid.';
+  end if;
+  if v_suma < 0 then
+    raise exception 'Suma primită nu poate fi negativă.';
+  end if;
+  if p_new_cantitate_kg is null or p_new_cantitate_kg <= 0 then
+    raise exception 'Cantitatea comenzii noi trebuie să fie mai mare decât 0.';
+  end if;
+  if p_new_data_livrare is null then
+    raise exception 'Data de livrare a comenzii noi este obligatorie.';
+  end if;
+  select *
+  into v_order
+  from public.comenzi
+  where id = p_comanda_id
+    and tenant_id = v_tenant_id
+  for update;
+  if not found then
+    raise exception 'Comanda este invalidă pentru tenantul curent.';
+  end if;
+  if v_order.status <> 'in_livrare' then
+    raise exception 'Doar comenzile aflate în livrare pot fi livrate cu clonare pentru livrarea următoare.';
+  end if;
+  v_delivery_result := public.set_comanda_delivered(p_comanda_id, null, p_status_plata);
+  v_delivered_order := v_delivery_result -> 'delivered_order';
+  v_sale_id := nullif(v_delivery_result -> 'vanzare' ->> 'id', '')::uuid;
+  if p_status_plata = 'neplatit' and v_suma > 0 and v_sale_id is not null then
+    v_sale := public.adauga_plata_vanzare(v_sale_id, v_suma, public.bucharest_today(), coalesce(p_plata_id, gen_random_uuid()));
+  else
+    select * into v_sale from public.vanzari where id = v_sale_id and tenant_id = v_tenant_id;
+  end if;
+  insert into public.comenzi (
+    tenant_id,
+    client_id,
+    client_nume_manual,
+    telefon,
+    locatie_livrare,
+    data_comanda,
+    data_livrare,
+    cantitate_kg,
+    pret_per_kg,
+    total,
+    order_kind,
+    status,
+    parent_comanda_id,
+    produs_id
+  )
+  values (
+    v_tenant_id,
+    nullif(v_delivered_order ->> 'client_id', '')::uuid,
+    v_delivered_order ->> 'client_nume_manual',
+    v_delivered_order ->> 'telefon',
+    v_delivered_order ->> 'locatie_livrare',
+    public.bucharest_today(),
+    p_new_data_livrare,
+    round(p_new_cantitate_kg::numeric, 2),
+    round(coalesce((v_delivered_order ->> 'pret_per_kg')::numeric, 0), 2),
+    round((p_new_cantitate_kg * coalesce((v_delivered_order ->> 'pret_per_kg')::numeric, 0))::numeric, 2),
+    coalesce(nullif(v_delivered_order ->> 'order_kind', ''), 'manual'),
+    'programata',
+    p_comanda_id,
+    nullif(v_delivered_order ->> 'produs_id', '')::uuid
+  )
+  returning *
+  into v_new_order;
+  return jsonb_build_object(
+    'delivered_order', v_delivered_order,
+    'vanzare', to_jsonb(v_sale),
+    'new_order', to_jsonb(v_new_order)
+  );
+end;
+$function$;
+revoke execute on function public.livreaza_si_copiaza_comanda(uuid, numeric, date, text, numeric, uuid) from public, anon;
+grant execute on function public.livreaza_si_copiaza_comanda(uuid, numeric, date, text, numeric, uuid) to authenticated, service_role;
+
+create or replace function public.deliver_and_clone_comanda(
+  p_comanda_id uuid,
+  p_new_cantitate_kg numeric,
+  p_new_data_livrare date
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_tenant_id uuid;
+  v_order public.comenzi;
+  v_delivery_result jsonb;
+  v_delivered_order jsonb;
+  v_new_order public.comenzi;
+begin
+  if v_user_id is null then
+    raise exception 'Neautorizat';
+  end if;
+
+  select public.current_tenant_id()
+  into v_tenant_id;
+
+  if v_tenant_id is null then
+    raise exception 'Tenant invalid pentru utilizatorul curent.';
+  end if;
+
+  if not (public.is_tenant_owner(v_tenant_id) or public.operator_can_write('comenzi')) then
+    raise exception 'forbidden_read_only';
+  end if;
+
+  if p_new_cantitate_kg is null or p_new_cantitate_kg <= 0 then
+    raise exception 'Cantitatea comenzii noi trebuie să fie mai mare decât 0.';
+  end if;
+
+  if p_new_data_livrare is null then
+    raise exception 'Data de livrare a comenzii noi este obligatorie.';
+  end if;
+
+  select *
+  into v_order
+  from public.comenzi
+  where id = p_comanda_id
+    and tenant_id = v_tenant_id
+  for update;
+
+  if not found then
+    raise exception 'Comanda este invalidă pentru tenantul curent.';
+  end if;
+
+  if v_order.status <> 'in_livrare' then
+    raise exception 'Doar comenzile aflate în livrare pot fi livrate cu clonare pentru livrarea următoare.';
+  end if;
+
+  v_delivery_result := public.set_comanda_delivered(p_comanda_id, null, 'platit');
+  v_delivered_order := v_delivery_result -> 'delivered_order';
+
+  insert into public.comenzi (
+    tenant_id,
+    client_id,
+    client_nume_manual,
+    telefon,
+    locatie_livrare,
+    data_comanda,
+    data_livrare,
+    cantitate_kg,
+    pret_per_kg,
+    total,
+    order_kind,
+    status,
+    parent_comanda_id,
+    produs_id
+  )
+  values (
+    v_tenant_id,
+    nullif(v_delivered_order ->> 'client_id', '')::uuid,
+    v_delivered_order ->> 'client_nume_manual',
+    v_delivered_order ->> 'telefon',
+    v_delivered_order ->> 'locatie_livrare',
+    public.bucharest_today(),
+    p_new_data_livrare,
+    round(p_new_cantitate_kg::numeric, 2),
+    round(coalesce((v_delivered_order ->> 'pret_per_kg')::numeric, 0), 2),
+    round((p_new_cantitate_kg * coalesce((v_delivered_order ->> 'pret_per_kg')::numeric, 0))::numeric, 2),
+    coalesce(nullif(v_delivered_order ->> 'order_kind', ''), 'manual'),
+    'programata',
+    p_comanda_id,
+    nullif(v_delivered_order ->> 'produs_id', '')::uuid
+  )
+  returning *
+  into v_new_order;
+
+  return jsonb_build_object(
+    'delivered_order', v_delivered_order,
+    'vanzare', v_delivery_result -> 'vanzare',
+    'new_order', to_jsonb(v_new_order)
+  );
+end;
+$function$;
+revoke execute on function public.deliver_and_clone_comanda(uuid, numeric, date) from public, anon;
+grant execute on function public.deliver_and_clone_comanda(uuid, numeric, date) to authenticated, service_role;

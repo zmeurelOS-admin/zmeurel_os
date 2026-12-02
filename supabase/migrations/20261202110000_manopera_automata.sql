@@ -1,6 +1,6 @@
 -- Prompt 38-financiar §2: cheltuiala „Manoperă cules” se ține la zi în bază, printr-un trigger pe recoltări.
 --
--- NEAPLICATĂ: o rulează Andrei. Aditivă: o coloană, un index, funcții și triggere. Nu atinge datele existente;
+-- NEAPLICATĂ: o rulează Andrei. Aditivă: o coloană, două indexuri, funcții și triggere. Nu atinge datele existente;
 -- rândurile vechi `[AUTO_MANOPERA]` sunt preluate abia când ziua lor primește o recoltare nouă / modificată / ștearsă.
 --
 -- Regula, pe (fermă, zi):
@@ -22,6 +22,29 @@ alter table public.cheltuieli_diverse add column if not exists auto_cheie text;
 create unique index if not exists cheltuieli_diverse_auto_cheie_uq
   on public.cheltuieli_diverse (tenant_id, auto_cheie)
   where auto_cheie is not null;
+
+-- Cel mult un rând automat de manoperă pe (fermă, zi), oricine l-ar scrie: triggerul de mai jos sau codul vechi din
+-- browser (`upsertManoperaCheltuiala`, încă în `main` până la merge), care caută rândul zilei și îl actualizează, dar
+-- îl inserează dacă nu-l găsește (de ex. două salvări în același timp). Cu indexul, a doua inserare pică (23505);
+-- codul vechi o arată doar ca avertisment, iar rândul triggerului rămâne. Predicatul e același cu al politicilor RLS
+-- și al codului din browser. Pe 2.12.2026 nu există nicio zi cu două rânduri pe nicio fermă; dacă între timp apare
+-- una, migrarea se oprește aici cu mesajul de mai jos, fără să schimbe nimic.
+do $$
+begin
+  if exists (
+    select 1 from public.cheltuieli_diverse
+    where categorie = 'Manoperă cules' and descriere like '[AUTO_MANOPERA]%'
+    group by tenant_id, data
+    having count(*) > 1
+  ) then
+    raise exception 'Există zile cu două rânduri [AUTO_MANOPERA] pe aceeași fermă. Lasă unul pe zi (Cheltuieli), apoi rulează din nou migrarea.';
+  end if;
+end;
+$$;
+
+create unique index if not exists cheltuieli_diverse_manopera_zi_uq
+  on public.cheltuieli_diverse (tenant_id, data)
+  where categorie = 'Manoperă cules' and descriere like '[AUTO_MANOPERA]%';
 
 create or replace function public.manopera_sincronizeaza_zi(p_tenant_id uuid, p_data date)
 returns void
@@ -95,24 +118,42 @@ begin
         updated_at = now()
     where id = v_pastrat;
   else
-    insert into public.cheltuieli_diverse (
-      tenant_id, id_cheltuiala, data, categorie, descriere, suma_lei,
-      client_sync_id, sync_status, is_auto_generated, auto_cheie
-    )
-    values (
-      p_tenant_id,
-      public.generate_business_id('CH'),
-      p_data,
-      'Manoperă cules',
-      v_descriere,
-      v_suma,
-      md5(p_tenant_id::text || ':' || v_cheie)::uuid,
-      'synced',
-      true,
-      v_cheie
-    )
-    on conflict (tenant_id, auto_cheie) where auto_cheie is not null
-    do update set suma_lei = excluded.suma_lei, descriere = excluded.descriere, updated_at = now();
+    begin
+      insert into public.cheltuieli_diverse (
+        tenant_id, id_cheltuiala, data, categorie, descriere, suma_lei,
+        client_sync_id, sync_status, is_auto_generated, auto_cheie
+      )
+      values (
+        p_tenant_id,
+        public.generate_business_id('CH'),
+        p_data,
+        'Manoperă cules',
+        v_descriere,
+        v_suma,
+        md5(p_tenant_id::text || ':' || v_cheie)::uuid,
+        'synced',
+        true,
+        v_cheie
+      )
+      on conflict (tenant_id, auto_cheie) where auto_cheie is not null
+      do update set suma_lei = excluded.suma_lei, descriere = excluded.descriere, updated_at = now();
+    exception when unique_violation then
+      -- Între căutarea de mai sus și inserare, codul vechi din browser a scris rândul zilei (indexul
+      -- cheltuieli_diverse_manopera_zi_uq): îl preluăm, în loc să pice salvarea recoltării.
+      update public.cheltuieli_diverse c
+      set auto_cheie = v_cheie,
+          categorie = 'Manoperă cules',
+          descriere = v_descriere,
+          suma_lei = v_suma,
+          is_auto_generated = true,
+          updated_at = now()
+      where c.tenant_id = p_tenant_id
+        and c.data = p_data
+        and (
+          c.auto_cheie = v_cheie
+          or (c.categorie = 'Manoperă cules' and c.descriere like '[AUTO_MANOPERA]%')
+        );
+    end;
   end if;
 end;
 $function$;

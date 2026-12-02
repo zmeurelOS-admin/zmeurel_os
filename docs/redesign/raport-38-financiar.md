@@ -17,18 +17,156 @@ Cifrele fermei Zmeurel se schimbă abia după migrări și script, rulate de And
 | `8fd1a25` | §3 cheltuieli recurente |
 | `09472b5` | §4 raportul financiar anual |
 | `b3d744d` | §6 scriptul de corecturi (nerulat) |
-| (ultimul) | testul smoke al raportului anual, reparația hidratării din Vânzări, capturile, acest raport |
+| `0a69318` | testul smoke al raportului anual, reparația hidratării din Vânzări, capturile, acest raport |
+| (ultimul) | verificările dinainte de PR: migrările compatibile cu `main` (copia din „Livrează și copiază” păstrează felul comenzii, un rând de manoperă pe zi garantat de index), parserul SQL, smoke-ul complet, `check:server-supabase-boundaries` |
 
 ## Migrările (neaplicate, de rulat în ordine)
 
 | Fișier | Ce aduce | Fără ea |
 |---|---|---|
-| `20261202100000_pret_obligatoriu.sql` | `pierdere` ca fel de comandă; constrângerea „comanda de vânzare are preț > 0” (în afara magazinului); pragurile fixe opționale în `tenant_settings`; garda comenzilor livrate respectă flagul local `zmeurel.permite_corectura_pret`; RPC-ul `corecteaza_pret_vanzare` (doar proprietarul) | pragurile sunt doar cele relative; „Pune prețul” nu apare; regula prețului rămâne doar în formulare; scriptul §6 nu pornește |
-| `20261202110000_manopera_automata.sql` | `cheltuieli_diverse.auto_cheie` + indexul unic; triggerele pe `recoltari` care țin rândul „Manoperă cules” al zilei; RPC-ul `aplica_tarif_recoltari_fara_tarif` | manopera se sincronizează din browser, ca înainte; „Aplic tariful și la cele N recoltări vechi?” nu apare |
+| `20261202100000_pret_obligatoriu.sql` | `pierdere` ca fel de comandă; constrângerea „comanda de vânzare are preț > 0” (în afara magazinului); pragurile fixe opționale în `tenant_settings`; garda comenzilor livrate respectă flagul local `zmeurel.permite_corectura_pret`; RPC-ul `corecteaza_pret_vanzare` (doar proprietarul); „Livrează și copiază” (`livreaza_si_copiaza_comanda`, `deliver_and_clone_comanda`) păstrează felul comenzii la copie | pragurile sunt doar cele relative; „Pune prețul” nu apare; regula prețului rămâne doar în formulare; scriptul §6 nu pornește |
+| `20261202110000_manopera_automata.sql` | `cheltuieli_diverse.auto_cheie` + indexul unic pe cheie; indexul unic „un rând `[AUTO_MANOPERA]` pe fermă și zi”; triggerele pe `recoltari` care țin rândul „Manoperă cules” al zilei; RPC-ul `aplica_tarif_recoltari_fara_tarif` | manopera se sincronizează din browser, ca înainte; „Aplic tariful și la cele N recoltări vechi?” nu apare |
 | `20261202120000_cheltuieli_recurente.sql` | tabelul `cheltuieli_recurente` și coloana `cheltuieli_diverse.regula_recurenta_id` | butonul „Cheltuială recurentă” nu apare |
 
 Toate sunt aditive. Funcțiile `SECURITY DEFINER` noi au `revoke … from public, anon` și verifică ferma sau
 proprietarul în corp.
+
+## Punerea în producție
+
+Răspunsurile la cele 5 întrebări de dinaintea aprobării PR-ului. Nimic din ce urmează nu a rulat pe vreo bază: nici
+migrările, nici scriptul. Pe baza de producție s-au făcut doar citiri (`select`): definițiile funcțiilor și numărători.
+
+### 1. Ordinea: migrările pot merge înaintea merge-ului
+
+**Da, după corecturile din ultimul commit, toate trei pot fi aplicate cu codul de acum din `main`.** Ce face fiecare
+cu `main`:
+
+- **`20261202100000_pret_obligatoriu`**
+  - Constrângerea „comanda de vânzare are preț > 0” se aplică doar la rândurile noi sau modificate. Pe 2.12.2026 nu
+    există niciun rând care o încalcă (VALIDATE ar opri migrarea).
+  - Codul din `main` nu creează comenzi „Vânzare” cu preț 0: formularele cer prețul, iar magazinul e în afara regulii.
+  - **Singura excepție găsită era „Livrează și copiază”.** Ambele variante (`livreaza_si_copiaza_comanda` și cea
+    veche, `deliver_and_clone_comanda`) puneau copia mereu pe `'manual'`. Copia unei comenzi „Cadou” sau „Consum
+    propriu” (preț 0) ar fi ieșit „Vânzare” cu preț 0 și ar fi picat pe constrângere. Azi reușește în tăcere și face
+    o vânzare de 0 lei.
+  - **Reparat în migrare** (punctul 6): ambele funcții sunt recreate cu corpul exact din baza de azi, citit cu
+    `pg_get_functiondef`, cu o singură schimbare: `order_kind` = felul comenzii livrate. Semnăturile, drepturile și
+    răspunsul JSON rămân aceleași, deci `main` le cheamă la fel.
+  - Un caz rămas, teoretic: copia unei comenzi de magazin gratuite (`data_origin` de magazin, preț 0) ar pica, fiindcă
+    `data_origin` nu se copiază. Pe 2.12.2026 nu există nicio comandă deschisă cu preț 0, deci nu se poate întâmpla
+    până la merge.
+  - Restul e invizibil pentru `main`:
+    - `pierdere` e doar o valoare permisă în plus;
+    - coloanele de prag au voie să fie goale;
+    - garda comenzilor livrate se schimbă doar când flagul local e pornit;
+    - `corecteaza_pret_vanzare` e nouă.
+- **`20261202110000_manopera_automata`**: compatibilă, cu condiția de la punctul 2 de mai jos. `main` nu știe de
+  `auto_cheie` și nici de `aplica_tarif_recoltari_fara_tarif`, iar triggerele fac în bază ce face `main` din browser.
+- **`20261202120000_cheltuieli_recurente`**: un tabel nou și o coloană nouă care poate fi goală. `main` nu le
+  folosește.
+
+**Ordinea sigură:**
+
+1. Migrările, în ordinea numelor: `…100000`, `…110000`, `…120000`.
+2. Merge-ul PR-ului și deploy-ul.
+3. Scriptul `38-corecturi-zmeurel.sql`.
+   - Cere migrarea 1: se oprește singur dacă garda nu cunoaște flagul.
+   - Folosește funcția de manoperă din migrarea 2, dacă există.
+   - Nu are nevoie de codul nou.
+   - Merge și între pașii 1 și 2, dar după deploy cifrele se văd direct în raportul anual.
+
+Și ordinea inversă (merge, apoi migrări) e sigură: codul nou verifică fiecare migrare (`schema-features`) și, fără
+ea, se poartă ca înainte.
+
+### 2. Dublarea manoperei între trigger și merge
+
+**Ce face codul vechi din `main`** (`upsertManoperaCheltuiala`, după fiecare recoltare salvată, modificată sau
+ștearsă):
+
+1. Recalculează suma zilei din recoltări.
+2. Caută rândul zilei: categoria „Manoperă cules” și descrierea care începe cu `[AUTO_MANOPERA]`.
+3. Dacă îl găsește, îl actualizează. Dacă nu, inserează unul nou. La suma 0, îl șterge.
+
+**De ce, în mod normal, nu apar două rânduri:**
+
+- Triggerul rulează în aceeași tranzacție cu recoltarea. Când browserul începe sincronizarea, rândul zilei există
+  deja, scris de trigger cu același marcaj și aceeași categorie.
+- Browserul îl găsește și doar îl rescrie: aceeași sumă, aceeași descriere ca formă. Nu inserează altul.
+- Operatorii văd rândurile cu marcaj prin RLS, deci și pentru ei căutarea găsește rândul.
+- Cele două calcule dau aceeași sumă. Browserul ia `valoare_munca_lei`, altfel kg × tarif. Triggerul ia
+  `valoare_munca_lei`. În baza de azi, cele două coincid pe toate cele 4.038 de recoltări.
+- Triggerul preia și rândurile vechi fără cheie (cel mai vechi cu marcaj) și le șterge dublurile la fiecare
+  recalculare a zilei.
+
+**Ce nu era acoperit:** nimic din bază nu interzicea al doilea rând. Două salvări simultane (doi utilizatori, două
+file) puteau trece amândouă de căutare înainte de inserare. Indexul pe `auto_cheie` nu ajuta, fiindcă browserul
+din `main` nu scrie cheia.
+
+**Protecția adăugată în migrare:**
+
+- **Indexul unic parțial `cheltuieli_diverse_manopera_zi_uq`** pe `(tenant_id, data)` pentru rândurile
+  `categorie = 'Manoperă cules' and descriere like '[AUTO_MANOPERA]%'`.
+  - Predicatul e cel al codului din browser și al politicilor RLS.
+  - Oricine ar scrie al doilea rând al zilei (trigger, browserul vechi, un script) primește `23505`.
+  - În `main`, eroarea apare doar ca avertismentul „sincronizarea cheltuielilor de manoperă a eșuat”. Recoltarea e
+    deja salvată, iar rândul triggerului rămâne singurul.
+- **O verificare înaintea indexului**: dacă apare între timp o zi cu două rânduri cu marcaj, migrarea se oprește cu
+  un mesaj clar, fără să schimbe nimic. Pe 2.12.2026 nu există niciuna, pe nicio fermă.
+- **Un handler în trigger**: dacă între căutare și inserare browserul vechi a scris rândul zilei, inserarea din
+  trigger prinde `unique_violation` și preia rândul acela (îi pune cheia, suma și descrierea). Salvarea recoltării nu
+  pică.
+- Triggerul ia și un `pg_advisory_xact_lock` pe (fermă, zi), deci două recoltări simultane din aceeași zi nu se
+  calculează în paralel.
+
+### 3. Sintaxa: parserul Postgres
+
+**Metoda:**
+
+- Biblioteci: `libpg-query@17` și `@libpg-query/parser@18` (parserul real Postgres, compilat în WebAssembly).
+  Instalate într-un folder temporar din afara proiectului, nu în `package.json`.
+- Nimic nu s-a conectat la vreo bază.
+- Ce verifică scriptul:
+  - fiecare fișier întreg, cu gramatica PG 17 și PG 18;
+  - corpul fiecărei funcții `plpgsql` și al fiecărui bloc `DO`, cu parserul PL/pgSQL;
+  - fiecare interogare și expresie din aceste corpuri, parsată din nou ca SQL.
+- O ocolire, pentru un defect al bibliotecii: la funcțiile de trigger, JSON-ul întors are `{}}` în loc de `{}`, deși
+  analiza a reușit. Scriptul repară doar acest tipar înainte să citească interogările (4 apariții).
+- Test negativ: trei greșeli introduse intenționat (în SQL, în PL/pgSQL și într-o interogare din corp) au fost prinse
+  toate trei.
+
+**Rezultatul, după corecturile din ultimul commit: 0 erori.**
+
+| Fișier | Instrucțiuni | Corpuri PL/pgSQL | Expresii / interogări din corpuri |
+|---|---|---|---|
+| `20261202100000_pret_obligatoriu.sql` | 19 | 4 | 70 |
+| `20261202110000_manopera_automata.sql` | 22 | 6 | 33 |
+| `20261202120000_cheltuieli_recurente.sql` | 17 | 0 | 0 |
+| `docs/redesign/38-corecturi-zmeurel.sql` | 32 (un `BEGIN … COMMIT`) | 3 | 22 |
+
+Parserul verifică doar sintaxa. Numele de tabele și coloane, tipurile și drepturile se verifică abia la rulare. Pentru
+acestea, scriptul și migrările au fost scrise pe structura citită din baza de producție.
+
+### 4. Setul smoke complet, după reparația hidratării
+
+Rulat din nou, întreg, pe commitul `0a69318` (cu reparația), după `npm run build`, pe `next start`, cu un demo nou:
+
+- **66 trec, 4 sărite, 0 picate**, în 38,4 minute.
+- Cele 4 sărite sunt capturile din `capturi-37.spec.ts`, sărite intenționat (rulează doar la cerere).
+- Commitul de acum schimbă doar SQL și documente, deci rezultatul rămâne valabil.
+
+### 5. `check:server-supabase-boundaries`
+
+- Rulat pe `origin/main` (`4c0afe8`, sursele extrase cu `git archive` într-un folder temporar) și pe branch, cu
+  același script (neschimbat de branch).
+- **Ieșirea e identică, linie cu linie** (`diff` fără nicio diferență, 44 de linii): aceleași lanțuri și aceleași
+  15 fișiere, de exemplu:
+  - `clienti/page.tsx`;
+  - `vanzari-butasi/page.tsx`;
+  - `a/[token]/page.tsx`;
+  - `api/analize/[id]/raport`;
+  - cronurile `demo-tenant-cleanup` și `notificari-dimineata`;
+  - prin `schema-features.ts` / `supabase/client.ts`.
+- **Branch-ul nu adaugă nicio eroare nouă la această verificare.**
 
 ## Ce s-a făcut, pe secțiuni
 
@@ -167,7 +305,8 @@ proprietarul în corp.
     4 pagini;
   - desktop 1440: tabelul categoriilor, „Sezonul” → `?de=…-03-01&pana=…-11-30` cu câmpurile de dată, PDF-ul cu
     „Raport financiar” și 4 pagini.
-  - Restul setului smoke nu s-a mai rulat după reparație: schimbarea atinge doar fila de pornire din Vânzări.
+  - **Setul smoke întreg, rulat din nou după reparație**: 66 trec, 4 sărite, 0 picate (vezi „Punerea în producție”,
+    punctul 4).
 
 ## Ce nu s-a putut testa
 
@@ -183,7 +322,8 @@ proprietarul în corp.
 
 ## Note
 
-- `npm run check:critical` pică la `check:server-supabase-boundaries` și pe `main` (văzut pe 27.11.2026). Înainte de
+- `npm run check:critical` pică la `check:server-supabase-boundaries`, identic pe `main` (vezi „Punerea în producție”,
+  punctul 5). Înainte de
   fiecare push s-au rulat separat ceilalți pași: `check:sensitive-hardcoding`, `check:brand`, `check:kit`, `lint`
   (0 erori; 4 avertismente vechi, în fișiere neatinse), `typecheck`, apoi `test:critical:unit` și `build`.
 - Commitul §4 avea în testul raportului anual o funcție numită `sezonZmeurel`, iar `check:brand` nu o prinsese
