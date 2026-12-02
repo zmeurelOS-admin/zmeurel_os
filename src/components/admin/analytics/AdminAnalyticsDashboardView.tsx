@@ -121,7 +121,7 @@ function KpiStat({
         )}
       </div>
       <div className="mt-2">
-        <p className="text-2xl font-bold tabular-nums tracking-tight text-[var(--agri-text)]">
+        <p className="text-2xl font-bold tabular-nums tracking-tight lg:text-xl text-[var(--agri-text)]">
           {kpi.value}
           {kpi.valueSuffix ? <span className="text-lg font-semibold">{kpi.valueSuffix}</span> : null}
         </p>
@@ -290,7 +290,7 @@ export function AdminAnalyticsDashboardView({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-[var(--agri-border)] bg-[var(--agri-surface)] p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rată activare</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
+                <p className="mt-1 text-2xl font-bold tabular-nums lg:text-xl">
                   {data.activation.activationRate === null ? '—' : `${Math.round(data.activation.activationRate * 100)}%`}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{data.activation.activationHelp}</p>
@@ -299,7 +299,7 @@ export function AdminAnalyticsDashboardView({
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Medie zile până la prima parcelă
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
+                <p className="mt-1 text-2xl font-bold tabular-nums lg:text-xl">
                   {data.activation.avgDaysToFirstParcel === null
                     ? '—'
                     : `${data.activation.avgDaysToFirstParcel.toFixed(1)} zile`}
@@ -308,7 +308,7 @@ export function AdminAnalyticsDashboardView({
               </div>
               <div className="rounded-xl border border-[var(--agri-border)] bg-[var(--agri-surface)] p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Revenire (proxy)</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
+                <p className="mt-1 text-2xl font-bold tabular-nums lg:text-xl">
                   {formatNumber(data.activation.returningUserProxy ?? 0)}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{data.activation.returningHelp}</p>

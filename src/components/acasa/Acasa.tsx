@@ -618,6 +618,7 @@ function RowIcon({ children, tone = 'neutral' }: { children: React.ReactNode; to
     <span
       className={cn(
         'flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-5',
+        adaptiv.randCerc,
         tone === 'warning' && 'bg-warning-bg text-warning-text',
         tone === 'success' && 'bg-success-bg text-success-text',
         tone === 'neutral' && 'bg-surface-muted text-fg',

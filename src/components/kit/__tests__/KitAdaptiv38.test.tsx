@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ErrorState } from '@/components/app/ErrorState'
 import { adaptiv, kitTextAdaptiv } from '@/components/kit/desktop/adaptiv'
+import { Incarcare } from '@/components/kit/desktop/IncarcareDesktop'
 import { KgField, useKeypadFields } from '@/components/kit/KgField'
 import { NumericKeypad } from '@/components/kit/NumericKeypad'
 import { kitText } from '@/components/kit/text'
@@ -179,5 +181,32 @@ describe('KgField pe desktop: aceleași reguli ca tastatura din aplicație', () 
     act(() => void fireEvent.keyDown(nota, { key: '5' }))
     act(() => void fireEvent.keyDown(window, { key: '6', ctrlKey: true }))
     expect(valori().cal1).toBe('')
+  })
+})
+
+// ─── Încărcarea și eroarea paginilor (grupul E–F) ─────────────────────────────────────────────────────────────
+
+describe('încărcarea paginilor: două noduri, alese din CSS', () => {
+  it('scheletul de telefon rămâne neschimbat sub 1024 px, cel de desktop apare doar de la 1024 px', () => {
+    const { container } = render(
+      <Incarcare varianta="lista" eticheta="Se încarcă comenzile">
+        <div data-testid="telefon" className="mx-auto w-full max-w-modul p-4" />
+      </Incarcare>,
+    )
+    const telefon = screen.getByTestId('telefon')
+    expect(telefon.parentElement).toHaveClass('lg:hidden')
+    expect(telefon).toHaveClass('mx-auto', 'w-full', 'max-w-modul', 'p-4')
+    const desktop = container.querySelector('[data-incarcare-desktop]')
+    expect(desktop).toHaveClass('hidden', 'lg:flex')
+    expect(desktop).toHaveAttribute('aria-label', 'Se încarcă comenzile')
+  })
+
+  it('pagina de eroare: clasele de telefon rămân, cele de desktop sunt sub `lg:`', () => {
+    render(<ErrorState title="Ceva nu a funcționat corect" onRetry={() => undefined} />)
+    const titlu = screen.getByText('Ceva nu a funcționat corect')
+    expect(titlu).toHaveClass('text-lg', 'lg:text-d-cifra')
+    const buton = screen.getByRole('button', { name: 'Reîncearcă' })
+    expect(buton).toHaveClass('agri-cta', 'w-full', 'lg:h-d-principal', 'lg:w-auto')
+    expect(buton).toHaveAttribute('data-kit', 'adaptiv')
   })
 })

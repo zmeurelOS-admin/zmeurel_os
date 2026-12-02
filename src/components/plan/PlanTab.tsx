@@ -3,7 +3,7 @@
 import { CalendarRange, Droplets, Leaf, Pencil, Repeat, ShieldCheck } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { Button, EmptyState, ListRow, Notice, StatusPill, kitTextAdaptiv as kitText } from '@/components/kit'
+import { Button, EmptyState, ListRow, Notice, StatusPill, adaptiv, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   eticheta,
   interventiiText,
@@ -41,6 +41,7 @@ function IconitaLinie({ linie, ton }: { linie: LiniePlan; ton: 'primary' | 'warn
     <span
       className={cn(
         'flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-5',
+        adaptiv.randCerc,
         ton === 'primary' && 'bg-primary-soft text-primary',
         ton === 'warning' && 'bg-warning-bg text-warning-text',
         ton === 'neutral' && 'bg-surface-muted text-fg',
@@ -106,7 +107,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
       <ListRow
         avatar={false}
         leading={
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary [&_svg]:size-5" aria-hidden>
+          <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary [&_svg]:size-5', adaptiv.randCerc)} aria-hidden>
             <Repeat />
           </span>
         }
@@ -118,7 +119,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
       <ListRow
         avatar={false}
         leading={
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5" aria-hidden>
+          <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5', adaptiv.randCerc)} aria-hidden>
             <Pencil />
           </span>
         }
@@ -186,7 +187,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
                       leading={<IconitaLinie linie={linie} ton={principala && !principala.ok ? 'warning' : 'primary'} />}
                       title={textProduseLinie(linie)}
                       detail={
-                        <span className="flex flex-col items-start gap-1.5">
+                        <span className={cn('flex flex-col items-start gap-1.5', adaptiv.detaliuCuPastila)}>
                           {detaliu ? <span>{detaliu}</span> : null}
                           {principala ? (
                             <span className="flex flex-wrap items-center gap-1.5">
@@ -224,7 +225,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
                     <ListRow
                       avatar={false}
                       leading={
-                        <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted font-bold text-fg', kitText.secondary)} aria-hidden>
+                        <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted font-bold text-fg', kitText.secondary, adaptiv.randCerc)} aria-hidden>
                           {index + 1}
                         </span>
                       }

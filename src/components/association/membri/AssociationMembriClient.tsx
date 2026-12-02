@@ -239,7 +239,7 @@ export function AssociationMembriClient({ initialMembers }: AssociationMembriCli
           key={k.label}
           className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-3 text-center shadow-[var(--shadow-soft)]"
         >
-          <div className="text-2xl font-bold tabular-nums text-[var(--text-primary)]">{k.value}</div>
+          <div className="text-2xl font-bold tabular-nums text-[var(--text-primary)] lg:text-xl">{k.value}</div>
           <div className="text-xs font-semibold text-[var(--text-secondary)]">{k.label}</div>
         </div>
       ))}

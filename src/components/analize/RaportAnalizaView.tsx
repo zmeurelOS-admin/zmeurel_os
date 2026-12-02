@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 export function RaportAnalizaView({ raport, qrSvg, qrMic = false }: { raport: RaportAnaliza; qrSvg: string; qrMic?: boolean }) {
   const atestat = textAtestat(raport)
   return (
-    <article className="space-y-3 rounded-card border border-border bg-surface p-4 text-fg">
+    <article data-raport-public="" className="space-y-3 rounded-card border border-border bg-surface p-4 text-fg">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className={cn('font-extrabold leading-tight', kitText.section)}>

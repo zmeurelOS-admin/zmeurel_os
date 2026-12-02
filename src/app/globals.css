@@ -372,6 +372,52 @@ html[data-modal-open='true'] [data-mobile-fab='true'] {
   box-shadow: var(--agri-shadow);
 }
 
+/*
+ * Promptul 38: `.agri-cta` / `.agri-card` sunt în afara straturilor Tailwind și ar câștiga peste clasele `lg:` ale
+ * componentelor adaptate (`data-kit="adaptiv"`, ex. `ErrorState`). Pe desktop le dăm mărimile de desktop aici.
+ */
+@media (min-width: 1024px) {
+  .agri-cta[data-kit='adaptiv'] {
+    min-height: var(--d-h-principal);
+    border-radius: var(--radius-d);
+  }
+
+  .agri-card[data-kit='adaptiv'] {
+    border-radius: var(--radius-d-caseta);
+  }
+
+  /*
+   * Asociația și Admin (promptul 38, grupul G): controalele shadcn vechi (butoanele `default` / `sm` / `lg` / `icon*`,
+   * câmpurile, selectoarele) trec la mărimile de desktop, doar sub `data-desktop-compact` (pus de layout-urile lor).
+   */
+  [data-desktop-compact] [data-slot='button']:is([data-size='default'], [data-size='sm'], [data-size='lg']) {
+    height: var(--d-h-control);
+    gap: 6px;
+    padding-inline: 12px;
+    border-radius: var(--radius-d);
+    font-size: var(--d-fs-baza);
+  }
+
+  [data-desktop-compact] [data-slot='button']:is([data-size='icon'], [data-size='icon-sm'], [data-size='icon-lg']) {
+    width: var(--d-h-control);
+    height: var(--d-h-control);
+    border-radius: var(--radius-d);
+  }
+
+  [data-desktop-compact] :is([data-slot='input'], [data-slot='select-trigger']) {
+    height: var(--d-h-control);
+    padding-block: 0;
+    padding-inline: 10px;
+    border-radius: var(--radius-d);
+    font-size: var(--d-fs-baza);
+  }
+
+  [data-desktop-compact] [data-slot='textarea'] {
+    border-radius: var(--radius-d);
+    font-size: var(--d-fs-baza);
+  }
+}
+
 .agri-muted {
   color: var(--agri-text-muted);
 }

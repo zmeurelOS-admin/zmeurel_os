@@ -103,6 +103,7 @@ export {
 export { dFocus, dText } from './desktop/text'
 // Varianta de desktop a componentelor de telefon (promptul 38): doar clase `lg:`.
 export { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+export { Incarcare, IncarcareDesktop, type VariantaIncarcare } from './desktop/IncarcareDesktop'
 export { MeniuActiuni, ordoneazaMeniu, type ElementMeniu, type MeniuActiuniProps } from './desktop/Meniu'
 export {
   BandaCifre,

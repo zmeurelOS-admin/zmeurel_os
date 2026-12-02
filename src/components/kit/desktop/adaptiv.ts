@@ -196,6 +196,13 @@ export const adaptiv = {
   randModul: 'lg:min-h-9 lg:gap-2 lg:rounded-d lg:px-3 lg:py-1.5',
   /** Două rânduri de text într-un buton (eticheta + explicația): pe un rând pe desktop. */
   peUnRand: 'lg:flex-row lg:items-baseline lg:gap-1.5',
+
+  // ─── ErrorState (paginile `error.tsx`) ────────────────────────────────────────────────────────────────────
+  eroareCaseta: 'lg:space-y-2 lg:rounded-d-caseta lg:p-4',
+  eroareIconita: 'lg:size-9 lg:rounded-d lg:[&_svg]:size-4',
+  eroareTitlu: 'lg:text-d-cifra',
+  eroareMesaj: 'lg:text-d-secundar',
+  eroareButon: 'lg:h-d-principal lg:w-auto lg:min-w-28 lg:rounded-d lg:px-4 lg:text-d-baza',
   /** Detaliul unui rând cu o pastilă sub text: pastila trece lângă text pe desktop. */
   detaliuCuPastila: 'lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-0.5',
 

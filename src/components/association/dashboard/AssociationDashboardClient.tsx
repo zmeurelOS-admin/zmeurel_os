@@ -43,7 +43,7 @@ type KpiCardProps = {
 function KpiCard({ emoji, label, value, subline, icon, highlight }: KpiCardProps) {
   return (
     <div
-      className="flex gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-6"
+      className="flex gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-6 lg:p-4"
       style={{ boxShadow: gustaBrandShadows.sm, borderRadius: 16 }}
     >
       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[color:color-mix(in_srgb,var(--agri-primary)_12%,var(--surface-card))] text-xl">

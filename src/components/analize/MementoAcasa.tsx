@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CircleAlert } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
-import { BottomSheet, Button, FilterPills, ListRow, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
+import { BottomSheet, Button, FilterPills, ListRow, Notice, adaptiv, kitTextAdaptiv as kitText } from '@/components/kit'
 import { useCulesConteaza } from '@/components/parcele/useStadiiParcele'
 import { MESAJ_FARA_DATA_CULES, lipsaDataCulesConteaza } from '@/lib/analize/cules'
 import { textParceleAnaliza } from '@/lib/analize/lista'
@@ -172,7 +172,7 @@ export function MementoAcasa({ azi, proprietar }: { azi: string | null; propriet
                     <ListRow
                       avatar={false}
                       leading={
-                        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-control bg-warning-bg font-extrabold text-warning-text">
+                        <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-control bg-warning-bg font-extrabold text-warning-text', adaptiv.randCerc)}>
                           !
                         </span>
                       }
