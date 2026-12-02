@@ -17,6 +17,8 @@ export const queryKeys = {
   activitatiAgricole: ['activitati'] as const,
   cheltuieli: ['cheltuieli'] as const,
   cheltuieliFrequentSuppliers: ['cheltuieli', 'frequent-suppliers'] as const,
+  /** Cheltuielile recurente (promptul 38-financiar, §3): regulile și lunile generate. */
+  cheltuieliRecurente: ['cheltuieli', 'recurente'] as const,
   /** URL-ul semnat al unui bon (după valoarea din `document_url`). */
   bonUrl: (documentUrl: string) => ['bon-url', documentUrl] as const,
   clienti: ['clienti'] as const,

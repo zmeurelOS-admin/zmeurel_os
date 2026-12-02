@@ -15,6 +15,8 @@ export const TENANT_SCOPED_DELETE_ORDER = [
   'vanzari',
   'recoltari',
   'cheltuieli_diverse',
+  // Regulile cheltuielilor recurente (promptul 38-financiar, §3), după lunile lor; migrarea 20261202120000.
+  'cheltuieli_recurente',
   'activitati_agricole',
   'culturi',
   'investitii',
@@ -79,6 +81,7 @@ const OPTIONAL_TENANT_TABLES = new Set<TenantScopedDeleteTable>([
   'culture_stage_logs',
   'solar_climate_logs',
   'activitati_extra_season',
+  'cheltuieli_recurente',
   'culturi',
   'nomenclatoare',
   'crop_varieties',
