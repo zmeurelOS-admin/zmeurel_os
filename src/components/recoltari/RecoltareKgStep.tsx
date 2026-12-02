@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { CalendarDays, MapPin, NotebookPen, Plus, Sprout, TriangleAlert } from 'lucide-react'
 
-import { Button, KgField, Notice, StatusPill, StepFormTitle, kitText } from '@/components/kit'
+import { Button, KgField, Notice, StatusPill, StepFormTitle, kitTextAdaptiv as kitText } from '@/components/kit'
 import { formatLei, formatTarif } from '@/lib/recoltari/day-view'
 import { cn } from '@/lib/utils'
 

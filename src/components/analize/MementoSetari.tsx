@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { FilterPills, ToggleRow, kitText } from '@/components/kit'
+import { FilterPills, ToggleRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ZILE_MEMENTO_POSIBILE } from '@/lib/analize/memento'
 import { setariAnalize, type NotificariPreferinte } from '@/lib/notifications/preferinte'
 import { queryKeys } from '@/lib/query-keys'

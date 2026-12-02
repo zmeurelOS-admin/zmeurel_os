@@ -8,7 +8,7 @@ import { Camera, Check, CircleAlert } from 'lucide-react'
 import { AppShell } from '@/components/app/AppShell'
 import { ActeFoaie, TITLU_RAND } from '@/components/acte/ActeFoaie'
 import { CONFIRMARE_ATESTAT_DETALIU } from '@/lib/acte/atestat'
-import { Button, CheckRow, ListRow, Notice, kitText } from '@/components/kit'
+import { Button, CheckRow, ListRow, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
   esteCertificat,

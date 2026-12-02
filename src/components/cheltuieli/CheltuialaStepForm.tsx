@@ -17,9 +17,10 @@ import {
   Tile,
   TileGroup,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
+  adaptiv,
 } from '@/components/kit'
 import { track } from '@/lib/analytics/track'
 import {
@@ -808,7 +809,7 @@ function BonRow({
   const thumbnail = bon.kind === 'new' ? bon.previewUrl : savedUrl
   return (
     <div className="flex items-center gap-2" role="group" aria-label="Poza bonului">
-      <span className="flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted text-fg-muted [&_svg]:size-5">
+      <span className={cn('flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted text-fg-muted [&_svg]:size-5', adaptiv.miniatura)}>
         {thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element -- miniatură din `blob:` sau URL semnat, nu trece prin optimizarea Next
           <img src={thumbnail} alt="Poza bonului" className="size-full object-cover" />

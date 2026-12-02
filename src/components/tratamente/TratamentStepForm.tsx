@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { BigTextarea, Button, CalendarPanel, Notice, StatusPill, StepForm, StepFormTitle, SuccessScreen, SummaryList, SummaryRow, addDaysIso, kitText, useStepForm } from '@/components/kit'
+import { BigTextarea, Button, CalendarPanel, Notice, StatusPill, StepForm, StepFormTitle, SuccessScreen, SummaryList, SummaryRow, addDaysIso, kitTextAdaptiv as kitText, useStepForm } from '@/components/kit'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { queryKeys } from '@/lib/query-keys'
 import { getMagazieStocSauNimic } from '@/lib/supabase/queries/magazie'

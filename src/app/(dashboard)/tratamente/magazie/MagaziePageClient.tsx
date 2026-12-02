@@ -7,7 +7,7 @@ import { ClipboardCheck, Package, Plus } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BaraUnelte, Button, CorpDesktop, EmptyState, FileDesktop, FilterPills, Notice, PastilaStare, RandLista, StatTile, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { BaraUnelte, Button, CorpDesktop, EmptyState, FileDesktop, FilterPills, Notice, PastilaStare, RandLista, StatTile, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ColoanaTabel } from '@/components/kit'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'

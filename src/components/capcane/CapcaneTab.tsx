@@ -3,7 +3,7 @@
 import { Bug } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { EmptyState, ListRow, Notice, PastilaStare, RandLista, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ColoanaTabel } from '@/components/kit'
+import { EmptyState, ListRow, Notice, PastilaStare, RandLista, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ColoanaTabel } from '@/components/kit'
 import { GrupCapcaneClient } from '@/app/(dashboard)/tratamente/capcane/[grupId]/GrupCapcaneClient'
 import {
   capcaneDeVerificat,

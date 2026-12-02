@@ -14,7 +14,7 @@ import {
   StepForm,
   StepFormTitle,
   SuccessScreen,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
 
-import { BottomSheet, Button, Notice, kitText } from '@/components/kit'
+import { BottomSheet, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { getHarvestCropSelection, stripHiddenAgricultureMetadata } from '@/lib/parcele/crop-config'
 import type { RecoltareWorkerAggregate } from '@/lib/recoltari/aggregate-by-culegator'
 import { formatKg, formatLei, formatTarif } from '@/lib/recoltari/day-view'

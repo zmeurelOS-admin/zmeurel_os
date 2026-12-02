@@ -11,7 +11,7 @@ import {
   StepFormTitle,
   Tile,
   TileGroup,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
 } from '@/components/kit'
 import { DrepturiEditor } from '@/components/echipa/DrepturiEditor'

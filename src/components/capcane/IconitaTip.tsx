@@ -1,5 +1,5 @@
 import type { TipCapcana } from '@/lib/capcane'
-import { kitText } from '@/components/kit'
+import { kitTextAdaptiv as kitText } from '@/components/kit'
 import { cn } from '@/lib/utils'
 
 const EMOJI: Record<TipCapcana, string> = {

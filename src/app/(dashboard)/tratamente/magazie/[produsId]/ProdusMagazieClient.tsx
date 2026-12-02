@@ -7,7 +7,7 @@ import { ClipboardCheck, Minus, Plus, Equal, TriangleAlert } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { ActiuniFisa, AntetFisa, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitText } from '@/components/kit'
+import { adaptiv, ActiuniFisa, AntetFisa, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitTextAdaptiv as kitText } from '@/components/kit'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila } from '@/components/magazie/RandMagazie'
@@ -181,7 +181,7 @@ export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: s
               <Notice tone="warning" title="Pe terminate" />
             ) : null}
 
-            <div className="flex min-h-touch items-center justify-between gap-3 rounded-box border border-border bg-surface px-3.5 py-2">
+            <div className={cn('flex min-h-touch items-center justify-between gap-3 rounded-box border border-border bg-surface px-3.5 py-2', adaptiv.randModul)}>
               <p className={cn('text-fg', kitText.base)}>
                 Prag „pe terminate”:{' '}
                 <span className="font-bold">

@@ -18,7 +18,7 @@ import {
   Tile,
   TileGroup,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'

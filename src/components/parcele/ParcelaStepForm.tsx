@@ -15,7 +15,7 @@ import {
   StepFormTitle,
   SuccessScreen,
   ToggleRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
 } from '@/components/kit'
 import { track } from '@/lib/analytics/track'

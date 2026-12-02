@@ -21,7 +21,8 @@ import {
   SummaryList,
   SummaryRow,
   ToggleRow,
-  kitText,
+  adaptiv,
+  kitTextAdaptiv as kitText,
   type StatusTone,
 } from '@/components/kit'
 import { LinieStepForm } from '@/components/plan/LinieStepForm'
@@ -259,7 +260,7 @@ export function PlanIntregClient({ planId, inPanou = false }: { planId: string; 
                             }
                             title={<span className={cn(sarit && 'text-fg-muted line-through')}>{textProduseLinie(linie)}</span>}
                             detail={
-                              <span className="flex flex-col items-start gap-1.5">
+                              <span className={cn('flex flex-col items-start gap-1.5', adaptiv.detaliuCuPastila)}>
                                 <span>{[linie.scop, detaliuLinie(linie)].filter(Boolean).join(' · ')}</span>
                                 {/* Starea stă sub text, ca titlul să rămână întreg pe telefon. */}
                                 {stare && stare.stare !== 'fara_parcele' ? <StatusPill tone={TON_STARE[stare.stare]}>{textStareAn(stare)}</StatusPill> : null}

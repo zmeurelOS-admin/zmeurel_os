@@ -19,8 +19,9 @@ import {
   Tile,
   TileGroup,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
+  adaptiv,
 } from '@/components/kit'
 import { ICON_LUCRARE } from '@/components/lucrari/TipLucrareIcon'
 import { useCineOptiuni } from '@/components/lucrari/useCineOptiuni'
@@ -299,7 +300,7 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
                   type="button"
                   variant="neutral"
                   size="touch"
-                  className="h-auto min-h-touch max-w-full whitespace-normal py-2 text-left"
+                  className={cn('h-auto min-h-touch max-w-full whitespace-normal py-2 text-left', adaptiv.control)}
                   onClick={() => {
                     setCiorna((previous) => ({ ...previous, tip: 'altele', ceAiFacut: text }))
                     form.next()

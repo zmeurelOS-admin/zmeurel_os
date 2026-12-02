@@ -13,7 +13,7 @@ import {
   StepForm,
   StepFormTitle,
   ToggleRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   longDayRo,
   parseDecimal,
   useStepForm,

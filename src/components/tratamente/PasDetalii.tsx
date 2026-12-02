@@ -2,7 +2,7 @@
 
 import { Plus, X } from 'lucide-react'
 
-import { Button, CheckRow, Notice, NumberStepper, Segments, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, Button, CheckRow, Notice, NumberStepper, Segments, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import type { Avertisment } from '@/lib/tratamente/avertismente'
 import {
   cantitateStropire,
@@ -46,7 +46,7 @@ function ScoateProdus({ nume, onClick }: { nume: string; onClick: () => void }) 
       type="button"
       aria-label={`Scoate ${nume}`}
       onClick={onClick}
-      className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted active:bg-surface-muted [&_svg]:size-5', kitFocus)}
+      className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted active:bg-surface-muted [&_svg]:size-5', adaptiv.iconita, kitFocus)}
     >
       <X aria-hidden />
     </button>

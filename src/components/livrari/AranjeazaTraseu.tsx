@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Check, Route } from 'lucide-react'
 
-import { Button, Notice, kitFocus, kitText } from '@/components/kit'
+import { Button, Notice, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { localitateScurta } from '@/lib/comenzi/day-view'
 import { formatKg } from '@/lib/format-ro'
 import { cn } from '@/lib/utils'

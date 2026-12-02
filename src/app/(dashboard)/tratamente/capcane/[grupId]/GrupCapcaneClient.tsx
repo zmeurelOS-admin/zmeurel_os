@@ -10,7 +10,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { GraficCapcane } from '@/components/capcane/GraficCapcane'
 import { IconitaTip } from '@/components/capcane/IconitaTip'
 import { VerificaStepForm } from '@/components/capcane/VerificaStepForm'
-import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitText } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
   ETICHETA_TIP_CAPCANA,

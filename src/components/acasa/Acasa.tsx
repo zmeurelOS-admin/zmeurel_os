@@ -16,7 +16,7 @@ import {
   Truck,
 } from 'lucide-react'
 
-import { Button, ListRow, Notice, StatusPill, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, Button, ListRow, Notice, StatusPill, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { PauzeNotice } from '@/components/tratamente/PauzeNotice'
 import {
   amanaIntrebarea,
@@ -650,7 +650,7 @@ function SezonSumar({
       {rapoarte ? (
         <Link
           href="/rapoarte"
-          className={cn('inline-flex min-h-touch items-center px-1 font-semibold text-primary', kitText.secondary, kitFocus)}
+          className={cn('inline-flex min-h-touch items-center px-1 font-semibold text-primary', adaptiv.control, kitText.secondary, kitFocus)}
         >
           Detalii în Rapoarte
         </Link>

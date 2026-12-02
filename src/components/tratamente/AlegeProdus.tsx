@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 
-import { BigInput, Button, ListRow, Notice, NumberStepper, StatusPill, StepFormTitle, Tile, TileGroup, kitText } from '@/components/kit'
+import { BigInput, Button, ListRow, Notice, NumberStepper, StatusPill, StepFormTitle, Tile, TileGroup, kitTextAdaptiv as kitText } from '@/components/kit'
 import { searchKey } from '@/lib/format-ro'
 import type { ProdusCatalog } from '@/lib/tratamente/model'
 import { zileText } from '@/lib/tratamente/zile'

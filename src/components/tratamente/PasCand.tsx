@@ -7,7 +7,7 @@ import { textVerificare, type VerificareProdus } from '@/lib/magazie/formular'
 import { formatCantitateStoc } from '@/lib/magazie/unitati'
 import { cn } from '@/lib/utils'
 
-import { ListRow, Notice, Segments, StatusPill, SummaryList, SummaryRow, kitText } from '@/components/kit'
+import { adaptiv, ListRow, Notice, Segments, StatusPill, SummaryList, SummaryRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import type { Avertisment } from '@/lib/tratamente/avertismente'
 import { ZiCuDataRo, ziCuDataRo, zileText } from '@/lib/tratamente/zile'
 
@@ -122,7 +122,7 @@ export function PasCand({
             {magazie.verificari.map((verificare, index) => (
               <li
                 key={`${verificare.nume}-${index}`}
-                className="flex min-h-touch items-center gap-3 rounded-box border border-border bg-surface px-3.5 py-2.5"
+                className={cn('flex min-h-touch items-center gap-3 rounded-box border border-border bg-surface px-3.5 py-2.5', adaptiv.randModul)}
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={cn('truncate font-bold text-fg', kitText.base)}>
@@ -142,7 +142,7 @@ export function PasCand({
             </Notice>
           ) : null}
           {magazie.cost !== null ? (
-            <div className="flex min-h-touch items-center justify-between gap-3 rounded-box bg-surface-muted px-3.5 py-2.5">
+            <div className={cn('flex min-h-touch items-center justify-between gap-3 rounded-box bg-surface-muted px-3.5 py-2.5', adaptiv.randModul)}>
               <span className={cn('text-fg', kitText.base)}>
                 Cost estimat <span className={cn('text-fg-muted', kitText.helper)}>· doar tu vezi</span>
               </span>

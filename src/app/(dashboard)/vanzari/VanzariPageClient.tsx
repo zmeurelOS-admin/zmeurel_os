@@ -20,7 +20,7 @@ import {
   StatTile,
   StatusPill,
   kitFocus,
-  kitText,
+  kitTextAdaptiv as kitText,
 } from '@/components/kit'
 import { VanzareRapidaForm } from '@/components/vanzari/VanzareRapidaForm'
 import { useVanzareFisa } from '@/components/vanzari/useVanzareFisa'

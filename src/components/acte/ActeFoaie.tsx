@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { FileText, UploadCloud } from 'lucide-react'
 
-import { BigInput, BottomSheet, Button, CalendarPanel, Notice, Tile, TileGroup, kitText } from '@/components/kit'
+import { BigInput, BottomSheet, Button, CalendarPanel, Notice, Tile, TileGroup, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ATESTAT_LABEL } from '@/lib/acte/atestat'
 import { esteCertificat, type CampActe, type RandActe } from '@/lib/acte/stare'
 import { LEGAL_TYPE_OPTIONS, type LegalDocsFormValues } from '@/lib/legal-docs/shared'

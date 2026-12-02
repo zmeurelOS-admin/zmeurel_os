@@ -17,8 +17,9 @@ import {
   TileGroup,
   ToggleRow,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   parseDecimal,
+  adaptiv,
 } from '@/components/kit'
 import { CANTITATI_KG } from '@/lib/comenzi/day-view'
 import { formatKg, formatLei, formatLeiKg, formatNumber, weekdayDateRo } from '@/lib/format-ro'
@@ -331,7 +332,7 @@ function TextChoice({
         placeholder={placeholder}
       />
       {suggestion ? (
-        <Button type="button" variant="neutral" size="touch" className="h-auto min-h-touch w-full justify-start whitespace-normal py-2 text-left" onClick={() => setText(suggestion.value)}>
+        <Button type="button" variant="neutral" size="touch" className={cn('h-auto min-h-touch w-full justify-start whitespace-normal py-2 text-left', adaptiv.control)} onClick={() => setText(suggestion.value)}>
           <span className="flex min-w-0 flex-col">
             <span className={cn('font-medium text-fg-muted', kitText.helper)}>{suggestion.label}</span>
             <span className="break-words">{suggestion.value}</span>

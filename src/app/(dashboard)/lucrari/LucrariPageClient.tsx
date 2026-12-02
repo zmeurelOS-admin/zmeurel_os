@@ -32,8 +32,9 @@ import {
   VedereListaDetaliu,
   elementAles,
   kitFocus,
-  kitText,
+  kitTextAdaptiv as kitText,
   type ColoanaTabel,
+  adaptiv,
 } from '@/components/kit'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { LucrareStepForm, type PrecompletareLucrare } from '@/components/lucrari/LucrareStepForm'
@@ -433,7 +434,7 @@ export function LucrariPageClient() {
         <Link
           href="/tratamente"
           className={cn(
-            'flex min-h-touch items-center gap-3 rounded-box border border-info-border bg-info-bg px-4 py-3 font-semibold text-info-text',
+            'flex min-h-touch items-center gap-3 rounded-box border border-info-border bg-info-bg px-4 py-3 font-semibold text-info-text', adaptiv.randModul,
             kitText.secondary,
             kitFocus,
           )}

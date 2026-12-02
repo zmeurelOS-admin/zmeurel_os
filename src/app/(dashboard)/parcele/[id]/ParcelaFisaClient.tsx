@@ -27,7 +27,7 @@ import {
   StatTile,
   Tile,
   TileGroup,
-  kitText,
+  kitTextAdaptiv as kitText,
 } from '@/components/kit'
 import { LucrareStepForm } from '@/components/lucrari/LucrareStepForm'
 import { CulturaStepForm } from '@/components/parcele/CulturaStepForm'

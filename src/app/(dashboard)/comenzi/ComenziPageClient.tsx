@@ -25,7 +25,7 @@ import {
   Notice,
   Segments,
   StatTile,
-  kitText,
+  kitTextAdaptiv as kitText,
   longDayRo,
 } from '@/components/kit'
 import { track } from '@/lib/analytics/track'

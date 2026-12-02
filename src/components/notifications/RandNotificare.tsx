@@ -22,7 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 
-import { kitFocus, kitText } from '@/components/kit'
+import { kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { IconBadge, type IconTone } from '@/components/setari/SetariUi'
 import { cn } from '@/lib/utils'
 import type { Database } from '@/types/supabase'

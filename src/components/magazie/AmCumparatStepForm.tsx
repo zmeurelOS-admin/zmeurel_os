@@ -17,9 +17,10 @@ import {
   SuccessScreen,
   ToggleRow,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
+  adaptiv,
 } from '@/components/kit'
 import { AlegeProdus, ProdusNou, type ProdusRecent } from '@/components/tratamente/AlegeProdus'
 import { BON_UNREADABLE_MESSAGE, prepareBonImage } from '@/lib/bonuri'
@@ -521,7 +522,7 @@ function BonRand({ bon, preparing, disabled, onPick, onRemove }: { bon: Bon; pre
   }
   return (
     <div className="flex items-center gap-2" role="group" aria-label="Poza bonului">
-      <span className="flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted">
+      <span className={cn('flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted', adaptiv.miniatura)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- miniatură din `blob:` */}
         <img src={bon.previewUrl} alt="Poza bonului" className="size-full object-cover" />
       </span>

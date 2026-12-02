@@ -1,6 +1,6 @@
 'use client'
 
-import { ListRow, ProgressBar, StatusPill, kitText } from '@/components/kit'
+import { ListRow, ProgressBar, StatusPill, kitTextAdaptiv as kitText } from '@/components/kit'
 import { nivelBara, textAplicariRamase, type StocProdus } from '@/lib/magazie/stoc'
 import { formatCantitateStoc } from '@/lib/magazie/unitati'
 import { cn } from '@/lib/utils'

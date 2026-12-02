@@ -2,7 +2,7 @@
 
 import { Copy, MessageCircle } from 'lucide-react'
 
-import { Button, kitText } from '@/components/kit'
+import { Button, kitTextAdaptiv as kitText } from '@/components/kit'
 import { linkWhatsApp } from '@/lib/echipa/drepturi'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'

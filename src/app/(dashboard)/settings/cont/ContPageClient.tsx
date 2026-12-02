@@ -7,7 +7,7 @@ import { BookOpen, Download, KeyRound, Phone } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BigInput, Button, Notice, kitText } from '@/components/kit'
+import { BigInput, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
 import { StergeClientiPanel, useClientiCount } from '@/components/setari/SetariFerma'
 import { ActionRow, InfoRow, PanelCard, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'

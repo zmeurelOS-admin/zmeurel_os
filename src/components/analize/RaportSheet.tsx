@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileText, Printer, Share2 } from 'lucide-react'
 
-import { BottomSheet, Button, Notice, ToggleRow, kitText } from '@/components/kit'
+import { BottomSheet, Button, Notice, ToggleRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { RaportAnalizaView } from '@/components/analize/RaportAnalizaView'
 import { CHEI_OPTIUNI, ETICHETA_OPTIUNE, optiuniEfective, type AnalizaRow, type OptiuniPublice } from '@/lib/analize/model'
 import { htmlAfisA4, htmlRaportPdf, type RaportAnaliza } from '@/lib/analize/raport'

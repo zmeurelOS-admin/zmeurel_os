@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { EVENIMENT_CAUTARE, kitFocus, kitText } from '@/components/kit'
+import { EVENIMENT_CAUTARE, adaptiv, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
   cautaGlobal,
@@ -176,7 +176,7 @@ function FereastraCautare({ deschis, onDeschis }: { deschis: boolean; onDeschis:
         <DialogTitle className="sr-only">Caută în fermă</DialogTitle>
         <DialogDescription className="sr-only">Comenzi, clienți, parcele, culegători și paginile aplicației. Săgețile aleg, Enter deschide.</DialogDescription>
         <div className="flex items-center gap-2 border-b border-border-subtle px-4">
-          <Search className="size-5 shrink-0 text-fg-muted" aria-hidden />
+          <Search className={cn('size-5 shrink-0 text-fg-muted', adaptiv.cautareLupa)} aria-hidden />
           <input
             autoFocus
             role="combobox"
@@ -192,7 +192,7 @@ function FereastraCautare({ deschis, onDeschis }: { deschis: boolean; onDeschis:
             }}
             onKeyDown={onKeyDown}
             autoComplete="off"
-            className={cn('h-touch-lg min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-subtle', kitText.base)}
+            className={cn('h-touch-lg min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-subtle', adaptiv.cautareCamp, kitText.base)}
           />
           <kbd className={cn('shrink-0 rounded-control border border-border-subtle bg-surface-muted px-1.5 font-semibold text-fg-muted', kitText.helper)}>Esc</kbd>
         </div>

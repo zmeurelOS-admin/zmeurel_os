@@ -2,7 +2,7 @@
 
 import { Droplets, Mountain, RotateCcw, SprayCan, SquareDashed } from 'lucide-react'
 
-import { ListRow, StepFormTitle, Tile, TileGroup, kitText } from '@/components/kit'
+import { ListRow, StepFormTitle, Tile, TileGroup, kitTextAdaptiv as kitText } from '@/components/kit'
 import type { MetodaFormular } from '@/lib/tratamente/model'
 import { cn } from '@/lib/utils'
 

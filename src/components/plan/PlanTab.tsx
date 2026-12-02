@@ -3,7 +3,7 @@
 import { CalendarRange, Droplets, Leaf, Pencil, Repeat, ShieldCheck } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import { Button, EmptyState, ListRow, Notice, StatusPill, kitText } from '@/components/kit'
+import { Button, EmptyState, ListRow, Notice, StatusPill, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   eticheta,
   interventiiText,

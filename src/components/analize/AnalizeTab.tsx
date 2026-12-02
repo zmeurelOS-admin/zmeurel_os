@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleAlert, FlaskConical, Hourglass } from 'lucide-react'
 
-import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, PastilaStare, RandLista, SectiuneFisa, TabelDate, TitluLista, VedereListaDetaliu, kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
+import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, PastilaStare, RandLista, SectiuneFisa, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
 import { AnalizaFisaContinut } from '@/components/analize/AnalizaFisa'
 import { RaportSheet } from '@/components/analize/RaportSheet'
 import type { ParcelaAnaliza } from '@/components/analize/AnalizaNouaStepForm'

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { BigTextarea, Button, CalendarPanel, Notice, StepFormTitle, Tile, TileGroup, addDaysIso, kitText } from '@/components/kit'
+import { BigTextarea, Button, CalendarPanel, Notice, StepFormTitle, Tile, TileGroup, addDaysIso, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   MOTIV_RECOLTARE_PAUZA_TEXT,
   getPrimaryParcelCrop,

@@ -32,8 +32,9 @@ import {
   SummaryList,
   SummaryRow,
   buttonVariants,
-  kitText,
+  kitTextAdaptiv as kitText,
   type ActiuneFisa,
+  adaptiv,
 } from '@/components/kit'
 import { track } from '@/lib/analytics/track'
 import { trackEvent } from '@/lib/analytics/trackEvent'
@@ -375,11 +376,11 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                       href={openedBonUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'h-auto min-h-touch w-full py-2')}
+                      className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'h-auto min-h-touch w-full py-2', adaptiv.control)}
                     >
                       {openedBon.kind === 'storage' ? (
                         // eslint-disable-next-line @next/next/no-img-element -- URL semnat din bucketul privat, nu trece prin optimizarea Next
-                        <img src={openedBonUrl} alt="" className="size-touch shrink-0 rounded-box border border-border object-cover" />
+                        <img src={openedBonUrl} alt="" className={cn('size-touch shrink-0 rounded-box border border-border object-cover', adaptiv.miniatura)} />
                       ) : (
                         <FileText aria-hidden />
                       )}

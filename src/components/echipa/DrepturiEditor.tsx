@@ -1,6 +1,6 @@
 'use client'
 
-import { Segments, kitText } from '@/components/kit'
+import { Segments, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ECHIPA_ORDINE_MODULE, NIVEL_ETICHETA, type CiornaDrepturi, type NivelModul } from '@/lib/echipa/drepturi'
 import { FARM_MEMBER_MODULE_LABELS, type FarmMemberModule } from '@/lib/farm-members/access'
 import { cn } from '@/lib/utils'

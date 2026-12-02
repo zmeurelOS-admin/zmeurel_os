@@ -7,7 +7,7 @@ import { Flower2, Home } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, Notice, kitText } from '@/components/kit'
+import { adaptiv, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
 import { ActionRow, PanelCard, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { prepareClientBeforeServerSignOut } from '@/lib/auth/server-sign-out-form'
@@ -151,7 +151,7 @@ export default function SettingsDemoPage() {
                       type="button"
                       variant="neutral"
                       size="touch-lg"
-                      className="h-auto min-h-touch-lg justify-start py-2 text-left"
+                      className={cn('h-auto min-h-touch-lg justify-start py-2 text-left', adaptiv.control)}
                       disabled={busy !== null}
                       loading={busy === scenariu.id}
                       onClick={() => void reload(scenariu.id)}
@@ -159,7 +159,7 @@ export default function SettingsDemoPage() {
                       <span aria-hidden className="text-primary">
                         {scenariu.icon}
                       </span>
-                      <span className="flex min-w-0 flex-col">
+                      <span className={cn('flex min-w-0 flex-col', adaptiv.peUnRand)}>
                         <span>{scenariu.label}</span>
                         <span className={cn('font-normal text-fg-muted', kitText.secondary)}>{scenariu.hint}</span>
                       </span>

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BottomSheet, kitFocus } from '@/components/kit'
+import { adaptiv, BottomSheet, kitFocus } from '@/components/kit'
 import { NotificationPanel } from '@/components/notifications/NotificationPanel'
 import { unreadNotificationsQueryKey } from '@/lib/notifications/useUnreadCount'
 import { getSupabase } from '@/lib/supabase/client'
@@ -154,7 +154,7 @@ export function NotificationBell({ deschidere = 'stanga' }: { deschidere?: 'stan
           type="button"
           onClick={toggle}
           className={cn(
-            'relative flex size-touch items-center justify-center rounded-box border transition',
+            'relative flex size-touch items-center justify-center rounded-box border transition', adaptiv.iconita,
             'border-border bg-surface-muted text-fg hover:bg-surface',
             kitFocus,
           )}

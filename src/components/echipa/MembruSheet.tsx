@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Link2, ShieldCheck, UserX } from 'lucide-react'
 
-import { BottomSheet, Button, Notice, SummaryList, SummaryRow, kitText } from '@/components/kit'
+import { BottomSheet, Button, Notice, SummaryList, SummaryRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { DrepturiEditor } from '@/components/echipa/DrepturiEditor'
 import { LinkInvitatie } from '@/components/echipa/LinkInvitatie'
 import { dezactiveaza, retrimiteLink, salveazaAcces, type MembruEchipa } from '@/lib/echipa/api'

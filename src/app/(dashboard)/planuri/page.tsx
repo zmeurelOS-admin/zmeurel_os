@@ -1,7 +1,7 @@
 import { Download, MessageCircle } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { StatHero, kitText } from '@/components/kit'
+import { StatHero, kitTextAdaptiv as kitText } from '@/components/kit'
 import { NavRow, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { APP_NAME } from '@/lib/brand'
 import { SUPPORT_WHATSAPP_URL } from '@/lib/support'

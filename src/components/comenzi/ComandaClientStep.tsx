@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Search, UserPlus } from 'lucide-react'
 
-import { BigInput, Button, ListRow, Notice, StepFormTitle, kitText } from '@/components/kit'
+import { BigInput, Button, ListRow, Notice, StepFormTitle, kitTextAdaptiv as kitText } from '@/components/kit'
 import { resolveExistingClientByPhone } from '@/lib/comenzi/ai-order-client'
 import { formatLeiKg, phoneDigits, searchKey } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'

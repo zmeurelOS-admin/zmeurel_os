@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, ListRow, kitText } from '@/components/kit'
+import { Button, ListRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { APP_SHORT_NAME } from '@/lib/brand'
 import {
   aratamPrimiiPasi,

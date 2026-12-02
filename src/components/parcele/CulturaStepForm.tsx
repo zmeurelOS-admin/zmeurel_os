@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
-import { BigInput, BigTextarea, Button, FilterPills, Notice, StepForm, StepFormTitle, SuccessScreen, kitText, useStepForm } from '@/components/kit'
+import { BigInput, BigTextarea, Button, FilterPills, Notice, StepForm, StepFormTitle, SuccessScreen, kitTextAdaptiv as kitText, useStepForm } from '@/components/kit'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { getCulturaFieldConfig, getCulturiOptions, getSoiPlaceholder, getTipPlantaPlaceholder } from '@/lib/parcele/culturi'
 import { numarRo } from '@/lib/parcele/formular-parcela'

@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CircleAlert, FlaskConical } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
-import { BottomSheet, Button, CalendarPanel, ListRow, Notice, kitText, longDayRo } from '@/components/kit'
+import { BottomSheet, Button, CalendarPanel, ListRow, Notice, kitTextAdaptiv as kitText, longDayRo } from '@/components/kit'
 import { dataScurtaAnaliza, neconformeInSezon, stareAnalizaParcela } from '@/lib/analize/lista'
 import { dataLungaRo } from '@/lib/analize/memento'
 import { useMementoAnalize } from '@/lib/analize/useMementoAnalize'

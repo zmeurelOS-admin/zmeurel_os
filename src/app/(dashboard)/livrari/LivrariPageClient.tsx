@@ -41,8 +41,9 @@ import {
   StatTile,
   StatusPill,
   buttonVariants,
-  kitText,
+  kitTextAdaptiv as kitText,
   longDayRo,
+  adaptiv,
 } from '@/components/kit'
 import { AranjeazaTraseu } from '@/components/livrari/AranjeazaTraseu'
 import { StopSheet, type RouteStop, type StopSheetEntry } from '@/components/livrari/StopSheet'
@@ -564,7 +565,7 @@ export function LivrariPageClient() {
               type="button"
               aria-expanded={deliveredOpen}
               onClick={() => setDeliveredOpen((value) => !value)}
-              className="flex min-h-touch-lg w-full items-center gap-3 rounded-box border border-success-border bg-success-bg px-4 py-2 text-left text-success-text outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40"
+              className={cn('flex min-h-touch-lg w-full items-center gap-3 rounded-box border border-success-border bg-success-bg px-4 py-2 text-left text-success-text outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40', adaptiv.randModul)}
             >
               <Check aria-hidden className="size-5 shrink-0" />
               <span className={cn('min-w-0 flex-1 font-bold', kitText.base)}>
@@ -578,7 +579,7 @@ export function LivrariPageClient() {
                 {delivered.map((comanda) => (
                   <li
                     key={comanda.id}
-                    className="flex min-h-touch items-center justify-between gap-3 rounded-box border border-border bg-surface px-4 py-2"
+                    className={cn('flex min-h-touch items-center justify-between gap-3 rounded-box border border-border bg-surface px-4 py-2', adaptiv.randModul)}
                   >
                     <span className={cn('min-w-0 truncate font-semibold text-fg', kitText.secondary)}>
                       {comandaClientName(comanda, clientMap)}

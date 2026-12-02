@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { CloudRain, MapPin, Snowflake, Wind } from 'lucide-react'
 
-import { Notice, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, Notice, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { avertizariPrognoza, numeZiScurt, textTemperaturi, type ZiPrognoza } from '@/lib/dashboard/prognoza'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +51,7 @@ export function PuneLoculFermei({ className }: { className?: string }) {
     <Link
       href="/settings/ferma"
       className={cn(
-        'flex min-h-touch items-center gap-3 rounded-box border border-border bg-surface px-3 py-2 text-fg active:bg-surface-muted',
+        'flex min-h-touch items-center gap-3 rounded-box border border-border bg-surface px-3 py-2 text-fg active:bg-surface-muted', adaptiv.randModul,
         kitFocus,
         className,
       )}

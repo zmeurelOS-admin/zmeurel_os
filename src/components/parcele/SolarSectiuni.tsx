@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, Plus, Sprout, Thermometer } from 'lucide-react'
 
-import { Button, ListRow, StatTile, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, Button, ListRow, StatTile, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { useMeteo } from '@/hooks/useMeteo'
 import { shortDateRo } from '@/lib/format-ro'
 import { getConditiiMediuLabel } from '@/lib/parcele/culturi'
@@ -22,7 +22,7 @@ export function SectiunePliata({ titlu, sub, icon, children, deschisaImplicit = 
         type="button"
         aria-expanded={deschisa}
         onClick={() => setDeschisa((value) => !value)}
-        className={cn('flex min-h-touch w-full items-center gap-3 rounded-box px-4 py-3 text-left', kitFocus)}
+        className={cn('flex min-h-touch w-full items-center gap-3 rounded-box px-4 py-3 text-left', adaptiv.randModul, kitFocus)}
       >
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5" aria-hidden>
           {icon}

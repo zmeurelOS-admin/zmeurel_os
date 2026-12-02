@@ -28,7 +28,7 @@ import {
   StatusPill,
   SummaryList,
   SummaryRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   type StatusTone,
   ActiuniFisa,
   AntetFisa,

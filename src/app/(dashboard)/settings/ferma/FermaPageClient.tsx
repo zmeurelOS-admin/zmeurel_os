@@ -6,7 +6,7 @@ import { Crosshair, ExternalLink, FileText, MapPin, Store } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BigInput, Button, Notice, kitText } from '@/components/kit'
+import { adaptiv, BigInput, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { IconBadge, NavRow, PanelCard, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { SAVE_ERROR_MESSAGE, saveTenantSettingsRow } from '@/lib/farm-settings'
 import { getDevicePosition } from '@/lib/livrari/device'
@@ -185,7 +185,7 @@ export function FermaPageClient({
               type="button"
               variant="neutral"
               size="touch"
-              className="h-auto min-h-touch w-full whitespace-normal py-2 text-center"
+              className={cn('h-auto min-h-touch w-full whitespace-normal py-2 text-center', adaptiv.control)}
               loading={locating}
               disabled={!farm}
               onClick={() => void saveCurrentLocation()}

@@ -16,7 +16,7 @@ import {
   Tile,
   TileGroup,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
 } from '@/components/kit'
 import { ETICHETA_TIP_CAPCANA, TIPURI_CAPCANA, capcaneText, numeTipBucati, type TipCapcana } from '@/lib/capcane'

@@ -15,7 +15,7 @@ import {
   SuccessScreen,
   Tile,
   TileGroup,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'

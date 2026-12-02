@@ -12,8 +12,9 @@ import {
   Tile,
   TileGroup,
   ToggleRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   parseDecimal,
+  adaptiv,
 } from '@/components/kit'
 import { deleteAllClients, type DeleteAllClientsResult } from '@/lib/clienti/import'
 import {
@@ -112,7 +113,7 @@ export function PretStandardSection() {
           {<Notice tone="info" title={WAITING_FOR_DB}>Până atunci, prețul standard e cel de până acum: {formatLeiKg(standard.activ)}.</Notice>}
           <ul className="space-y-2">
             {PERIOADE_PRET.map((key) => (
-              <li key={key} className="flex min-h-touch items-center justify-between gap-3 rounded-box border border-border px-4 py-2">
+              <li key={key} className={cn('flex min-h-touch items-center justify-between gap-3 rounded-box border border-border px-4 py-2', adaptiv.randModul)}>
                 <span className={cn('font-semibold text-fg', kitText.base)}>{PERIOADA_PRET_LABEL[key]}</span>
                 <span className={cn('text-fg-muted', kitText.base)}>{formatLeiKg(standard[key])}</span>
               </li>

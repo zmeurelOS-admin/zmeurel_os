@@ -12,7 +12,7 @@ import {
   Button,
   Notice,
   StatusPill,
-  kitText,
+  kitTextAdaptiv as kitText,
   type NoticeTone,
   type StatusTone,
 } from '@/components/kit'

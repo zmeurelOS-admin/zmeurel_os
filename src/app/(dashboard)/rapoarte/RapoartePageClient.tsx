@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react'
 import { Download } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitText } from '@/components/kit'
+import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitTextAdaptiv as kitText } from '@/components/kit'
 import { BaniDesktop } from '@/components/rapoarte/BaniDesktop'
 import { ExportRaportSheet } from '@/components/rapoarte/ExportRaportSheet'
 import type { IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'

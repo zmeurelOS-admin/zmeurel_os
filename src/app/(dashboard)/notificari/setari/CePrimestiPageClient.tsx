@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { AppShell } from '@/components/app/AppShell'
-import { Notice, ToggleRow, kitText } from '@/components/kit'
+import { Notice, ToggleRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { MementoSetari } from '@/components/analize/MementoSetari'
 import { PraguriCapcaneSetari } from '@/components/capcane/PraguriCapcaneSetari'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'

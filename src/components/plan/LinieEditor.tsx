@@ -2,7 +2,7 @@
 
 import { Plus, X } from 'lucide-react'
 
-import { BigInput, Button, FilterPills, NumberStepper, Segments, ToggleRow, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, BigInput, Button, FilterPills, NumberStepper, Segments, ToggleRow, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { eticheta, type LinieNoua, type MetodaLinie, type ProdusLinieNou } from '@/lib/plan'
 import { citesteTextFertirigare, textFertirigare } from '@/lib/tratamente/doze'
 import type { StadiuCod } from '@/lib/parcele/stadii-canonic'
@@ -112,7 +112,7 @@ export function LinieEditor({
                     type="button"
                     aria-label={`Scoate ${produs.nume}`}
                     onClick={() => onChange({ ...linie, produse: linie.produse.filter((_, i) => i !== index) })}
-                    className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted active:bg-surface-muted [&_svg]:size-5', kitFocus)}
+                    className={cn('flex size-touch shrink-0 items-center justify-center rounded-control text-fg-muted active:bg-surface-muted [&_svg]:size-5', adaptiv.iconita, kitFocus)}
                   >
                     <X aria-hidden />
                   </button>

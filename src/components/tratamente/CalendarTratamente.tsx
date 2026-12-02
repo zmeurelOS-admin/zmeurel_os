@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { DropdownMenu } from 'radix-ui'
 
-import { kitFocus, kitText } from '@/components/kit'
+import { adaptiv, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ETICHETA_PUNCT, ORDINE_PUNCTE, calendarTratamente, type Punct, type TipPunct } from '@/lib/tratamente/calendar'
 import type { RandJurnal } from '@/lib/tratamente/jurnal'
 import { ETICHETA_TIP } from '@/lib/tratamente/model'
@@ -118,7 +118,7 @@ export function CalendarTratamente({ jurnal, azi, ordineParcele, numeParcele, on
                         ))}
                       </span>
                     )
-                    const clasaButon = cn('flex h-touch w-full min-w-12 items-center justify-center rounded-control hover:bg-surface-muted', kitFocus)
+                    const clasaButon = cn('flex h-touch w-full min-w-12 items-center justify-center rounded-control hover:bg-surface-muted', adaptiv.controlFix, kitFocus)
                     return (
                       <td key={saptamana.start} className={cn('border-b border-border-subtle p-0.5', saptamana.curenta && 'bg-primary-soft')}>
                         {chei.length === 0 ? null : chei.length === 1 ? (
@@ -141,7 +141,7 @@ export function CalendarTratamente({ jurnal, azi, ordineParcele, numeParcele, on
                                     <DropdownMenu.Item
                                       key={cheie}
                                       onSelect={() => onDeschide(cheie)}
-                                      className={cn('flex min-h-touch cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-fg outline-none data-[highlighted]:bg-surface-muted', kitText.base)}
+                                      className={cn('flex min-h-touch cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-fg outline-none data-[highlighted]:bg-surface-muted', adaptiv.control, kitText.base)}
                                     >
                                       <Bulina tip={aplicare.stare === 'planificat' ? 'planificat' : aplicare.tip === 'fertirigare' || aplicare.tip === 'sol' ? 'sol' : 'stropire'} />
                                       <span className="min-w-0 flex-1 break-words">

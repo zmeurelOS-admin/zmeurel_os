@@ -8,7 +8,7 @@ import { Check, SlidersHorizontal } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { ActiuniFisa, AntetFisa, BaraUnelte, Button, CasetaFisa, CorpDesktop, FileDesktop, Notice, PastilaStare, RandLista, Segments, TitluLista, VedereListaDetaliu, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, ActiuniFisa, AntetFisa, BaraUnelte, Button, CasetaFisa, CorpDesktop, FileDesktop, Notice, PastilaStare, RandLista, Segments, TitluLista, VedereListaDetaliu, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { RandNotificare, type NotificareRand } from '@/components/notifications/RandNotificare'
 import { IconBadge, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { getNotificationHref } from '@/lib/notifications/navigation'
@@ -150,7 +150,7 @@ export function NotificariPageClient() {
       href="/notificari/setari"
       aria-label="Ce notificări primești"
       className={cn(
-        'flex size-touch items-center justify-center rounded-box border border-border-strong bg-surface text-fg active:bg-surface-muted',
+        'flex size-touch items-center justify-center rounded-box border border-border-strong bg-surface text-fg active:bg-surface-muted', adaptiv.iconita,
         kitFocus,
       )}
     >
@@ -205,8 +205,8 @@ export function NotificariPageClient() {
           <IconBadge tone="primary" className="size-16 rounded-card [&_svg]:size-8">
             <Check strokeWidth={2.4} />
           </IconBadge>
-          <p className="font-bold text-fg">Le-ai citit pe toate</p>
-          <p className="text-fg-muted">Când apare ceva nou, îl vezi aici și pe telefon.</p>
+          <p className={cn('font-bold text-fg', kitText.card)}>Le-ai citit pe toate</p>
+          <p className={cn('text-fg-muted', kitText.secondary)}>Când apare ceva nou, îl vezi aici și pe telefon.</p>
         </div>
       ) : (
         <VedereListaDetaliu<Row>

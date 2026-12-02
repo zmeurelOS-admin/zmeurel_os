@@ -6,7 +6,7 @@ import { ChevronUp, Download, Settings, ShieldCheck } from 'lucide-react'
 
 import LogoutButton from '@/components/LogoutButton'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { kitFocus, kitText } from '@/components/kit'
+import { adaptiv, kitFocus, kitText, kitTextAdaptiv } from '@/components/kit'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import { cn } from '@/lib/utils'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
@@ -58,7 +58,7 @@ export function UserProfileMenu({ restrans = false }: { restrans?: boolean }) {
     }
   }, [])
 
-  const itemClassName = cn('flex min-h-touch items-center gap-2.5 rounded-control px-3 font-semibold text-fg hover:bg-surface-muted [&_svg]:size-4', kitText.secondary, kitFocus)
+  const itemClassName = cn('flex min-h-touch items-center gap-2.5 rounded-control px-3 font-semibold text-fg hover:bg-surface-muted [&_svg]:size-4', adaptiv.meniuElement, kitTextAdaptiv.secondary, kitFocus)
 
   return (
     <div ref={wrapperRef} className="relative">

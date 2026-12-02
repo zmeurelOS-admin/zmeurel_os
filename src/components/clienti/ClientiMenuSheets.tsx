@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, FileUp } from 'lucide-react'
 
-import { BigTextarea, BottomSheet, Button, Notice, ProgressBar, kitText } from '@/components/kit'
+import { BigTextarea, BottomSheet, Button, Notice, ProgressBar, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   DEFAULT_WA_MESSAGE,
   downloadImportTemplate,

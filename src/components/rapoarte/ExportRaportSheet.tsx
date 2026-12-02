@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FileSpreadsheet, FileText, FlaskConical, Package, SprayCan } from 'lucide-react'
 
-import { BottomSheet, Button, Notice, kitText } from '@/components/kit'
+import { BottomSheet, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { analizeInPerioada, documentAnalize } from '@/lib/analize/export'
 import { tabeleMonitorizare } from '@/lib/capcane/export'
 import { useCapcane } from '@/lib/capcane/useCapcane'

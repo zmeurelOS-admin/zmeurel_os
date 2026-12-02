@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
-import { Button, Notice, StepForm, StepFormTitle, kitText, useStepForm } from '@/components/kit'
+import { Button, Notice, StepForm, StepFormTitle, kitTextAdaptiv as kitText, useStepForm } from '@/components/kit'
 import { AlegeProdus, ProdusNou } from '@/components/tratamente/AlegeProdus'
 import { ceLipsesteLinie, linieNouaDin, type LinieNoua, type LiniePlan } from '@/lib/plan'
 import type { StadiuCod } from '@/lib/parcele/stadii-canonic'

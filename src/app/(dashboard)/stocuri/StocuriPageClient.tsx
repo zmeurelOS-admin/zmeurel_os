@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Ban, Home, Map as MapIcon, Minus, MoreHorizontal, Plus, Snowflake, SlidersHorizontal, Soup } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
-import { Button, CasetaFisa, CorpDesktop, EmptyState, FileDesktop, GrilaDetalii, ListRow, Notice, PastilaStare, Segments, StatHero, TabelMic, buttonVariants, kitText } from '@/components/kit'
+import { Button, CasetaFisa, CorpDesktop, EmptyState, FileDesktop, GrilaDetalii, ListRow, Notice, PastilaStare, Segments, StatHero, TabelMic, buttonVariants, kitTextAdaptiv as kitText } from '@/components/kit'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { AjustareStocForm } from '@/components/stocuri/AjustareStocForm'
@@ -212,7 +212,7 @@ export function StocuriPageClient() {
                   },
                 ]}
               />
-              <p className="text-fg-muted">
+              <p className={cn('text-fg-muted', kitText.secondary)}>
                 {stoc.disponibil > 0 ? 'Poți pune în livrare acum.' : stoc.disponibil < 0 ? 'Comenzile depășesc ce ai recoltat.' : 'Nimic de pus în livrare acum.'} Cal. II nu intră în comenzi.
               </p>
             </div>

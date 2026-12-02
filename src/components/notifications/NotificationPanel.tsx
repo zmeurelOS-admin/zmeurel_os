@@ -6,7 +6,7 @@ import { useCallback } from 'react'
 
 import { notificationTimeLabel } from '@/app/(dashboard)/notificari/group'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, buttonVariants, kitText } from '@/components/kit'
+import { adaptiv, Button, buttonVariants, kitTextAdaptiv as kitText } from '@/components/kit'
 import { RandNotificare, type NotificareRand } from '@/components/notifications/RandNotificare'
 import { getNotificationHref } from '@/lib/notifications/navigation'
 import { cn } from '@/lib/utils'
@@ -63,7 +63,7 @@ export function NotificationPanel({
 
   return (
     <div className="flex min-h-0 flex-col gap-2">
-      <div className="flex min-h-touch items-center justify-between gap-2">
+      <div className={cn('flex min-h-touch items-center justify-between gap-2', adaptiv.control)}>
         <div className="min-w-0">
           {cuTitlu ? <h2 className={cn('font-extrabold text-fg', kitText.card)}>Notificări</h2> : null}
           <p className={cn('text-fg-muted', kitText.secondary)}>{textNecitite(necitite)}</p>

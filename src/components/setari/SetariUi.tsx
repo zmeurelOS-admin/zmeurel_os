@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-import { AntetPagina, Button, kitFocus, kitText, type AntetPaginaProps } from '@/components/kit'
+import { AntetPagina, Button, adaptiv, kitFocus, kitTextAdaptiv as kitText, type AntetPaginaProps } from '@/components/kit'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
@@ -42,7 +42,7 @@ export function IconBadge({
       className={cn(
         'flex shrink-0 items-center justify-center [&_svg]:size-5',
         size === 'sm' && 'size-8 rounded-control',
-        size === 'md' && 'size-9 rounded-control',
+        size === 'md' && cn('size-9 rounded-control', adaptiv.setariIconita),
         size === 'lg' && 'size-10 rounded-control',
         ICON_TONE_CLASS[tone],
         className,
@@ -147,7 +147,7 @@ export function ScreenHeader({
 
 /** Conținutul unui ecran: lat cât un telefon, centrat pe desktop. */
 export function ScreenBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('mx-auto w-full max-w-modul space-y-5 pb-6 pt-1', className)}>{children}</div>
+  return <div className={cn('mx-auto w-full max-w-modul space-y-5 pb-6 pt-1', adaptiv.setariCorp, className)}>{children}</div>
 }
 
 /** Grup cu titlu (15 px) și rândurile lipite într-un card. */
@@ -166,7 +166,7 @@ export function RowGroup({
   id?: string
 }) {
   return (
-    <section id={id} className="space-y-2">
+    <section id={id} className={cn('space-y-2', adaptiv.setariGrup)}>
       {title ? (
         <h2
           className={cn(
@@ -183,6 +183,7 @@ export function RowGroup({
       <div
         className={cn(
           'divide-y overflow-hidden rounded-box border bg-surface',
+          adaptiv.setariCaseta,
           danger ? 'divide-danger-border border-danger-border' : 'divide-border border-border',
         )}
       >
@@ -192,7 +193,7 @@ export function RowGroup({
   )
 }
 
-const ROW_CLASS = 'flex min-h-[60px] w-full items-center gap-3 px-3.5 py-2 text-left active:bg-surface-muted'
+const ROW_CLASS = cn('flex min-h-[60px] w-full items-center gap-3 px-3.5 py-2 text-left active:bg-surface-muted', adaptiv.setariRand)
 
 function RowContent({
   icon,
@@ -233,7 +234,7 @@ function RowContent({
         ) : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2">{trailing}</span> : null}
-      {chevron ? <ChevronRight className="size-5 shrink-0 text-fg-subtle" aria-hidden /> : null}
+      {chevron ? <ChevronRight className={cn('size-5 shrink-0 text-fg-subtle', adaptiv.setariSageata)} aria-hidden /> : null}
     </>
   )
 }
@@ -255,13 +256,13 @@ export interface NavRowProps {
 export function NavRow({ href, external, 'aria-label': ariaLabel, ...content }: NavRowProps) {
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel} className={cn(ROW_CLASS, kitFocus)}>
+      <a data-rand href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel} className={cn(ROW_CLASS, kitFocus)}>
         <RowContent {...content} chevron />
       </a>
     )
   }
   return (
-    <Link href={href} aria-label={ariaLabel} className={cn(ROW_CLASS, kitFocus)}>
+    <Link data-rand href={href} aria-label={ariaLabel} className={cn(ROW_CLASS, kitFocus)}>
       <RowContent {...content} chevron />
     </Link>
   )
@@ -294,6 +295,7 @@ export function ActionRow({
       onClick={onClick}
       disabled={disabled}
       aria-expanded={expanded}
+      data-rand
       className={cn(ROW_CLASS, kitFocus, 'disabled:cursor-not-allowed disabled:opacity-45')}
     >
       <RowContent {...content} labelTone={danger ? 'danger' : 'fg'} chevron={chevron} />
@@ -304,7 +306,7 @@ export function ActionRow({
 /** Rând doar de citit (ex. emailul contului). */
 export function InfoRow({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <div className="flex min-h-[60px] flex-col justify-center gap-0.5 px-3.5 py-2">
+    <div className={cn('flex min-h-[60px] flex-col justify-center gap-0.5 px-3.5 py-2', adaptiv.setariRand)}>
       <span className={cn('text-fg-muted', kitText.helper)}>{label}</span>
       <span className={cn('break-all font-semibold text-fg', kitText.base)}>{value}</span>
     </div>
@@ -313,5 +315,5 @@ export function InfoRow({ label, value }: { label: ReactNode; value: ReactNode }
 
 /** Cardul simplu cu margini (ex. „Datele tale”, „Locul fermei pe hartă”). */
 export function PanelCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('space-y-3 rounded-box border border-border bg-surface p-3.5', className)}>{children}</div>
+  return <div className={cn('space-y-3 rounded-box border border-border bg-surface p-3.5', adaptiv.setariCard, className)}>{children}</div>
 }

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Check, CircleAlert } from 'lucide-react'
 
-import { ListRow, Notice, kitText } from '@/components/kit'
+import { ListRow, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { dataScurtaAnaliza, zileLaLaborator } from '@/lib/analize/lista'
 import { ETICHETA_PRELEVAT, type AnalizaRow } from '@/lib/analize/model'
 import { textPauzaInainte, tratamenteInaintePrelevare, type ActivitatePentruAnaliza, type AplicarePentruAnaliza } from '@/lib/analize/tratamente-inainte'

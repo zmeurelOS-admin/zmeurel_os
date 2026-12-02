@@ -3,7 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { Camera } from 'lucide-react'
 
-import { Button } from '@/components/kit'
+import { adaptiv, Button } from '@/components/kit'
+import { cn } from '@/lib/utils'
 
 export type PozaAleasa = { blob: Blob; previewUrl: string } | null
 
@@ -56,7 +57,7 @@ export function PozaRand({
   }
   return (
     <div className="flex items-center gap-2" role="group" aria-label={eticheta}>
-      <span className="flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted">
+      <span className={cn('flex size-touch shrink-0 items-center justify-center overflow-hidden rounded-box border border-border bg-surface-muted', adaptiv.miniatura)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- miniatură din `blob:` */}
         <img src={poza.previewUrl} alt={eticheta} className="size-full object-cover" />
       </span>

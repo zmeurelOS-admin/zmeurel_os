@@ -21,7 +21,7 @@ import {
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BottomSheet, Button, StatusPill, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, BottomSheet, Button, StatusPill, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
 import { ActionRow, IconBadge, NavRow, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { ICONITE_MENIU } from '@/components/app/navigatie-iconite'
@@ -190,7 +190,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
       href="/notificari"
       aria-label={unread > 0 ? `Notificări: ${unread} necitite` : 'Notificări'}
       className={cn(
-        'relative flex size-touch items-center justify-center rounded-box border border-border-strong bg-surface text-fg active:bg-surface-muted',
+        'relative flex size-touch items-center justify-center rounded-box border border-border-strong bg-surface text-fg active:bg-surface-muted', adaptiv.iconita,
         kitFocus,
       )}
     >

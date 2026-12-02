@@ -18,7 +18,7 @@ import {
   Tile,
   TileGroup,
   ToggleRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
 } from '@/components/kit'
 import { AlegeProdus, ProdusNou } from '@/components/tratamente/AlegeProdus'

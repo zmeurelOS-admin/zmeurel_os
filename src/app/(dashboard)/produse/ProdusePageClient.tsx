@@ -26,7 +26,7 @@ import {
   TabelDate,
   TitluLista,
   VedereListaDetaliu,
-  kitText,
+  kitTextAdaptiv as kitText,
 } from '@/components/kit'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -96,7 +96,7 @@ export function ProdusePageClient() {
           }
           cautare={<CautareLista aria-label="Caută un produs" placeholder="Nume sau descriere" value={cautare} onChange={setCautare} />}
           mesaj={
-            <Link href="/settings/pret-standard" className="whitespace-nowrap text-primary hover:underline">
+            <Link href="/settings/pret-standard" className={cn('whitespace-nowrap text-primary hover:underline', kitText.secondary)}>
               Prețul la comenzi vine din „Prețul standard”
             </Link>
           }

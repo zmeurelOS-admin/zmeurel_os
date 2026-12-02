@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { NumberStepper, ToggleRow, kitText } from '@/components/kit'
+import { NumberStepper, ToggleRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ETICHETA_TIP_CAPCANA, TIPURI_CAPCANA, textPrag, type PraguriCapcane, type TipCapcana } from '@/lib/capcane'
 import { queryKeys } from '@/lib/query-keys'
 import { getPraguriCapcane, salveazaPraguriCapcane } from '@/lib/supabase/queries/capcane'

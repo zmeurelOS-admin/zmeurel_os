@@ -33,8 +33,9 @@ import {
   VedereListaDetaliu,
   buttonVariants,
   elementAles,
-  kitText,
+  kitTextAdaptiv as kitText,
   longDayRo,
+  adaptiv,
 } from '@/components/kit'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { phoneForLinks } from '@/lib/comenzi/display'
@@ -332,7 +333,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
               {own.zile.slice(0, 8).map((zi) => (
                 <li
                   key={`${zi.data}-${zi.parcelaId ?? ''}`}
-                  className="flex min-h-touch-lg items-center justify-between gap-3 rounded-box border border-border bg-surface px-4 py-2"
+                  className={cn('flex min-h-touch-lg items-center justify-between gap-3 rounded-box border border-border bg-surface px-4 py-2', adaptiv.randModul)}
                 >
                   <span className="flex min-w-0 flex-col">
                     <span className={cn('font-bold text-fg', kitText.base)}>{capitalizeRo(weekdayDateRo(zi.data))}</span>

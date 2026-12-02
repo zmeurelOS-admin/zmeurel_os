@@ -11,7 +11,7 @@ import {
   StepFormTitle,
   SuccessScreen,
   keypadValueFrom,
-  kitText,
+  kitTextAdaptiv as kitText,
   parseKeypadValue,
   useKeypadFields,
   useStepForm,

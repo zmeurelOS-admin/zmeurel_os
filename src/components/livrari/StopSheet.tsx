@@ -33,7 +33,7 @@ import {
   ToggleRow,
   addDaysIso,
   buttonVariants,
-  kitText,
+  kitTextAdaptiv as kitText,
   parseDecimal,
 } from '@/components/kit'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'

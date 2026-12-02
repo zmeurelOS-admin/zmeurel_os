@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, EmptyState, FilterPills, ListRow, Notice, StatusPill, kitFocus, kitText } from '@/components/kit'
+import { adaptiv, Button, EmptyState, FilterPills, ListRow, Notice, StatusPill, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ParcelaStepForm } from '@/components/parcele/ParcelaStepForm'
 import { ParceleDesktop } from '@/components/parcele/ParceleDesktop'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -167,7 +167,7 @@ function ParceleListTelefon() {
                       type="button"
                       onClick={() => router.push(`/parcele/${parcela.id}?cules=1`)}
                       aria-label={`${parcela.nume_parcela?.trim() || 'Parcelă'}: fără dată de cules, pune data`}
-                      className={cn('absolute bottom-1.5 left-3 flex h-touch items-center rounded-full px-1', kitFocus)}
+                      className={cn('absolute bottom-1.5 left-3 flex h-touch items-center rounded-full px-1', adaptiv.controlFix, kitFocus)}
                     >
                       <span
                         className={cn(

@@ -17,7 +17,7 @@ import {
   Tile,
   TileGroup,
   addDaysIso,
-  kitText,
+  kitTextAdaptiv as kitText,
   useStepForm,
 } from '@/components/kit'
 import type { Cohorta } from '@/lib/parcele/configurare-sezon'

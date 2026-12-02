@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CircleAlert } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
-import { BottomSheet, Button, FilterPills, ListRow, Notice, kitText } from '@/components/kit'
+import { BottomSheet, Button, FilterPills, ListRow, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { useCulesConteaza } from '@/components/parcele/useStadiiParcele'
 import { MESAJ_FARA_DATA_CULES, lipsaDataCulesConteaza } from '@/lib/analize/cules'
 import { textParceleAnaliza } from '@/lib/analize/lista'

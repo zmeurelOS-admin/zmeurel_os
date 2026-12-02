@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Flag, Truck } from 'lucide-react'
 
-import { BottomSheet, Button, CheckRow, Notice, ProgressBar, StatusPill, kitText } from '@/components/kit'
+import { BottomSheet, Button, CheckRow, Notice, ProgressBar, StatusPill, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   defaultDeliverySelection,
   deliveryCandidates,

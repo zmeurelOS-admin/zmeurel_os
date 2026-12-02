@@ -28,7 +28,7 @@ import {
   VedereListaDetaliu,
   addDaysIso,
   elementAles,
-  kitText,
+  kitTextAdaptiv as kitText,
   longDayRo,
   todayIso as readTodayIso,
   type ColoanaTabel,

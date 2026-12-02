@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes'
 import { AppShell } from '@/components/app/AppShell'
 import { useDensity, type DensityMode } from '@/components/app/DensityProvider'
 import { useHighContrast } from '@/components/app/HighVisibilityInit'
-import { ListRow, Segments, ToggleRow, kitText } from '@/components/kit'
+import { adaptiv, ListRow, Segments, ToggleRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useHydrated } from '@/components/setari/useHydrated'
 import { cn } from '@/lib/utils'
@@ -69,7 +69,7 @@ export default function SettingsAspectPage() {
           <h2 className={cn('font-bold text-fg', kitText.secondary)}>Așa arată</h2>
           <div className="space-y-2.5 rounded-card border border-border bg-page p-3.5" aria-hidden inert>
             <ListRow title="Elena Pop" detail="20 butași · 25 nov." avatar="EP" trailing={<span className={cn('font-extrabold text-fg', kitText.base)}>240 lei</span>} />
-            <div className={cn('flex h-touch-lg items-center justify-center rounded-box bg-primary font-bold text-primary-contrast', kitText.base)}>
+            <div className={cn('flex h-touch-lg items-center justify-center rounded-box bg-primary font-bold text-primary-contrast', adaptiv.controlPrincipal, kitText.base)}>
               Comandă nouă
             </div>
           </div>

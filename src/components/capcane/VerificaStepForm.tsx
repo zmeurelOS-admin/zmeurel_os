@@ -14,7 +14,7 @@ import {
   StepForm,
   StepFormTitle,
   ToggleRow,
-  kitText,
+  kitTextAdaptiv as kitText,
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'
