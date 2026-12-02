@@ -7,7 +7,7 @@ import { Button, KgField, Notice, StatusPill, StepFormTitle, kitText } from '@/c
 import { formatLei, formatTarif } from '@/lib/recoltari/day-view'
 import { cn } from '@/lib/utils'
 
-export type RecoltareKgChoiceKey = 'data' | 'parcela' | 'cultura' | 'nota' | 'tratament'
+export type RecoltareKgChoiceKey = 'data' | 'parcela' | 'cultura' | 'nota' | 'tratament' | 'tarif'
 
 export interface RecoltareKgStepProps {
   workerName: string
@@ -131,9 +131,18 @@ export function RecoltareKgStep({
         />
       ) : null}
 
-      {tarifLeiKg === null ? (
-        <Notice tone="danger" title="Culegătorul nu are tarif">
-          Completează tariful în pagina Culegători, apoi revino.
+      {tarifLeiKg === null || tarifLeiKg <= 0 ? (
+        // Promptul 38-financiar, §2: tariful e obligatoriu; se pune din pas, nu dintr-o foaie peste formular.
+        <Notice
+          tone="danger"
+          title={`${workerName} nu are tarif`}
+          action={
+            <Button type="button" variant="neutral" size="touch" onClick={() => onOpenChoice('tarif')}>
+              Pune tariful
+            </Button>
+          }
+        >
+          Fără tarif, manopera de cules lipsește din cheltuieli.
         </Notice>
       ) : (
         <p className={cn('flex items-baseline justify-between gap-3 px-1 text-fg-muted', kitText.secondary)}>

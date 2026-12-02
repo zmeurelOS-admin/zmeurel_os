@@ -247,7 +247,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
         ) : null}
         <GrilaDetalii
           elemente={[
-            { cheie: 'tarif', eticheta: 'Tarif', valoare: Number.isFinite(tarif) ? `${formatNumber(tarif)} lei/kg` : '—' },
+            { cheie: 'tarif', eticheta: 'Tarif', valoare: tarif > 0 ? `${formatNumber(tarif)} lei/kg` : 'fără tarif' },
             { cheie: 'azi', eticheta: 'Azi', valoare: own.kgAzi > 0 ? formatKg(own.kgAzi) : '—' },
             { cheie: 'telefon', eticheta: 'Telefon', valoare: opened.telefon?.trim() || '—' },
             { cheie: 'sezon', eticheta: 'Sezon', valoare: formatKg(own.kgSezon) },
@@ -318,7 +318,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
         ) : null}
 
         <div className="grid grid-cols-3 gap-2">
-          <StatTile value={Number.isFinite(tarif) ? formatNumber(tarif) : '—'} unit="lei/kg" label="tarif" />
+          <StatTile value={tarif > 0 ? formatNumber(tarif) : '—'} unit="lei/kg" label={tarif > 0 ? 'tarif' : 'fără tarif'} />
           <StatTile value={formatNumber(own.kgSezon)} unit="kg" label="sezon" />
           <StatTile value={formatNumber(own.platitSezon)} unit="lei" label="plătit" />
         </div>
@@ -452,7 +452,8 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
                     <ListRow
                       avatar={initialsOf(culegator.nume_prenume)}
                       title={culegator.nume_prenume}
-                      detail={`${normalizeTipAngajare(culegator.tip_angajare)} · ${Number.isFinite(tarif) ? formatLeiKg(tarif) : 'fără tarif'}`}
+                      // Fără tarif (promptul 38-financiar, §2): manopera lui lipsește din cheltuieli.
+                      detail={`${normalizeTipAngajare(culegator.tip_angajare)} · ${tarif > 0 ? formatLeiKg(tarif) : 'fără tarif · pune tariful'}`}
                       onClick={() => {
                         setActionError(null)
                         setOpenId(culegator.id)

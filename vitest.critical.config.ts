@@ -80,6 +80,8 @@ export default defineConfig(({ mode }) => {
         'src/components/notifications/__tests__/*.test.tsx',
         'supabase/functions/_shared/__tests__/*.test.ts',
         'src/lib/recoltari/__tests__/*.test.ts',
+        'src/lib/culegatori/__tests__/*.test.ts',
+        'src/lib/manopera/__tests__/*.test.ts',
         'src/lib/tratamente/__tests__/*.test.ts',
         'src/components/tratamente/__tests__/*.test.tsx',
         'src/lib/magazie/__tests__/*.test.ts',

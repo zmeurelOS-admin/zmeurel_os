@@ -58,7 +58,8 @@ import {
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
-import { RecoltareCulegatorNou, RecoltareCulegatorStep } from './RecoltareCulegatorStep'
+import { RecoltareCulegatorNou, RecoltareCulegatorStep, RecoltareTarifCulegator } from './RecoltareCulegatorStep'
+import { areTarif } from '@/lib/culegatori/tarif'
 import { RECOLTARE_CHOICE_LABEL, RecoltareKgChoice, cropText } from './RecoltareKgChoices'
 import { RecoltareKgStep, type RecoltareKgChoiceKey } from './RecoltareKgStep'
 import { invalidateDupaRecoltare } from '@/lib/recoltari/invalidate'
@@ -329,6 +330,8 @@ export function RecoltareStepForm({
     Boolean(parcela) &&
     totalKg > 0 &&
     tarifLeiKg !== null &&
+    // Tariful e obligatoriu la o recoltare nouă (promptul 38-financiar, §2); la editare rămâne tariful salvat atunci.
+    (tarifLeiKg > 0 || Boolean(editing)) &&
     (!needsCrop || Boolean(cropForSave)) &&
     !saving
 
@@ -518,6 +521,9 @@ export function RecoltareStepForm({
         onPick={(culegatorId) => {
           setDraft((previous) => ({ ...previous, culegatorId }))
           form.next()
+          // Fără tarif: pasul de kilograme cere întâi tariful (în pas, nu într-o foaie).
+          const ales = culegatori.find((item) => item.id === culegatorId)
+          if (!editing && ales && !areTarif(ales)) setChoice('tarif')
         }}
         onAddNew={() => {
           setAddingWorker(true)
@@ -535,6 +541,8 @@ export function RecoltareStepForm({
         }}
       />
     )
+  } else if (showChoice && choice === 'tarif' && culegator) {
+    content = <RecoltareTarifCulegator culegator={culegator} onSaved={() => setChoice(null)} />
   } else if (showChoice && choice) {
     content = (
       <RecoltareKgChoice

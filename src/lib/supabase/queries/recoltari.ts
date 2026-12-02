@@ -1,5 +1,6 @@
 import { getSupabase } from '../client'
 import { upsertManoperaCheltuiala } from './manopera-auto'
+import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
 const RECOLTARI_SELECT =
@@ -189,6 +190,9 @@ async function scheduleAutoManoperaSync(params: {
 }): Promise<void> {
   const tenantId = params.tenantId ?? null
   if (!tenantId) return
+  // Cu migrarea 20261202110000 (promptul 38-financiar, §2), triggerul pe recoltări ține manopera la zi în aceeași
+  // tranzacție; sincronizarea din browser rămâne doar pentru o bază fără migrare.
+  if ((await loadSchemaFeaturesSafe()).manoperaAutomata) return
 
   const uniqueDates = Array.from(new Set(params.dates.map((d) => String(d || '').slice(0, 10)).filter(Boolean)))
   if (!uniqueDates.length) return

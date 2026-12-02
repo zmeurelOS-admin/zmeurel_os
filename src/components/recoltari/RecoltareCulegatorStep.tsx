@@ -8,7 +8,8 @@ import { BigInput, Button, Notice, StepFormTitle, Tile, TileGroup, parseDecimal 
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { queryKeys } from '@/lib/query-keys'
 import { formatKg, splitWorkerName } from '@/lib/recoltari/day-view'
-import { createCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
+import { createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
+import { areTarif, eroareTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
 
 // ─── Pasul 1: alegerea culegătorului ───────────────────────────────────────────
 
@@ -53,7 +54,8 @@ export function RecoltareCulegatorStep({
               value={culegator.id}
               leading={name.initial}
               title={name.first}
-              subtitle={name.rest || undefined}
+              // Fără tarif (promptul 38-financiar, §2): la alegere, pasul cere întâi tariful.
+              subtitle={areTarif(culegator) ? name.rest || undefined : name.rest ? `${name.rest} · fără tarif` : 'fără tarif'}
               badge={kg > 0 ? `✓ ${isToday ? 'azi ' : ''}${formatKg(kg)}` : undefined}
               // Și placa deja aleasă trebuie să ducă mai departe (încă o cântărire), de aceea `onClick`.
               onClick={() => onPick(culegator.id)}
@@ -85,7 +87,8 @@ export function RecoltareCulegatorNou({ onCreated }: RecoltareCulegatorNouProps)
 
   const numeCurat = nume.trim().replace(/\s+/g, ' ')
   const tarifNumar = parseDecimal(tarif)
-  const tarifValid = tarifNumar !== null && tarifNumar >= 0
+  // Tariful e obligatoriu, mai mare ca 0 (promptul 38-financiar, §2).
+  const tarifValid = esteTarifValid(tarifNumar)
   const canSave = numeCurat.length >= 2 && tarifValid
 
   const save = async () => {
@@ -137,8 +140,8 @@ export function RecoltareCulegatorNou({ onCreated }: RecoltareCulegatorNouProps)
         autoComplete="off"
         enterKeyHint="done"
         placeholder="ex. 2,5"
-        error={tarif.trim() !== '' && !tarifValid ? 'Scrie tariful cu cifre, de exemplu 2,5.' : undefined}
-        hint="Cât primește pentru un kilogram cules."
+        error={eroareTarif(tarif, tarifNumar)}
+        hint="Obligatoriu. Cât primește pentru un kilogram cules."
       />
       {error ? (
         <Notice tone="danger" title="Culegătorul nu s-a salvat">
@@ -148,6 +151,75 @@ export function RecoltareCulegatorNou({ onCreated }: RecoltareCulegatorNouProps)
       {/* Butonul stă sub câmpuri, nu în zona de jos: acolo l-ar acoperi tastatura telefonului. */}
       <Button type="submit" variant="primary" size="touch-lg" className="w-full" disabled={!canSave} loading={saving}>
         {saving ? 'Se salvează…' : 'Salvează culegătorul'}
+      </Button>
+    </form>
+  )
+}
+
+// ─── Culegător fără tarif: „Ce tarif are …?” (promptul 38-financiar, §2) ───────
+
+export interface RecoltareTarifCulegatorProps {
+  culegator: Culegator
+  onSaved: (culegator: Culegator) => void
+}
+
+/** Ține locul pasului de kilograme până culegătorul are tarif; nu se deschide peste formular. */
+export function RecoltareTarifCulegator({ culegator, onSaved }: RecoltareTarifCulegatorProps) {
+  const queryClient = useQueryClient()
+  const [tarif, setTarif] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const tarifNumar = parseDecimal(tarif)
+  const valid = esteTarifValid(tarifNumar)
+  const nume = splitWorkerName(culegator.nume_prenume).first
+
+  const save = async () => {
+    if (!valid || tarifNumar === null || saving) return
+    setSaving(true)
+    setError(null)
+    try {
+      const updated = await updateCulegator(culegator.id, { tarif_lei_kg: tarifNumar })
+      queryClient.setQueryData<Culegator[]>(queryKeys.culegatori, (previous) =>
+        previous ? previous.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)) : previous,
+      )
+      void queryClient.invalidateQueries({ queryKey: queryKeys.culegatori })
+      onSaved({ ...culegator, ...updated })
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message ? cause.message : 'Tariful nu s-a salvat.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+    >
+      <StepFormTitle>Ce tarif are {nume}?</StepFormTitle>
+      <BigInput
+        label="Tarif (lei pe kilogram)"
+        value={tarif}
+        onChange={(event) => setTarif(event.target.value)}
+        inputMode="decimal"
+        autoComplete="off"
+        enterKeyHint="done"
+        placeholder="ex. 5"
+        autoFocus
+        error={eroareTarif(tarif, tarifNumar)}
+        hint="Obligatoriu, și pentru munca ta: manopera de cules intră la cheltuieli."
+      />
+      {error ? (
+        <Notice tone="danger" title="Tariful nu s-a salvat">
+          {error}
+        </Notice>
+      ) : null}
+      <Button type="submit" variant="primary" size="touch-lg" className="w-full" disabled={!valid} loading={saving}>
+        {saving ? 'Se salvează…' : 'Salvează tariful'}
       </Button>
     </form>
   )
