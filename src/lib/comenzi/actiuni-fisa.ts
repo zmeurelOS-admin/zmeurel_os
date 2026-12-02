@@ -40,6 +40,8 @@ export interface StareActiuniComanda {
   areTelefon: boolean
   /** Există mesajul pregătit pe WhatsApp (confirmă / anunță). */
   areMesaj: boolean
+  /** „Încasează” doar la proprietar (promptul 38, §H; `poateIncasa`). Lipsă = da. */
+  poateIncasa?: boolean
 }
 
 /** Acțiunile vizibile, în ordinea foii de pe telefon. Fără drept de scriere: niciuna. */
@@ -50,7 +52,7 @@ export function actiuniComanda(stare: StareActiuniComanda): CheieActiuneComanda[
   const chei: CheieActiuneComanda[] = []
   if (isOpen && !inLivrare) chei.push('pune_in_livrare')
   if (inLivrare) chei.push('vezi_livrari')
-  if (stare.status === 'livrata' && stare.incasata === false) chei.push('incaseaza')
+  if (stare.status === 'livrata' && stare.incasata === false && stare.poateIncasa !== false) chei.push('incaseaza')
   if (isOpen) {
     chei.push('editeaza', 'muta', 'am_livrat')
     if (stare.hasPrioritara && stare.areZi && !inLivrare) chei.push('prioritara')

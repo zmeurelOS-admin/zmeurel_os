@@ -17,6 +17,15 @@ const PAID_STATUSES = new Set(['platit', 'platita', 'incasat', 'incasata', 'achi
  * Vânzarea e încasată. Potrivire exactă pe status (fără diacritice și majuscule): „neplatit” și „neincasat”
  * conțin „platit” / „incasat”, deci o căutare „conține” le-ar lua drept încasate.
  */
+/**
+ * „Încasează” (și „Marchează încasat / neîncasat”, „Cât a dat acum”) doar la proprietar (promptul 38, §H): operatorul
+ * vede starea plății, dar nu o schimbă, la Comenzi și la Vânzări, pe desktop și pe telefon. Restrângerea pe server a
+ * RPC-urilor de plată e o lucrare separată.
+ */
+export function poateIncasa(canWrite: boolean, memberRole: 'operator' | null | undefined): boolean {
+  return canWrite && memberRole !== 'operator'
+}
+
 export function isVanzareIncasata(status: string | null | undefined): boolean {
   const normalized = String(status ?? '')
     .trim()

@@ -52,6 +52,13 @@ describe('actiuniComanda (promptul 36, §A1)', () => {
     expect(actiuniComanda({ ...livrata, incasata: null })).toEqual(['redeschide', 'contact', 'sterge'])
   })
 
+  it('„Încasează” doar la proprietar (promptul 38, §H): operatorul nu îl are, restul acțiunilor rămân', () => {
+    const livrata = { ...baza, status: 'livrata', areMesaj: false, incasata: false }
+    expect(actiuniComanda({ ...livrata, poateIncasa: false })).toEqual(['redeschide', 'contact', 'sterge'])
+    expect(actiuniComanda({ ...livrata, poateIncasa: true })).toEqual(['incaseaza', 'redeschide', 'contact', 'sterge'])
+    expect(asezareDesktop(actiuniComanda({ ...livrata, poateIncasa: false }), 'livrata').principala).not.toBe('incaseaza')
+  })
+
   it('anulată: doar ce nu ține de stare', () => {
     expect(actiuniComanda({ ...baza, status: 'anulata', areMesaj: false })).toEqual(['contact', 'sterge'])
   })

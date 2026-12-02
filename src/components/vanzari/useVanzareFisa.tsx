@@ -5,14 +5,15 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { MessageCircle, Phone, ShoppingBasket } from 'lucide-react'
 
-import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, buttonVariants, kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, buttonVariants, kitTextAdaptiv as kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { queryKeys } from '@/lib/query-keys'
 import { adaugaPlataVanzare, setVanzareStatusPlata } from '@/lib/supabase/queries/vanzari'
 import { toast } from '@/lib/ui/toast'
-import { aplicaPlata } from '@/lib/vanzari/incasari'
+import { aplicaPlata, poateIncasa } from '@/lib/vanzari/incasari'
 import type { VanzareRow } from '@/lib/vanzari/view'
 import { cn } from '@/lib/utils'
 
@@ -49,6 +50,9 @@ export function useVanzareFisa({
 }) {
   const router = useRouter()
   const queryClient = useQueryClient()
+  // „Încasează” doar la proprietar (promptul 38, §H): operatorul vede plata, nu o schimbă.
+  const { memberRole } = useDashboardAuth()
+  const incasare = poateIncasa(canWrite, memberRole)
   const [sheetView, setSheetView] = useState<SheetView>('detalii')
   const [parteText, setParteText] = useState('')
   // Cheia plății: una pe deschiderea „Cât a dat acum”, păstrată la reîncercare (nu se adună de două ori).
@@ -274,7 +278,7 @@ export function useVanzareFisa({
               {/* Pe desktop (promptul 36, §A1) acțiunile stau în capul fișei (`actiuniDesktop`). */}
               {inPanou ? null : (
               <div className="flex flex-col gap-2.5">
-                {canWrite && !opened.incasata ? (
+                {incasare && !opened.incasata ? (
                   <Button
                     type="button"
                     variant="primary"
@@ -287,7 +291,7 @@ export function useVanzareFisa({
                     Marchează încasat azi
                   </Button>
                 ) : null}
-                {canWrite && !opened.incasata && vanzariPlataPartiala ? (
+                {incasare && !opened.incasata && vanzariPlataPartiala ? (
                   <Button
                     type="button"
                     variant="neutral"
@@ -336,7 +340,7 @@ export function useVanzareFisa({
                     Vezi comanda
                   </Button>
                 ) : null}
-                {canWrite && opened.incasata ? (
+                {incasare && opened.incasata ? (
                   <Button
                     type="button"
                     variant="quiet"
@@ -361,7 +365,7 @@ export function useVanzareFisa({
     : {
         // Promptul 37, §5: pe desktop un singur „Încasează” (tot restul sau o parte, cu data).
         principala:
-          canWrite && !opened.incasata
+          incasare && !opened.incasata
             ? { cheie: 'incasat', eticheta: 'Încasează', loading: busy === 'incasat' || busy === 'parte', disabled: busy !== null, onClick: deschideIncasare }
             : null,
         rand: [
@@ -372,7 +376,7 @@ export function useVanzareFisa({
           ...(opened.comanda_id && !opened.rapida
             ? [{ cheie: 'comanda', eticheta: 'Vezi comanda', icon: <ShoppingBasket aria-hidden />, onClick: () => router.push('/comenzi?filter=livrate') }]
             : []),
-          ...(canWrite && opened.incasata
+          ...(incasare && opened.incasata
             ? [{ cheie: 'neincasat', eticheta: 'Marchează neîncasat', loading: busy === 'neincasat', disabled: busy !== null, onClick: () => void markStatus(opened, 'restanta') }]
             : []),
         ],

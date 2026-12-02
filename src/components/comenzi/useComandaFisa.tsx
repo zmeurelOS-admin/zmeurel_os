@@ -32,12 +32,13 @@ import {
   SummaryList,
   SummaryRow,
   buttonVariants,
-  kitText,
+  kitTextAdaptiv as kitText,
   parseDecimal,
   type ActiuneFisa,
 } from '@/components/kit'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { actiuniComanda, asezareDesktop, type CheieActiuneComanda } from '@/lib/comenzi/actiuni-fisa'
+import { poateIncasa } from '@/lib/vanzari/incasari'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import {
   comandaDayLabel,
@@ -120,7 +121,7 @@ export function useComandaFisa({
   onEdit,
 }: ComandaFisaOptions) {
   const actions = useComandaActions()
-  const { farmName } = useDashboardAuth()
+  const { farmName, memberRole } = useDashboardAuth()
   const [view, setView] = useState<SheetView>('detalii')
   // Cheia plății din panoul „Încasează” (promptul 37, §5): aceeași cât e deschis panoul, și la reîncercare.
   const plataIdRef = useRef<string | null>(null)
@@ -176,6 +177,7 @@ export function useComandaFisa({
     areTelefonComanda: Boolean(comanda.telefon?.trim()),
     areTelefon: Boolean(telefon),
     areMesaj: Boolean(announceUrl),
+    poateIncasa: poateIncasa(canWrite, memberRole),
   })
   const are = (cheie: CheieActiuneComanda) => chei.includes(cheie)
 
