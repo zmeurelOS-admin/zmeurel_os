@@ -52,7 +52,7 @@ const comanda = (zi: string, kg: number, extra: Partial<ComandaAnual> = {}): Com
 const COMBUSTIBIL = [700, 700, 700, 700, 700, 1500, 2500, 1500, 2500, 1500, 700, 700]
 
 /** Un sezon care dă cifrele lui Andrei: 74.252,50 lei venituri, 46.902,98 cheltuieli, 27.349,52 profit. */
-function sezonZmeurel(): DateAnual {
+function sezonFermaReala(): DateAnual {
   const cadou = comanda('2026-07-20', 10, { order_kind: 'cadou', pret_per_kg: 0 })
   const faraPret = comanda('2026-07-21', 2.5, { pret_per_kg: 0 })
   return {
@@ -108,7 +108,7 @@ describe('perioada raportului anual', () => {
 })
 
 describe('raportul anual (promptul 38-financiar, §4)', () => {
-  const date = sezonZmeurel()
+  const date = sezonFermaReala()
   const raport = calculeazaRaport(date, perioadaAn(2026))
 
   it('indicatorii: venituri, cheltuieli, profit, fără vânzările fără preț și gratuite', () => {

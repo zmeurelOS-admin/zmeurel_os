@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, ReceiptText, Search, Zap } from 'lucide-react'
@@ -81,12 +82,12 @@ export function VanzariPageClient() {
   const todayIso = useTodayIso()
   const { vanzariPlataPartiala } = useSchemaFeatures()
 
+  // Fila de pornire din adresă, aceeași pe server și în browser (fără nepotrivire la hidratare).
+  const searchParams = useSearchParams()
   const [tab, setTab] = useState<Tab>(() => {
-    if (typeof window === 'undefined') return 'toate'
-    const params = new URLSearchParams(window.location.search)
     // `?fara-pret=1` (promptul 38-financiar, §1): din cardul „X kg vândute fără preț”.
-    if (params.get('fara-pret') === '1') return 'fara-pret'
-    return params.get('fila') === 'neincasate' ? 'neincasate' : 'toate'
+    if (searchParams.get('fara-pret') === '1') return 'fara-pret'
+    return searchParams.get('fila') === 'neincasate' ? 'neincasate' : 'toate'
   })
   const [monthOffset, setMonthOffset] = useState(0)
   const [query, setQuery] = useState('')
