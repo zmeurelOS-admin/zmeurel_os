@@ -69,6 +69,7 @@ export default defineConfig(({ mode }) => {
         'src/app/api/livrari/__tests__/*.test.ts',
         'src/lib/auth/__tests__/*.test.ts',
         'src/lib/vanzari-butasi/__tests__/*.test.ts',
+        'src/components/vanzari-butasi/__tests__/*.test.tsx',
         'src/lib/integrations/__tests__/*.test.ts',
         'src/lib/logging/__tests__/*.test.ts',
         'src/lib/notifications/__tests__/preferinte.test.ts',

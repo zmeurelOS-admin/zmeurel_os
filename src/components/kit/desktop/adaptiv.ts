@@ -35,11 +35,15 @@ export const kitTextAdaptiv: Record<KitTextStep, string> = {
 export const adaptiv = {
   // ─── Tile / TileGroup ──────────────────────────────────────────────────────────────────────────────────────
   tileGrup: 'lg:gap-1.5',
+  /** Plăcile cu descriere stau câte una pe rând pe desktop: titlul și descrierea încap pe două linii. */
+  tileGrupCuDescriere: 'lg:has-[[data-tile-sub]]:grid-cols-1',
   /** Placa: chenar de 1 px, colțuri de desktop, fără „apăsare” la clic. */
   tile: 'lg:rounded-d lg:border lg:active:scale-100',
   /** Placa înaltă: un rând (cercul în stânga), cel mult două linii de text, sub 48 px. */
   tileLg: 'lg:min-h-d-control lg:flex-row lg:items-center lg:gap-2 lg:px-2.5 lg:py-1',
-  tileSm: 'lg:min-h-d-control lg:px-2 lg:py-1',
+  tileSm: 'lg:min-h-d-control lg:flex-row lg:gap-1.5 lg:px-2 lg:py-1',
+  /** Descrierea plăcii: o singură linie pe desktop (textul întreg rămâne în `title`). */
+  tileSub: 'lg:truncate',
   tileCerc: 'lg:size-6 lg:[&_svg]:size-3.5',
   tileInsigna: 'lg:mt-0 lg:ml-auto lg:min-h-0 lg:shrink-0 lg:px-1.5 lg:py-0.5',
 
@@ -123,6 +127,77 @@ export const adaptiv = {
   calendar: 'lg:gap-3',
   calendarScurtatura: 'lg:h-d-control lg:rounded-d lg:border',
   calendarZi: 'lg:h-d-control lg:rounded-d',
+
+  // ─── StepForm (panoul de formular, grupul B) ───────────────────────────────────────────────────────────────
+  formCap: 'lg:space-y-2 lg:px-4 lg:pb-2 lg:pt-3',
+  formRand: 'lg:min-h-d-control lg:gap-2',
+  /** Titlul ferestrei în capul panoului (doar pe desktop; pe telefon titlul e doar pentru cititoarele de ecran). */
+  formTitlu: 'lg:truncate lg:text-d-cifra lg:font-bold lg:text-fg',
+  formProgres: 'lg:h-1',
+  formCorp: 'lg:pt-1',
+  formSectiuni: 'lg:space-y-5',
+  formSectiune: 'lg:space-y-2',
+  /** Butoanele de jos pe un rând, la dreapta: principalul (36 px) ultimul. */
+  formJos: 'lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-2 lg:pb-3 lg:pt-2.5',
+  formButonJos: 'lg:w-auto lg:min-w-28',
+  formTitluPas: 'lg:space-y-0.5',
+
+  // ─── BottomSheet (grupul B) ────────────────────────────────────────────────────────────────────────────────
+  foaieCap: 'lg:gap-2',
+  foaieTitlu: 'lg:pt-1',
+  foaieJos: 'lg:pb-3 lg:pt-2.5',
+
+  // ─── Ramele formularelor pe pași care nu sunt pe kit (ComandaButasiWizard, grupul B) ─────────────────────────
+  /** Panoul de 480 px lipit în dreapta, ca la `StepForm` (cu `panouDreapta` pe `DialogContent`). */
+  panouDreapta:
+    'lg:h-dvh lg:max-h-dvh lg:w-[480px] lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:data-[state=open]:zoom-in-100 lg:data-[state=open]:slide-in-from-right-8',
+  butonIconita: 'lg:size-d-control lg:rounded-d lg:[&_svg]:size-4',
+  butonPrincipal: 'lg:h-d-principal lg:w-auto lg:min-w-28 lg:rounded-d lg:px-4 lg:text-d-baza lg:font-bold',
+  subsolDreapta: 'lg:flex lg:justify-end lg:pb-3 lg:pt-2.5',
+  alegereGrila: 'lg:gap-1.5',
+  /** O placă de alegere: un rând de 32 px (cu a doua linie, cel mult 48 px), iconița de 16 px. */
+  alegerePlaca:
+    'lg:min-h-d-control lg:flex-row lg:items-center lg:justify-start lg:gap-2 lg:rounded-d lg:border lg:px-2.5 lg:py-1 lg:text-d-baza lg:active:scale-100 lg:[&_svg]:size-4',
+  alegerePlacaSub: 'lg:ml-auto lg:text-d-secundar',
+  alegerePastila: 'lg:h-d-fila lg:border lg:px-2.5 lg:text-d-secundar',
+  alegereRand: 'lg:min-h-10 lg:gap-2 lg:rounded-d lg:border lg:px-2.5 lg:py-1.5',
+  alegereRandCerc: 'lg:size-6 lg:text-d-eticheta',
+  alegereRandTitlu: 'lg:text-d-baza',
+  alegereRandDetaliu: 'lg:text-d-secundar',
+  titluPas: 'lg:text-d-titlu lg:tracking-[-0.01em]',
+
+  // ─── Setări, Mai mult, Notificări (`SetariUi`, grupul C) ─────────────────────────────────────────────────────
+  setariCorp: 'lg:space-y-4',
+  setariGrup: 'lg:space-y-1.5',
+  setariCaseta: 'lg:rounded-d-caseta',
+  /** Rândurile din Setări: 44 px, iconița de 28 px. */
+  setariRand: 'lg:min-h-11 lg:gap-2.5 lg:px-3 lg:py-1.5',
+  setariIconita: 'lg:size-7 lg:[&_svg]:size-4',
+  setariSageata: 'lg:size-4',
+  setariCard: 'lg:space-y-2 lg:rounded-d-caseta lg:p-3',
+
+  // ─── Meniul contului și căutarea (grupul C) ────────────────────────────────────────────────────────────────
+  meniuElement: 'lg:min-h-d-control lg:gap-2 lg:rounded-d lg:px-2.5',
+  cautareCamp: 'lg:h-9',
+  cautareLupa: 'lg:size-4',
+
+  // ─── Clasele de telefon scrise direct în module (grupurile B–F) ────────────────────────────────────────────
+  /** Un control cu `min-h-touch` (buton pe mai multe rânduri, rând de alegere): 32 px pe desktop. */
+  control: 'lg:min-h-d-control lg:py-1',
+  /** Un control cu `h-touch` (celulă, buton cu înălțime fixă): 32 px pe desktop. */
+  controlFix: 'lg:h-d-control',
+  /** Un control cu `h-touch-lg` (previzualizarea butonului principal): 36 px pe desktop. */
+  controlPrincipal: 'lg:h-d-principal',
+  /** Un buton doar-iconiță cu `size-touch`: 32 px, colțuri de desktop. */
+  iconita: 'lg:size-d-control lg:rounded-d lg:[&_svg]:size-4',
+  /** O miniatură cu `size-touch` (poza bonului, a capcanei): 32 px. */
+  miniatura: 'lg:size-d-control lg:rounded-d',
+  /** Un rând cu `min-h-touch` / `min-h-touch-lg` (rând de listă, casetă cu acțiune): cel mult 40 px pe desktop. */
+  randModul: 'lg:min-h-9 lg:gap-2 lg:rounded-d lg:px-3 lg:py-1.5',
+  /** Două rânduri de text într-un buton (eticheta + explicația): pe un rând pe desktop. */
+  peUnRand: 'lg:flex-row lg:items-baseline lg:gap-1.5',
+  /** Detaliul unui rând cu o pastilă sub text: pastila trece lângă text pe desktop. */
+  detaliuCuPastila: 'lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-0.5',
 
   // ─── NumericKeypad ─────────────────────────────────────────────────────────────────────────────────────────
   /** Pe desktop tastatura din aplicație nu se arată: se scrie de la tastatura calculatorului (ascultată de aceeași componentă). */

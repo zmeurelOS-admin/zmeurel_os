@@ -110,7 +110,7 @@ export function TileGroup(props: TileGroupProps) {
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         onKeyDown={handleKeyDown}
-        className={cn('grid gap-2.5', adaptiv.tileGrup, COLUMN_CLASS[columns], className)}
+        className={cn('grid gap-2.5', adaptiv.tileGrup, COLUMN_CLASS[columns], adaptiv.tileGrupCuDescriere, className)}
       >
         {children}
       </div>
@@ -204,7 +204,12 @@ export function Tile({
       <span className={cn('flex min-w-0 max-w-full flex-col', size === 'sm' && 'items-center')}>
         <span className={cn('max-w-full break-words font-bold', kitTextAdaptiv.base)}>{title}</span>
         {subtitle ? (
-          <span className={cn('max-w-full font-medium', kitTextAdaptiv.secondary, selected ? 'opacity-90' : 'text-fg-muted')}>
+          <span
+            data-tile-sub=""
+            data-text-scurtat=""
+            title={typeof subtitle === 'string' ? subtitle : undefined}
+            className={cn('max-w-full font-medium', adaptiv.tileSub, kitTextAdaptiv.secondary, selected ? 'opacity-90' : 'text-fg-muted')}
+          >
             {subtitle}
           </span>
         ) : null}

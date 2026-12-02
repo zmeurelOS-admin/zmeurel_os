@@ -9,7 +9,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { SheetContent } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
-import { kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 
 export interface BottomSheetProps {
   open: boolean
@@ -62,13 +62,13 @@ export function BottomSheet({
       >
         <div className="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-border-strong md:hidden" aria-hidden />
 
-        <div className={cn('flex shrink-0 items-start gap-3 px-4', hideTitle && !showClose ? 'pt-2' : 'pb-2 pt-2')}>
-          <div className={cn('flex min-w-0 flex-1 flex-col gap-1', !hideTitle && 'pt-2.5')}>
-            <DialogPrimitive.Title className={hideTitle ? 'sr-only' : cn('font-extrabold text-fg', kitText.section)}>
+        <div className={cn('flex shrink-0 items-start gap-3 px-4', adaptiv.foaieCap, hideTitle && !showClose ? 'pt-2' : 'pb-2 pt-2')}>
+          <div className={cn('flex min-w-0 flex-1 flex-col gap-1', !hideTitle && cn('pt-2.5', adaptiv.foaieTitlu))}>
+            <DialogPrimitive.Title className={hideTitle ? 'sr-only' : cn('font-extrabold text-fg', kitTextAdaptiv.section)}>
               {title}
             </DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className={cn('text-fg-muted', kitText.secondary)}>
+              <DialogPrimitive.Description className={cn('text-fg-muted', kitTextAdaptiv.secondary)}>
                 {description}
               </DialogPrimitive.Description>
             ) : null}
@@ -92,7 +92,7 @@ export function BottomSheet({
         </div>
 
         {footer ? (
-          <div className="shrink-0 border-t border-border-subtle bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3">
+          <div className={cn('shrink-0 border-t border-border-subtle bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3', adaptiv.foaieJos)}>
             {footer}
           </div>
         ) : null}

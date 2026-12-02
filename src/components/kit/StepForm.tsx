@@ -23,7 +23,7 @@ import {
   type StepFormSession,
   type StepNavConfig,
 } from './lib/step-form'
-import { kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
@@ -215,6 +215,8 @@ export interface StepFormFrameProps {
   sectiuni?: readonly SectiuneFormular[]
   /** Butonul de jos pe o singură pagină (de obicei „Salvează”). Lipsă = `footer`. */
   salvare?: StepFormFooter | null
+  /** Titlul ferestrei, arătat în capul panoului doar pe desktop (promptul 38; pe telefon rămâne pentru cititoarele de ecran). */
+  titlu?: string
 }
 
 /** Pe desktop, cu secțiuni: o singură pagină. Pur, testat. */
@@ -238,6 +240,7 @@ export function StepFormFrame({
   className,
   sectiuni,
   salvare,
+  titlu,
 }: StepFormFrameProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const esteDesktop = useEsteDesktop()
@@ -269,21 +272,33 @@ export function StepFormFrame({
 
   return (
     <div data-kit-nume="StepForm" className={cn('flex min-h-0 flex-1 flex-col bg-surface text-fg', className)}>
-      <div className="shrink-0 space-y-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))]">
-        <div className="flex min-h-touch items-center justify-between gap-2">
+      <div className={cn('shrink-0 space-y-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))]', adaptiv.formCap)}>
+        <div className={cn('flex min-h-touch items-center justify-between gap-2', adaptiv.formRand)}>
           <Button
             type="button"
             variant="quiet"
             size="icon-touch"
             aria-label="Înapoi"
             onClick={handleBack}
-            className={cn('bg-surface-muted', (!form.canGoBack || oPagina) && 'invisible')}
+            className={cn('bg-surface-muted', (!form.canGoBack || oPagina) && (esteDesktop ? 'hidden' : 'invisible'))}
           >
             <ChevronLeft aria-hidden />
           </Button>
-          <span className={cn('font-semibold text-fg-muted', kitText.secondary)} aria-live="polite">
-            {showSuccess || oPagina ? '' : (stepLabel ?? form.label)}
-          </span>
+          {esteDesktop && titlu ? (
+            // Desktop: titlul ferestrei în stânga, eticheta pasului lângă el (titlul e deja numele ferestrei: `aria-hidden`).
+            <span className="flex min-w-0 flex-1 items-baseline gap-2">
+              <span aria-hidden className={adaptiv.formTitlu}>
+                {titlu}
+              </span>
+              <span className={cn('shrink-0 font-semibold text-fg-muted', kitTextAdaptiv.secondary)} aria-live="polite">
+                {showSuccess || oPagina ? '' : (stepLabel ?? form.label)}
+              </span>
+            </span>
+          ) : (
+            <span className={cn('font-semibold text-fg-muted', kitTextAdaptiv.secondary)} aria-live="polite">
+              {showSuccess || oPagina ? '' : (stepLabel ?? form.label)}
+            </span>
+          )}
           <Button
             type="button"
             variant="quiet"
@@ -302,7 +317,7 @@ export function StepFormFrame({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={form.progress}
-          className="h-1.5 overflow-hidden rounded-full bg-surface-muted"
+          className={cn('h-1.5 overflow-hidden rounded-full bg-surface-muted', adaptiv.formProgres)}
         >
           <div
             className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
@@ -313,15 +328,15 @@ export function StepFormFrame({
 
       <div
         ref={scrollRef}
-        className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2', dock && !showSuccess ? 'pb-3' : 'pb-6')}
+        className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2', adaptiv.formCorp, dock && !showSuccess ? 'pb-3' : 'pb-6')}
       >
         {showSuccess ? (
           success
         ) : oPagina ? (
-          <div className="space-y-6 pb-2">
+          <div className={cn('space-y-6 pb-2', adaptiv.formSectiuni)}>
             {(sectiuni ?? []).map((sectiune) => (
-              <section key={sectiune.key} data-sectiune={sectiune.key} aria-label={typeof sectiune.titlu === 'string' ? sectiune.titlu : undefined} className="scroll-mt-2 space-y-3">
-                <h3 className={cn('font-bold text-fg-muted', kitText.secondary)}>{sectiune.titlu}</h3>
+              <section key={sectiune.key} data-sectiune={sectiune.key} aria-label={typeof sectiune.titlu === 'string' ? sectiune.titlu : undefined} className={cn('scroll-mt-2 space-y-3', adaptiv.formSectiune)}>
+                <h3 className={cn('font-bold text-fg-muted', kitTextAdaptiv.secondary)}>{sectiune.titlu}</h3>
                 {sectiune.continut}
               </section>
             ))}
@@ -336,12 +351,12 @@ export function StepFormFrame({
       {dock && !showSuccess ? <div className="shrink-0 px-4 pb-3 lg:hidden">{dock}</div> : null}
 
       {jos && !showSuccess ? (
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-border-subtle bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3">
+        <div className={cn('flex shrink-0 flex-col gap-2.5 border-t border-border-subtle bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3', adaptiv.formJos)}>
           <Button
             type="button"
             variant="primary"
             size="touch-lg"
-            className="w-full"
+            className={cn('w-full', adaptiv.formButonJos)}
             disabled={jos.primary.disabled}
             loading={jos.primary.loading}
             onClick={jos.primary.onClick}
@@ -354,7 +369,7 @@ export function StepFormFrame({
               type="button"
               variant="neutral"
               size="touch-lg"
-              className="w-full"
+              className={cn('w-full', adaptiv.formButonJos)}
               disabled={jos.secondary.disabled}
               loading={jos.secondary.loading}
               onClick={jos.secondary.onClick}
@@ -419,7 +434,7 @@ export function StepForm({ open, onOpenChange, title, description, closeGuard, .
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{description ?? 'Completezi pas cu pas.'}</DialogDescription>
-        <StepFormFrame {...frameProps} onClose={() => requestOpenChange(false)} />
+        <StepFormFrame titlu={title} {...frameProps} onClose={() => requestOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )
@@ -428,9 +443,9 @@ export function StepForm({ open, onOpenChange, title, description, closeGuard, .
 /** Titlul unui pas: supratitlu opțional + întrebarea pasului (26 px). */
 export function StepFormTitle({ eyebrow, children }: { eyebrow?: ReactNode; children: ReactNode }) {
   return (
-    <div className="space-y-1">
-      {eyebrow ? <p className={cn('font-bold text-primary', kitText.secondary)}>{eyebrow}</p> : null}
-      <h2 className={cn('font-extrabold text-fg', kitText.screen)}>{children}</h2>
+    <div className={cn('space-y-1', adaptiv.formTitluPas)}>
+      {eyebrow ? <p className={cn('font-bold text-primary', kitTextAdaptiv.secondary)}>{eyebrow}</p> : null}
+      <h2 className={cn('font-extrabold text-fg', kitTextAdaptiv.screen)}>{children}</h2>
     </div>
   )
 }

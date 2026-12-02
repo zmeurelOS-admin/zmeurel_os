@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { adaptiv } from '@/components/kit/desktop/adaptiv'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { captureReactError } from '@/lib/monitoring/report-error'
@@ -39,6 +40,7 @@ import {
   type VanzareButasiStatus,
 } from '@/lib/supabase/queries/vanzari-butasi'
 import { toast } from '@/lib/ui/toast'
+import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 
@@ -243,7 +245,7 @@ function Tile({
       type="button"
       onClick={onClick}
       aria-pressed={ariaPressed}
-      className={cn(tileBase, on ? tileOn : tileOff, dashed && !on && 'border-dashed text-[var(--text-secondary)]')}
+      className={cn(tileBase, adaptiv.alegerePlaca, on ? tileOn : tileOff, dashed && !on && 'border-dashed text-[var(--text-secondary)]')}
     >
       {children}
     </button>
@@ -252,7 +254,7 @@ function Tile({
 
 function TileSub({ children, on }: { children: ReactNode; on?: boolean }) {
   return (
-    <span className={cn('text-sm font-medium', on ? 'opacity-90' : 'text-[var(--text-secondary)]')}>{children}</span>
+    <span className={cn('text-sm font-medium', adaptiv.alegerePlacaSub, on ? 'opacity-90' : 'text-[var(--text-secondary)]')}>{children}</span>
   )
 }
 
@@ -262,7 +264,7 @@ function StepTitle({ children, eyebrow }: { children: ReactNode; eyebrow?: strin
       {eyebrow ? (
         <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--agri-primary)]">{eyebrow}</p>
       ) : null}
-      <h2 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--agri-text)]">{children}</h2>
+      <h2 className={cn('text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--agri-text)]', adaptiv.titluPas)}>{children}</h2>
     </div>
   )
 }
@@ -423,6 +425,7 @@ export function ComandaButasiWizard({
   onDelete,
 }: ComandaButasiWizardProps) {
   const queryClient = useQueryClient()
+  const esteDesktop = useEsteDesktop()
   const [s, setS] = useState<WizardState>(initialState)
   const scrollRef = useRef<HTMLDivElement>(null)
   const dates = getDates()
@@ -810,7 +813,7 @@ export function ComandaButasiWizard({
     content = (
       <div className="space-y-5">
         <StepTitle>De unde e comanda?</StepTitle>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn('grid grid-cols-2 gap-3', adaptiv.alegereGrila)}>
           {SURSE_COMANDA_BUTASI.map((key) => {
             const Icon = SURSA_ICONS[key]
             const on = s.sursa === key
@@ -947,14 +950,14 @@ export function ComandaButasiWizard({
                     patch({ clientId: client.id, clientName: client.nume_client, phone: client.telefon ?? '' })
                     next()
                   }}
-                  className="flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl border-2 border-[var(--border-default)] bg-[var(--agri-surface)] px-4 py-2.5 text-left active:bg-[var(--agri-surface-muted)]"
+                  className={cn('flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl border-2 border-[var(--border-default)] bg-[var(--agri-surface)] px-4 py-2.5 text-left active:bg-[var(--agri-surface-muted)]', adaptiv.alegereRand)}
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--agri-surface-muted)] font-extrabold text-[var(--agri-text)]">
+                  <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--agri-surface-muted)] font-extrabold text-[var(--agri-text)]', adaptiv.alegereRandCerc)}>
                     {(client.nume_client || '?').charAt(0).toUpperCase()}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[17px] font-bold text-[var(--agri-text)]">{client.nume_client}</span>
-                    {meta ? <span className="truncate text-sm text-[var(--text-secondary)]">{meta}</span> : null}
+                    <span className={cn('truncate text-[17px] font-bold text-[var(--agri-text)]', adaptiv.alegereRandTitlu)}>{client.nume_client}</span>
+                    {meta ? <span className={cn('truncate text-sm text-[var(--text-secondary)]', adaptiv.alegereRandDetaliu)}>{meta}</span> : null}
                   </span>
                   <ChevronRight className="h-5 w-5 shrink-0 text-[var(--text-secondary)]" aria-hidden />
                 </button>
@@ -1005,7 +1008,7 @@ export function ComandaButasiWizard({
         <p className="-mt-3 text-base text-[var(--text-secondary)]">
           {all.length ? 'Poți alege mai multe' : 'Scrie primul soi — data viitoare îl găsești aici'}
         </p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn('grid grid-cols-2 gap-3', adaptiv.alegereGrila)}>
           {all.map((soi) => {
             const on = s.items.some((it) => normalize(it.soi) === normalize(soi))
             return (
@@ -1196,7 +1199,7 @@ export function ComandaButasiWizard({
           <span>Total comandă</span>
           <span className="text-2xl font-extrabold text-[var(--agri-text)]">{lei(total)}</span>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn('grid grid-cols-2 gap-3', adaptiv.alegereGrila)}>
           {opts.map((o) => {
             const on = s.avansMode === o.mode
             return (
@@ -1247,7 +1250,7 @@ export function ComandaButasiWizard({
     content = (
       <div className="space-y-5">
         <StepTitle>Când livrezi?</StepTitle>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn('grid grid-cols-2 gap-3', adaptiv.alegereGrila)}>
           <Tile
             on={s.livrare === ''}
             onClick={() => {
@@ -1322,7 +1325,7 @@ export function ComandaButasiWizard({
                     type="button"
                     aria-pressed={on}
                     onClick={() => patch({ status: option.value })}
-                    className={cn('h-11 rounded-full border-2 px-4 text-[15px] font-bold', on ? tileOn : tileOff)}
+                    className={cn('h-11 rounded-full border-2 px-4 text-[15px] font-bold', adaptiv.alegerePastila, on ? tileOn : tileOff)}
                   >
                     {option.label}
                   </button>
@@ -1440,44 +1443,58 @@ export function ComandaButasiWizard({
         : `Pasul ${s.idx + 1} din ${stepCount}`
   const canGoBack =
     !s.done && (Boolean(s.calendar) || (s.editingId ? stepKey !== 'recap' : s.idx > 0))
+  const titlu = s.editingId ? 'Editează comanda de material săditor' : 'Comandă nouă material săditor'
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         mobileFullHeight
+        panouDreapta
         aria-describedby={undefined}
-        className="flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none sm:p-0 md:h-[min(90dvh,860px)] md:max-h-[min(90dvh,860px)] md:w-[min(96vw,480px)] md:rounded-[var(--agri-radius-lg)] md:border"
+        className={cn(
+          'flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none sm:p-0 md:h-[min(90dvh,860px)] md:max-h-[min(90dvh,860px)] md:w-[min(96vw,480px)] md:rounded-[var(--agri-radius-lg)] md:border',
+          adaptiv.panouDreapta,
+        )}
       >
-        <DialogTitle className="sr-only">
-          {s.editingId ? 'Editează comanda de material săditor' : 'Comandă nouă material săditor'}
-        </DialogTitle>
+        <DialogTitle className="sr-only">{titlu}</DialogTitle>
         <DialogDescription className="sr-only">Completezi comanda pas cu pas.</DialogDescription>
 
-        <div className="shrink-0 space-y-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))]">
-          <div className="flex min-h-12 items-center justify-between">
+        <div className={cn('shrink-0 space-y-3 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top,0px))]', adaptiv.formCap)}>
+          <div className={cn('flex min-h-12 items-center justify-between', adaptiv.formRand)}>
             <button
               type="button"
               onClick={back}
               aria-label="Înapoi"
               className={cn(
                 'flex h-12 w-12 items-center justify-center rounded-full bg-[var(--agri-surface-muted)] text-[var(--agri-text)]',
-                !canGoBack && 'invisible',
+                adaptiv.butonIconita,
+                !canGoBack && (esteDesktop ? 'hidden' : 'invisible'),
               )}
             >
               <ChevronLeft className="h-6 w-6" aria-hidden />
             </button>
-            <span className="text-sm font-semibold text-[var(--text-secondary)]">{stepLabel}</span>
+            {esteDesktop ? (
+              // Desktop: titlul în stânga, eticheta pasului lângă el (titlul e deja numele ferestrei: `aria-hidden`).
+              <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                <span aria-hidden className={adaptiv.formTitlu}>
+                  {titlu}
+                </span>
+                <span className={cn('shrink-0 text-sm font-semibold text-[var(--text-secondary)]', adaptiv.alegereRandDetaliu)}>{stepLabel}</span>
+              </span>
+            ) : (
+              <span className="text-sm font-semibold text-[var(--text-secondary)]">{stepLabel}</span>
+            )}
             <button
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Închide"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--agri-surface-muted)] text-[var(--agri-text)]"
+              className={cn('flex h-12 w-12 items-center justify-center rounded-full bg-[var(--agri-surface-muted)] text-[var(--agri-text)]', adaptiv.butonIconita)}
             >
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--agri-surface-muted)]" aria-hidden>
+          <div className={cn('h-1.5 overflow-hidden rounded-full bg-[var(--agri-surface-muted)]', adaptiv.formProgres)} aria-hidden>
             <div
               className="h-full rounded-full bg-[var(--agri-primary)] transition-[width] duration-300 ease-out"
               style={{ width: `${progress}%` }}
@@ -1490,12 +1507,12 @@ export function ComandaButasiWizard({
         </div>
 
         {footer && !s.calendar && !s.done ? (
-          <div className="shrink-0 border-t border-[var(--border-default)] bg-[var(--agri-surface)] px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3">
+          <div className={cn('shrink-0 border-t border-[var(--border-default)] bg-[var(--agri-surface)] px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-3', adaptiv.subsolDreapta)}>
             <button
               type="button"
               disabled={!footer.enabled}
               onClick={footer.action}
-              className="h-14 w-full rounded-2xl bg-[var(--agri-primary)] text-lg font-extrabold text-[var(--agri-primary-contrast)] transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
+              className={cn('h-14 w-full rounded-2xl bg-[var(--agri-primary)] text-lg font-extrabold text-[var(--agri-primary-contrast)] transition-opacity disabled:cursor-not-allowed disabled:opacity-45', adaptiv.butonPrincipal)}
             >
               {footer.label}
             </button>
