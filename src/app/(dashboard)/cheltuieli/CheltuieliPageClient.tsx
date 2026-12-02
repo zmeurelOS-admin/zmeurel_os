@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ChevronLeft, ChevronRight, FileText, Pencil, Plus, Search, Trash2, Wallet } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileText, Pencil, Plus, Repeat, Search, Trash2, Wallet } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { PageHeader } from '@/components/app/PageHeader'
 import { CategorieIcon } from '@/components/cheltuieli/CategorieIcon'
 import { CheltuieliDesktop } from '@/components/cheltuieli/CheltuieliDesktop'
+import { CheltuialaRecurentaForm } from '@/components/cheltuieli/CheltuialaRecurentaForm'
+import { RecurenteLista } from '@/components/cheltuieli/RecurenteLista'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
 import {
   CheltuialaStepForm,
@@ -51,6 +53,9 @@ import {
   type MonthRef,
 } from '@/lib/financial/view'
 import { capitalizeRo, formatLei, monthYearRo, searchKey, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
+import type { RegulaRecurenta } from '@/lib/cheltuieli/recurente'
+import { useSchemaFeatures } from '@/lib/schema-features'
+import { getRecurente } from '@/lib/supabase/queries/cheltuieli-recurente'
 import { queryKeys } from '@/lib/query-keys'
 import { deleteCheltuiala, getCheltuieli, type Cheltuiala } from '@/lib/supabase/queries/cheltuieli'
 import { deleteInvestitie, getInvestitii, type Investitie } from '@/lib/supabase/queries/investitii'
@@ -124,6 +129,12 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  // Cheltuielile recurente (promptul 38-financiar, §3): doar proprietarul, după migrarea 20261202120000.
+  const { cheltuieliRecurente: areRecurente } = useSchemaFeatures()
+  const [recurenteOpen, setRecurenteOpen] = useState(false)
+  const [recurentaFormOpen, setRecurentaFormOpen] = useState(false)
+  const [recurentaEditing, setRecurentaEditing] = useState<RegulaRecurenta | null>(null)
+
   // ─── Date ───
   const cheltuieliQuery = useQuery({
     queryKey: queryKeys.cheltuieli,
@@ -139,6 +150,19 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
     staleTime: 30000,
     refetchOnWindowFocus: false,
   })
+  const recurenteQuery = useQuery({
+    queryKey: queryKeys.cheltuieliRecurente,
+    queryFn: getRecurente,
+    enabled: !isOperator && areRecurente,
+  })
+  const poateRecurente = !isOperator && areRecurente && recurenteQuery.data?.disponibil !== false
+  const reguliRecurente = useMemo(() => recurenteQuery.data?.reguli ?? [], [recurenteQuery.data])
+  const randuriRecurente = useMemo(() => recurenteQuery.data?.randuri ?? [], [recurenteQuery.data])
+  /** id cheltuială → descrierea regulii care a generat-o. */
+  const regulaRandului = useMemo(() => {
+    const descrieri = new Map(reguliRecurente.map((regula) => [regula.id, regula.descriere]))
+    return new Map(randuriRecurente.map((rand) => [rand.id, descrieri.get(rand.regula_recurenta_id ?? '') ?? 'o regulă recurentă']))
+  }, [reguliRecurente, randuriRecurente])
   const cheltuieli = cheltuieliQuery.data ?? initialCheltuieli
   const investitii = investitiiQuery.data ?? initialInvestitii
   const activeQuery = tab === 'cheltuieli' ? cheltuieliQuery : investitiiQuery
@@ -291,6 +315,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
   }
 
   const openedAuto = opened?.kind === 'cheltuiala' && isAutoManoperaCheltuiala(opened.row)
+  const openedRegula = opened?.kind === 'cheltuiala' ? (regulaRandului.get(opened.row.id) ?? null) : null
   const openedBon = resolveBonLink(opened?.row.document_url)
   // Un bon din bucket se deschide printr-un URL semnat (1 oră), cerut cât e foaia deschisă.
   const openedBonPath = openedBon?.kind === 'storage' ? openedBon.path : null
@@ -340,6 +365,10 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                 <div className="flex">
                   <StatusPill tone="info">Automat din Recoltări</StatusPill>
                 </div>
+              ) : openedRegula ? (
+                <div className="flex">
+                  <StatusPill tone="info">Recurentă</StatusPill>
+                </div>
               ) : null}
               <SummaryList>
                 <SummaryRow
@@ -364,6 +393,10 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
               {openedAuto ? (
                 <Notice tone="info" title="Se schimbă doar din Recoltări">
                   Suma urmează kilogramele notate și tarifele culegătorilor din ziua aceea.
+                </Notice>
+              ) : openedRegula ? (
+                <Notice tone="info" title={`Din „${openedRegula}”`}>
+                  O lună dintr-o cheltuială recurentă. „Editează” schimbă doar luna aceasta; o lună schimbată nu mai urmează regula.
                 </Notice>
               ) : null}
 
@@ -448,6 +481,13 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
         }
       : { principala: null, rand: [], meniu: [] }
 
+  const deschideRecurenta = (regula: RegulaRecurenta | null) => {
+    // Foaia listei se închide înainte să se deschidă formularul.
+    setRecurenteOpen(false)
+    setRecurentaEditing(regula)
+    setRecurentaFormOpen(true)
+  }
+
   const navPerioada = (
     <div className="flex items-center gap-2">
       <Button
@@ -484,6 +524,14 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           subtitle={periodLabel || undefined}
           contentVariant="workspace"
           actiune={canWrite && !loading ? { label: isCheltuieli ? 'Adaugă cheltuială' : 'Adaugă investiție', onClick: openCreate } : null}
+          alteActiuni={
+            poateRecurente && isCheltuieli && !loading ? (
+              <Button type="button" variant="neutral" size={esteDesktop ? 'd' : 'touch'} onClick={() => setRecurenteOpen(true)}>
+                <Repeat aria-hidden />
+                Recurente
+              </Button>
+            ) : undefined
+          }
           comutatoare={
             <FileDesktop<Tab>
               aria-label="Ce arăt"
@@ -545,6 +593,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           cautare={query}
           onCautare={setQuery}
           comutatorVedere={<ComutatorVedere vedere={vedere} onVedere={setVedere} />}
+          regulaRandului={regulaRandului}
         />
       ) : null}
       <div className={cn('mx-auto w-full max-w-modul space-y-4 pt-3', esteDesktop && !loading && 'lg:hidden')}>
@@ -594,6 +643,24 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
 
         {canWrite ? <div className="hidden md:block lg:hidden">{addButton}</div> : null}
 
+        {poateRecurente && isCheltuieli && !loading ? (
+          <ListRow
+            avatar={false}
+            leading={
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5" aria-hidden>
+                <Repeat />
+              </span>
+            }
+            title="Cheltuieli recurente"
+            detail={
+              reguliRecurente.length === 0
+                ? 'Combustibil, curent: o dată, pe tot anul'
+                : `${reguliRecurente.length} ${reguliRecurente.length === 1 ? 'regulă' : 'reguli'} · câte o cheltuială pe lună`
+            }
+            onClick={() => setRecurenteOpen(true)}
+          />
+        ) : null}
+
         {rows.length > 5 ? (
           <BigInput
             aria-label="Caută după categorie, furnizor sau descriere"
@@ -635,8 +702,9 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                 const auto = item.kind === 'cheltuiala' && isAutoManoperaCheltuiala(item.row)
                 const parcelaId = item.kind === 'investitie' ? item.row.parcela_id : null
                 const title = auto ? 'Manoperă cules' : item.row.descriere?.trim() || categorie
+                const recurenta = item.kind === 'cheltuiala' && regulaRandului.has(item.row.id)
                 const detail = [
-                  auto ? 'Automat din Recoltări' : title === categorie ? null : categorie,
+                  auto ? 'Automat din Recoltări' : recurenta ? `Recurentă · ${categorie}` : title === categorie ? null : categorie,
                   shortDateRo(item.row.data),
                   item.row.furnizor?.trim() || null,
                   parcelaId ? parcelaNames.get(parcelaId) ?? null : null,
@@ -679,6 +747,26 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           prefill={prefill}
           editing={editing}
         />
+      ) : null}
+
+      {poateRecurente && todayIso ? (
+        <>
+          <RecurenteLista
+            open={recurenteOpen}
+            onOpenChange={setRecurenteOpen}
+            reguli={reguliRecurente}
+            randuri={randuriRecurente}
+            onNoua={() => deschideRecurenta(null)}
+            onModifica={(regula) => deschideRecurenta(regula)}
+          />
+          <CheltuialaRecurentaForm
+            open={recurentaFormOpen}
+            onOpenChange={setRecurentaFormOpen}
+            todayIso={todayIso}
+            editing={recurentaEditing}
+            randuri={randuriRecurente}
+          />
+        </>
       ) : null}
 
       <BottomSheet open={sheetOpen} onOpenChange={setSheetOpen} title={titluFisa} description={descriereFisa}>

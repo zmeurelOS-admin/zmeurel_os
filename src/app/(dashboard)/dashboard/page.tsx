@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Acasa } from '@/components/acasa/Acasa'
 import { AcasaDesktop } from '@/components/acasa/AcasaDesktop'
 import { NeincasatePeste30Acasa } from '@/components/acasa/NeincasatePeste30Acasa'
+import { VanzariFaraPretAcasa } from '@/components/acasa/VanzariFaraPretAcasa'
 import { PrimiiPasi } from '@/components/acasa/PrimiiPasi'
 import { MementoAcasa } from '@/components/analize/MementoAcasa'
 import { AppShell } from '@/components/app/AppShell'
@@ -289,6 +290,7 @@ export default function DashboardPage() {
                       </Suspense>
                       <MementoCapcaneAcasa azi={todayIso} />
                       <NeincasatePeste30Acasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
+                      <VanzariFaraPretAcasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
                     </div>
                     <Acasa
                       doarDeFacut
@@ -325,6 +327,7 @@ export default function DashboardPage() {
               </Suspense>
               <MementoCapcaneAcasa azi={todayIso} />
               <NeincasatePeste30Acasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
+              <VanzariFaraPretAcasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
             </div>
 
             {/* Promptul 34, §4: „Pune Caietul pe ecranul telefonului”, doar pe telefon, doar aici. */}

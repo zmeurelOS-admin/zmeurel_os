@@ -27,6 +27,7 @@ import {
 } from '@/lib/farm-settings'
 import { formatLeiKg, formatNumber } from '@/lib/format-ro'
 import { PERIOADA_PRET_LABEL, PERIOADE_PRET, PRET_SE_INCARCA, resolvePretStandard } from '@/lib/pret-standard'
+import { praguriPret } from '@/lib/bani/pret-verificare'
 import { queryKeys } from '@/lib/query-keys'
 import { getClienți } from '@/lib/supabase/queries/clienti'
 import { toast } from '@/lib/ui/toast'
@@ -162,6 +163,100 @@ export function PretStandardSection() {
 
           <Button type="button" variant="primary" size="touch-lg" className="w-full" disabled={!dirty || !valid} loading={saving} onClick={() => void save()}>
             Salvează prețul standard
+          </Button>
+        </>
+      )}
+    </section>
+  )
+}
+
+// ─── Pragurile „Sigur?” (promptul 38-financiar, §1) ────────────────────────────
+
+/** Gol = pragul automat; altfel un număr > 0. `undefined` = text greșit. */
+function pragDinText(text: string): number | null | undefined {
+  if (!text.trim()) return null
+  const value = parseDecimal(text)
+  return value !== null && value > 0 ? value : undefined
+}
+
+export function PraguriPretSection() {
+  const queryClient = useQueryClient()
+  const { settings, isLoading } = useFarmSettings()
+  const automat = praguriPret(resolvePretStandard(settings).activ)
+
+  const [texte, setTexte] = useState<{ minim: string; maxim: string } | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const shown = texte ?? {
+    minim: settings.pretPragMinim !== null ? formatNumber(settings.pretPragMinim) : '',
+    maxim: settings.pretPragMaxim !== null ? formatNumber(settings.pretPragMaxim) : '',
+  }
+  const minim = pragDinText(shown.minim)
+  const maxim = pragDinText(shown.maxim)
+  const ordine = minim == null || maxim == null || minim < maxim
+  const valid = minim !== undefined && maxim !== undefined && ordine
+
+  const save = async () => {
+    if (!valid || saving) return
+    setSaving(true)
+    setError(null)
+    try {
+      await saveFarmSettings({ pretPragMinim: minim ?? null, pretPragMaxim: maxim ?? null })
+      await queryClient.invalidateQueries({ queryKey: farmSettingsQueryKey })
+      setTexte(null)
+      toast.success('Pragurile au fost salvate.')
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section id="praguri-pret" className={SECTION_CLASS} aria-labelledby="praguri-pret-titlu">
+      <h2 id="praguri-pret-titlu" className={cn('font-extrabold text-fg', kitText.card)}>
+        Când întreb „Sigur?”
+      </h2>
+      <SectionHint>
+        La o comandă sau o vânzare cu prețul prea mic sau prea mare, aplicația cere confirmarea. Gol = automat: sub{' '}
+        {formatLeiKg(automat.minim)} și peste {formatLeiKg(automat.maxim)} (jumătate și dublul prețului standard).
+      </SectionHint>
+      {isLoading ? null : !settings.pragConfigurabil ? (
+        <Notice tone="info" title={WAITING_FOR_DB}>
+          Până atunci, pragurile sunt cele automate.
+        </Notice>
+      ) : (
+        <>
+          {error ? <Notice tone="danger" title={error} /> : null}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <BigInput
+              label="Prea mic: sub (lei/kg)"
+              value={shown.minim}
+              placeholder={`automat, ${formatNumber(automat.minim)}`}
+              onChange={(event) => setTexte({ ...shown, minim: event.target.value })}
+              inputMode="decimal"
+              autoComplete="off"
+              error={minim === undefined ? 'Scrie pragul cu cifre sau lasă gol.' : undefined}
+            />
+            <BigInput
+              label="Prea mare: peste (lei/kg)"
+              value={shown.maxim}
+              placeholder={`automat, ${formatNumber(automat.maxim)}`}
+              onChange={(event) => setTexte({ ...shown, maxim: event.target.value })}
+              inputMode="decimal"
+              autoComplete="off"
+              error={
+                maxim === undefined
+                  ? 'Scrie pragul cu cifre sau lasă gol.'
+                  : !ordine
+                    ? 'Pragul de sus trebuie să fie mai mare decât cel de jos.'
+                    : undefined
+              }
+            />
+          </div>
+          <Button type="button" variant="neutral" size="touch" className="w-full" disabled={texte === null || !valid} loading={saving} onClick={() => void save()}>
+            Salvează pragurile
           </Button>
         </>
       )}

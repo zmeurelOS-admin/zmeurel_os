@@ -62,6 +62,7 @@ import { generateClientId } from '@/lib/offline/generateClientId'
 import { comandaRestDeIncasat } from '@/lib/comenzi/display'
 import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
+import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 import { cn } from '@/lib/utils'
 
 import { useComandaActions } from './useComandaActions'
@@ -153,7 +154,7 @@ export function useComandaFisa({
   const isOpen = comanda.status !== 'livrata' && comanda.status !== 'anulata'
   const inLivrare = comanda.status === 'in_livrare'
   const day = comanda.data_livrare?.slice(0, 10) || null
-  const zeroPrice = comanda.order_kind === 'cadou' || comanda.order_kind === 'consum_propriu'
+  const zeroPrice = esteFelFaraBani(comanda.order_kind)
   // Mesajele de dinainte: „am primit comanda” pentru una deschisă, „va fi livrată la adresa…” pentru una în livrare.
   const announceUrl =
     isOpen && canSendOrderMessage(comanda)

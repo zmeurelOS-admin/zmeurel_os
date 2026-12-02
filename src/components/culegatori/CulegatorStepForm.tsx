@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NotebookPen } from 'lucide-react'
 
 import {
@@ -20,9 +20,14 @@ import {
   useStepForm,
 } from '@/components/kit'
 import { TIPURI_ANGAJARE, normalizeTipAngajare, type TipAngajare } from '@/lib/culegatori/view'
-import { formatNumber } from '@/lib/format-ro'
+import { formatKg, formatLei, formatNumber } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
-import { createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
+import { aplicaTarifRecoltariFaraTarif, createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
+import { getRecoltari } from '@/lib/supabase/queries/recoltari'
+import { eroareTarif, intrebareTarifVechi, recoltariFaraTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
+import { invalidateDupaRecoltare } from '@/lib/recoltari/invalidate'
+import { useSchemaFeatures } from '@/lib/schema-features'
+import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
@@ -72,6 +77,15 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<Culegator | null>(null)
+  // „Aplic tariful nou și la recoltările vechi cu tarif 0?” (promptul 38-financiar, §2): după migrarea 20261202110000.
+  const { manoperaAutomata } = useSchemaFeatures()
+  const recoltariQuery = useQuery({
+    queryKey: queryKeys.recoltari,
+    queryFn: getRecoltari,
+    enabled: open && Boolean(editing) && manoperaAutomata,
+  })
+  const [aplicare, setAplicare] = useState<'intrebare' | 'se-aplica' | 'gata' | 'nu'>('intrebare')
+  const [aplicareEroare, setAplicareEroare] = useState<string | null>(null)
   const inFlight = useRef(false)
 
   const [sessionKey, setSessionKey] = useState<string | null>(null)
@@ -85,13 +99,16 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
     setSaving(false)
     setSaveError(null)
     setSaved(null)
+    setAplicare('intrebare')
+    setAplicareEroare(null)
   }
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((previous) => ({ ...previous, [key]: value }))
 
   const numeCurat = draft.nume.trim().replace(/\s+/g, ' ')
   const tarifNumar = parseDecimal(draft.tarif)
-  const tarifValid = tarifNumar !== null && tarifNumar >= 0
+  // Tariful e obligatoriu, mai mare ca 0 (promptul 38-financiar, §2).
+  const tarifValid = esteTarifValid(tarifNumar)
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial)
   const canSave = numeCurat.length >= 2 && tarifValid && !saving
 
@@ -133,6 +150,26 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
   }
 
   const close = () => onOpenChange(false)
+
+  // După salvarea unui tarif bun: recoltările vechi ale culegătorului cu tarif 0.
+  const tarifSalvat = saved ? Number(saved.tarif_lei_kg) : 0
+  const faraTarif = saved && editing && manoperaAutomata ? recoltariFaraTarif(recoltariQuery.data ?? [], saved.id) : null
+  const intrebare = faraTarif ? intrebareTarifVechi(faraTarif, tarifSalvat) : null
+  const aplicaTariful = async () => {
+    if (!saved || aplicare === 'se-aplica') return
+    setAplicare('se-aplica')
+    setAplicareEroare(null)
+    try {
+      const rezultat = await aplicaTarifRecoltariFaraTarif(saved.id)
+      invalidateDupaRecoltare(queryClient)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cheltuieli })
+      toast.success(`Tarif aplicat la ${rezultat.recoltari} recoltări · ${formatKg(rezultat.kg)} · ${formatLei(rezultat.lei)}`)
+      setAplicare('gata')
+    } catch (cause) {
+      setAplicareEroare(cause instanceof Error && cause.message ? cause.message : 'Tariful nu s-a aplicat.')
+      setAplicare('intrebare')
+    }
+  }
 
   const closeGuard = () => {
     if (form.done) return false
@@ -202,8 +239,8 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
         autoComplete="off"
         enterKeyHint="done"
         placeholder="ex. 2,5"
-        error={draft.tarif.trim() !== '' && !tarifValid ? 'Scrie tariful cu cifre, de exemplu 2,5.' : undefined}
-        hint="Plata se calculează la fiecare recoltare: kg × tarif."
+        error={eroareTarif(draft.tarif, tarifNumar)}
+        hint="Obligatoriu. Plata se calculează la fiecare recoltare: kg × tarif. Și munca ta se socotește cost."
       />
 
       <div className="space-y-2">
@@ -255,6 +292,17 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
       }}
       success={
         saved ? (
+          intrebare && aplicare !== 'gata' && aplicare !== 'nu' ? (
+            <SuccessScreen
+              title="Modificat"
+              description={`${saved.nume_prenume}. ${intrebare.titlu} ${intrebare.detaliu}.${aplicareEroare ? ` ${aplicareEroare}` : ''}`}
+              primaryAction={{
+                label: aplicare === 'se-aplica' ? 'Se aplică…' : 'Da, aplică',
+                onClick: () => void aplicaTariful(),
+              }}
+              secondaryAction={{ label: 'Nu', onClick: () => setAplicare('nu') }}
+            />
+          ) : (
           <SuccessScreen
             title={editing ? 'Modificat' : 'Culegător salvat'}
             description={saved.nume_prenume}
@@ -271,6 +319,7 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
                   }
             }
           />
+          )
         ) : undefined
       }
     >

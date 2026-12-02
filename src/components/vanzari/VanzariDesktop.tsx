@@ -28,21 +28,34 @@ import { VANZARE_RAPIDA_NOTA, searchVanzari, type VanzareRow } from '@/lib/vanza
 import { cn } from '@/lib/utils'
 
 import { useVanzareFisa } from './useVanzareFisa'
+import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 
 /** Nota vânzării (`observatii_ladite`), fără marcajul „Vânzare rapidă”. */
 function notaVanzare(row: VanzareRow): string {
   return String(row.observatii_ladite ?? '').replace(VANZARE_RAPIDA_NOTA, '').trim()
 }
 
+/** „Fără preț” / motivul gratuității, sau `null` pentru o vânzare cu preț (promptul 38-financiar, §1). */
+function PastilaFaraBani({ row }: { row: VanzareRow }) {
+  if (row.starePret === 'fara_pret') return <PastilaStare tone="warning">Fără preț</PastilaStare>
+  if (row.starePret === 'gratuit') {
+    return <PastilaStare tone="neutral">{esteFelFaraBani(row.orderKind) ? ETICHETA_FEL_FARA_BANI[row.orderKind] : 'Gratuit'}</PastilaStare>
+  }
+  return null
+}
+
 function VanzareFisa(props: { vanzare: VanzareRow; todayIso: string; canWrite: boolean; vanzariPlataPartiala: boolean }) {
   const fisa = useVanzareFisa({ ...props, activ: true, inPanou: true, onClose: () => undefined })
   if (!fisa) return null
   const row = props.vanzare
-  const stare = (
-    <PastilaStare tone={row.incasata ? 'success' : 'warning'}>
-      {row.incasata ? (row.data_incasare ? `Încasat · ${shortDateRo(row.data_incasare)}` : 'Încasat') : 'Neîncasat'}
-    </PastilaStare>
-  )
+  const stare =
+    row.starePret !== 'cu_pret' ? (
+      <PastilaFaraBani row={row} />
+    ) : (
+      <PastilaStare tone={row.incasata ? 'success' : 'warning'}>
+        {row.incasata ? (row.data_incasare ? `Încasat · ${shortDateRo(row.data_incasare)}` : 'Încasat') : 'Neîncasat'}
+      </PastilaStare>
+    )
 
   if (fisa.view !== 'detalii') {
     return (
@@ -182,7 +195,13 @@ export function VanzariDesktop({ randuri, todayIso, canWrite, vanzariPlataPartia
             nume={row.clientNume}
             valoare={formatLei(row.total)}
             detalii={`${shortDateRo(row.data)} · ${formatKg(Number(row.cantitate_kg) || 0)}${row.rapida ? ' · rapidă' : ''}`}
-            stare={<PastilaStare tone={row.incasata ? 'success' : 'warning'}>{row.incasata ? 'Încasat' : row.primit > 0 ? `Rest ${formatLei(row.rest)}` : 'Neîncasat'}</PastilaStare>}
+            stare={
+              row.starePret !== 'cu_pret' ? (
+                <PastilaFaraBani row={row} />
+              ) : (
+                <PastilaStare tone={row.incasata ? 'success' : 'warning'}>{row.incasata ? 'Încasat' : row.primit > 0 ? `Rest ${formatLei(row.rest)}` : 'Neîncasat'}</PastilaStare>
+              )
+            }
           />
         )}
         randeazaFisa={(row) => <VanzareFisa key={row.id} vanzare={row} todayIso={todayIso} canWrite={canWrite} vanzariPlataPartiala={vanzariPlataPartiala} />}

@@ -6,6 +6,7 @@ import { relativeDayRo, shortDateRo } from '@/lib/format-ro'
 import type { Client } from '@/lib/supabase/queries/clienti'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { isVanzareIncasata, vanzareRest } from '@/lib/vanzari/incasari'
+import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 
 import { getDisplayOrderObservatii } from './shop-observations'
 import { isShopOrderOrigin } from './unified-orders'
@@ -85,9 +86,7 @@ export function comandaPlata(
 }
 
 export function comandaKindLabel(comanda: Pick<Comanda, 'order_kind'>): string | null {
-  if (comanda.order_kind === 'cadou') return 'Cadou'
-  if (comanda.order_kind === 'consum_propriu') return 'Consum propriu'
-  return null
+  return esteFelFaraBani(comanda.order_kind) ? ETICHETA_FEL_FARA_BANI[comanda.order_kind] : null
 }
 
 /** Comanda a venit din magazinul online (nu a fost notată de mână). */

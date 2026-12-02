@@ -211,7 +211,7 @@ describe('POST /api/paste-to-cheltuieli', () => {
       id_cheltuiala: 'CH-0001',
       data: '2026-06-22',
       // În bază ajunge una dintre categoriile noi, nu textul liber al modelului.
-      categorie: 'Motorină și curent',
+      categorie: 'Combustibil',
       descriere: 'Motorină pentru transport',
       suma_lei: 245.5,
       furnizor: 'Petrom',

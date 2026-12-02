@@ -1,3 +1,5 @@
+// Rezervă (promptul 38-financiar, §2): după migrarea 20261202110000, manopera pe zi o ține triggerul
+// `recoltari_manopera_*` din bază (`manopera_sincronizeaza_zi`), iar `recoltari.ts` nu mai cheamă codul de mai jos.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
 import { generateBusinessId } from '@/lib/supabase/business-ids'

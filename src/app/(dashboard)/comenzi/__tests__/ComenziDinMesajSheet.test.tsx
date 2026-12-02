@@ -45,6 +45,17 @@ vi.mock('@/lib/supabase/queries/clienti', async (importOriginal) => {
   }
 })
 
+// Prețul standard și pragurile „Sigur?” fără cereri spre bază (fetch-ul e simulat pentru /api/parse-order).
+vi.mock('@/lib/pret-standard', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/pret-standard')>()
+  const { praguriPret } = await import('@/lib/bani/pret-verificare')
+  return {
+    ...actual,
+    usePretStandardStare: () => ({ standard: actual.PRET_STANDARD_FARA_SETARE, seIncarca: false }),
+    usePraguriPret: () => praguriPret(actual.PRET_STANDARD_FARA_SETARE.activ),
+  }
+})
+
 vi.mock('@/lib/supabase/queries/comenzi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/supabase/queries/comenzi')>()
   return {
@@ -205,6 +216,33 @@ describe('ComenziDinMesajSheet', () => {
     expect(pushMock).not.toHaveBeenCalled()
   })
 
+  it('fără preț în mesaj și fără preț negociat: pornește din prețul standard; 5 lei/kg cere „Da, e corect”', async () => {
+    renderWithClient(<SheetHarness clienti={[]} />)
+    const user = await analyzeMessage({
+      nume_client: 'Client Nou',
+      telefon: '0740111333',
+      localitate: 'Ipotești',
+      adresa: 'Str. Florilor 4',
+      cantitate: 3,
+      unitate: 'kg',
+      data_livrare: '2026-06-21',
+      observatii: null,
+      incredere: 'mare',
+      campuri_lipsa: [],
+    })
+
+    const pret = screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' })
+    expect(pret).toHaveValue(35)
+    expect(screen.getByText('(prețul standard)')).toBeInTheDocument()
+
+    await user.clear(pret)
+    await user.type(pret, '5')
+    expect(screen.getByText('Sigur? Prețul e foarte mic')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Creează comanda' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Da, e corect' }))
+    expect(screen.getByRole('button', { name: 'Creează comanda' })).toBeEnabled()
+  })
+
   it('telefon inexistent => permite editarea și creează client nou înainte de comandă', async () => {
     createCliențiMock.mockResolvedValueOnce({ id: 'client-new' })
     createComandaMock.mockResolvedValueOnce({
@@ -233,6 +271,7 @@ describe('ComenziDinMesajSheet', () => {
     expect(screen.getByRole('textbox', { name: 'Client' })).toHaveValue('Client Nou')
     expect(screen.getByRole('spinbutton', { name: 'Cantitate (kg)' })).toHaveValue(2)
 
+    await user.clear(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }))
     await user.type(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }), '19')
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
 
@@ -274,6 +313,7 @@ describe('ComenziDinMesajSheet', () => {
     })
 
     expect(screen.getByRole('textbox', { name: 'Client' })).toHaveValue('')
+    await user.clear(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }))
     await user.type(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }), '20')
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
 
@@ -299,6 +339,7 @@ describe('ComenziDinMesajSheet', () => {
       campuri_lipsa: ['telefon'],
     })
 
+    await user.clear(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }))
     await user.type(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }), '20')
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
 
@@ -327,6 +368,7 @@ describe('ComenziDinMesajSheet', () => {
     expect(screen.getByText('Client neclar — verifică manual')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Deschide formularul complet' })).toBeInTheDocument()
 
+    await user.clear(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }))
     await user.type(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }), '20')
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
 
@@ -363,6 +405,7 @@ describe('ComenziDinMesajSheet', () => {
       campuri_lipsa: [],
     })
 
+    await user.clear(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }))
     await user.type(screen.getByRole('spinbutton', { name: 'Preț (lei/kg)' }), '18')
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
 

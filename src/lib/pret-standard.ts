@@ -5,6 +5,7 @@
  * Patiseriile și magazinele au preț negociat în fișa clientului; prețul se poate schimba la fiecare comandă.
  * Cât setarea lipsește din baza de date (migrarea nerulată), prețul e cel de până acum: 35 lei/kg.
  */
+import { praguriPret, type PraguriPret } from '@/lib/bani/pret-verificare'
 import { useFarmSettings, type FarmSettings, type PerioadaPret } from '@/lib/farm-settings'
 
 /** Prețul fix de până acum (era scris în `ComenziPageClient`). */
@@ -87,3 +88,19 @@ export function usePretStandardStare(): { standard: PretStandard; seIncarca: boo
 
 /** Ce se afișează în locul unui preț încă neîncărcat. */
 export const PRET_SE_INCARCA = '…'
+
+/**
+ * Pragurile „Sigur?” ale fermei (promptul 38-financiar, §1): relative la prețul standard activ, cu cele fixe din
+ * Setări unde există.
+ */
+export function praguriDinSetari(settings: FarmSettings | null | undefined): PraguriPret {
+  return praguriPret(resolvePretStandard(settings).activ, {
+    minim: settings?.pretPragMinim ?? null,
+    maxim: settings?.pretPragMaxim ?? null,
+  })
+}
+
+export function usePraguriPret(): PraguriPret {
+  const { settings } = useFarmSettings()
+  return praguriDinSetari(settings)
+}

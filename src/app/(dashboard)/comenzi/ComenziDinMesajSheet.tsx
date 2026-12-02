@@ -27,6 +27,9 @@ import { queryKeys } from '@/lib/query-keys'
 import { createClienți, type ClientTip } from '@/lib/supabase/queries/clienti'
 import { createComanda } from '@/lib/supabase/queries/comenzi'
 import { toast } from '@/lib/ui/toast'
+import { pretAcceptat, textSigur } from '@/lib/bani/pret-verificare'
+import { usePraguriPret, usePretStandardStare } from '@/lib/pret-standard'
+import { AvertismentPret } from '@/components/comenzi/AvertismentPret'
 import { cn } from '@/lib/utils'
 import { invalidateDupaComanda } from '@/components/comenzi/useComandaActions'
 
@@ -215,6 +218,7 @@ function buildDeliveryLocation(locality: string, addressDetails: string): string
 function buildDraftFromParsed(
   parsed: ParsedOrder,
   clientMatch: ClientPhoneMatchResult,
+  pretStandard: number,
 ): AiOrderDraft {
   const quantityKg = getQuantityKgForPrefill(parsed)
 
@@ -223,8 +227,9 @@ function buildDraftFromParsed(
       ? clientMatch.client.pret_negociat_lei_kg
       : null
 
-  // Prețul din profilul clientului câștigă față de ce a extras AI-ul.
-  const resolvedPrice = clientNegotiatedPrice ?? parsed.pret_per_kg
+  // Prețul din profilul clientului câștigă față de ce a extras AI-ul; fără niciunul, prețul standard din Setări
+  // (promptul 38-financiar, §1: prețul nu mai pornește gol).
+  const resolvedPrice = clientNegotiatedPrice ?? parsed.pret_per_kg ?? (pretStandard > 0 ? pretStandard : null)
 
   return {
     clientId: clientMatch.status === 'existing' ? clientMatch.client.id : '',
@@ -264,6 +269,28 @@ export function ComenziDinMesajSheet({
   const [isParsing, setIsParsing] = useState(false)
   const [parseError, setParseError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const { standard } = usePretStandardStare()
+  const praguri = usePraguriPret()
+  /** Prețul ciudat confirmat cu „Da, e corect” (promptul 38-financiar, §1). */
+  const [pretConfirmat, setPretConfirmat] = useState<number | null>(null)
+  const pretScris = Number(draft.pricePerKg.replace(',', '.'))
+  const pretNumar = Number.isFinite(pretScris) && pretScris > 0 ? pretScris : null
+  const pretOk = pretAcceptat(pretNumar, praguri, pretConfirmat)
+  const avertismentPret = pretNumar !== null ? textSigur(pretNumar, praguri) : null
+  const clientNegociat =
+    clientMatch?.status === 'existing' && typeof clientMatch.client.pret_negociat_lei_kg === 'number'
+      ? clientMatch.client.pret_negociat_lei_kg
+      : null
+  const sursaPret =
+    pretNumar === null
+      ? 'Scrie prețul: e obligatoriu.'
+      : clientNegociat !== null && pretNumar === clientNegociat
+        ? '(prețul negociat al clientului)'
+        : parsed?.pret_per_kg && pretNumar === parsed.pret_per_kg
+          ? '(extras din mesaj)'
+          : pretNumar === standard.activ
+            ? '(prețul standard)'
+            : undefined
   // Cheile de idempotență ale comenzii propuse (și ale clientului nou din mesaj): aceleași cât e deschisă foaia,
   // și la reîncercare, pentru același mesaj. Alt mesaj = altă comandă = alte chei. Se golesc la închidere.
   const cheiPeMesaj = useRef(new Map<string, { comanda: string; client: string }>())
@@ -285,14 +312,6 @@ export function ComenziDinMesajSheet({
     () => (clientMatch ? getClientMatchUi(clientMatch) : null),
     [clientMatch],
   )
-  // Prețul vine din AI dacă există în extragere și clientul nu are preț negociat în profil.
-  const priceFromAi = useMemo(() => {
-    if (!parsed?.pret_per_kg) return false
-    const clientHasNegotiatedPrice =
-      clientMatch?.status === 'existing' &&
-      typeof clientMatch.client.pret_negociat_lei_kg === 'number'
-    return !clientHasNegotiatedPrice
-  }, [parsed, clientMatch])
 
   const resetSheetState = () => {
     setMesaj('')
@@ -502,7 +521,8 @@ export function ComenziDinMesajSheet({
       const initialClientMatch = resolveExistingClientByPhone(clienti, result.telefon)
       setParsed(result)
       setClientMatch(initialClientMatch)
-      setDraft(buildDraftFromParsed(result, initialClientMatch))
+      setDraft(buildDraftFromParsed(result, initialClientMatch, standard.activ))
+      setPretConfirmat(null)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Nu am putut extrage datele.'
       console.error('[parse-order] Extragerea datelor a eșuat.', error)
@@ -561,7 +581,7 @@ export function ComenziDinMesajSheet({
             variant="primary"
             size="touch-lg"
             className="w-full"
-            disabled={!parsed || isParsing || createOrderMutation.isPending}
+            disabled={!parsed || isParsing || createOrderMutation.isPending || !pretOk}
             loading={createOrderMutation.isPending}
             onClick={handleCreateOrder}
           >
@@ -692,7 +712,7 @@ export function ComenziDinMesajSheet({
                   step="0.01"
                   value={draft.pricePerKg}
                   onChange={(event) => setDraft((current) => ({ ...current, pricePerKg: event.target.value }))}
-                  hint={priceFromAi ? '(extras din mesaj)' : undefined}
+                  hint={sursaPret}
                 />
                 <BigInput
                   id="ai-order-delivery-date"
@@ -702,6 +722,8 @@ export function ComenziDinMesajSheet({
                   onChange={(event) => setDraft((current) => ({ ...current, deliveryDate: event.target.value }))}
                 />
               </div>
+
+              <AvertismentPret text={avertismentPret} confirmat={pretOk} onConfirma={() => setPretConfirmat(pretNumar)} />
 
               <BigInput
                 id="ai-order-locality"

@@ -182,3 +182,33 @@ export async function deleteCulegator(id: string): Promise<void> {
 
   if (error) throw error
 }
+
+/**
+ * „Aplic tariful nou și la recoltările vechi cu tarif 0?” (promptul 38-financiar, §2): RPC-ul
+ * `aplica_tarif_recoltari_fara_tarif` (migrarea 20261202110000) pune tariful de acum doar pe recoltările
+ * culegătorului salvate cu tarif 0 sau fără tarif; triggerul reface manopera zilelor atinse.
+ */
+export async function aplicaTarifRecoltariFaraTarif(
+  culegatorId: string,
+): Promise<{ recoltari: number; kg: number; lei: number }> {
+  const supabase = getSupabase()
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>)(
+    'aplica_tarif_recoltari_fara_tarif',
+    { p_culegator_id: culegatorId },
+  )
+  if (error) {
+    if (error.code === 'PGRST202') throw new Error('Se poate după actualizarea bazei de date.')
+    throw new Error(error.message || 'Tariful nu s-a aplicat.')
+  }
+  const rand = (Array.isArray(data) ? data[0] : data) as
+    | { recoltari_actualizate?: number; kg?: number; lei?: number }
+    | null
+  return {
+    recoltari: Number(rand?.recoltari_actualizate ?? 0),
+    kg: Number(rand?.kg ?? 0),
+    lei: Number(rand?.lei ?? 0),
+  }
+}

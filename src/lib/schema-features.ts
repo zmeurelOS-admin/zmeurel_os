@@ -29,6 +29,9 @@ export type SchemaFeature =
   | 'tratamenteLot'
   | 'lucrariPlanificate'
   | 'pierderiMotiv'
+  | 'pretObligatoriu'
+  | 'manoperaAutomata'
+  | 'cheltuieliRecurente'
 
 export type SchemaFeatures = Record<SchemaFeature, boolean>
 
@@ -43,6 +46,9 @@ export const NO_SCHEMA_FEATURES: SchemaFeatures = {
   tratamenteLot: false,
   lucrariPlanificate: false,
   pierderiMotiv: false,
+  pretObligatoriu: false,
+  manoperaAutomata: false,
+  cheltuieliRecurente: false,
 }
 
 /** O coloană reprezentativă pe grup: coloanele unui grup se adaugă împreună, în aceeași migrare. */
@@ -61,6 +67,12 @@ const PROBES: Record<SchemaFeature, { table: string; column: string }> = {
   lucrariPlanificate: { table: 'activitati_agricole', column: 'status' },
   // Pierderile din stoc cu motiv (20261125100000): `ajustari_stoc.categorie_pierdere` și `create_pierdere_stoc`.
   pierderiMotiv: { table: 'ajustari_stoc', column: 'categorie_pierdere' },
+  // Prețul obligatoriu (20261202100000): pragurile „Sigur?”, „Pierdere” ca fel de comandă, `corecteaza_pret_vanzare`.
+  pretObligatoriu: { table: 'tenant_settings', column: 'pret_prag_minim_lei_kg' },
+  // Manopera în bază (20261202110000): `auto_cheie` vine doar din migrarea triggerului pe recoltări.
+  manoperaAutomata: { table: 'cheltuieli_diverse', column: 'auto_cheie' },
+  // Cheltuielile recurente (20261202120000): tabelul `cheltuieli_recurente` și legătura lunilor generate.
+  cheltuieliRecurente: { table: 'cheltuieli_diverse', column: 'regula_recurenta_id' },
 }
 
 const MISSING_COLUMN_CODES = new Set(['42703', 'PGRST204'])

@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, ReceiptText, Search, Zap } from 'lucide-react'
@@ -53,13 +54,18 @@ import {
   searchVanzari,
   sortVanzari,
   vanzariDinLuna,
+  vanzariFaraPret,
   vanzariNeincasate,
   type VanzareRow,
 } from '@/lib/vanzari/view'
+import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
+
+const sumaKg = (rows: readonly VanzareRow[]) =>
+  Math.round(rows.reduce((total, row) => total + (Number(row.cantitate_kg) || 0), 0) * 100) / 100
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
 
-type Tab = 'toate' | 'neincasate'
+type Tab = 'toate' | 'neincasate' | 'fara-pret'
 function errorText(cause: unknown, fallback: string): string {
   return cause instanceof Error && cause.message ? cause.message : fallback
 }
@@ -76,9 +82,13 @@ export function VanzariPageClient() {
   const todayIso = useTodayIso()
   const { vanzariPlataPartiala } = useSchemaFeatures()
 
-  const [tab, setTab] = useState<Tab>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('fila') === 'neincasate' ? 'neincasate' : 'toate',
-  )
+  // Fila de pornire din adresă, aceeași pe server și în browser (fără nepotrivire la hidratare).
+  const searchParams = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() => {
+    // `?fara-pret=1` (promptul 38-financiar, §1): din cardul „X kg vândute fără preț”.
+    if (searchParams.get('fara-pret') === '1') return 'fara-pret'
+    return searchParams.get('fila') === 'neincasate' ? 'neincasate' : 'toate'
+  })
   const [monthOffset, setMonthOffset] = useState(0)
   const [query, setQuery] = useState('')
   const [rapidaOpen, setRapidaOpen] = useState(false)
@@ -120,8 +130,16 @@ export function VanzariPageClient() {
   const rest = useMemo(() => restDeIncasat(rows), [rows])
   const neincasate = useMemo(() => vanzariNeincasate(rows), [rows])
   const monthRows = useMemo(() => (month ? vanzariDinLuna(rows, month) : []), [rows, month])
+  const faraPret = useMemo(() => vanzariFaraPret(rows), [rows])
+  const faraPretRows = useMemo(() => [...faraPret.faraPret, ...faraPret.gratuite], [faraPret])
+  const kgFaraPret = useMemo(
+    () => ({ faraPret: { kg: sumaKg(faraPret.faraPret) }, gratuit: { kg: sumaKg(faraPret.gratuite) } }),
+    [faraPret],
+  )
+  // Fila apare doar când are ce arăta (sau când e cerută din link).
+  const arataFilaFaraPret = faraPretRows.length > 0 || tab === 'fara-pret'
 
-  const tabRows = tab === 'neincasate' ? neincasate : monthRows
+  const tabRows = tab === 'neincasate' ? neincasate : tab === 'fara-pret' ? faraPretRows : monthRows
   const visible = useMemo(() => searchVanzari(tabRows, query), [tabRows, query])
   const days = useMemo(() => groupByDay(visible), [visible])
   const opened = openedId ? (rows.find((row) => row.id === openedId) ?? null) : null
@@ -222,6 +240,7 @@ export function VanzariPageClient() {
               options={[
                 { value: 'toate', label: 'Luna' },
                 { value: 'neincasate', label: 'Neîncasate', count: rest.count },
+                ...(arataFilaFaraPret ? [{ value: 'fara-pret' as const, label: 'Fără bani', count: faraPretRows.length }] : []),
               ]}
             />
           }
@@ -291,6 +310,7 @@ export function VanzariPageClient() {
           options={[
             { value: 'toate', label: 'Toate' },
             { value: 'neincasate', label: 'Neîncasate', count: rest.count },
+            ...(arataFilaFaraPret ? [{ value: 'fara-pret' as const, label: 'Fără bani', count: faraPretRows.length }] : []),
           ]}
         />
 
@@ -307,7 +327,19 @@ export function VanzariPageClient() {
           />
         ) : null}
 
-        <section id="vanzari-lista" role="tabpanel" aria-label={tab === 'neincasate' ? 'Vânzări neîncasate' : 'Toate vânzările lunii'} className="space-y-4">
+        <section
+          id="vanzari-lista"
+          role="tabpanel"
+          aria-label={tab === 'neincasate' ? 'Vânzări neîncasate' : tab === 'fara-pret' ? 'Vânzări fără bani' : 'Toate vânzările lunii'}
+          className="space-y-4"
+        >
+          {tab === 'fara-pret' && faraPretRows.length > 0 ? (
+            <p className={cn('px-1 text-fg-muted', kitText.secondary)}>
+              Din toate lunile. Nu intră la venituri.
+              {kgFaraPret.faraPret.kg > 0 ? ` Fără preț: ${formatKg(kgFaraPret.faraPret.kg)}.` : ''}
+              {kgFaraPret.gratuit.kg > 0 ? ` Gratuite: ${formatKg(kgFaraPret.gratuit.kg)}.` : ''} Atinge una ca să-i pui prețul.
+            </p>
+          ) : null}
           {tab === 'neincasate' && neincasate.length > 0 ? (
             <p className={cn('px-1 text-fg-muted', kitText.secondary)}>Din toate lunile, cele mai noi întâi.</p>
           ) : null}
@@ -322,6 +354,8 @@ export function VanzariPageClient() {
               <EmptyState icon={<Search />} title="Nicio vânzare găsită" description="Verifică numele clientului." />
             ) : tab === 'neincasate' ? (
               <EmptyState icon={<ReceiptText />} title="Totul e încasat" description="Nu ai nimic de primit de la clienți." />
+            ) : tab === 'fara-pret' ? (
+              <EmptyState icon={<ReceiptText />} title="Toate vânzările au preț" description="Nimic de corectat." />
             ) : (
               <EmptyState
                 icon={<ReceiptText />}
@@ -351,7 +385,15 @@ export function VanzariPageClient() {
                         trailing={
                           <span className="flex flex-col items-end gap-1">
                             <span className={cn('font-extrabold text-fg', kitText.base)}>{formatLei(row.total)}</span>
-                            <StatusPill tone={row.incasata ? 'success' : 'warning'}>{row.incasata ? 'Încasat' : 'Neîncasat'}</StatusPill>
+                            {row.starePret === 'fara_pret' ? (
+                              <StatusPill tone="warning">Fără preț</StatusPill>
+                            ) : row.starePret === 'gratuit' ? (
+                              <StatusPill tone="neutral">
+                                {esteFelFaraBani(row.orderKind) ? ETICHETA_FEL_FARA_BANI[row.orderKind] : 'Gratuit'}
+                              </StatusPill>
+                            ) : (
+                              <StatusPill tone={row.incasata ? 'success' : 'warning'}>{row.incasata ? 'Încasat' : 'Neîncasat'}</StatusPill>
+                            )}
                           </span>
                         }
                       />

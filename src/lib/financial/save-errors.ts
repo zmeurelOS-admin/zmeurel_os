@@ -9,12 +9,14 @@ type FinancialOperation =
   | 'upsert'
   | 'update'
   | 'delete'
+  | 'select'
 
 type FinancialTableOrRpc =
   | 'auth'
   | 'public.current_tenant_id'
   | 'public.generate_business_id'
   | 'public.cheltuieli_diverse'
+  | 'public.cheltuieli_recurente'
   | 'public.investitii'
 
 export type FinancialMutationErrorKind =

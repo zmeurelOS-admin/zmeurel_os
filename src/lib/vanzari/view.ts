@@ -7,6 +7,7 @@ import { round2, searchKey } from '@/lib/format-ro'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import type { Vanzare } from '@/lib/supabase/queries/vanzari'
 
+import { starePret, type StarePret } from './fara-pret'
 import { isVanzareIncasata, vanzarePrimit, vanzareRest, vanzareTotal, ziuaVenitului } from './incasari'
 
 /** Nota pusă pe comanda din spatele unei vânzări rapide: după ea se recunoaște în registru. */
@@ -25,10 +26,15 @@ export interface VanzareRow extends Vanzare {
   rest: number
   /** Făcută din „Vânzare rapidă”, nu dintr-o comandă livrată. */
   rapida: boolean
+  /** Felul comenzii din spate (`manual` fără comandă): spune dacă 0 lei e voit (promptul 38-financiar, §1). */
+  orderKind: string
+  /** Cu preț, fără preț (greșeală de corectat) sau gratuită (cadou / consum propriu / pierdere / magazin). */
+  starePret: StarePret
 }
 
 type ClientLite = { id: string; nume_client: string | null; telefon: string | null }
-type ComandaLite = Pick<Comanda, 'id' | 'client_nume' | 'client_nume_manual' | 'telefon' | 'observatii'>
+type ComandaLite = Pick<Comanda, 'id' | 'client_nume' | 'client_nume_manual' | 'telefon' | 'observatii'> &
+  Partial<Pick<Comanda, 'order_kind' | 'data_origin'>>
 
 const dayOf = (value: string | null | undefined) => String(value ?? '').slice(0, 10)
 
@@ -64,6 +70,8 @@ export function buildVanzareRows(
       primit: vanzarePrimit(vanzare),
       rest: vanzareRest(vanzare),
       rapida,
+      orderKind: comanda?.order_kind ?? 'manual',
+      starePret: starePret({ pretLeiKg: vanzare.pret_lei_kg, orderKind: comanda?.order_kind, dataOrigin: comanda?.data_origin }),
     }
   })
 }
@@ -103,11 +111,21 @@ export function incasatInLuna(
   let count = 0
   for (const row of rows) {
     if (!(ziuaVenitului(row) ?? '').startsWith(prefix)) continue
+    // Vânzările la 0 lei (gratuite sau fără preț) nu sunt venit: nici kg vândute (promptul 38-financiar, §1).
+    if (vanzareTotal(row) <= 0) continue
     lei += vanzareTotal(row)
     kg += Number(row.cantitate_kg) || 0
     count += 1
   }
   return { lei: round2(lei), kg: round2(kg), count }
+}
+
+/** Vânzările la 0 lei, din orice lună: întâi cele fără preț (de corectat), apoi cele gratuite. */
+export function vanzariFaraPret<T extends Pick<VanzareRow, 'starePret'>>(rows: readonly T[]): { faraPret: T[]; gratuite: T[] } {
+  return {
+    faraPret: rows.filter((row) => row.starePret === 'fara_pret'),
+    gratuite: rows.filter((row) => row.starePret === 'gratuit'),
+  }
 }
 
 /** Toate vânzările cu ceva de primit, din orice lună. */

@@ -5,6 +5,7 @@
 import { round2, toIso } from '@/lib/format-ro'
 import type { Client } from '@/lib/supabase/queries/clienti'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
+import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 
 export interface GeoPoint {
   lat: number
@@ -63,7 +64,7 @@ export function deliveredToday<T extends Pick<Comanda, 'status' | 'updated_at'>>
 
 /** Banii de luat la o oprire: 0 pentru cadouri și consum propriu. */
 export function leiDeIncasat(comanda: Pick<Comanda, 'total' | 'order_kind'>): number {
-  if (comanda.order_kind === 'cadou' || comanda.order_kind === 'consum_propriu') return 0
+  if (esteFelFaraBani(comanda.order_kind)) return 0
   return round2(Number(comanda.total) || 0)
 }
 

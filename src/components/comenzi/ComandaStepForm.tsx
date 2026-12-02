@@ -20,8 +20,11 @@ import { CANTITATI_KG, mesajEroareComanda } from '@/lib/comenzi/day-view'
 import { comandaClientName } from '@/lib/comenzi/display'
 import { formatKg, formatLei, relativeDayRo, round2 } from '@/lib/format-ro'
 import { culturaPrincipala, culturileFermei } from '@/lib/parcele/culturi-ferma'
-import { pretPentruClient, usePretStandardStare } from '@/lib/pret-standard'
+import { pretPentruClient, usePraguriPret, usePretStandardStare } from '@/lib/pret-standard'
+import { pretAcceptat, textSigur } from '@/lib/bani/pret-verificare'
+import { esteFelFaraBani, seInchidePeLoc } from '@/lib/vanzari/fara-pret'
 import { queryKeys } from '@/lib/query-keys'
+import { useSchemaFeatures } from '@/lib/schema-features'
 import type { Client } from '@/lib/supabase/queries/clienti'
 import { getParcele } from '@/lib/supabase/queries/parcele'
 import {
@@ -93,6 +96,8 @@ interface Draft {
   /** `null` = prețul implicit (negociat sau standard). */
   pret: number | null
   orderKind: ComandaOrderKind
+  /** Prețul ciudat confirmat cu „Da, e corect” (promptul 38-financiar, §1). */
+  pretConfirmat: number | null
   nota: string
   prioritara: boolean
 }
@@ -106,6 +111,7 @@ const EMPTY_DRAFT: Draft = {
   adresa: null,
   pret: null,
   orderKind: 'manual',
+  pretConfirmat: null,
   nota: '',
   prioritara: false,
 }
@@ -155,6 +161,8 @@ export function ComandaStepForm({
 }: ComandaStepFormProps) {
   const queryClient = useQueryClient()
   const { standard, seIncarca: pretSeIncarca } = usePretStandardStare()
+  const praguri = usePraguriPret()
+  const features = useSchemaFeatures()
   const mode = editing ? 'edit' : 'create'
 
   const prefillClientId = editing ? null : resolvePrefillClientId(prefill, clienti)
@@ -208,6 +216,8 @@ export function ComandaStepForm({
         adresa: editing.locatie_livrare ?? '',
         pret: round2(editing.pret_per_kg),
         orderKind: editing.order_kind ?? 'manual',
+        // Prețul salvat deja nu mai cere „Sigur?”.
+        pretConfirmat: round2(editing.pret_per_kg),
         nota: editing.observatii ?? '',
         prioritara: editing.prioritara === true,
       })
@@ -253,7 +263,9 @@ export function ComandaStepForm({
           ? 'standard'
           : 'manual'
   const adresa = draft.adresa ?? client?.adresa ?? ''
-  const zeroPrice = draft.orderKind !== 'manual'
+  const zeroPrice = esteFelFaraBani(draft.orderKind)
+  const pretOk = zeroPrice || pretAcceptat(pret, praguri, draft.pretConfirmat)
+  const avertismentPret = !zeroPrice && !pretOk ? textSigur(pret, praguri) : null
   const total = draft.cantitateKg !== null && !zeroPrice ? round2(draft.cantitateKg * pret) : 0
   const prioritara = hasPrioritara && draft.prioritara && Boolean(draft.date)
 
@@ -285,6 +297,7 @@ export function ComandaStepForm({
     draft.cantitateKg > 0 &&
     draft.date !== undefined &&
     (zeroPrice || pret > 0) &&
+    pretOk &&
     !saving
 
   const refreshLists = () => invalidateDupaComanda(queryClient)
@@ -347,8 +360,8 @@ export function ComandaStepForm({
         })
         track('comanda_add', { cantitate, client_id: draft.clientId })
 
-        if (draft.orderKind === 'consum_propriu') {
-          // Consumul propriu nu se livrează: se scade din stoc pe loc.
+        if (seInchidePeLoc(draft.orderKind)) {
+          // Consumul propriu și pierderea nu se livrează: se scad din stoc pe loc.
           try {
             const delivered = await deliverComanda({ comandaId: comanda.id, cantitateLivrataKg: cantitate, statusPlata: 'platit' })
             comanda = delivered.deliveredOrder
@@ -436,6 +449,8 @@ export function ComandaStepForm({
         pretSeIncarca={pretInAsteptare}
         pretSursa={pretSursa}
         orderKind={draft.orderKind}
+        avertismentPret={avertismentPret}
+        onConfirmaPret={() => setDraft((previous) => ({ ...previous, pretConfirmat: pret }))}
         nota={draft.nota}
         prioritara={hasPrioritara ? prioritara : null}
         onPrioritara={(value) => setDraft((previous) => ({ ...previous, prioritara: value }))}
@@ -525,10 +540,14 @@ export function ComandaStepForm({
         pretStandard={standard.activ}
         pretNegociat={pretNegociat}
         orderKind={draft.orderKind}
+        praguri={praguri}
+        pretConfirmat={draft.pretConfirmat}
+        cuPierdere={features.pretObligatoriu}
         onPret={(value) => {
           setDraft((previous) => ({
             ...previous,
             orderKind: value.orderKind,
+            pretConfirmat: value.confirmat ?? previous.pretConfirmat,
             // Prețul implicit rămâne „implicit”, ca să urmeze clientul dacă e schimbat.
             pret: value.orderKind !== 'manual' || value.pret === pretImplicit.pret ? null : value.pret,
           }))

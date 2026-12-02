@@ -184,3 +184,24 @@ export async function setVanzareStatusPlata(
   if (error) throw toReadableError(error, 'Nu am putut actualiza statusul plății.')
   return data as unknown as Vanzare
 }
+
+/**
+ * „Pune prețul” (promptul 38-financiar, §1): vânzarea și comanda ei trec la prețul dat, comanda devine „Vânzare”.
+ * Doar proprietarul, prin RPC-ul `corecteaza_pret_vanzare` (migrarea 20261202100000). Cantitatea, clientul, stocul
+ * și plata nu se ating.
+ */
+export async function corecteazaPretVanzare(vanzareId: string, pretLeiKg: number): Promise<Vanzare> {
+  const supabase = getSupabase()
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>)('corecteaza_pret_vanzare', {
+    p_vanzare_id: vanzareId,
+    p_pret: pretLeiKg,
+  })
+  if (error) {
+    if (error.code === 'PGRST202') throw new Error('„Pune prețul” merge după actualizarea bazei de date.')
+    throw toReadableError(error, 'Nu am putut pune prețul.')
+  }
+  return data as Vanzare
+}

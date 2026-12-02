@@ -21,7 +21,8 @@ export const COMENZI_STATUSES = [
 
 export type ComandaStatus = (typeof COMENZI_STATUSES)[number]
 export type ComandaPaymentStatus = 'platit' | 'neplatit'
-export const COMANDA_ORDER_KINDS = ['manual', 'cadou', 'consum_propriu'] as const
+// „pierdere” (promptul 38-financiar, §1) există în bază doar după migrarea 20261202100000 (`pretObligatoriu`).
+export const COMANDA_ORDER_KINDS = ['manual', 'cadou', 'consum_propriu', 'pierdere'] as const
 export type ComandaOrderKind = (typeof COMANDA_ORDER_KINDS)[number]
 
 export interface ComandaLinkedVanzare {
