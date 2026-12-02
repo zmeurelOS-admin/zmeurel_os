@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { Download } from 'lucide-react'
+import { Download, FileText } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 import { AppShell } from '@/components/app/AppShell'
 import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitText } from '@/components/kit'
@@ -106,6 +107,7 @@ export function RapoartePageClient({
   iesiriParcele?: readonly IesireMagazieParcela[]
 }) {
   useTrackModuleView('rapoarte')
+  const router = useRouter()
   const azi = useSyncExternalStore(subscribeToDayChange, readToday, noServerDay)
   const [tip, setTip] = useState<TipPerioada>('sezon')
   // Desktop (promptul 35, §8): implicit anul, cu comutatorul în antet.
@@ -189,10 +191,16 @@ export function RapoartePageClient({
               />
             ),
             alte: (
-              <Button type="button" variant="neutral" size="d" disabled={!perioada} onClick={() => setExportOpen(true)}>
-                <Download aria-hidden />
-                Exportă
-              </Button>
+              <>
+                <Button type="button" variant="neutral" size="d" onClick={() => router.push('/rapoarte/anual')}>
+                  <FileText aria-hidden />
+                  Raport anual
+                </Button>
+                <Button type="button" variant="neutral" size="d" disabled={!perioada} onClick={() => setExportOpen(true)}>
+                  <Download aria-hidden />
+                  Exportă
+                </Button>
+              </>
             ),
           }}
         />
@@ -245,6 +253,14 @@ export function RapoartePageClient({
             ) : null}
 
             <GraficLuni luni={luni} />
+
+            <ListRow
+              avatar={false}
+              title="Raport anual"
+              detail="Venituri, cheltuieli, din 100 lei, recomandări, PDF"
+              chevron
+              onClick={() => router.push('/rapoarte/anual')}
+            />
 
             <Segments
               aria-label="Lista"
