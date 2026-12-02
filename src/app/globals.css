@@ -50,6 +50,8 @@
   --d-fs-secundar: 12.5px;
   --d-fs-eticheta: 12px;
   --d-h-control: 32px;
+  /* Butonul principal din panouri și foi pe desktop (promptul 38): 36 px. */
+  --d-h-principal: 36px;
   --d-h-fila: 28px;
   --d-h-antet: 52px;
   --d-h-unelte: 46px;
@@ -139,6 +141,7 @@
   --text-d-eticheta: var(--d-fs-eticheta);
   --text-d-eticheta--line-height: 1.35;
   --spacing-d-control: var(--d-h-control);
+  --spacing-d-principal: var(--d-h-principal);
   --spacing-d-fila: var(--d-h-fila);
   --spacing-d-antet: var(--d-h-antet);
   --spacing-d-unelte: var(--d-h-unelte);
@@ -427,6 +430,7 @@ html[data-density='large'] {
   --d-fs-secundar: 14px;
   --d-fs-eticheta: 13px;
   --d-h-control: 36px;
+  --d-h-principal: 40px;
   --d-h-fila: 32px;
   --d-h-antet: 56px;
   --d-h-unelte: 50px;

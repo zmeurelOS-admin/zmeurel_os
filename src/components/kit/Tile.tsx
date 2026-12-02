@@ -4,7 +4,8 @@ import { createContext, useContext, type KeyboardEvent, type ReactNode } from 'r
 
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 // ─── Logica de selecție (pură, testată) ────────────────────────────────────────
 
@@ -104,12 +105,12 @@ export function TileGroup(props: TileGroupProps) {
 
   return (
     <TileGroupContext.Provider value={context}>
-      <div data-kit="telefon" data-kit-nume="TileGroup"
+      <div data-kit="adaptiv" data-kit-nume="TileGroup"
         role={props.type === 'single' ? 'radiogroup' : 'group'}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         onKeyDown={handleKeyDown}
-        className={cn('grid gap-2.5', COLUMN_CLASS[columns], className)}
+        className={cn('grid gap-2.5', adaptiv.tileGrup, COLUMN_CLASS[columns], className)}
       >
         {children}
       </div>
@@ -163,7 +164,7 @@ export function Tile({
   }
 
   return (
-    <button data-kit="telefon" data-kit-nume="Tile"
+    <button data-kit="adaptiv" data-kit-nume="Tile"
       type="button"
       role={selectable ? (isRadio ? 'radio' : 'checkbox') : undefined}
       aria-checked={selectable ? selected : undefined}
@@ -175,9 +176,10 @@ export function Tile({
       className={cn(
         'relative flex w-full rounded-box border-2 transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         kitFocus,
+        adaptiv.tile,
         size === 'lg'
-          ? 'min-h-[88px] flex-col items-start gap-2 p-4 text-left'
-          : 'min-h-touch-lg flex-col items-center justify-center gap-0.5 px-2 py-2 text-center',
+          ? cn('min-h-[88px] flex-col items-start gap-2 p-4 text-left', adaptiv.tileLg)
+          : cn('min-h-touch-lg flex-col items-center justify-center gap-0.5 px-2 py-2 text-center', adaptiv.tileSm),
         selected
           ? 'border-primary bg-primary text-primary-contrast'
           : dashed
@@ -190,7 +192,8 @@ export function Tile({
         <span
           className={cn(
             'flex size-11 shrink-0 items-center justify-center rounded-full font-extrabold [&_svg]:size-5',
-            kitText.base,
+            adaptiv.tileCerc,
+            kitTextAdaptiv.base,
             selected ? 'bg-primary-contrast/20' : 'bg-surface-muted text-fg',
           )}
           aria-hidden
@@ -199,9 +202,9 @@ export function Tile({
         </span>
       ) : null}
       <span className={cn('flex min-w-0 max-w-full flex-col', size === 'sm' && 'items-center')}>
-        <span className={cn('max-w-full break-words font-bold', kitText.base)}>{title}</span>
+        <span className={cn('max-w-full break-words font-bold', kitTextAdaptiv.base)}>{title}</span>
         {subtitle ? (
-          <span className={cn('max-w-full font-medium', kitText.secondary, selected ? 'opacity-90' : 'text-fg-muted')}>
+          <span className={cn('max-w-full font-medium', kitTextAdaptiv.secondary, selected ? 'opacity-90' : 'text-fg-muted')}>
             {subtitle}
           </span>
         ) : null}
@@ -210,7 +213,8 @@ export function Tile({
         <span
           className={cn(
             'mt-auto inline-flex min-h-7 max-w-full items-center rounded-control bg-success-bg px-2 font-bold text-success-text',
-            kitText.secondary,
+            adaptiv.tileInsigna,
+            kitTextAdaptiv.secondary,
           )}
         >
           <span className="break-words">{badge}</span>

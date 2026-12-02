@@ -179,7 +179,7 @@ const COMPONENTE_TELEFON = [
 const MIN_TEXT_PX_DESKTOP = 12
 const MIN_TINTA_PX_DESKTOP = 32
 
-const CLASA_DESKTOP = /(?<![\w-])(?:[\w-]+:)*(?:text-d-(?:titlu|fisa|cifra|baza|secundar|eticheta)|(?:min-)?h-d-(?:control|fila|antet|unelte)|size-d-(?:control|icon)|w-d-(?:lista|panou)|rounded-d(?:-caseta)?)(?![\w-])/g
+const CLASA_DESKTOP = /(?<![\w-])(?:[\w-]+:)*(?:text-d-(?:titlu|fisa|cifra|baza|secundar|eticheta)|(?:min-)?h-d-(?:control|principal|fila|antet|unelte)|size-d-(?:control|principal|icon)|w-d-(?:lista|panou)|rounded-d(?:-caseta)?)(?![\w-])/g
 
 export function esteFisierDesktopPur(filePath) {
   const nume = filePath.split('/').pop() ?? ''

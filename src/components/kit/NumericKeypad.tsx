@@ -6,6 +6,7 @@ import { Delete } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import { KEYPAD_KEYS, keypadKeyFromKeyboard, type KeypadKey } from './lib/keypad'
+import { adaptiv } from './desktop/adaptiv'
 import { kitFocus, kitText } from './text'
 
 export interface NumericKeypadProps {
@@ -56,7 +57,7 @@ export function NumericKeypad({
   }, [listenToKeyboard, disabled, integerOnly, onKey])
 
   return (
-    <div data-kit="telefon" data-kit-nume="NumericKeypad" role="group" aria-label={ariaLabel} className={cn('grid grid-cols-3 gap-2', className)}>
+    <div data-kit="telefon" data-kit-nume="NumericKeypad" role="group" aria-label={ariaLabel} className={cn('grid grid-cols-3 gap-2', adaptiv.tastatura, className)}>
       {KEYPAD_KEYS.map((key) => {
         if (integerOnly && key === ',') return <span key={key} aria-hidden />
         return (

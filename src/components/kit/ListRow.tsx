@@ -3,7 +3,8 @@ import { ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 export interface ListRowProps {
   /** Întreg, pe câte rânduri are nevoie (promptul 34, §6 și §9): titlul trebuie să se poată citi. */
@@ -52,7 +53,8 @@ export function ListRow({
           <span
             className={cn(
               'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted font-extrabold text-fg [&_svg]:size-5',
-              kitText.base,
+              adaptiv.randCerc,
+              kitTextAdaptiv.base,
             )}
             aria-hidden
           >
@@ -60,25 +62,26 @@ export function ListRow({
           </span>
         ) : null)}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('break-words font-bold text-fg', kitText.base)}>{title}</span>
-        {detail ? <span className={cn('break-words text-fg-muted', kitText.secondary)}>{detail}</span> : null}
+        <span className={cn('break-words font-bold text-fg', kitTextAdaptiv.base)}>{title}</span>
+        {detail ? <span className={cn('break-words text-fg-muted', kitTextAdaptiv.secondary)}>{detail}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2">{trailing}</span> : null}
-      {showChevron ? <ChevronRight className="size-5 shrink-0 text-fg-muted" aria-hidden /> : null}
+      {showChevron ? <ChevronRight className={cn('size-5 shrink-0 text-fg-muted', adaptiv.randSageata)} aria-hidden /> : null}
     </>
   )
 
   const rowClass = cn(
     'flex min-h-[68px] w-full items-center gap-3 rounded-box border-2 border-border bg-surface px-4 py-2.5 text-left',
+    adaptiv.rand,
     className,
   )
 
   if (!interactive) {
-    return <div className={rowClass}>{content}</div>
+    return <div data-rand className={rowClass}>{content}</div>
   }
 
   return (
-    <button data-kit="telefon" data-kit-nume="ListRow"
+    <button data-kit="adaptiv" data-kit-nume="ListRow" data-rand
       type="button"
       onClick={onClick}
       disabled={disabled}

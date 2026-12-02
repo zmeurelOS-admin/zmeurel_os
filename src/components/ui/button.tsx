@@ -41,11 +41,13 @@ const buttonVariants = cva(
         "icon-sm": "size-9 rounded-xl",
         "icon-lg": "size-10 rounded-xl",
         // Mărimile kitului: urmează --touch-control-h / --touch-control-h-lg (densitate, vizibilitate ridicată).
+        // De la 1024 px (promptul 38) mărimile de telefon trec la cele de desktop, doar prin `lg:`: sub 1024 nu se schimbă nimic.
+        // `touch` = controlul de 32 px, `touch-lg` = butonul principal din panouri și foi (36 px), `icon-touch` = iconița de 32 px.
         touch:
-          "h-touch rounded-box px-5 text-[17px] font-bold has-[>svg]:px-4 [&_svg:not([class*='size-'])]:size-5",
+          "h-touch rounded-box px-5 text-[17px] font-bold has-[>svg]:px-4 [&_svg:not([class*='size-'])]:size-5 lg:h-d-control lg:gap-1.5 lg:rounded-d lg:px-3 lg:text-d-baza lg:font-semibold lg:active:scale-100 lg:has-[>svg]:px-2.5 lg:[&_svg:not([class*='size-'])]:size-d-icon",
         "touch-lg":
-          "h-touch-lg rounded-box px-6 text-[17px] font-extrabold has-[>svg]:px-5 [&_svg:not([class*='size-'])]:size-5",
-        "icon-touch": "size-touch rounded-full [&_svg:not([class*='size-'])]:size-5",
+          "h-touch-lg rounded-box px-6 text-[17px] font-extrabold has-[>svg]:px-5 [&_svg:not([class*='size-'])]:size-5 lg:h-d-principal lg:gap-1.5 lg:rounded-d lg:px-4 lg:text-d-baza lg:font-bold lg:active:scale-100 lg:has-[>svg]:px-3.5 lg:[&_svg:not([class*='size-'])]:size-d-icon",
+        "icon-touch": "size-touch rounded-full [&_svg:not([class*='size-'])]:size-5 lg:size-d-control lg:rounded-d lg:active:scale-100 lg:[&_svg:not([class*='size-'])]:size-4",
         // Desktop (promptul 37, §1): 32 px, text 13.5 px; acțiunea principală tot 32 px, diferențiată prin culoare.
         d: "h-d-control gap-1.5 rounded-d px-3 text-d-baza font-semibold active:scale-100 has-[>svg]:px-2.5 [&_svg:not([class*='size-'])]:size-d-icon",
         "d-icon": "size-d-control rounded-d active:scale-100 [&_svg:not([class*='size-'])]:size-4",
@@ -54,6 +56,7 @@ const buttonVariants = cva(
     compoundVariants: [
       // Pe desktop bordura butonului neutru are 1 px (prototipul 37).
       { variant: "neutral", size: ["d", "d-icon"], class: "border" },
+      { variant: "neutral", size: ["touch", "touch-lg", "icon-touch"], class: "lg:border" },
     ],
     defaultVariants: {
       variant: "default",

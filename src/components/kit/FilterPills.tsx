@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 export interface FilterPillOption<T extends string = string> {
   value: T
@@ -54,11 +55,12 @@ export function FilterPills<T extends string = string>(props: FilterPillsProps<T
   }
 
   return (
-    <div data-kit="telefon" data-kit-nume="FilterPills"
+    <div data-kit="adaptiv" data-kit-nume="FilterPills"
       role="group"
       aria-label={props['aria-label']}
       className={cn(
         'flex gap-2',
+        adaptiv.pastile,
         wrap ? 'flex-wrap' : 'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
@@ -73,7 +75,8 @@ export function FilterPills<T extends string = string>(props: FilterPillsProps<T
             onClick={() => handleClick(option.value)}
             className={cn(
               'inline-flex h-touch shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-4 font-bold [&_svg]:size-4',
-              kitText.secondary,
+              adaptiv.pastila,
+              kitTextAdaptiv.secondary,
               kitFocus,
               on ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface text-fg',
             )}

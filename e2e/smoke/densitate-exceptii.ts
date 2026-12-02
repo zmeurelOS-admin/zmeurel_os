@@ -12,6 +12,8 @@ export type RegulaDensitate = 'control-inalt' | 'text-mare' | 'kit-telefon' | 'c
 export interface ExceptieDensitate {
   selector: string
   reguli?: RegulaDensitate[]
+  /** Excepția acoperă doar mărimile (px) până la acest prag; peste el, încălcarea se numără. */
+  panaLa?: number
   motiv: string
 }
 
@@ -26,5 +28,12 @@ export const EXCEPTII_DENSITATE: readonly ExceptieDensitate[] = [
     selector: '[data-tinta-mica]',
     reguli: ['control-inalt'],
     motiv: 'Ținte mici marcate în promptul 37 (butonul „Golește căutarea” din câmp); nu pot fi prea înalte, doar mici.',
+  },
+  {
+    selector: '[data-kit-nume="Tile"]',
+    reguli: ['control-inalt'],
+    panaLa: 48,
+    motiv:
+      'Plăcile cu descriere (titlu + o linie sub el) sunt butoane pe două rânduri, de cel mult 48 px (decizia 3 din planul 38); cele de un rând au 32 px.',
   },
 ]

@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-import { kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 
 export type NoticeTone = 'info' | 'warning' | 'success' | 'danger'
 
@@ -38,15 +38,15 @@ export function Notice({ tone = 'info', title, children, icon, action, className
   return (
     <div data-kit-nume="Notice"
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex items-start gap-3 rounded-box border px-4 py-3', TONE_CLASS[tone], className)}
+      className={cn('flex items-start gap-3 rounded-box border px-4 py-3', adaptiv.anunt, TONE_CLASS[tone], className)}
     >
-      <span className="mt-0.5 shrink-0 [&_svg]:size-5" aria-hidden>
+      <span className={cn('mt-0.5 shrink-0 [&_svg]:size-5', adaptiv.anuntIconita)} aria-hidden>
         {icon ?? TONE_ICON[tone]}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className={cn('font-bold', kitText.secondary)}>{title}</p>
-        {children ? <div className={cn('text-fg', kitText.secondary)}>{children}</div> : null}
-        {action ? <div className="mt-2">{action}</div> : null}
+        <p className={cn('font-bold', kitTextAdaptiv.secondary)}>{title}</p>
+        {children ? <div className={cn('text-fg', kitTextAdaptiv.secondary)}>{children}</div> : null}
+        {action ? <div className={cn('mt-2', adaptiv.anuntActiune)}>{action}</div> : null}
       </div>
     </div>
   )

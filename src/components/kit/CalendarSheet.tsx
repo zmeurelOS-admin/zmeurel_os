@@ -19,7 +19,8 @@ import {
   todayIso,
   type DateShortcut,
 } from './lib/date'
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 const WEEKDAYS = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D']
 
@@ -53,7 +54,7 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
   }
 
   return (
-    <div data-kit="telefon" data-kit-nume="CalendarPanel" className={cn('flex flex-col gap-4', className)}>
+    <div data-kit="adaptiv" data-kit-nume="CalendarPanel" className={cn('flex flex-col gap-4', adaptiv.calendar, className)}>
       {quick.length ? (
         <div className="flex gap-2">
           {quick.map((shortcut) => {
@@ -67,7 +68,8 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
                 onClick={() => pick(shortcut.value)}
                 className={cn(
                   'h-touch min-w-0 flex-1 rounded-box border-2 px-1 font-bold disabled:cursor-not-allowed disabled:opacity-45',
-                  kitText.secondary,
+                  adaptiv.calendarScurtatura,
+                  kitTextAdaptiv.secondary,
                   kitFocus,
                   selected ? 'border-primary bg-primary text-primary-contrast' : 'border-border bg-surface text-fg',
                 )}
@@ -91,7 +93,7 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
         >
           <ChevronLeft aria-hidden />
         </Button>
-        <p className={cn('font-bold capitalize text-fg', kitText.card)} aria-live="polite">
+        <p className={cn('font-bold capitalize text-fg', kitTextAdaptiv.card)} aria-live="polite">
           {monthTitleRo(view)}
         </p>
         <Button
@@ -110,7 +112,7 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
       <div>
         <div className="grid grid-cols-7 gap-0.5 text-center" aria-hidden>
           {WEEKDAYS.map((day) => (
-            <span key={day} className={cn('py-1 font-semibold text-fg-muted', kitText.helper)}>
+            <span key={day} className={cn('py-1 font-semibold text-fg-muted', kitTextAdaptiv.helper)}>
               {day}
             </span>
           ))}
@@ -134,7 +136,8 @@ export function CalendarPanel({ value, onChange, min, max, shortcuts, className 
                 onClick={() => pick(iso)}
                 className={cn(
                   'h-touch rounded-control font-semibold disabled:cursor-not-allowed disabled:opacity-30',
-                  kitText.base,
+                  adaptiv.calendarZi,
+                  kitTextAdaptiv.base,
                   kitFocus,
                   selected ? 'bg-primary text-primary-contrast' : 'text-fg active:bg-surface-muted',
                   !selected && isToday && 'ring-2 ring-inset ring-primary',

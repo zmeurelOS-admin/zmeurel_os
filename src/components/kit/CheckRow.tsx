@@ -5,7 +5,8 @@ import { Check, Lock } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 /**
  * Un rând blocat nu se poate bifa. Unul blocat, dar deja bifat, se poate debifa
@@ -48,7 +49,7 @@ export function CheckRow({
   const showReason = locked && Boolean(lockedReason)
 
   return (
-    <button data-kit="telefon" data-kit-nume="CheckRow"
+    <button data-kit="adaptiv" data-kit-nume="CheckRow" data-rand
       type="button"
       role="checkbox"
       aria-checked={checked}
@@ -61,6 +62,7 @@ export function CheckRow({
       }}
       className={cn(
         'flex min-h-[68px] w-full items-center gap-3 rounded-box border-2 px-4 py-3 text-left transition-colors',
+        adaptiv.rand,
         kitFocus,
         blocked
           ? 'cursor-not-allowed border-border bg-surface-muted'
@@ -74,6 +76,7 @@ export function CheckRow({
         aria-hidden
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-control border-2 [&_svg]:size-4',
+          adaptiv.bifa,
           blocked
             ? 'border-border-strong bg-surface-muted text-fg-muted'
             : checked
@@ -85,18 +88,18 @@ export function CheckRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={cn('font-bold', kitText.base, blocked ? 'text-fg-muted' : 'text-fg')}>{title}</span>
+          <span className={cn('font-bold', kitTextAdaptiv.base, blocked ? 'text-fg-muted' : 'text-fg')}>{title}</span>
           {badge}
         </span>
-        {detail ? <span className={cn('text-fg-muted', kitText.secondary)}>{detail}</span> : null}
+        {detail ? <span className={cn('text-fg-muted', kitTextAdaptiv.secondary)}>{detail}</span> : null}
         {showReason ? (
-          <span id={reasonId} className={cn('font-semibold text-danger-text', kitText.secondary)}>
+          <span id={reasonId} className={cn('font-semibold text-danger-text', kitTextAdaptiv.secondary)}>
             {lockedReason}
           </span>
         ) : null}
       </span>
       {trailing ? (
-        <span className={cn('shrink-0 font-bold', kitText.base, blocked ? 'text-fg-muted' : 'text-fg')}>{trailing}</span>
+        <span className={cn('shrink-0 font-bold', kitTextAdaptiv.base, blocked ? 'text-fg-muted' : 'text-fg')}>{trailing}</span>
       ) : null}
     </button>
   )

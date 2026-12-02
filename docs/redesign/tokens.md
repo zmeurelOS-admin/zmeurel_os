@@ -155,6 +155,7 @@ componentele de telefon scalate. Sub 1024 px nimic nu se schimbă.
 | `--d-fs-secundar` | 12.5 px | `text-d-secundar` | a doua linie din rând, context |
 | `--d-fs-eticheta` | 12 px | `text-d-eticheta` | etichete, capete de tabel, pastile |
 | `--d-h-control` | 32 px | `h-d-control`, `size-d-control` | butoane, câmpuri, rânduri de meniu |
+| `--d-h-principal` | 36 px | `h-d-principal` | butonul principal din panouri și foi (promptul 38; 40 px la „Mare”) |
 | `--d-h-fila` | 28 px | `h-d-fila` | file, segmente, chip-uri |
 | `--d-h-antet` | 52 px | `h-d-antet` | antetul paginii |
 | `--d-h-unelte` | 46 px | `h-d-unelte` | bara de unelte |
@@ -192,6 +193,24 @@ Culorile rămân tokenii canonici de mai sus (zi și noapte automat). Butonul r�
 - fișierele încă neconvertite stau în `KIT_DESKTOP_PENDING_FILES`.
 
 Regulile de telefon (13 px, 48 px) rămân neschimbate.
+
+**Componentele de telefon pe desktop** (promptul 38). Ce încă se randează și pe desktop (foi, panouri de formular,
+recapitulări) se micșorează singur de la 1024 px, doar prin clase `lg:` (sub 1024, inclusiv între 768 și 1023, nimic
+nu se schimbă):
+
+- butonul: `size="touch"` → 32 px / 13.5 px, `touch-lg` → 36 px (`h-d-principal`), `icon-touch` → 32 px, neutrul cu
+  chenar de 1 px;
+- `Tile`, `Segments` (28 px), `FilterPills` (28 px), `ListRow` / `ToggleRow` / `CheckRow` (rând de 40 px, comutator
+  36 × 20), `SummaryRow` (eticheta și valoarea pe un rând), `BigInput` (32 px), `KgField` (un rând de 32 px; se scrie
+  de la tastatura calculatorului, `NumericKeypad` e ascunsă pe desktop dar ascultă tastele), `NumberStepper`,
+  `StatTile` / `StatHero`, `EmptyState`, `SuccessScreen`, `Notice`, `ActionCard`, `CalendarPanel`;
+- clasele stau în `kit/desktop/adaptiv.ts` (`adaptiv`, `kitTextAdaptiv`: 64 → 20, 26 → 18, 22 / 19 → 15, 17 → 13.5,
+  15 → 12.5, 13 → 12); un modul care scrie text cu `kitText` într-un loc care apare și pe desktop folosește
+  `kitTextAdaptiv`;
+- componentele adaptate au `data-kit="adaptiv"`; testul de densitate (`e2e/smoke/densitate-desktop.spec.ts`) pică la
+  orice `data-kit="telefon"` rămas pe desktop.
+
+Pentru ecranele de desktop scrise de la zero rămân componentele din `kit/desktop/` (lista de mai sus).
 
 ## Tokeni de componentă păstrați (secțiunea 3)
 

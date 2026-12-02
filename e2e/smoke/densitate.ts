@@ -7,9 +7,10 @@ import { EXCEPTII_DENSITATE, type ExceptieDensitate, type RegulaDensitate } from
  * mărimea de telefon. Regulile:
  *
  * - `control-inalt`: buton / link-buton / câmp / select / filă / alegere vizibil(ă) cu înălțimea > 36 px. Nu intră:
- *   `textarea` (zona de tastare), graficele (`svg`, `canvas`), rândurile de listă (au regula lor);
- * - `text-mare`: text de interfață cu `font-size` > 15 px; titlul paginii (`text-d-titlu`, 18) și titlul fișei
- *   (`text-d-fisa`, 20) au mărimea lor, restul excepțiilor sunt în `densitate-exceptii.ts`;
+ *   `textarea` (zona de tastare), graficele (`svg`, `canvas`), rândurile de listă (au regula lor, la fel rândurile
+ *   întregi din kit marcate `data-rand`);
+ * - `text-mare`: text de interfață cu `font-size` > 15 px; titlul paginii (`text-d-titlu` / `lg:text-d-titlu`, 18) și
+ *   titlul fișei (`text-d-fisa` / `lg:text-d-fisa`, 20) au mărimea lor, restul excepțiilor sunt în `densitate-exceptii.ts`;
  * - `kit-telefon`: o componentă din kitul de telefon randată (`data-kit="telefon"`, cu numele în `data-kit-nume`);
  * - `clasa-telefon`: clasele de telefon (`h-touch`, `h-touch-lg`, `min-h-touch`, `size-touch`, `text-[17px]`,
  *   `--kit-fs-base` / `card` / `section` / `screen` / `figure`) fără o înlocuire `lg:` pe același element;
@@ -56,8 +57,14 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
         // Un strămoș ascuns (opacity 0 / aria-hidden pe o fereastră închisă).
         return !el.closest('[aria-hidden="true"]:not(svg), [hidden], .sr-only, [inert]')
       }
-      const exceptat = (el: Element, regula: string) =>
-        exceptii.some((exceptie) => (!exceptie.reguli || (exceptie.reguli as string[]).includes(regula)) && Boolean(el.closest(exceptie.selector)))
+      /** `px`: mărimea măsurată; o excepție cu `panaLa` acoperă doar mărimile până la pragul ei. */
+      const exceptat = (el: Element, regula: string, px?: number) =>
+        exceptii.some(
+          (exceptie) =>
+            (!exceptie.reguli || (exceptie.reguli as string[]).includes(regula)) &&
+            (exceptie.panaLa === undefined || px === undefined || px <= exceptie.panaLa + 0.5) &&
+            Boolean(el.closest(exceptie.selector)),
+        )
 
       const scurt = (text: string | null | undefined, n = 50) => (text ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
       const descrie = (el: Element) => {
@@ -102,8 +109,8 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
         if (titlu) return scurt(titlu.textContent, 50)
         return bucataSelector(regiune)
       }
-      const adauga = (el: Element, regula: string, marime: string) => {
-        if (exceptat(el, regula)) return
+      const adauga = (el: Element, regula: string, marime: string, px?: number) => {
+        if (exceptat(el, regula, px)) return
         const sel = selector(el)
         const cheie = `${regula}|${sel}|${marime}|${scurt((el as HTMLElement).innerText, 30)}`
         if (vazute.has(cheie)) return
@@ -120,7 +127,8 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
 
       const CONTROL =
         'button, [role="button"], input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, [role="tab"], [role="radio"], [role="checkbox"], [role="switch"], [role="combobox"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], a'
-      const RAND = '[role="option"], li, tr, [role="row"], [role="listitem"]'
+      // `data-rand`: rândurile întregi din kit (ListRow, ToggleRow, CheckRow, SummaryRow), chiar dacă sunt butoane.
+      const RAND = '[role="option"], li, tr, [role="row"], [role="listitem"], [data-rand]'
       const esteRand = (el: Element) => el.matches(RAND)
       /** Un buton / link care ține tot rândul (`li > button`): e rând, nu control. */
       const tineRandul = (el: Element) => {
@@ -170,18 +178,18 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
 
           // Rânduri.
           if (esteRand(el) || (el.matches(CONTROL) && tineRandul(el))) {
-            if (r.height > prag.rand + 0.5) adauga(el, 'rand-inalt', `${Math.round(r.height)} px`)
+            if (r.height > prag.rand + 0.5) adauga(el, 'rand-inalt', `${Math.round(r.height)} px`, r.height)
           } else if (el.matches(CONTROL) && el.tagName !== 'TEXTAREA') {
             const esteLink = el.tagName === 'A' && !el.getAttribute('role')
-            if ((!esteLink || linkButon(el)) && r.height > prag.control + 0.5) adauga(el, 'control-inalt', `${Math.round(r.height)} px`)
+            if ((!esteLink || linkButon(el)) && r.height > prag.control + 0.5) adauga(el, 'control-inalt', `${Math.round(r.height)} px`, r.height)
           }
 
           // Text.
           const marimeText = Number.parseFloat(cs.fontSize)
           const campText = el.matches('input, select, textarea')
           if ((areTextPropriu(el) || campText) && marimeText > prag.text + 0.25) {
-            const titluPagina = el.closest('.text-d-titlu') && marimeText <= 18.25
-            const titluFisa = el.closest('.text-d-fisa') && marimeText <= 20.25
+            const titluPagina = el.closest('.text-d-titlu, [class~="lg:text-d-titlu"]') && marimeText <= 18.25
+            const titluFisa = el.closest('.text-d-fisa, [class~="lg:text-d-fisa"]') && marimeText <= 20.25
             if (!titluPagina && !titluFisa) adauga(el, 'text-mare', `${Math.round(marimeText * 10) / 10} px`)
           }
 

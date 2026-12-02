@@ -11,6 +11,7 @@ import {
   type KeypadKey,
   type KeypadOptions,
 } from './lib/keypad'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 import { kitFocus, kitText } from './text'
 
 // ─── Starea câmpurilor scrise cu tastatura din aplicație ───────────────────────
@@ -100,7 +101,7 @@ export function KgField({ label, value, unit = 'kg', active, onActivate, size = 
   const hero = size === 'hero'
 
   return (
-    <div data-kit="telefon" data-kit-nume="KgField" className={cn('relative', className)}>
+    <div data-kit="adaptiv" data-kit-nume="KgField" className={cn('relative', className)}>
       <button
         type="button"
         aria-pressed={active}
@@ -110,10 +111,11 @@ export function KgField({ label, value, unit = 'kg', active, onActivate, size = 
           'flex w-full rounded-box border-2 bg-surface transition-[border-color,box-shadow]',
           kitFocus,
           hero ? 'flex-col items-center gap-1 px-4 py-4' : 'min-h-touch-lg flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-4 py-2',
+          adaptiv.kg,
           active ? 'border-primary ring-[3px] ring-primary/20' : 'border-border',
         )}
       >
-        <span className={cn('min-w-0 break-words font-semibold', hero ? kitText.secondary : kitText.base, active ? 'text-fg' : 'text-fg-muted')}>
+        <span className={cn('min-w-0 break-words font-semibold', hero ? kitTextAdaptiv.secondary : kitTextAdaptiv.base, active ? 'text-fg' : 'text-fg-muted')}>
           {label}
         </span>
         <span className="flex min-w-0 max-w-full flex-wrap items-baseline justify-end gap-x-2">
@@ -122,6 +124,7 @@ export function KgField({ label, value, unit = 'kg', active, onActivate, size = 
               'flex min-w-0 items-center font-extrabold',
               hero ? kitText.figure : kitText[pasTextValoareMd(value)],
               hero && 'min-h-16',
+              adaptiv.kgValoare,
               empty ? 'text-fg-muted' : 'text-fg',
             )}
           >
@@ -130,7 +133,7 @@ export function KgField({ label, value, unit = 'kg', active, onActivate, size = 
               <span aria-hidden className="ml-0.5 h-[0.8em] w-[3px] animate-pulse rounded-full bg-primary" />
             ) : null}
           </span>
-          <span className={cn('font-bold text-fg-muted', hero ? kitText.section : kitText.base)}>{unit}</span>
+          <span className={cn('font-bold text-fg-muted', hero ? kitText.section : kitText.base, adaptiv.kgUnitate)}>{unit}</span>
         </span>
       </button>
       {/* Doar câmpul activ anunță: e singurul a cărui valoare se schimbă. */}

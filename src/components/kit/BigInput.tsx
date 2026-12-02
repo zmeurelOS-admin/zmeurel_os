@@ -4,13 +4,14 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 
 const fieldBase = cn(
   'w-full rounded-box border-2 border-border-strong bg-surface px-4 font-semibold text-fg outline-none transition-[border-color,box-shadow]',
-  kitText.base,
+  kitTextAdaptiv.base,
   'placeholder:font-normal placeholder:text-fg-subtle focus:border-primary focus:ring-[3px] focus:ring-primary/20',
   'disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger aria-invalid:focus:ring-danger/20',
+  adaptiv.camp,
 )
 
 interface FieldChromeProps {
@@ -39,14 +40,14 @@ function useFieldIds(id: string | undefined, hint: ReactNode, error: ReactNode, 
 function FieldMessage({ id, hint, error }: { id: string; hint: ReactNode; error: ReactNode }) {
   if (error) {
     return (
-      <p id={id} className={cn('font-medium text-danger-text', kitText.secondary)}>
+      <p id={id} className={cn('font-medium text-danger-text', kitTextAdaptiv.secondary)}>
         {error}
       </p>
     )
   }
   if (hint) {
     return (
-      <p id={id} className={cn('text-fg-muted', kitText.helper)}>
+      <p id={id} className={cn('text-fg-muted', kitTextAdaptiv.helper)}>
         {hint}
       </p>
     )
@@ -56,7 +57,7 @@ function FieldMessage({ id, hint, error }: { id: string; hint: ReactNode; error:
 
 function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className={cn('font-semibold text-fg', kitText.secondary)}>
+    <label htmlFor={htmlFor} className={cn('font-semibold text-fg', kitTextAdaptiv.secondary)}>
       {children}
     </label>
   )
@@ -85,12 +86,12 @@ export function BigInput({
   const ids = useFieldIds(id, hint, error, ariaDescribedBy)
 
   return (
-    <div data-kit="telefon" data-kit-nume="BigInput" className={cn('flex flex-col gap-2', wrapperClassName)}>
+    <div data-kit="adaptiv" data-kit-nume="BigInput" className={cn('flex flex-col gap-2', adaptiv.campInvelis, wrapperClassName)}>
       {label ? <FieldLabel htmlFor={ids.fieldId}>{label}</FieldLabel> : null}
       <div className="relative">
         {leading ? (
           <span
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted [&_svg]:size-5"
+            className={cn('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted [&_svg]:size-5', adaptiv.campStanga)}
             aria-hidden
           >
             {leading}
@@ -100,7 +101,7 @@ export function BigInput({
           id={ids.fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={ids.describedBy}
-          className={cn(fieldBase, 'h-touch-lg', leading && 'pl-12', trailing && 'pr-14', className)}
+          className={cn(fieldBase, 'h-touch-lg', adaptiv.campInput, leading && cn('pl-12', adaptiv.campCuStanga), trailing && cn('pr-14', adaptiv.campCuDreapta), className)}
           {...props}
         />
         {trailing ? <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">{trailing}</span> : null}
@@ -127,14 +128,14 @@ export function BigTextarea({
   const ids = useFieldIds(id, hint, error, ariaDescribedBy)
 
   return (
-    <div data-kit="telefon" data-kit-nume="BigTextarea" className={cn('flex flex-col gap-2', wrapperClassName)}>
+    <div data-kit="adaptiv" data-kit-nume="BigTextarea" className={cn('flex flex-col gap-2', adaptiv.campInvelis, wrapperClassName)}>
       {label ? <FieldLabel htmlFor={ids.fieldId}>{label}</FieldLabel> : null}
       <textarea
         id={ids.fieldId}
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={ids.describedBy}
-        className={cn(fieldBase, 'resize-none py-3 font-medium', className)}
+        className={cn(fieldBase, 'resize-none py-3 font-medium', adaptiv.campZona, className)}
         {...props}
       />
       <FieldMessage id={ids.messageId} hint={hint} error={error} />

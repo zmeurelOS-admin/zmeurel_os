@@ -6,7 +6,8 @@ import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import { clampNumber, formatDecimal, parseDecimal, sanitizeDecimalInput, stepValue } from './lib/number'
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 export interface NumberStepperProps {
   /** `null` = necompletat. */
@@ -85,10 +86,12 @@ export function NumberStepper({
       onBlur={handleBlur}
       className={
         size === 'lg'
-          ? cn('h-20 w-full bg-transparent text-center font-extrabold text-fg outline-none disabled:opacity-45', kitText.figure)
+          ? cn('h-20 w-full bg-transparent text-center font-extrabold text-fg outline-none disabled:opacity-45', kitTextAdaptiv.figure, adaptiv.pasitorCamp)
           : cn(
               'h-touch w-20 rounded-control border-2 border-border-strong bg-surface text-center font-bold text-fg outline-none focus:border-primary disabled:opacity-45',
-              kitText.card,
+              kitTextAdaptiv.card,
+              adaptiv.pasitorCamp,
+              adaptiv.pasitorCampCompact,
             )
       }
     />
@@ -97,10 +100,11 @@ export function NumberStepper({
   if (size === 'compact') {
     const buttonClass = cn(
       'flex size-touch shrink-0 items-center justify-center rounded-control bg-surface-muted text-fg active:bg-border-strong disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-5',
+      adaptiv.pasitorButon,
       kitFocus,
     )
     return (
-      <div className={cn('flex items-center gap-2', className)}>
+      <div data-kit="adaptiv" data-kit-nume="NumberStepper" className={cn('flex items-center gap-2', className)}>
         <button
           type="button"
           aria-label={`Scade ${formatStep(step)}${unitSuffix}: ${label}`}
@@ -120,18 +124,19 @@ export function NumberStepper({
         >
           <Plus aria-hidden strokeWidth={2.6} />
         </button>
-        {unit ? <span className={cn('font-medium text-fg-muted', kitText.secondary)}>{unit}</span> : null}
+        {unit ? <span className={cn('font-medium text-fg-muted', kitTextAdaptiv.secondary)}>{unit}</span> : null}
       </div>
     )
   }
 
   const roundButton = cn(
     'flex size-16 shrink-0 items-center justify-center rounded-full text-fg active:opacity-80 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-8',
+    adaptiv.pasitorButon,
     kitFocus,
   )
 
   return (
-    <div data-kit="telefon" data-kit-nume="NumberStepper" className={cn('flex flex-col gap-4', className)}>
+    <div data-kit="adaptiv" data-kit-nume="NumberStepper" className={cn('flex flex-col gap-4', adaptiv.pasitor, className)}>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -144,7 +149,7 @@ export function NumberStepper({
         </button>
         <div className="flex min-w-0 flex-1 flex-col items-center">
           {input}
-          {unit ? <span className={cn('font-medium text-fg-muted', kitText.base)}>{unit}</span> : null}
+          {unit ? <span className={cn('font-medium text-fg-muted', kitTextAdaptiv.base)}>{unit}</span> : null}
         </div>
         <button
           type="button"
@@ -170,7 +175,8 @@ export function NumberStepper({
               onClick={() => change(delta)}
               className={cn(
                 'h-touch-lg rounded-box font-extrabold text-fg active:opacity-80 disabled:cursor-not-allowed disabled:opacity-45',
-                kitText.base,
+                adaptiv.pasitorRapid,
+                kitTextAdaptiv.base,
                 kitFocus,
                 delta > 0 ? 'bg-primary-soft' : 'bg-surface-muted',
               )}

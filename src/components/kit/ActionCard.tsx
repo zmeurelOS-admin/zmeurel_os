@@ -5,7 +5,8 @@ import { useId, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 export interface ActionCardAction {
   label: ReactNode
@@ -82,36 +83,38 @@ export function ActionCard({
             <span
               className={cn(
                 'flex size-11 shrink-0 items-center justify-center rounded-full bg-primary font-extrabold text-primary-contrast [&_svg]:size-5',
-                kitText.base,
+                adaptiv.cardCerc,
+                kitTextAdaptiv.base,
               )}
             >
               {leading}
             </span>
           ) : null}
           <div className="flex min-w-0 flex-col gap-1">
-            <span className={cn('font-extrabold text-fg', hero ? kitText.section : kitText.card)}>{title}</span>
-            {meta ? <span className={cn('font-medium text-fg-muted', kitText.secondary)}>{meta}</span> : null}
+            <span className={cn('font-extrabold text-fg', hero ? kitTextAdaptiv.section : kitTextAdaptiv.card)}>{title}</span>
+            {meta ? <span className={cn('font-medium text-fg-muted', kitTextAdaptiv.secondary)}>{meta}</span> : null}
           </div>
         </div>
         {amount ? (
           <span className="flex shrink-0 flex-col items-end">
-            <span className={cn('font-extrabold text-fg', kitText.section)}>{amount}</span>
-            {amountLabel ? <span className={cn('text-fg-muted', kitText.helper)}>{amountLabel}</span> : null}
+            <span className={cn('font-extrabold text-fg', kitTextAdaptiv.section)}>{amount}</span>
+            {amountLabel ? <span className={cn('text-fg-muted', kitTextAdaptiv.helper)}>{amountLabel}</span> : null}
           </span>
         ) : null}
       </div>
       {pills ? <div className="flex flex-wrap gap-1.5">{pills}</div> : null}
-      {note ? <p className={cn('rounded-control bg-surface-muted px-3 py-2 text-fg', kitText.secondary)}>{note}</p> : null}
+      {note ? <p className={cn('rounded-control bg-surface-muted px-3 py-2 text-fg', adaptiv.cardNota, kitTextAdaptiv.secondary)}>{note}</p> : null}
       {footer ? (
-        <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3">{footer}</div>
+        <div className={cn('flex items-center justify-between gap-2 border-t border-border-subtle pt-3', adaptiv.cardSubsol)}>{footer}</div>
       ) : null}
     </>
   )
 
   return (
-    <div data-kit="telefon" data-kit-nume="ActionCard"
+    <div data-kit="adaptiv" data-kit-nume="ActionCard"
       className={cn(
         'overflow-hidden rounded-card bg-surface',
+        adaptiv.card,
         hero ? 'border-2 border-primary shadow-2' : 'border border-border shadow-1',
         className,
       )}
@@ -121,16 +124,16 @@ export function ActionCard({
           type="button"
           onClick={onOpen}
           aria-label={openLabel}
-          className={cn('flex w-full flex-col gap-3 p-4 text-left transition-transform active:scale-[0.99]', kitFocus)}
+          className={cn('flex w-full flex-col gap-3 p-4 text-left transition-transform active:scale-[0.99] lg:active:scale-100', adaptiv.cardCorp, kitFocus)}
         >
           {body}
         </button>
       ) : (
-        <div className="flex flex-col gap-3 p-4">{body}</div>
+        <div className={cn('flex flex-col gap-3 p-4', adaptiv.cardCorp)}>{body}</div>
       )}
 
       {action || secondaryActions?.length ? (
-        <div className="flex flex-col gap-2.5 px-4 pb-4">
+        <div className={cn('flex flex-col gap-2.5 px-4 pb-4', adaptiv.cardActiuni)}>
           {secondaryActions?.length ? (
             <div
               className="grid gap-2.5"
@@ -145,7 +148,7 @@ export function ActionCard({
                   disabled={item.disabled}
                   aria-describedby={item.disabled && item.disabledReason ? reasonId : undefined}
                   onClick={item.onClick}
-                  className={cn('min-w-0 gap-1.5 px-2 has-[>svg]:px-2', kitText.secondary)}
+                  className={cn('min-w-0 gap-1.5 px-2 has-[>svg]:px-2', kitTextAdaptiv.secondary)}
                 >
                   {item.icon}
                   <span className="min-w-0 whitespace-normal break-words text-center leading-tight">{item.label}</span>
@@ -154,7 +157,7 @@ export function ActionCard({
             </div>
           ) : null}
           {disabledReasons.length ? (
-            <p id={reasonId} className={cn('text-fg-muted', kitText.helper)}>
+            <p id={reasonId} className={cn('text-fg-muted', kitTextAdaptiv.helper)}>
               {disabledReasons.map((item) => `${item.label}: ${item.disabledReason}`).join(' · ')}
             </p>
           ) : null}
@@ -184,7 +187,8 @@ export function ActionCardChip({ children, className }: { children: ReactNode; c
     <span
       className={cn(
         'inline-flex h-8 items-center rounded-control bg-primary-soft px-3 font-bold text-fg',
-        kitText.secondary,
+        adaptiv.cardPastila,
+        kitTextAdaptiv.secondary,
         className,
       )}
     >

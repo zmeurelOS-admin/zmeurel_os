@@ -4,7 +4,8 @@ import { useId, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitFocus, kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { kitFocus } from './text'
 
 export interface SegmentOption<T extends string = string> {
   value: T
@@ -49,11 +50,11 @@ export function Segments<T extends string = string>({
   }
 
   return (
-    <div data-kit="telefon" data-kit-nume="Segments"
+    <div data-kit="adaptiv" data-kit-nume="Segments"
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={cn('grid gap-1 rounded-box bg-surface-muted p-1', className)}
+      className={cn('grid gap-1 rounded-box bg-surface-muted p-1', adaptiv.segmente, className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((option) => {
@@ -71,7 +72,8 @@ export function Segments<T extends string = string>({
             className={cn(
               // Eticheta lungă trece pe două rânduri, nu se taie (promptul 34, §9): fila crește pe înălțime.
               'flex min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-control px-1 py-1 text-center font-bold leading-tight',
-              kitText.secondary,
+              adaptiv.segment,
+              kitTextAdaptiv.secondary,
               kitFocus,
               selected ? 'bg-surface text-fg shadow-1' : 'text-fg-muted',
             )}
