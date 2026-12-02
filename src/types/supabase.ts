@@ -4200,6 +4200,8 @@ export type Database = {
           pret_standard_inceput_lei_kg: number | null
           pret_standard_mediu_lei_kg: number | null
           pret_standard_perioada: string | null
+          pret_prag_maxim_lei_kg: number | null
+          pret_prag_minim_lei_kg: number | null
           pret_standard_varf_lei_kg: number | null
           tenant_id: string
           updated_at: string | null
@@ -4217,6 +4219,8 @@ export type Database = {
           pret_standard_inceput_lei_kg?: number | null
           pret_standard_mediu_lei_kg?: number | null
           pret_standard_perioada?: string | null
+          pret_prag_maxim_lei_kg?: number | null
+          pret_prag_minim_lei_kg?: number | null
           pret_standard_varf_lei_kg?: number | null
           tenant_id: string
           updated_at?: string | null
@@ -4234,6 +4238,8 @@ export type Database = {
           pret_standard_inceput_lei_kg?: number | null
           pret_standard_mediu_lei_kg?: number | null
           pret_standard_perioada?: string | null
+          pret_prag_maxim_lei_kg?: number | null
+          pret_prag_minim_lei_kg?: number | null
           pret_standard_varf_lei_kg?: number | null
           tenant_id?: string
           updated_at?: string | null

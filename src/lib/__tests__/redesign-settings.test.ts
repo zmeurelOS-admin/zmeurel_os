@@ -57,6 +57,9 @@ describe('schema-features', () => {
         'aplicari_tratament.lot_id',
         'activitati_agricole.status',
         'ajustari_stoc.categorie_pierdere',
+        'tenant_settings.pret_prag_minim_lei_kg',
+        'cheltuieli_diverse.auto_cheie',
+        'cheltuieli_diverse.regula_recurenta_id',
       ]),
     )
     await expect(probeSchemaFeatures(client)).resolves.toEqual(NO_SCHEMA_FEATURES)
@@ -74,8 +77,11 @@ describe('schema-features', () => {
       tratamenteLot: true,
       lucrariPlanificate: true,
       pierderiMotiv: true,
+      pretObligatoriu: true,
+      manoperaAutomata: true,
+      cheltuieliRecurente: true,
     })
-    expect(calls).toHaveLength(9)
+    expect(calls).toHaveLength(12)
   })
 
   it('o altă eroare nu e luată drept „lipsește”: verificarea se reia', async () => {
@@ -149,6 +155,28 @@ describe('farm-settings', () => {
     expect(settings.pretStandardConfigurabil).toBe(false)
     expect(settings.pretPerioada).toBeNull()
     expect(settings.acasaPerioadaMod).toBe('auto')
+  })
+})
+
+describe('pragurile „Sigur?” (promptul 38-financiar, §1)', () => {
+  it('fără migrare: pragurile relative la prețul standard, chiar dacă rândul ar avea valori', async () => {
+    const { praguriDinSetari } = await import('@/lib/pret-standard')
+    const settings = mapFarmSettings(
+      { pret_standard_mediu_lei_kg: 30, pret_standard_perioada: 'mediu', pret_prag_minim_lei_kg: 12 },
+      { pretStandard: true, acasaPerioada: false },
+    )
+    expect(settings.pragConfigurabil).toBe(false)
+    expect(praguriDinSetari(settings)).toMatchObject({ minim: 15, maxim: 60, minimFix: false, maximFix: false })
+  })
+
+  it('cu migrare: pragul fix din Setări îl înlocuiește doar pe cel corespunzător', async () => {
+    const { praguriDinSetari } = await import('@/lib/pret-standard')
+    const settings = mapFarmSettings(
+      { pret_standard_mediu_lei_kg: 30, pret_standard_perioada: 'mediu', pret_prag_minim_lei_kg: 12 },
+      { pretStandard: true, acasaPerioada: false, pretObligatoriu: true },
+    )
+    expect(settings).toMatchObject({ pragConfigurabil: true, pretPragMinim: 12, pretPragMaxim: null })
+    expect(praguriDinSetari(settings)).toMatchObject({ minim: 12, maxim: 60, minimFix: true, maximFix: false })
   })
 })
 

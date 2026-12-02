@@ -25,6 +25,10 @@ import { formatKg, formatLei, formatLeiKg, formatNumber, weekdayDateRo } from '@
 import type { ComandaOrderKind } from '@/lib/supabase/queries/comenzi'
 import { cn } from '@/lib/utils'
 import { PRET_SE_INCARCA } from '@/lib/pret-standard'
+import { pretAcceptat, textSigur, type PraguriPret, type TextSigur } from '@/lib/bani/pret-verificare'
+import { ETICHETA_FEL_FARA_BANI, EXPLICATIE_FEL_FARA_BANI, FELURI_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
+
+import { AvertismentPret } from './AvertismentPret'
 
 export type ComandaChoiceKey = 'cantitate' | 'data' | 'adresa' | 'pret' | 'nota'
 
@@ -68,6 +72,9 @@ export interface ComandaDetaliiStepProps {
   /** De unde vine prețul afișat. */
   pretSursa: 'negociat' | 'standard' | 'manual'
   orderKind: ComandaOrderKind
+  /** „Sigur?” pentru prețul comenzii, cât nu e confirmat (`null` = prețul e în regulă sau confirmat). */
+  avertismentPret?: TextSigur | null
+  onConfirmaPret?: () => void
   nota: string
   /** `null` = comutatorul nu apare (coloana lipsește). */
   prioritara: boolean | null
@@ -93,6 +100,8 @@ export function ComandaDetaliiStep({
   pretSeIncarca = false,
   pretSursa,
   orderKind,
+  avertismentPret = null,
+  onConfirmaPret,
   nota,
   prioritara,
   onPrioritara,
@@ -116,14 +125,12 @@ export function ComandaDetaliiStep({
   const presetDate = date === todayIso || date === maine || date === poimaine
   const dateValue = date === undefined ? null : date === null ? DATE_NONE : presetDate ? date : DATE_OTHER
 
-  const zeroPrice = orderKind !== 'manual'
+  const zeroPrice = esteFelFaraBani(orderKind)
   const total = cantitateKg !== null && !zeroPrice && !pretSeIncarca ? cantitateKg * pretLeiKg : null
   const pretText = pretSeIncarca
     ? PRET_SE_INCARCA
-    : zeroPrice
-    ? orderKind === 'cadou'
-      ? 'Cadou · 0 lei'
-      : 'Consum propriu · 0 lei'
+    : esteFelFaraBani(orderKind)
+    ? `${ETICHETA_FEL_FARA_BANI[orderKind]} · 0 lei`
     : // Scurt, ca să încapă lângă total la 390 px.
       `${formatLeiKg(pretLeiKg)}${pretSursa === 'negociat' ? ' · negociat' : pretSursa === 'standard' ? ' · standard' : ''}`
 
@@ -221,6 +228,10 @@ export function ComandaDetaliiStep({
         />
       </SummaryList>
 
+      {avertismentPret && onConfirmaPret ? (
+        <AvertismentPret text={avertismentPret} confirmat={false} onConfirma={onConfirmaPret} />
+      ) : null}
+
       {prioritara !== null ? (
         <ToggleRow
           tone="warning"
@@ -251,7 +262,14 @@ export interface ComandaChoiceProps {
   pretStandard: number
   pretNegociat: number | null
   orderKind: ComandaOrderKind
-  onPret: (value: { pret: number; orderKind: ComandaOrderKind }) => void
+  /** `confirmat` = prețul ciudat confirmat cu „Da, e corect” (`null` = nimic de confirmat). */
+  onPret: (value: { pret: number; orderKind: ComandaOrderKind; confirmat: number | null }) => void
+  /** Pragurile „Sigur?” (promptul 38-financiar, §1). */
+  praguri: PraguriPret
+  /** Prețul deja confirmat pe această comandă. */
+  pretConfirmat: number | null
+  /** „Pierdere” se poate alege (migrarea 20261202100000 aplicată). */
+  cuPierdere: boolean
   nota: string
   onNota: (nota: string) => void
 }
@@ -346,11 +364,19 @@ function TextChoice({
   )
 }
 
-function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret }: ComandaChoiceProps) {
+function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret, praguri, pretConfirmat, cuPierdere }: ComandaChoiceProps) {
   const [text, setText] = useState(orderKind === 'manual' ? formatNumber(pretLeiKg) : '')
   const [kind, setKind] = useState<ComandaOrderKind>(orderKind)
+  // „Fără bani…” e o alegere ascunsă: implicit comanda e o vânzare, cu preț (promptul 38-financiar, §1).
+  const [faraBani, setFaraBani] = useState(orderKind !== 'manual')
+  const [confirmat, setConfirmat] = useState<number | null>(pretConfirmat)
   const parsed = parseDecimal(text)
-  const valid = kind !== 'manual' || (parsed !== null && parsed > 0)
+  const esteVanzare = !faraBani || kind === 'manual'
+  const pretValid = parsed !== null && parsed > 0
+  const avertisment = esteVanzare && pretValid ? textSigur(parsed, praguri) : null
+  const acceptat = esteVanzare ? pretAcceptat(parsed, praguri, confirmat) : true
+  const valid = esteVanzare ? pretValid && acceptat : esteFelFaraBani(kind)
+  const feluri = FELURI_FARA_BANI.filter((fel) => fel !== 'pierdere' || cuPierdere || orderKind === 'pierdere')
 
   return (
     <form
@@ -359,24 +385,13 @@ function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret }
       onSubmit={(event) => {
         event.preventDefault()
         if (!valid) return
-        onPret({ pret: kind === 'manual' ? (parsed ?? 0) : 0, orderKind: kind })
+        if (esteVanzare) onPret({ pret: parsed ?? 0, orderKind: 'manual', confirmat: avertisment ? parsed : null })
+        else onPret({ pret: 0, orderKind: kind, confirmat: null })
       }}
     >
-      <StepFormTitle>Cu ce preț?</StepFormTitle>
+      <StepFormTitle>{faraBani ? 'De ce fără bani?' : 'Cu ce preț?'}</StepFormTitle>
 
-      <TileGroup
-        type="single"
-        columns={3}
-        value={kind}
-        onValueChange={(value) => setKind((value as ComandaOrderKind | null) ?? 'manual')}
-        aria-label="Felul comenzii"
-      >
-        <Tile size="sm" value="manual" title="Vânzare" />
-        <Tile size="sm" value="cadou" title="Cadou" />
-        <Tile size="sm" value="consum_propriu" title="Consum" subtitle="propriu" />
-      </TileGroup>
-
-      {kind === 'manual' ? (
+      {!faraBani ? (
         <>
           <BigInput
             label="Preț (lei pe kilogram)"
@@ -386,7 +401,7 @@ function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret }
             autoComplete="off"
             enterKeyHint="done"
             trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>lei/kg</span>}
-            error={text.trim() !== '' && !valid ? 'Scrie prețul cu cifre, de exemplu 35.' : undefined}
+            error={text.trim() !== '' && !pretValid ? 'Scrie prețul cu cifre, de exemplu 35.' : undefined}
           />
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="neutral" size="touch" onClick={() => setText(formatNumber(pretStandard))}>
@@ -398,13 +413,49 @@ function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret }
               </Button>
             ) : null}
           </div>
+          <AvertismentPret
+            text={avertisment}
+            confirmat={acceptat && avertisment !== null}
+            onConfirma={() => setConfirmat(parsed)}
+          />
+          <Button
+            type="button"
+            variant="quiet"
+            size="touch"
+            onClick={() => {
+              setFaraBani(true)
+              setKind(orderKind !== 'manual' ? orderKind : 'cadou')
+            }}
+          >
+            Fără bani…
+          </Button>
         </>
       ) : (
-        <Notice tone="info" title={kind === 'cadou' ? 'Cadou: fără bani' : 'Consum propriu: fără bani'}>
-          {kind === 'cadou'
-            ? 'Comanda se livrează ca oricare alta, cu 0 lei.'
-            : 'Kilogramele se scad din stoc imediat ce salvezi, fără livrare.'}
-        </Notice>
+        <>
+          <TileGroup
+            type="single"
+            columns={2}
+            className="grid-cols-1"
+            value={kind}
+            onValueChange={(value) => setKind((value as ComandaOrderKind | null) ?? 'cadou')}
+            aria-label="De ce fără bani"
+          >
+            {feluri.map((fel) => (
+              <Tile key={fel} size="sm" value={fel} title={ETICHETA_FEL_FARA_BANI[fel]} subtitle={EXPLICATIE_FEL_FARA_BANI[fel]} />
+            ))}
+          </TileGroup>
+          <Button
+            type="button"
+            variant="quiet"
+            size="touch"
+            onClick={() => {
+              setFaraBani(false)
+              setKind('manual')
+            }}
+          >
+            E o vânzare, scriu prețul
+          </Button>
+        </>
       )}
 
       <Button type="submit" variant="primary" size="touch-lg" className="w-full" disabled={!valid}>

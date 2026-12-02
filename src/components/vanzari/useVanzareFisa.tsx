@@ -10,13 +10,19 @@ import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { queryKeys } from '@/lib/query-keys'
-import { adaugaPlataVanzare, setVanzareStatusPlata } from '@/lib/supabase/queries/vanzari'
+import { adaugaPlataVanzare, corecteazaPretVanzare, setVanzareStatusPlata } from '@/lib/supabase/queries/vanzari'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { AvertismentPret } from '@/components/comenzi/AvertismentPret'
+import { pretAcceptat, textSigur } from '@/lib/bani/pret-verificare'
+import { usePraguriPret } from '@/lib/pret-standard'
+import { useSchemaFeatures } from '@/lib/schema-features'
+import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 import { toast } from '@/lib/ui/toast'
 import { aplicaPlata } from '@/lib/vanzari/incasari'
 import type { VanzareRow } from '@/lib/vanzari/view'
 import { cn } from '@/lib/utils'
 
-type SheetView = 'detalii' | 'parte' | 'incaseaza'
+type SheetView = 'detalii' | 'parte' | 'incaseaza' | 'pret'
 
 /** Vânzările care depind de o plată: registrul, comenzile (statusul plății) și Acasă. */
 const PAYMENT_INVALIDATED = [queryKeys.vanzari, queryKeys.comenzi, queryKeys.dashboard] as const
@@ -53,7 +59,14 @@ export function useVanzareFisa({
   const [parteText, setParteText] = useState('')
   // Cheia plății: una pe deschiderea „Cât a dat acum”, păstrată la reîncercare (nu se adună de două ori).
   const plataIdRef = useRef<string | null>(null)
-  const [busy, setBusy] = useState<'incasat' | 'neincasat' | 'parte' | null>(null)
+  const [busy, setBusy] = useState<'incasat' | 'neincasat' | 'parte' | 'pret' | null>(null)
+  // „Pune prețul” (promptul 38-financiar, §1): doar proprietarul, după migrarea 20261202100000.
+  const { memberRole } = useDashboardAuth()
+  const { pretObligatoriu } = useSchemaFeatures()
+  const poatePunePret = memberRole !== 'operator' && pretObligatoriu
+  const praguri = usePraguriPret()
+  const [pretText, setPretText] = useState('')
+  const [pretConfirmat, setPretConfirmat] = useState<number | null>(null)
   const [sheetError, setSheetError] = useState<string | null>(null)
 
 
@@ -64,6 +77,8 @@ export function useVanzareFisa({
     setSeenKey(sessionKey)
     setSheetView('detalii')
     setParteText('')
+    setPretText('')
+    setPretConfirmat(null)
     setSheetError(null)
   }
   const close = () => {
@@ -165,18 +180,89 @@ export function useVanzareFisa({
     }
   }
 
+  const pretNou = parseDecimal(pretText)
+  const pretNouValid = pretNou !== null && pretNou > 0
+  const pretNouOk = pretNouValid && pretAcceptat(pretNou, praguri, pretConfirmat)
+  const avertismentPretNou = pretNouValid ? textSigur(pretNou, praguri) : null
+
+  const deschidePret = () => {
+    setSheetError(null)
+    setPretText(String(praguri.standard || ''))
+    setPretConfirmat(null)
+    setSheetView('pret')
+  }
+  const punePretul = async (row: VanzareRow) => {
+    if (busy || !pretNouOk || pretNou === null) return
+    setBusy('pret')
+    setSheetError(null)
+    try {
+      await corecteazaPretVanzare(row.id, pretNou)
+      toast.success(`Preț pus: ${formatLeiKg(pretNou)} · ${formatLei((Number(row.cantitate_kg) || 0) * pretNou)}`)
+      setSheetView('detalii')
+    } catch (cause) {
+      setSheetError(errorText(cause, 'Nu s-a salvat. Verifică internetul și încearcă din nou.'))
+    } finally {
+      refreshPayments()
+      void queryClient.invalidateQueries({ queryKey: ['rapoarte'] })
+      setBusy(null)
+    }
+  }
+
   const phone = opened ? phoneForLinks(opened.telefon) : null
 
   if (!opened) return null
 
-  const title = sheetView === 'parte' ? 'Cât a dat acum?' : (opened?.clientNume ?? 'Vânzare')
+  const title = sheetView === 'parte' ? 'Cât a dat acum?' : sheetView === 'pret' ? 'Pune prețul' : (opened?.clientNume ?? 'Vânzare')
   const description = opened
             ? sheetView === 'parte'
               ? `${opened.clientNume} · total ${formatLei(opened.total)}`
               : `${capitalizeRo(weekdayDateRo(opened.data))} · ${opened.rapida ? 'vânzare rapidă' : opened.comanda_id ? 'din comanda livrată' : 'vânzare directă'}`
             : undefined
+  const kgOpened = Number(opened.cantitate_kg) || 0
   const content = (
-          sheetView === 'incaseaza' ? (
+          sheetView === 'pret' ? (
+            <form
+              className="space-y-4"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault()
+                void punePretul(opened)
+              }}
+            >
+              {sheetError ? (
+                <Notice tone="danger" title="Nu s-a salvat">
+                  {sheetError}
+                </Notice>
+              ) : null}
+              <BigInput
+                label="Preț (lei pe kilogram)"
+                inputMode="decimal"
+                autoComplete="off"
+                enterKeyHint="done"
+                value={pretText}
+                onChange={(event) => setPretText(event.target.value)}
+                trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>lei/kg</span>}
+                error={pretText.trim() !== '' && !pretNouValid ? 'Scrie prețul cu cifre, de exemplu 30.' : undefined}
+                hint={`${formatKg(kgOpened)}${esteFelFaraBani(opened.orderKind) ? ` · acum „${ETICHETA_FEL_FARA_BANI[opened.orderKind]}”, devine vânzare` : ''}`}
+              />
+              <AvertismentPret text={avertismentPretNou} confirmat={pretNouOk} onConfirma={() => setPretConfirmat(pretNou)} />
+              <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={busy === 'pret'} disabled={!pretNouOk || busy !== null}>
+                {pretNouValid && pretNou !== null ? `Pune prețul · ${formatLei(kgOpened * pretNou)}` : 'Pune prețul'}
+              </Button>
+              <Button
+                type="button"
+                variant="neutral"
+                size="touch-lg"
+                className="w-full"
+                onClick={() => {
+                  setSheetError(null)
+                  setSheetView('detalii')
+                }}
+              >
+                Înapoi
+              </Button>
+            </form>
+          ) : sheetView === 'incaseaza' ? (
             <PanouIncasare
               total={opened.total}
               primit={opened.primit}
@@ -253,6 +339,30 @@ export function useVanzareFisa({
               {sheetError ? (
                 <Notice tone="danger" title="Nu s-a salvat">
                   {sheetError}
+                </Notice>
+              ) : null}
+
+              {opened.starePret !== 'cu_pret' ? (
+                <Notice
+                  tone={opened.starePret === 'fara_pret' ? 'warning' : 'info'}
+                  title={
+                    opened.starePret === 'fara_pret'
+                      ? 'Vândută fără preț'
+                      : esteFelFaraBani(opened.orderKind)
+                        ? `Fără bani: ${ETICHETA_FEL_FARA_BANI[opened.orderKind]}`
+                        : 'Fără bani'
+                  }
+                  action={
+                    poatePunePret ? (
+                      <Button type="button" variant="neutral" size="touch" onClick={deschidePret}>
+                        Pune prețul
+                      </Button>
+                    ) : undefined
+                  }
+                >
+                  {opened.starePret === 'fara_pret'
+                    ? 'Nu intră la venituri până nu are preț.'
+                    : 'Nu intră la venituri. Dacă a fost de fapt o vânzare, pune-i prețul.'}
                 </Notice>
               ) : null}
 
@@ -371,6 +481,9 @@ export function useVanzareFisa({
           ...(phone ? [{ cheie: 'suna', eticheta: 'Sună clientul', icon: <Phone aria-hidden />, href: `tel:${phone.tel}`, extern: false }] : []),
           ...(opened.comanda_id && !opened.rapida
             ? [{ cheie: 'comanda', eticheta: 'Vezi comanda', icon: <ShoppingBasket aria-hidden />, onClick: () => router.push('/comenzi?filter=livrate') }]
+            : []),
+          ...(poatePunePret && opened.starePret !== 'cu_pret'
+            ? [{ cheie: 'pune-pret', eticheta: 'Pune prețul', onClick: deschidePret }]
             : []),
           ...(canWrite && opened.incasata
             ? [{ cheie: 'neincasat', eticheta: 'Marchează neîncasat', loading: busy === 'neincasat', disabled: busy !== null, onClick: () => void markStatus(opened, 'restanta') }]

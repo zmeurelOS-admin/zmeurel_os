@@ -21,7 +21,9 @@ import {
 import { track } from '@/lib/analytics/track'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import { formatKg, formatLei, formatLeiKg, formatNumber, round2 } from '@/lib/format-ro'
-import { PERIOADA_PRET_LABEL, PRET_SE_INCARCA, pretPentruClient, usePretStandardStare } from '@/lib/pret-standard'
+import { PERIOADA_PRET_LABEL, PRET_SE_INCARCA, pretPentruClient, usePraguriPret, usePretStandardStare } from '@/lib/pret-standard'
+import { pretAcceptat, textSigur } from '@/lib/bani/pret-verificare'
+import { AvertismentPret } from '@/components/comenzi/AvertismentPret'
 import { queryKeys } from '@/lib/query-keys'
 import type { Client } from '@/lib/supabase/queries/clienti'
 import { getComenziStockSummaryAzi, type Comanda } from '@/lib/supabase/queries/comenzi'
@@ -58,6 +60,7 @@ interface Saved {
 export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comenzi }: VanzareRapidaFormProps) {
   const queryClient = useQueryClient()
   const { standard, seIncarca: pretSeIncarca } = usePretStandardStare()
+  const praguri = usePraguriPret()
 
   const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'vanzari' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 4 })
@@ -65,6 +68,8 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
   const [client, setClient] = useState<Client | null>(null)
   /** Prețul scris de mână. Cât e `false`, se arată prețul clientului sau cel standard. */
   const [pretTouched, setPretTouched] = useState(false)
+  /** Prețul ciudat confirmat cu „Da, e corect” (promptul 38-financiar, §1). */
+  const [pretConfirmat, setPretConfirmat] = useState<number | null>(null)
   const [choosingClient, setChoosingClient] = useState(false)
   const [confirmingClose, setConfirmingClose] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -80,6 +85,7 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
     fields.reset()
     setClient(null)
     setPretTouched(false)
+    setPretConfirmat(null)
     setChoosingClient(false)
     setConfirmingClose(false)
     setSaving(false)
@@ -103,6 +109,8 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
   const pretInAsteptare = !pretTouched && pretSeIncarca && pretImplicit.sursa === 'standard'
   const pretText = pretTouched ? fields.values.pret : pretInAsteptare ? PRET_SE_INCARCA : formatNumber(pretImplicit.pret)
   const total = round2(kg * pret)
+  const pretOk = pretAcceptat(pret, praguri, pretConfirmat)
+  const avertismentPret = pret > 0 ? textSigur(pret, praguri) : null
   const ramasKg = stocRamasDupa(disponibilKg, kg)
   const overStock = disponibilKg !== null && kg > 0 && kg > disponibilKg
 
@@ -115,7 +123,7 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
     liveKeyRef.current = open ? form.clientSyncId : null
   }, [open, form.clientSyncId])
 
-  const canSave = kg > 0 && pret > 0 && !pretInAsteptare && !overStock && !saving
+  const canSave = kg > 0 && pret > 0 && pretOk && !pretInAsteptare && !overStock && !saving
 
   const save = async () => {
     if (!canSave || inFlight.current) return
@@ -279,6 +287,8 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
           active={fields.active === 'pret'}
           onActivate={() => fields.setActive('pret')}
         />
+
+        <AvertismentPret text={avertismentPret} confirmat={pretOk} onConfirma={() => setPretConfirmat(pret)} />
 
         <p
           className={cn('px-1 text-center font-semibold', kitText.secondary, overStock ? 'text-danger-text' : 'text-fg-muted')}
