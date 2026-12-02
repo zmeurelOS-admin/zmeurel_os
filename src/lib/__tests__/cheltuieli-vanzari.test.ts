@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CATEGORII_CHELTUIELI,
+  esteManoperaCules,
   CATEGORII_CHELTUIELI_ACCEPTATE,
   CATEGORII_CHELTUIELI_VECHI,
   CATEGORII_INVESTITII,
@@ -36,8 +37,8 @@ import {
 } from '@/lib/vanzari/view'
 
 describe('categoriile noi de cheltuieli și investiții', () => {
-  it('are 8 categorii de cheltuieli și 6 de investiții', () => {
-    expect(CATEGORII_CHELTUIELI).toHaveLength(8)
+  it('are 10 categorii de cheltuieli și 6 de investiții', () => {
+    expect(CATEGORII_CHELTUIELI).toHaveLength(10)
     expect(CATEGORII_INVESTITII).toHaveLength(6)
   })
 
@@ -52,8 +53,10 @@ describe('categoriile noi de cheltuieli și investiții', () => {
   })
 
   it('respectă mapările hotărâte', () => {
-    expect(resolveCheltuialaCategorie('Transport și livrare')).toBe('Motorină și curent')
-    expect(resolveCheltuialaCategorie('Combustibil și energie')).toBe('Motorină și curent')
+    expect(resolveCheltuialaCategorie('Transport și livrare')).toBe('Combustibil')
+    expect(resolveCheltuialaCategorie('Combustibil și energie')).toBe('Combustibil')
+    expect(resolveCheltuialaCategorie('Motorină și curent')).toBe('Combustibil')
+    expect(resolveCheltuialaCategorie('Electricitate')).toBe('Curent')
     expect(resolveCheltuialaCategorie('Consumabile')).toBe('Reparații și consumabile')
     expect(resolveCheltuialaCategorie('Diverse operaționale')).toBe('Altele')
     expect(resolveCheltuialaCategorie('Fertilizanți')).toBe('Îngrășăminte')
@@ -67,14 +70,26 @@ describe('categoriile noi de cheltuieli și investiții', () => {
     expect(resolveCheltuialaCategorie('Manoperă cules')).toBe('Manoperă')
   })
 
+  it('recunoaște rândul automat „Manoperă cules” după numele brut', () => {
+    expect(esteManoperaCules('Manoperă cules')).toBe(true)
+    expect(esteManoperaCules(' manopera CULES ')).toBe(true)
+    expect(esteManoperaCules('Manoperă')).toBe(false)
+    expect(esteManoperaCules('Forță de muncă')).toBe(false)
+    expect(esteManoperaCules(null)).toBe(false)
+  })
+
   it('nu ține cont de majuscule, diacritice și spații', () => {
-    expect(resolveCheltuialaCategorie('  motorina si CURENT ')).toBe('Motorină și curent')
+    expect(resolveCheltuialaCategorie('  motorina si CURENT ')).toBe('Combustibil')
+    expect(resolveCheltuialaCategorie('  lucrari MECANIZATE ')).toBe('Lucrări mecanizate')
     expect(resolveInvestitieCategorie('irigatie')).toBe('Irigație')
   })
 
   it('ghicește categoria din text liber și cade pe „Altele”', () => {
     expect(resolveCheltuialaCategorie('caserole 250g')).toBe('Ambalaje')
-    expect(resolveCheltuialaCategorie('benzină pentru motocoasă')).toBe('Motorină și curent')
+    expect(resolveCheltuialaCategorie('benzină pentru motocoasă')).toBe('Combustibil')
+    expect(resolveCheltuialaCategorie('factură curent pompă')).toBe('Curent')
+    expect(resolveCheltuialaCategorie('arat și discuit Delniwa')).toBe('Lucrări mecanizate')
+    expect(resolveCheltuialaCategorie('reparat motopompă')).toBe('Reparații și consumabile')
     expect(resolveInvestitieCategorie('tractor second hand')).toBe('Utilaje și unelte')
     expect(resolveCheltuialaCategorie('ceva neclar')).toBe('Altele')
     expect(resolveCheltuialaCategorie(null)).toBe('Altele')

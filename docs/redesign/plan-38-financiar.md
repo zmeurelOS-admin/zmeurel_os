@@ -470,7 +470,7 @@ begin
     )
     values (
       p_tenant_id,
-      'MC-' || to_char(p_data, 'YYYYMMDD'),
+      public.generate_business_id('CH'),
       p_data,
       'Manoperă cules',
       v_descriere,
