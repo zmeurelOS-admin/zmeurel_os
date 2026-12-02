@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { kitText } from './text'
+import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
 
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 
@@ -31,11 +31,14 @@ export interface StatusPillProps {
 export function StatusPill({ tone = 'neutral', icon, children, className, wrap = false }: StatusPillProps) {
   return (
     <span
+      data-kit="adaptiv"
+      data-kit-nume="StatusPill"
       className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-full border px-3 font-bold [&_svg]:size-3.5',
         'min-h-[30px] max-w-full py-1 leading-tight',
+        adaptiv.pastilaStare,
         wrap && 'text-left',
-        kitText.helper,
+        kitTextAdaptiv.helper,
         TONE_CLASS[tone],
         className,
       )}

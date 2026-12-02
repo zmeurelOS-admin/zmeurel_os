@@ -22,12 +22,9 @@ import { SELECTOR_SUPRAPUNERI, descrieIncalcari, masoaraDensitate, type Incalcar
  * Nu scrie nimic în demo: butoanele care salvează, șterg, trimit sau bifează nu se apasă (lista `NU_APASA`), iar
  * ferestrele se închid fără salvare. Raportul complet (JSON) se scrie în `test-results/densitate-desktop/`.
  *
- * Până la finalul promptului 38 testul e o listă de lucru, „așteptat să pice”: rulează doar cu `DENSITATE_DESKTOP=1`
- * (`$env:DENSITATE_DESKTOP='1'; npx playwright test --config=playwright.smoke.config.ts densitate-desktop`).
- * La final, condiția dispare și testul rămâne paznic în `test:e2e:smoke`.
+ * Din finalul promptului 38 testul e paznic în `test:e2e:smoke`: pică la orice încălcare care nu e în
+ * `densitate-exceptii.ts` (singur: `npx playwright test --config=playwright.smoke.config.ts densitate-desktop`).
  */
-
-const PAZNIC_ACTIV = process.env.DENSITATE_DESKTOP === '1'
 
 /**
  * La lucru: `DENSITATE_STARE=<fișier .json în afara repo-ului>` păstrează sesiunea demo-ului între rulări (prima rulare
@@ -263,7 +260,7 @@ async function captureaza(page: Page, latime: number, cale: string, fereastra: s
   if (capturiFacute.has(nume)) return
   capturiFacute.add(nume)
   mkdirSync(DOSAR_CAPTURI, { recursive: true })
-  await page.screenshot({ path: path.join(DOSAR_CAPTURI, `${nume}.png`) }).catch(() => undefined)
+  await page.screenshot({ path: path.join(DOSAR_CAPTURI, `${nume}.jpg`), type: 'jpeg', quality: 70, scale: 'css' }).catch(() => undefined)
 }
 
 function scrieRaport() {
@@ -277,8 +274,6 @@ let context: BrowserContext
 let stare: Awaited<ReturnType<BrowserContext['storageState']>>
 
 test.describe('densitatea de desktop (promptul 38)', () => {
-  test.fixme(!PAZNIC_ACTIV, 'Lista de lucru a promptului 38, așteptat să pice până la final: rulează cu DENSITATE_DESKTOP=1.')
-
   test.beforeAll(async ({ browser }) => {
     if (STARE_SALVATA && existsSync(STARE_SALVATA)) {
       stare = JSON.parse(readFileSync(STARE_SALVATA, 'utf8')) as typeof stare

@@ -54,6 +54,8 @@ export const adaptiv = {
   // ─── FilterPills ───────────────────────────────────────────────────────────────────────────────────────────
   pastile: 'lg:gap-1.5',
   pastila: 'lg:h-d-fila lg:gap-1 lg:border lg:px-2.5 lg:[&_svg]:size-3.5',
+  /** `StatusPill`: pastila de stare, 20 px pe desktop (ca `PastilaStare`). */
+  pastilaStare: 'lg:min-h-5 lg:gap-0.5 lg:px-2 lg:py-0 lg:[&_svg]:size-3',
 
   // ─── Rânduri: ListRow, ToggleRow, CheckRow ────────────────────────────────────────────────────────────────
   rand: 'lg:min-h-10 lg:gap-2 lg:rounded-d lg:border lg:px-2.5 lg:py-1.5',
