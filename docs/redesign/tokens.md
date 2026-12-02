@@ -208,7 +208,18 @@ nu se schimbă):
   15 → 12.5, 13 → 12); un modul care scrie text cu `kitText` într-un loc care apare și pe desktop folosește
   `kitTextAdaptiv`;
 - componentele adaptate au `data-kit="adaptiv"`; testul de densitate (`e2e/smoke/densitate-desktop.spec.ts`) pică la
-  orice `data-kit="telefon"` rămas pe desktop.
+  orice `data-kit="telefon"` rămas pe desktop;
+- `StepForm` (titlul în cap, butoanele de jos pe un rând, la dreapta) și `BottomSheet` au ramele de desktop; modulele
+  importă `kitTextAdaptiv as kitText` din `@/components/kit`;
+- o clasă de telefon scrisă direct într-un modul (`min-h-touch`, `h-touch`, `size-touch`) primește lângă ea
+  înlocuirea din `adaptiv`: `control` (32 px), `controlFix`, `controlPrincipal` (36 px), `iconita`, `miniatura`,
+  `randModul` (≤ 40 px), `peUnRand` (eticheta și explicația pe un rând), `detaliuCuPastila`;
+- încărcarea: fiecare `loading.tsx` învelește scheletul de telefon în `Incarcare` (`varianta` = `lista` / `panou` /
+  `setari` / `fisa`): două noduri, alese din CSS (`lg:hidden` / `hidden lg:flex`);
+- erorile: `ErrorState` are mărimile de desktop (`.agri-cta` / `.agri-card` sunt în afara straturilor Tailwind, așa
+  că regula de desktop pentru ele stă în `globals.css`, pe `[data-kit='adaptiv']`);
+- Asociația și Admin: layout-urile pun `data-desktop-compact` (cu `display: contents`); de la 1024 px, butoanele
+  shadcn `default` / `sm` / `lg` / `icon*`, câmpurile și selectoarele de sub el au 32 px (regulile în `globals.css`).
 
 Pentru ecranele de desktop scrise de la zero rămân componentele din `kit/desktop/` (lista de mai sus).
 

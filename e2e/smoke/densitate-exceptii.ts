@@ -36,4 +36,10 @@ export const EXCEPTII_DENSITATE: readonly ExceptieDensitate[] = [
     motiv:
       'Plăcile cu descriere (titlu + o linie sub el) sunt butoane pe două rânduri, de cel mult 48 px (decizia 3 din planul 38); cele de un rând au 32 px.',
   },
+  {
+    selector: '[data-raport-public]',
+    reguli: ['clasa-telefon', 'text-mare'],
+    motiv:
+      'Raportul analizei din „Vezi raportul” e previzualizarea paginii publice `/a/[token]` (ce vede cumpărătorul, de obicei pe telefon), la aceleași mărimi; planul 38 (D) păstrează raportul neschimbat, doar dialogul din jur e compact.',
+  },
 ]

@@ -249,6 +249,23 @@ const RAPORT: IntrareRaport[] = []
 /** `DENSITATE_RAPORT=<dosar>` mută raportul (două rulări în paralel, câte una pe lățime). */
 const DOSAR_RAPORT = process.env.DENSITATE_RAPORT || path.join(process.cwd(), 'test-results', 'densitate-desktop')
 
+/**
+ * `DENSITATE_CAPTURI=<dosar>`: pe lângă măsurare, o captură a ecranului la fiecare pagină / fereastră măsurată
+ * (capturile raportului 38, înainte și după; doar la cerere).
+ */
+const DOSAR_CAPTURI = process.env.DENSITATE_CAPTURI || null
+const capturiFacute = new Set<string>()
+
+async function captureaza(page: Page, latime: number, cale: string, fereastra: string | null) {
+  if (!DOSAR_CAPTURI) return
+  const curat = (text: string) => text.replace(/^\//, '').replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, 'id').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 70)
+  const nume = `${latime}-${curat(cale) || 'acasa'}${fereastra ? `--${curat(fereastra)}` : ''}`
+  if (capturiFacute.has(nume)) return
+  capturiFacute.add(nume)
+  mkdirSync(DOSAR_CAPTURI, { recursive: true })
+  await page.screenshot({ path: path.join(DOSAR_CAPTURI, `${nume}.png`) }).catch(() => undefined)
+}
+
 function scrieRaport() {
   mkdirSync(DOSAR_RAPORT, { recursive: true })
   writeFileSync(path.join(DOSAR_RAPORT, 'raport.json'), JSON.stringify(RAPORT, null, 2))
@@ -309,12 +326,14 @@ test.describe('densitatea de desktop (promptul 38)', () => {
         await deschide(page, cale)
         const pagina = await masoaraDensitate(page, 'pagina')
         RAPORT.push({ latime, ecran: ecran.nume, cale, fereastra: null, incalcari: pagina })
+        await captureaza(page, latime, cale, null)
         if (pagina.length) expect.soft(pagina, descrieIncalcari(cale, null, pagina)).toEqual([])
         const inainte = new Set(pagina.map(cheieIncalcare))
         // O fereastră deschisă chiar din adresă (`&raport=`, `&noua=1`).
         if (await suprapuneriVizibile(page)) {
           const dinAdresa = await masoaraDensitate(page, 'fereastra')
           RAPORT.push({ latime, ecran: ecran.nume, cale, fereastra: '(deschisă din adresă)', incalcari: dinAdresa })
+          await captureaza(page, latime, cale, 'din adresă')
           if (dinAdresa.length) expect.soft(dinAdresa, descrieIncalcari(cale, '(deschisă din adresă)', dinAdresa)).toEqual([])
         }
 
@@ -328,6 +347,7 @@ test.describe('densitatea de desktop (promptul 38)', () => {
           const masurat = await masoaraDupaClic(page, cale, buton, inainte).catch(() => null)
           if (!masurat) continue
           RAPORT.push({ latime, ecran: ecran.nume, cale, fereastra: candidat.nume, incalcari: masurat.incalcari })
+          await captureaza(page, latime, cale, candidat.nume)
           if (masurat.incalcari.length) expect.soft(masurat.incalcari, descrieIncalcari(cale, candidat.nume, masurat.incalcari)).toEqual([])
 
           if (masurat.meniu) {
@@ -344,6 +364,7 @@ test.describe('densitatea de desktop (promptul 38)', () => {
               if (!dinMeniu) continue
               const fereastra = `${candidat.nume} › ${element}`
               RAPORT.push({ latime, ecran: ecran.nume, cale, fereastra, incalcari: dinMeniu.incalcari })
+              await captureaza(page, latime, cale, fereastra)
               if (dinMeniu.incalcari.length) expect.soft(dinMeniu.incalcari, descrieIncalcari(cale, fereastra, dinMeniu.incalcari)).toEqual([])
               await inchide(page)
             }
@@ -374,6 +395,7 @@ test.describe('densitatea de desktop (promptul 38)', () => {
           }
           const incalcari = await masoaraDensitate(page, 'fereastra')
           RAPORT.push({ latime, ecran: 'Bara laterală', cale: '/dashboard', fereastra: fereastra.nume, incalcari })
+          await captureaza(page, latime, '/dashboard', fereastra.nume)
           if (incalcari.length) expect.soft(incalcari, descrieIncalcari('/dashboard', fereastra.nume, incalcari)).toEqual([])
           await inchide(page)
         }
