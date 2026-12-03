@@ -270,6 +270,18 @@ function scrieRaport() {
 
 // ─── Testele ────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Fără trace: o rulare deschide peste 140 de ferestre, iar oprirea trace-ului (`retain-on-failure` din configurare)
+ * la închiderea contextului rămânea agățată. Raportul JSON spune oricum ce a picat și unde.
+ */
+test.use({ trace: 'off' })
+
+/** Plasă de siguranță: închiderea contextului nu ține testul pe loc mai mult de 10 secunde. */
+async function inchideContext(ctx: BrowserContext | undefined) {
+  if (!ctx) return
+  await Promise.race([ctx.close().catch(() => undefined), new Promise((gata) => setTimeout(gata, 10_000))])
+}
+
 let context: BrowserContext
 let stare: Awaited<ReturnType<BrowserContext['storageState']>>
 
@@ -292,7 +304,7 @@ test.describe('densitatea de desktop (promptul 38)', () => {
     if (STARE_SALVATA) return
     const page = context ? await context.newPage() : null
     if (page) await iesiDinCont(page, baseURL ?? 'http://localhost:3000')
-    await context?.close()
+    await inchideContext(context)
   })
 
   async function paginaLa(browser: Browser, latime: number, inaltime: number): Promise<{ ctx: BrowserContext; page: Page }> {
@@ -398,7 +410,7 @@ test.describe('densitatea de desktop (promptul 38)', () => {
       }
 
       if (mesaje.length) test.info().annotations.push({ type: 'sarite', description: mesaje.join('\n') })
-      await ctx.close()
+      await inchideContext(ctx)
     })
   }
 })
