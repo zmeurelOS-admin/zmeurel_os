@@ -10,10 +10,38 @@ Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, apr
 | Secțiunea | Starea |
 |---|---|
 | §3 încasarea (migrarea + aplicația) | gata (migrarea scrisă, **neaplicată**) |
-| §2 carcasa + densitatea extinsă | urmează |
+| §2 carcasa + densitatea extinsă | gata |
 | §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | urmează |
 | §4 Admin / Asociație | fără cont de superadmin: rămâne verificarea din 38 (decizia 7) |
 | Capturile și rulările de la final | urmează |
+
+---
+
+## §2 Carcasa compactă pe desktop
+
+Doar de la 1024 px (clase `lg:` din `adaptiv`, „Carcasa”, sau `useEsteDesktop` unde se schimbă mărimea butonului);
+sub 1024 nimic nu se schimbă.
+
+| Element | Înainte (1440) | După (1440) |
+|---|---|---|
+| Bannerul demo | ~56 px, text 14 px, buton rotund `h-8`, „×” de 24 px | **32 px** exact, text 13 px pe un rând, „Creează-ți ferma” `d` (32), „×” `d-icon` (32) |
+| Bara laterală (începe sub banner) | `top: 48` fix | `top: 32` pe desktop, 48 între 768 și 1023 |
+| Contul (subsolul barei) | 48 px, avatar 36 px, text 15 px, numele pe mai multe rânduri | 32 px, avatar 24 px, text 13.5 px, numele pe un rând (întreg în `title`) |
+| „Scrie-mi o problemă sau o sugestie” | pe două rânduri (~37 px) | „Scrie-mi o problemă” (decizia 6), textul întreg în `title` și `aria-label` |
+| Numele din bară | puteau trece pe două rânduri când lista derulează | pe un rând (`lg:truncate`), cu `title` |
+| Subsolul barei | `p-2` | `p-1.5` |
+| Bannerul actelor fermei (decizia 9) | ~72 px, text 15 px, buton 48 | cel mult 36 px, text 13 px, butonul 32 |
+| Bannerul notificărilor (decizia 9) | ~64 px, iconița în casetă de 40 px | cel mult 36 px, caseta de 24 px, butoanele de 32 px |
+
+Celelalte elemente ale carcasei, verificate: rândurile modulelor erau deja de 32 px (37), clopoțelul și „Strânge bara”
+32 px, antetul cu logo-ul neschimbat (logo-ul e desen, nu text). Banda „Instalează” e doar pe telefon (`md:hidden`).
+
+**Testul de densitate** măsoară acum și carcasa, pe fiecare pagină: zona `carcasa` = `aside[aria-label="Navigare
+desktop"]` + `[data-banner]`, cu regulile comune (text, controale, clase de telefon) plus două noi: `rand-bara`
+(un rând al listei sau al subsolului `data-subsol-bara` peste 32 px) și `banda-inalta` (demo peste 32 px, celelalte
+peste 36 px). Proba pe Acasă, Comenzi, Tratamente și ferestrele barei a găsit la 1280 × 800 „Scrie-mi o problemă”
+la 37 px (lista derulează, bara de derulare îngustează rândul): numele stau acum pe un rând. După: 0 la 1440 și la 1280.
+Rularea întreagă e la final.
 
 ---
 

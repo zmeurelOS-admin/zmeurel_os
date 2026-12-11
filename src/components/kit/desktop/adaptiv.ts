@@ -178,6 +178,22 @@ export const adaptiv = {
   setariSageata: 'lg:size-4',
   setariCard: 'lg:space-y-2 lg:rounded-d-caseta lg:p-3',
 
+  // ─── Carcasa (promptul 39, §2): bannerele și subsolul barei laterale ──────────────────────────────────────────
+  /** Bannerul demo: o bandă de exact 32 px, textul de 13 px pe un rând. */
+  bannerDemo: 'lg:flex lg:h-8 lg:items-center lg:px-3 lg:py-0',
+  bannerDemoRand: 'lg:max-w-none lg:flex-nowrap lg:gap-2',
+  bannerText: 'lg:min-w-0 lg:truncate lg:text-[13px]',
+  /** Bannerele cu buton (actele fermei, notificările): cel mult 36 px, butonul de 32 px. */
+  bannerCuButon: 'lg:flex-row lg:items-center lg:justify-between lg:gap-2 lg:px-3 lg:py-0.5',
+  bannerIconita: 'lg:mt-0 lg:size-4',
+  bannerIconitaCaseta: 'lg:size-6 lg:rounded-d lg:[&_svg]:size-3.5',
+  bannerButon: 'lg:h-d-control lg:rounded-d lg:px-3 lg:py-0',
+  /** Subsolul barei laterale: rândul contului de 32 px, avatarul de 24 px, textul de 13.5 px. */
+  subsolBara: 'lg:p-1.5',
+  contRand: 'lg:min-h-d-control lg:gap-2 lg:rounded-[6px] lg:px-1.5 lg:py-0',
+  contAvatar: 'lg:size-6 lg:text-d-eticheta',
+  contNume: 'lg:truncate lg:text-d-baza',
+
   // ─── Meniul contului și căutarea (grupul C) ────────────────────────────────────────────────────────────────
   meniuElement: 'lg:min-h-d-control lg:gap-2 lg:rounded-d lg:px-2.5',
   cautareCamp: 'lg:h-9',

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { adaptiv } from '@/components/kit/desktop/adaptiv'
 
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
 import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
@@ -79,19 +80,21 @@ export function PushPermissionBanner() {
 
   return (
     <div
+      data-banner="push"
       className={cn(
         'sticky top-0 z-[45] border-b border-[var(--border-default)] bg-[color:color-mix(in_srgb,var(--primary)_10%,var(--surface-page))] px-[var(--shell-content-px)] py-3 sm:px-5',
         'md:top-[var(--safe-t)]',
+        'lg:py-0.5',
       )}
       role="region"
       aria-label="Notificări push"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-card)] shadow-sm">
+      <div className={cn('mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', adaptiv.bannerCuButon, 'lg:px-0')}>
+        <div className="flex min-w-0 gap-3 lg:items-center lg:gap-2">
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-card)] shadow-sm', adaptiv.bannerIconitaCaseta)}>
             <Bell className="h-5 w-5 text-[var(--primary)]" aria-hidden />
           </div>
-          <p className="text-sm font-[650] leading-snug text-[var(--text-primary)]">
+          <p className={cn('text-sm font-[650] leading-snug text-[var(--text-primary)]', adaptiv.bannerText)}>
             Vrei să primești notificări pe telefon când ai comenzi noi?
           </p>
         </div>
@@ -99,14 +102,14 @@ export function PushPermissionBanner() {
           <button
             type="button"
             onClick={() => void onActivate()}
-            className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-95"
+            className={cn('rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-95', adaptiv.bannerButon)}
           >
             Activează
           </button>
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-card-muted)]"
+            className={cn('rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-card-muted)]', adaptiv.bannerButon)}
           >
             Nu acum
           </button>

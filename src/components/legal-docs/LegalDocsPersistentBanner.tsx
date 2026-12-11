@@ -1,18 +1,23 @@
 import Link from 'next/link'
 import { AlertTriangle } from 'lucide-react'
 
+import { adaptiv } from '@/components/kit/desktop/adaptiv'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
-/** Bannerul din aplicație când actele fermei nu sunt complete. Textul vine din `textBannerActe` (aceeași regulă ca ecranul). */
+/**
+ * Bannerul din aplicație când actele fermei nu sunt complete. Textul vine din `textBannerActe` (aceeași regulă ca ecranul).
+ * Pe desktop: o bandă de cel mult 36 px, textul pe un rând (promptul 39, §2).
+ */
 export function LegalDocsPersistentBanner({ mesaj }: { mesaj: string }) {
   return (
-    <div className="border-b border-warning-border bg-warning-bg">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 text-warning-text md:flex-row md:items-center md:justify-between md:px-6">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-          <p className="text-[15px] font-semibold">{mesaj} Fără ele nu poți vinde prin platformă.</p>
+    <div data-banner="acte" className="border-b border-warning-border bg-warning-bg">
+      <div className={cn('mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 text-warning-text md:flex-row md:items-center md:justify-between md:px-6', adaptiv.bannerCuButon)}>
+        <div className="flex min-w-0 items-start gap-3 lg:items-center lg:gap-2">
+          <AlertTriangle className={cn('mt-0.5 h-5 w-5 shrink-0', adaptiv.bannerIconita)} aria-hidden />
+          <p className={cn('text-[15px] font-semibold', adaptiv.bannerText)}>{mesaj} Fără ele nu poți vinde prin platformă.</p>
         </div>
-        <Button size="touch" variant="neutral" className="w-full md:w-auto" asChild>
+        <Button size="touch" variant="neutral" className="w-full shrink-0 md:w-auto" asChild>
           <Link href="/settings/ferma/acte">Completează actele</Link>
         </Button>
       </div>

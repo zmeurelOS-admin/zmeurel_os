@@ -27,6 +27,8 @@ const EXPANDED_WIDTH = 232
 const EXPANDED_WIDTH_DESKTOP = 216
 const COLLAPSED_WIDTH = 64
 const DEMO_BANNER_HEIGHT = 48
+/** De la 1024 px bannerul demo e o bandă de 32 px (promptul 39, §2). */
+const DEMO_BANNER_HEIGHT_DESKTOP = 32
 
 /** Rândul vechi al zonei asociației (`AssociationSidebar`): emoji + nume. */
 export type SidebarNavItem = {
@@ -65,10 +67,12 @@ type SidebarLinkProps = {
   extern?: boolean
   onNavigate?: () => void
   badge?: ReactNode
+  /** Textul vizibil, când e mai scurt decât `label` (care rămâne în `aria-label` și `title`). */
+  scurt?: string
 }
 
 /** Un rând al barei laterale (folosit și de zona asociației). */
-export function SidebarLink({ href, label, emoji, icon, collapsed, active, extern, onNavigate, badge }: SidebarLinkProps) {
+export function SidebarLink({ href, label, emoji, icon, collapsed, active, extern, onNavigate, badge, scurt }: SidebarLinkProps) {
   const continut = (
     <>
       <span
@@ -82,7 +86,8 @@ export function SidebarLink({ href, label, emoji, icon, collapsed, active, exter
       </span>
       {collapsed ? null : (
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="min-w-0 break-words">{label}</span>
+          {/* De la 1024 px numele stă pe un rând (cu bara de derulare a listei, rândul ar trece de 32 px). */}
+          <span className="min-w-0 break-words lg:truncate">{scurt ?? label}</span>
           {badge ? <span className="shrink-0">{badge}</span> : null}
           {extern ? <ExternalLink className="ml-auto size-4 shrink-0 text-fg-subtle" aria-hidden /> : null}
         </span>
@@ -100,13 +105,13 @@ export function SidebarLink({ href, label, emoji, icon, collapsed, active, exter
   )
   if (extern) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={collapsed ? label : undefined} className={className}>
+      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={className}>
         {continut}
       </a>
     )
   }
   return (
-    <Link href={href} aria-current={active ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined} onClick={onNavigate} className={className}>
+    <Link href={href} aria-current={active ? 'page' : undefined} aria-label={label} title={label} onClick={onNavigate} className={className}>
       {continut}
     </Link>
   )
@@ -173,7 +178,7 @@ export function Sidebar() {
     return () => window.removeEventListener('hashchange', updateHash)
   }, [])
 
-  const bannerOffset = bannerVisible ? DEMO_BANNER_HEIGHT : 0
+  const bannerOffset = bannerVisible ? (esteDesktop ? DEMO_BANNER_HEIGHT_DESKTOP : DEMO_BANNER_HEIGHT) : 0
   const rand = (intrare: IntrareMeniu) => (
     <SidebarLink
       key={intrare.href}
@@ -183,6 +188,7 @@ export function Sidebar() {
       collapsed={collapsed}
       active={activ === intrare.href}
       extern={intrare.extern}
+      scurt={esteDesktop ? intrare.scurt : undefined}
       badge={(intrare.href === '/livrari' || intrare.href === '/comenzi') && shopInLivrareCount > 0 ? <ShopOrdersInLivrareNavBadge count={shopInLivrareCount} /> : undefined}
     />
   )
@@ -236,7 +242,7 @@ export function Sidebar() {
           )}
         </nav>
 
-        <div className={cn('flex items-center gap-1 border-t border-border p-2', collapsed && 'flex-col')}>
+        <div data-subsol-bara className={cn('flex items-center gap-1 border-t border-border p-2 lg:p-1.5', collapsed && 'flex-col')}>
           <div className="min-w-0 flex-1">
             <UserProfileMenu restrans={collapsed} />
           </div>

@@ -65,17 +65,17 @@ export function UserProfileMenu({ restrans = false }: { restrans?: boolean }) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={cn('flex min-h-touch w-full items-center gap-2.5 rounded-control px-2 text-left hover:bg-surface-muted', kitFocus)}
+        className={cn('flex min-h-touch w-full items-center gap-2.5 rounded-control px-2 text-left hover:bg-surface-muted', adaptiv.contRand, kitFocus)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Contul: ${userName}`}
       >
-        <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft font-extrabold text-primary', kitText.helper)} aria-hidden>
+        <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft font-extrabold text-primary', kitText.helper, adaptiv.contAvatar)} aria-hidden>
           {initials}
         </span>
         {restrans ? null : (
           <>
-            <span className={cn('min-w-0 flex-1 break-words font-semibold text-fg', kitText.secondary)}>{userName}</span>
+            <span className={cn('min-w-0 flex-1 break-words font-semibold text-fg', kitText.secondary, adaptiv.contNume)} title={userName}>{userName}</span>
             <ChevronUp className="size-4 shrink-0 text-fg-muted" aria-hidden />
           </>
         )}

@@ -47,6 +47,8 @@ export interface IntrareMeniu {
   extern?: boolean
   /** În „Mai mult”, rând întreg (Tratamente, Magazia), nu placă. */
   rand?: boolean
+  /** Pe bara laterală de desktop, numele scurt (cel întreg rămâne în `title` și pentru cititoarele de ecran). */
+  scurt?: string
 }
 
 export interface GrupMeniu {
@@ -158,7 +160,7 @@ export function meniuFinal(ctx: ContextMeniu): IntrareMeniu[] {
     randuri.push({ href: '/settings', label: 'Setări', iconita: 'setari', ton: 'neutral' })
   }
   if (!ctx.isSuperAdmin) {
-    randuri.push({ href: SUPPORT_WHATSAPP_URL, label: 'Scrie-mi o problemă sau o sugestie', iconita: 'sugestii', ton: 'neutral', sub: 'pe WhatsApp', extern: true })
+    randuri.push({ href: SUPPORT_WHATSAPP_URL, label: 'Scrie-mi o problemă sau o sugestie', scurt: 'Scrie-mi o problemă', iconita: 'sugestii', ton: 'neutral', sub: 'pe WhatsApp', extern: true })
   }
   return randuri
 }

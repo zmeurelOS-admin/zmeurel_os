@@ -16,9 +16,13 @@ import { EXCEPTII_DENSITATE, type ExceptieDensitate, type RegulaDensitate } from
  *   `--kit-fs-base` / `card` / `section` / `screen` / `figure`) fără o înlocuire `lg:` pe același element;
  * - `foaie-jos`: o fereastră lipită de marginea de jos, pe toată lățimea (foaia de telefon);
  * - `padding-card`: un card (colțuri rotunjite + chenar / umbră / fundal propriu) cu padding > 16 px;
- * - `rand-inalt`: un rând de listă (`role=option`, `li`, `tr`, `role=row`) mai înalt de 72 px.
+ * - `rand-inalt`: un rând de listă (`role=option`, `li`, `tr`, `role=row`) mai înalt de 72 px;
+ * - `rand-bara` (zona `carcasa`, promptul 39): un rând al barei laterale (modulele, subsolul: „Planul tău”, „Setări”,
+ *   „Scrie-mi…”, contul, butonul de strângere) mai înalt de 32 px;
+ * - `banda-inalta` (zona `carcasa`): bannerul demo mai înalt de 32 px, celelalte bannere (`data-banner`) de 36 px.
  *
- * Zona: `main` pe pagină (bannerul demo stă în afara lui), ferestrele / meniurile / panourile deschise peste ea.
+ * Zona: `main` pe pagină, ferestrele / meniurile / panourile deschise peste ea, iar `carcasa` = bara laterală de desktop
+ * și bannerele de deasupra paginii (demo, actele fermei, notificările), cu regulile comune plus cele două de mai sus.
  */
 
 export interface IncalcareDensitate {
@@ -35,16 +39,19 @@ export interface IncalcareDensitate {
   context: string | null
 }
 
-export type ZonaDensitate = 'pagina' | 'fereastra'
+export type ZonaDensitate = 'pagina' | 'fereastra' | 'carcasa'
 
-export const PRAG = { control: 36, text: 15, padding: 16, rand: 72 } as const
+export const PRAG = { control: 36, text: 15, padding: 16, rand: 72, randBara: 32, bandaDemo: 32, banda: 36 } as const
+
+/** Carcasa de desktop: bara laterală și bannerele. */
+export const SELECTOR_CARCASA = 'aside[aria-label="Navigare desktop"], [data-banner]'
 
 /** Ferestrele, meniurile și panourile deschise peste pagină (`data-fereastra`: panouri fără rol, ca al clopoțelului). */
 export const SELECTOR_SUPRAPUNERI = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"][data-radix-select-viewport], [data-radix-popper-content-wrapper], [data-fereastra]'
 
 export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise<IncalcareDensitate[]> {
   return page.evaluate(
-    ({ zona, exceptii, prag, selectorSuprapuneri }) => {
+    ({ zona, exceptii, prag, selectorSuprapuneri, selectorCarcasa }) => {
       const rezultat: Array<{ regula: string; marime: string; element: string; selector: string; componenta: string | null; context: string | null }> = []
       const vazute = new Set<string>()
 
@@ -122,7 +129,8 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
       const suprapuneri = [...document.querySelectorAll(selectorSuprapuneri)].filter(vizibil)
       // Un meniu Radix stă într-un `data-radix-popper-content-wrapper`; păstrăm doar rădăcinile de sus.
       const radaciniSus = suprapuneri.filter((el) => !suprapuneri.some((alt) => alt !== el && alt.contains(el)))
-      const radacini: Element[] = zona === 'fereastra' ? radaciniSus : [...document.querySelectorAll('main')]
+      const radacini: Element[] =
+        zona === 'fereastra' ? radaciniSus : zona === 'carcasa' ? [...document.querySelectorAll(selectorCarcasa)].filter(vizibil) : [...document.querySelectorAll('main')]
       if (radacini.length === 0) return rezultat
 
       const CONTROL =
@@ -157,6 +165,22 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
           const r = radacina.getBoundingClientRect()
           if (Math.abs(r.bottom - window.innerHeight) <= 2 && r.width >= window.innerWidth * 0.9 && r.height < window.innerHeight - 4) {
             adauga(radacina, 'foaie-jos', `${Math.round(r.width)} × ${Math.round(r.height)} px, jos`)
+          }
+        }
+        // Carcasa: înălțimea bannerului și rândurile barei laterale (promptul 39, §2).
+        if (zona === 'carcasa') {
+          const banner = radacina.getAttribute('data-banner')
+          if (banner) {
+            const inaltime = radacina.getBoundingClientRect().height
+            const limita = banner === 'demo' ? prag.bandaDemo : prag.banda
+            if (inaltime > limita + 0.5) adauga(radacina, 'banda-inalta', `${Math.round(inaltime)} px`, inaltime)
+          } else {
+            const randuri = radacina.querySelectorAll('nav a, nav button, [data-subsol-bara] a, [data-subsol-bara] button')
+            for (const rand of randuri) {
+              if (!vizibil(rand) || rand.closest('[role="menu"]')) continue
+              const inaltime = rand.getBoundingClientRect().height
+              if (inaltime > prag.randBara + 0.5) adauga(rand, 'rand-bara', `${Math.round(inaltime)} px`, inaltime)
+            }
           }
         }
         const toate = [radacina, ...radacina.querySelectorAll('*')]
@@ -208,7 +232,7 @@ export async function masoaraDensitate(page: Page, zona: ZonaDensitate): Promise
       }
       return rezultat
     },
-    { zona, exceptii: EXCEPTII_DENSITATE as ExceptieDensitate[], prag: PRAG, selectorSuprapuneri: SELECTOR_SUPRAPUNERI },
+    { zona, exceptii: EXCEPTII_DENSITATE as ExceptieDensitate[], prag: PRAG, selectorSuprapuneri: SELECTOR_SUPRAPUNERI, selectorCarcasa: SELECTOR_CARCASA },
   ) as Promise<IncalcareDensitate[]>
 }
 

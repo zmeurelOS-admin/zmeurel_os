@@ -18,6 +18,8 @@ import { SELECTOR_SUPRAPUNERI, descrieIncalcari, masoaraDensitate, type Incalcar
  *   (formularele noi, editarea, „Încasează”, „Mută”, „Marchează livrată”, „Stadiul”, „Verifică acum”, „Am cumpărat”,
  *   filtrele, selectorul de sezon …), o măsoară și o închide fără salvare (Esc, apoi pagina se reîncarcă);
  * - măsoară cu `masoaraDensitate` (`densitate.ts`); excepțiile, cu motiv, în `densitate-exceptii.ts`.
+ * - pe fiecare pagină măsoară și carcasa (promptul 39, §2): bara laterală (rânduri de cel mult 32 px) și bannerele
+ *   (demo 32 px, celelalte cel mult 36 px), zona `carcasa`.
  *
  * Nu scrie nimic în demo: butoanele care salvează, șterg, trimit sau bifează nu se apasă (lista `NU_APASA`), iar
  * ferestrele se închid fără salvare. Raportul complet (JSON) se scrie în `test-results/densitate-desktop/`.
@@ -285,7 +287,7 @@ async function inchideContext(ctx: BrowserContext | undefined) {
 let context: BrowserContext
 let stare: Awaited<ReturnType<BrowserContext['storageState']>>
 
-test.describe('densitatea de desktop (promptul 38)', () => {
+test.describe('densitatea de desktop (promptul 38; carcasa din promptul 39)', () => {
   test.beforeAll(async ({ browser }) => {
     if (STARE_SALVATA && existsSync(STARE_SALVATA)) {
       stare = JSON.parse(readFileSync(STARE_SALVATA, 'utf8')) as typeof stare
@@ -331,7 +333,8 @@ test.describe('densitatea de desktop (promptul 38)', () => {
 
         // 1. Pagina.
         await deschide(page, cale)
-        const pagina = await masoaraDensitate(page, 'pagina')
+        // Carcasa (bara laterală, bannerele) se măsoară o dată cu pagina (promptul 39, §2).
+        const pagina = [...(await masoaraDensitate(page, 'pagina')), ...(await masoaraDensitate(page, 'carcasa'))]
         RAPORT.push({ latime, ecran: ecran.nume, cale, fereastra: null, incalcari: pagina })
         await captureaza(page, latime, cale, null)
         if (pagina.length) expect.soft(pagina, descrieIncalcari(cale, null, pagina)).toEqual([])

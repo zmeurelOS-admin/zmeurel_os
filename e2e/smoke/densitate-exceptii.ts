@@ -7,7 +7,16 @@
  * le dă mărimea lor direct, după clasa de desktop.
  */
 
-export type RegulaDensitate = 'control-inalt' | 'text-mare' | 'kit-telefon' | 'clasa-telefon' | 'foaie-jos' | 'padding-card' | 'rand-inalt'
+export type RegulaDensitate =
+  | 'control-inalt'
+  | 'text-mare'
+  | 'kit-telefon'
+  | 'clasa-telefon'
+  | 'foaie-jos'
+  | 'padding-card'
+  | 'rand-inalt'
+  | 'rand-bara'
+  | 'banda-inalta'
 
 export interface ExceptieDensitate {
   selector: string
