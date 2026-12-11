@@ -14,18 +14,40 @@ type MoneyVanzare = Pick<Vanzare, 'cantitate_kg' | 'pret_lei_kg' | 'status_plata
 const PAID_STATUSES = new Set(['platit', 'platita', 'incasat', 'incasata', 'achitat', 'achitata'])
 
 /**
- * Vânzarea e încasată. Potrivire exactă pe status (fără diacritice și majuscule): „neplatit” și „neincasat”
- * conțin „platit” / „incasat”, deci o căutare „conține” le-ar lua drept încasate.
- */
-/**
- * „Încasează” (și „Marchează încasat / neîncasat”, „Cât a dat acum”) doar la proprietar (promptul 38, §H): operatorul
- * vede starea plății, dar nu o schimbă, la Comenzi și la Vânzări, pe desktop și pe telefon. Restrângerea pe server a
- * RPC-urilor de plată e o lucrare separată.
+ * Banii doar proprietarul (promptul 38, §H; pe server din promptul 39, migrarea `20261211100000`):
+ * „Încasează” (tot sau o parte), „Marchează încasat / neîncasat” și „Cât a dat acum”, după livrare, la Comenzi și
+ * la Vânzări, pe desktop și pe telefon. Operatorul vede starea plății, dar nu o schimbă; serverul îl refuză
+ * (`INCASARE_DOAR_PROPRIETAR`).
  */
 export function poateIncasa(canWrite: boolean, memberRole: 'operator' | null | undefined): boolean {
   return canWrite && memberRole !== 'operator'
 }
 
+/**
+ * La livrare („la ușă”, decizia din promptul 39): cine livrează, proprietar sau operator cu „Scrie”, notează ce a
+ * primit de la client: Cash / Transfer, Nu a plătit, sau avansul (`livreaza_comanda_cu_plata`).
+ */
+export function poateNotaPlataLaLivrare(canWrite: boolean): boolean {
+  return canWrite
+}
+
+/**
+ * „Redeschide” o comandă livrată: redeschiderea șterge vânzarea, cu plata ei. Când comanda are bani notați
+ * (încasată sau cu o parte primită), doar proprietarul (`REDESCHIDERE_DOAR_PROPRIETAR` pe server).
+ */
+export function poateRedeschide(stare: {
+  canWrite: boolean
+  memberRole: 'operator' | null | undefined
+  areBaniNotati: boolean
+}): boolean {
+  if (!stare.canWrite) return false
+  return !stare.areBaniNotati || stare.memberRole !== 'operator'
+}
+
+/**
+ * Vânzarea e încasată. Potrivire exactă pe status (fără diacritice și majuscule): „neplatit” și „neincasat”
+ * conțin „platit” / „incasat”, deci o căutare „conține” le-ar lua drept încasate.
+ */
 export function isVanzareIncasata(status: string | null | undefined): boolean {
   const normalized = String(status ?? '')
     .trim()

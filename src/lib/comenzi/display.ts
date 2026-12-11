@@ -72,6 +72,16 @@ export function comandaNeincasata(comanda: Pick<Comanda, 'status' | 'linked_vanz
   return comandaRestDeIncasat(comanda) > 0
 }
 
+/**
+ * Comanda livrată are bani notați: încasată sau cu o parte primită. Redeschiderea ei (care șterge vânzarea) e doar a
+ * proprietarului (promptul 39, §3).
+ */
+export function comandaAreBaniNotati(comanda: Pick<Comanda, 'status' | 'linked_vanzare'>): boolean {
+  const vanzare = comanda.linked_vanzare
+  if (comanda.status !== 'livrata' || !vanzare) return false
+  return isVanzareIncasata(vanzare.status_plata) || Number(vanzare.suma_incasata_partial_lei ?? 0) > 0
+}
+
 /** Plata, doar pentru comenzile livrate (vânzarea se creează la livrare). */
 export function comandaPlata(
   comanda: Pick<Comanda, 'status' | 'linked_vanzare'>,

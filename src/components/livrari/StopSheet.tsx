@@ -58,7 +58,6 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { saveClientLocation, type Client } from '@/lib/supabase/queries/clienti'
 import { deliverAndCloneComanda, type Comanda } from '@/lib/supabase/queries/comenzi'
-import { adaugaPlataVanzare } from '@/lib/supabase/queries/vanzari'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { plataLaLivrare, type PlataLivrare } from '@/lib/livrari/plata'
 import { toast } from '@/lib/ui/toast'
@@ -272,22 +271,29 @@ export function StopSheet({
   const confirmDelivery = () => {
     if (!kgValid || !sumaValid) return
     void run('livrat', async () => {
-      const result = await actions.deliver({
-        comandaId: comanda.id,
-        cantitateLivrataKg: deliveredKg,
-        statusPlata: paidInFull ? 'platit' : 'neplatit',
-      })
+      // „A dat X lei” (doar dacă a dat ceva, mai puțin decât totalul, și baza de date are coloanele): livrarea și
+      // suma într-o singură cerere (promptul 39, §3; fără migrare, drumul de dinainte, în aceeași funcție).
+      const cuAvans = !paidInFull && receivedLei > 0 && hasPlataPartiala
+      const result = cuAvans
+        ? await actions.deliverCuPlata({
+            comandaId: comanda.id,
+            cantitateLivrataKg: deliveredKg,
+            sumaPrimitaLei: receivedLei,
+            plataId,
+            dataIso: todayIso,
+          })
+        : await actions.deliver({
+            comandaId: comanda.id,
+            cantitateLivrataKg: deliveredKg,
+            statusPlata: paidInFull ? 'platit' : 'neplatit',
+          })
 
-      // „A dat X lei”: doar dacă a dat ceva, mai puțin decât totalul, și baza de date are coloanele.
       let partialNote = ''
       if (!paidInFull && receivedLei > 0) {
-        if (hasPlataPartiala && result.vanzare?.id) {
-          try {
-            await adaugaPlataVanzare({ vanzareId: result.vanzare.id, sumaLei: receivedLei, dataIso: todayIso, plataId })
-            partialNote = ` A dat ${formatLei(receivedLei)}, rest ${formatLei(round2(expectedLei - receivedLei))}.`
-          } catch {
-            partialNote = ' Suma primită nu s-a putut nota; vânzarea e trecută ca neîncasată.'
-          }
+        if (cuAvans && 'plataNotata' in result && result.plataNotata) {
+          partialNote = ` A dat ${formatLei(receivedLei)}, rest ${formatLei(round2(expectedLei - receivedLei))}.`
+        } else if (cuAvans) {
+          partialNote = ' Suma primită nu s-a putut nota; vânzarea e trecută ca neîncasată.'
         } else {
           partialNote = ' Vânzarea e trecută ca neîncasată.'
         }

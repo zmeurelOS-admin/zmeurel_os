@@ -38,7 +38,7 @@ import {
 } from '@/components/kit'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { actiuniComanda, asezareDesktop, type CheieActiuneComanda } from '@/lib/comenzi/actiuni-fisa'
-import { poateIncasa } from '@/lib/vanzari/incasari'
+import { poateIncasa, poateRedeschide } from '@/lib/vanzari/incasari'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import {
   comandaDayLabel,
@@ -60,7 +60,7 @@ import type { Comanda, ComandaPaymentStatus } from '@/lib/supabase/queries/comen
 import { toast } from '@/lib/ui/toast'
 import { adaugaPlataVanzare } from '@/lib/supabase/queries/vanzari'
 import { generateClientId } from '@/lib/offline/generateClientId'
-import { comandaRestDeIncasat } from '@/lib/comenzi/display'
+import { comandaAreBaniNotati, comandaRestDeIncasat } from '@/lib/comenzi/display'
 import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
@@ -178,6 +178,7 @@ export function useComandaFisa({
     areTelefon: Boolean(telefon),
     areMesaj: Boolean(announceUrl),
     poateIncasa: poateIncasa(canWrite, memberRole),
+    poateRedeschide: poateRedeschide({ canWrite, memberRole, areBaniNotati: comandaAreBaniNotati(comanda) }),
   })
   const are = (cheie: CheieActiuneComanda) => chei.includes(cheie)
 

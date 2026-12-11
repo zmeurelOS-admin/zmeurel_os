@@ -4,7 +4,7 @@ import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from '@/lib/supabase/idempotency'
 import { getSellableCal1StockSummary } from './miscari-stoc'
 import type { Tables, TablesInsert, TablesUpdate } from '@/types/supabase'
-import { type Vanzare } from './vanzari'
+import { adaugaPlataVanzare, type Vanzare } from './vanzari'
 import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 import { completeazaStareaPlatii, type StarePlataRpcClient } from '@/lib/comenzi/stare-plata'
 import { culturaPrincipala, culturileFermei } from '@/lib/parcele/culturi-ferma'
@@ -723,6 +723,73 @@ export async function deliverComanda(input: DeliverComandaInput): Promise<{
     vanzare: data.vanzare,
     remainingOrder: data.remaining_order ? mapComanda(data.remaining_order as ComandaQueryRow) : null,
     deductedStockKg: round2(Number(data.deducted_stock_kg ?? 0)),
+  }
+}
+
+export interface LivreazaCuPlataInput {
+  comandaId: string
+  cantitateLivrataKg: number
+  /** Cât a dat clientul la ușă (mai mult decât 0). */
+  sumaPrimitaLei: number
+  /** Cheia plății: aceeași la reîncercare (un singur avans). */
+  plataId: string
+  /** Ziua plății pe drumul vechi (fără migrare). */
+  dataIso: string
+}
+
+export interface LivreazaCuPlataRezultat {
+  deliveredOrder: Comanda
+  vanzare: Vanzare
+  remainingOrder: Comanda | null
+  /** Suma primită e scrisă pe vânzare. `false` doar pe drumul vechi, când a doua cerere a picat. */
+  plataNotata: boolean
+}
+
+/**
+ * Livrarea cu avansul primit la ușă (Livrări → „A dat X lei”, promptul 39, §3). Cu migrarea `20261211100000`:
+ * RPC-ul `livreaza_comanda_cu_plata`, o singură tranzacție, idempotent pe `plataId`, permis celui care livrează
+ * (proprietar sau operator cu „Scrie” pe Comenzi). Fără migrare (`PGRST202` / `42883`): drumul de dinainte, livrarea
+ * neîncasată și apoi `adauga_plata_vanzare` (care atunci încă primește și operatorul). Livrarea nu se blochează: dacă
+ * doar suma nu se scrie, vânzarea rămâne neîncasată și `plataNotata` e `false`.
+ */
+export async function livreazaComandaCuPlata(input: LivreazaCuPlataInput): Promise<LivreazaCuPlataRezultat> {
+  const deliveredQty = round2(input.cantitateLivrataKg)
+  const suma = round2(input.sumaPrimitaLei)
+  if (!Number.isFinite(deliveredQty) || deliveredQty <= 0) {
+    throw new Error('Cantitatea livrata trebuie sa fie mai mare decat 0.')
+  }
+  if (!(suma > 0)) throw new Error('Suma primită trebuie să fie mai mare decât 0.')
+
+  const rpcClient = getSupabase() as unknown as {
+    rpc: (
+      fn: 'livreaza_comanda_cu_plata',
+      args: { p_comanda_id: string; p_delivered_qty: number; p_suma_primita_lei: number; p_plata_id: string },
+    ) => Promise<{ data: DeliverOrderAtomicPayload | null; error: SupabaseLikeError | null }>
+  }
+  const { data, error } = await rpcClient.rpc('livreaza_comanda_cu_plata', {
+    p_comanda_id: input.comandaId,
+    p_delivered_qty: deliveredQty,
+    p_suma_primita_lei: suma,
+    p_plata_id: input.plataId,
+  })
+
+  if (error?.code === 'PGRST202' || error?.code === '42883') {
+    const livrare = await deliverComanda({ comandaId: input.comandaId, cantitateLivrataKg: deliveredQty, statusPlata: 'neplatit' })
+    try {
+      const vanzare = await adaugaPlataVanzare({ vanzareId: livrare.vanzare.id, sumaLei: suma, dataIso: input.dataIso, plataId: input.plataId })
+      return { deliveredOrder: livrare.deliveredOrder, vanzare, remainingOrder: livrare.remainingOrder, plataNotata: true }
+    } catch {
+      return { deliveredOrder: livrare.deliveredOrder, vanzare: livrare.vanzare, remainingOrder: livrare.remainingOrder, plataNotata: false }
+    }
+  }
+  if (error) throw toReadableError(error, 'Nu am putut finaliza livrarea comenzii.')
+  if (!data?.delivered_order || !data.vanzare) throw new Error('Livrarea nu a putut fi finalizata complet.')
+
+  return {
+    deliveredOrder: mapComanda(data.delivered_order as ComandaQueryRow),
+    vanzare: data.vanzare,
+    remainingOrder: data.remaining_order ? mapComanda(data.remaining_order as ComandaQueryRow) : null,
+    plataNotata: true,
   }
 }
 

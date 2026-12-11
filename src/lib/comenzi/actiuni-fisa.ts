@@ -42,6 +42,8 @@ export interface StareActiuniComanda {
   areMesaj: boolean
   /** „Încasează” doar la proprietar (promptul 38, §H; `poateIncasa`). Lipsă = da. */
   poateIncasa?: boolean
+  /** „Redeschide” cu bani notați doar la proprietar (promptul 39, §3; `poateRedeschide`). Lipsă = da. */
+  poateRedeschide?: boolean
 }
 
 /** Acțiunile vizibile, în ordinea foii de pe telefon. Fără drept de scriere: niciuna. */
@@ -59,7 +61,7 @@ export function actiuniComanda(stare: StareActiuniComanda): CheieActiuneComanda[
     if (inLivrare) chei.push('scoate_din_livrare')
     chei.push('anuleaza')
   }
-  if (stare.status === 'livrata') chei.push('redeschide')
+  if (stare.status === 'livrata' && stare.poateRedeschide !== false) chei.push('redeschide')
   if (!stare.areClientId && stare.areNume && stare.areTelefonComanda) chei.push('salveaza_client')
   if (stare.areMesaj) chei.push('whatsapp')
   if (stare.areTelefon) chei.push('contact')

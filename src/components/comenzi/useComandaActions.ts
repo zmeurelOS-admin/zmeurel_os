@@ -10,6 +10,8 @@ import { getSupabase } from '@/lib/supabase/client'
 import {
   deleteComanda,
   deliverComanda,
+  livreazaComandaCuPlata,
+  type LivreazaCuPlataInput,
   markComandaIncasata,
   reopenComanda,
   updateComanda,
@@ -67,6 +69,25 @@ export function useComandaActions() {
     async (input: { comandaId: string; cantitateLivrataKg: number; statusPlata: ComandaPaymentStatus }) => {
       try {
         const result = await deliverComanda({ ...input, dataLivrareRamasa: null })
+        queryClient.setQueryData<Comanda[]>(queryKeys.comenzi, (previous) => {
+          if (!previous) return previous
+          const next = previous.map((item) => (item.id === result.deliveredOrder.id ? result.deliveredOrder : item))
+          const remaining = result.remainingOrder
+          return remaining && !next.some((item) => item.id === remaining.id) ? [remaining, ...next] : next
+        })
+        return result
+      } finally {
+        refresh()
+      }
+    },
+    [queryClient, refresh],
+  )
+
+  // Livrarea cu avansul de la ușă (promptul 39, §3): o singură cerere, idempotentă pe cheia plății.
+  const deliverCuPlata = useCallback(
+    async (input: LivreazaCuPlataInput) => {
+      try {
+        const result = await livreazaComandaCuPlata(input)
         queryClient.setQueryData<Comanda[]>(queryKeys.comenzi, (previous) => {
           if (!previous) return previous
           const next = previous.map((item) => (item.id === result.deliveredOrder.id ? result.deliveredOrder : item))
@@ -139,7 +160,7 @@ export function useComandaActions() {
     [queryClient, refresh],
   )
 
-  return { update, deliver, markPaid, reopen, remove, saveClientForComanda, refresh }
+  return { update, deliver, deliverCuPlata, markPaid, reopen, remove, saveClientForComanda, refresh }
 }
 
 export type ComandaActions = ReturnType<typeof useComandaActions>
