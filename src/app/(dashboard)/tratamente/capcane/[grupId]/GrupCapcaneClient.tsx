@@ -10,7 +10,8 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { GraficCapcane } from '@/components/capcane/GraficCapcane'
 import { IconitaTip } from '@/components/capcane/IconitaTip'
 import { VerificaStepForm } from '@/components/capcane/VerificaStepForm'
-import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitTextAdaptiv as kitText } from '@/components/kit'
+import { FisaGrupCapcaneDesktop } from '@/components/capcane/FisaGrupCapcaneDesktop'
+import { ActiuniFisa, AntetFisa, BottomSheet, PastilaStare, Button, EmptyState, ListRow, Notice, StatusPill, SummaryList, SummaryRow, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
   ETICHETA_TIP_CAPCANA,
@@ -25,6 +26,7 @@ import {
   type VerificareCapcana,
 } from '@/lib/capcane'
 import { useCapcane } from '@/lib/capcane/useCapcane'
+import { grilaGrupCapcane, randuriVerificari } from '@/lib/capcane/fisa-grup'
 import { accessLevelForModule } from '@/lib/farm-members/access'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { queryKeys } from '@/lib/query-keys'
@@ -286,21 +288,53 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
 
   // Desktop (promptul 36, §A2): aceeași fișă în dreapta listei, fără carcasa paginii; acțiunile în cap.
   if (inPanou) {
+    const actiuniPanou =
+      grup && poateScrie ? (
+        <ActiuniFisa
+          principala={{ cheie: 'tratament', eticheta: `Fă un tratament pe ${parcela}`, icon: <Droplets aria-hidden />, onClick: () => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`) }}
+          rand={activ ? [{ cheie: 'verifica', eticheta: 'Verifică acum', onClick: () => setVerificaOpen(true) }] : []}
+          meniu={activ ? [{ cheie: 'scoate', eticheta: 'Scoate capcanele', pericol: true, onClick: () => setScoateOpen(true) }] : []}
+          etichetaMeniu="Mai multe acțiuni pentru capcane"
+        />
+      ) : null
+    // Promptul 39, §1: fișa de desktop pe forma din prototip (grila, graficul, tabelele), cu aceleași date.
+    if (esteDesktop && grup && azi && !capcane.loading && !capcane.indisponibil) {
+      return (
+        <>
+          <FisaGrupCapcaneDesktop
+            titlu={`${ETICHETA_TIP_CAPCANA[grup.tip].replace(' (atractant)', '')} · ${parcela}`}
+            context={`${grup.nr_bucati} ${grup.nr_bucati === 1 ? 'capcană' : 'capcane'}`}
+            stare={
+              !activ ? (
+                <PastilaStare tone="neutral">scoase</PastilaStare>
+              ) : ultimaPeste ? (
+                <PastilaStare tone="warning">peste prag</PastilaStare>
+              ) : (
+                <PastilaStare tone="success">activă</PastilaStare>
+              )
+            }
+            actiuni={actiuniPanou}
+            grila={grilaGrupCapcane({ grup, parcela, prag, azi })}
+            verificari={randuriVerificari(verificari, saptamani, pestePragPeSaptamana)}
+            saptamani={saptamani}
+            pestePragPeSaptamana={pestePragPeSaptamana}
+            pragCapturi={prag ? capturiLaPrag(prag, grup.nr_bucati) : null}
+            notaGrafic={`${prag ? `Linia punctată = pragul (${textPrag(prag)}).` : 'Fără prag pentru acest tip.'} 💧 = tratament pe parcelă.`}
+            tratamente={tratamente}
+            parcela={parcela}
+            pozaUrl={pozaQuery.data ?? null}
+            faraVerificari={activ ? `Prima verificare: ${ziRelativaRo(dataVerificareUrmatoare(grup), azi).toLocaleLowerCase('ro-RO')}.` : 'Grupul a fost scos fără verificări.'}
+          />
+          {ferestre}
+        </>
+      )
+    }
     return (
       <div className="space-y-4">
         <AntetFisa
           titlu={grup ? `${parcela} · capturi` : 'Capcane'}
           context={grup ? titluGrup(parcela, grup.tip, grup.nr_bucati) : undefined}
-          actiuni={
-            grup && poateScrie ? (
-              <ActiuniFisa
-                principala={{ cheie: 'tratament', eticheta: `Fă un tratament pe ${parcela}`, icon: <Droplets aria-hidden />, onClick: () => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`) }}
-                rand={activ ? [{ cheie: 'verifica', eticheta: 'Verifică acum', onClick: () => setVerificaOpen(true) }] : []}
-                meniu={activ ? [{ cheie: 'scoate', eticheta: 'Scoate capcanele', pericol: true, onClick: () => setScoateOpen(true) }] : []}
-                etichetaMeniu="Mai multe acțiuni pentru capcane"
-              />
-            ) : null
-          }
+          actiuni={actiuniPanou}
         />
         {corp}
         {ferestre}

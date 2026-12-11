@@ -7,14 +7,16 @@ import { ClipboardCheck, Minus, Plus, Equal, TriangleAlert } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { adaptiv, ActiuniFisa, AntetFisa, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitTextAdaptiv as kitText } from '@/components/kit'
+import { adaptiv, ActiuniFisa, AntetFisa, PastilaStare, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitTextAdaptiv as kitText } from '@/components/kit'
 import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila } from '@/components/magazie/RandMagazie'
+import { FisaProdusMagazieDesktop } from '@/components/magazie/FisaProdusMagazieDesktop'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { accessLevelForModule } from '@/lib/farm-members/access'
 import { formatLei } from '@/lib/format-ro'
 import { pretPeUnitate, textPretPeUnitate } from '@/lib/magazie/bani'
+import { grilaProdus, randuriMiscari } from '@/lib/magazie/fisa-produs'
 import { textAplicariRamase } from '@/lib/magazie/stoc'
 import { formatCantitateStoc } from '@/lib/magazie/unitati'
 import { queryKeys } from '@/lib/query-keys'
@@ -268,19 +270,45 @@ export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: s
 
   // Desktop (promptul 36, §A2): aceeași fișă în dreapta listei, fără carcasa paginii; acțiunile în cap.
   if (inPanou) {
+    const actiuniPanou =
+      poateScrie && !indisponibila && !stocQuery.isLoading ? (
+        <ActiuniFisa
+          principala={{ cheie: 'cumparat', eticheta: 'Am cumpărat', icon: <Plus aria-hidden />, onClick: () => setCumparatOpen(true) }}
+          rand={[{ cheie: 'numarat', eticheta: 'Am numărat', icon: <ClipboardCheck aria-hidden />, onClick: () => setNumaratOpen(true) }]}
+        />
+      ) : null
+    // Promptul 39, §1: fișa de desktop pe forma din prototip (grila și tabelul mișcărilor), cu aceleași date.
+    if (esteDesktop && rand && !indisponibila) {
+      const tipProdus = rand.tip ? rand.tip.charAt(0).toLocaleUpperCase('ro-RO') + rand.tip.slice(1) : null
+      return (
+        <>
+          <FisaProdusMagazieDesktop
+            titlu={nume}
+            context={[tipProdus, `în ${rand.unitate}`].filter(Boolean).join(' · ')}
+            stare={
+              rand.stoc < 0 ? (
+                <PastilaStare tone="danger">stoc negativ</PastilaStare>
+              ) : rand.pe_terminate ? (
+                <PastilaStare tone="warning">pe terminate</PastilaStare>
+              ) : (
+                <PastilaStare tone="success">în stoc</PastilaStare>
+              )
+            }
+            actiuni={actiuniPanou}
+            grila={grilaProdus(rand, esteProprietar)}
+            miscari={randuriMiscari(miscari, rand.unitate, esteProprietar)}
+            cuPret={esteProprietar && miscari.some((miscare) => miscare.tip === 'intrare' && miscare.pret_total_lei !== null)}
+            esteProprietar={esteProprietar}
+            onSchimbaPrag={poateScrie ? deschidePrag : undefined}
+            incarcaMiscari={miscariQuery.isLoading}
+          />
+          {ferestre}
+        </>
+      )
+    }
     return (
       <div className="space-y-4">
-        <AntetFisa
-          titlu={nume}
-          actiuni={
-            poateScrie && !indisponibila && !stocQuery.isLoading ? (
-              <ActiuniFisa
-                principala={{ cheie: 'cumparat', eticheta: 'Am cumpărat', icon: <Plus aria-hidden />, onClick: () => setCumparatOpen(true) }}
-                rand={[{ cheie: 'numarat', eticheta: 'Am numărat', icon: <ClipboardCheck aria-hidden />, onClick: () => setNumaratOpen(true) }]}
-              />
-            ) : null
-          }
-        />
+        <AntetFisa titlu={nume} actiuni={actiuniPanou} />
         {corp}
         {ferestre}
       </div>

@@ -11,7 +11,7 @@ Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, apr
 |---|---|
 | §3 încasarea (migrarea + aplicația) | gata (migrarea scrisă, **neaplicată**) |
 | §2 carcasa + densitatea extinsă | gata |
-| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | aplicarea gata; capcane, magazie, analiză, parcelă urmează |
+| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | aplicarea, capcanele, Magazia gata; analiza, parcela urmează |
 | §4 Admin / Asociație | fără cont de superadmin: rămâne verificarea din 38 (decizia 7) |
 | Capturile și rulările de la final | urmează |
 
@@ -42,6 +42,25 @@ produselor (`TabelMic`) → „Din plan” și nota, alături.
   deci acolo „Cine” e „—”.
 - Telefonul: foaia de azi, neschimbată (`continutAplicare` rămâne doar pentru ea).
 - Verificat în demo la 1440 × 900: fișa încape fără derulare (panoul 770 / 770 px).
+
+### Grupul de capcane (`/tratamente?tab=capcane&id=…`)
+
+`FisaGrupCapcaneDesktop` + `grilaGrupCapcane` / `randuriVerificari` (`src/lib/capcane/fisa-grup.ts`, testată):
+antetul (tipul și parcela, pastila activă / peste prag / scoase, aceleași acțiuni), grila (parcela, tipul, câte
+capcane, montate, următoarea verificare, atractantul, pragul), apoi alături: graficul pe săptămâni (același
+`GraficCapcane`, cu pragul și 💧) și tratamentele parcelei (ultimele 4) într-un tabel mic, iar în dreapta verificările
+(cele mai noi 6, „Toate (n)” le arată pe toate) cu capturile pe capcană, „peste prag” după săptămâna verificării
+(aceeași regulă ca graficul; coloana lipsește când tipul n-are prag) și notele, plus poza. Fără date noi. Verificat
+în demo la 1440 × 900: panoul 697 / 697 px.
+
+### Produsul din Magazie (`/tratamente/magazie?id=…`)
+
+`FisaProdusMagazieDesktop` + `grilaProdus` / `randuriMiscari` (`src/lib/magazie/fisa-produs.ts`, testată): antetul
+(numele, pastila în stoc / pe terminate / stoc negativ, tipul și unitatea, „Am cumpărat” / „Am numărat”), grila (în
+magazie, cât ajunge, pragul „pe terminate” cu „Schimbă”, ultima mișcare; valoarea și prețul mediu doar la
+proprietar) și tabelul mișcărilor (data, felul, cantitatea cu semn, detaliile; ieșirile duc la tratamentul lor;
+coloana prețului doar la proprietar, doar dacă există intrări cu preț). Fără date noi. Verificat în demo la
+1440 × 900.
 
 ---
 
