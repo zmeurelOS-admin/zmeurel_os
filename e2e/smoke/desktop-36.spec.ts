@@ -196,11 +196,13 @@ for (const latime of [1280, 1440]) {
     test('fișa parcelei: profitul estimat calculat (proprietar)', async ({ browser }) => {
       const { ctx, page } = await paginaLa(browser, latime)
       await deschide(page, '/parcele')
-      const card = page.getByRole('heading', { name: /Profit pe parcelă \(estimat\)/ })
-      await expect(card).toBeVisible()
-      await expect(page.getByText('Venit estimat')).toBeVisible()
-      // Promptul 37: textul e mai scurt („Cheltuielile comune (X lei în 2026) …”), ca fișa să încapă la 1440 × 900.
-      await expect(page.getByText(/Cheltuielile comune \(/)).toBeVisible()
+      // Promptul 39, §1: profitul stă în grila fișei („Profit estimat <an>”, „Rezultat direct”), iar detaliul
+      // (venitul, culesul, tratamentele, cheltuielile comune) în `title`, ca fișa să încapă la 1440 × 900.
+      const fisa = page.locator('[data-fisa="parcela"]')
+      await expect(fisa.getByText(/^Profit estimat \d{4}$/)).toBeVisible()
+      const valoare = fisa.locator('dd span[title*="venit estimat"]')
+      await expect(valoare).toBeVisible()
+      await expect(valoare).toHaveAttribute('title', /cheltuielile comune \(/)
       await ctx.close()
     })
   })

@@ -1,0 +1,43 @@
+{
+  "aplicare": {
+    "scrollHeight": 770,
+    "clientHeight": 770,
+    "deruleaza": false
+  },
+  "capcane": {
+    "scrollHeight": 697,
+    "clientHeight": 697,
+    "deruleaza": false
+  },
+  "magazie": {
+    "scrollHeight": 770,
+    "clientHeight": 770,
+    "deruleaza": false
+  },
+  "analiza": {
+    "scrollHeight": 770,
+    "clientHeight": 770,
+    "deruleaza": false
+  },
+  "parcela": {
+    "scrollHeight": 770,
+    "clientHeight": 770,
+    "deruleaza": false
+  },
+  "carcasa": {
+    "banner": 32,
+    "textBanner": "13px",
+    "randBaraMax": 32,
+    "scrieMi": 32,
+    "subsol": [
+      {
+        "text": "Contul: Cont demo",
+        "h": 32
+      },
+      {
+        "text": "Strânge bara laterală",
+        "h": 32
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "aplicare": {
+    "scrollHeight": 746,
+    "clientHeight": 746,
+    "deruleaza": false
+  },
+  "capcane": {
+    "scrollHeight": 934,
+    "clientHeight": 673,
+    "deruleaza": true
+  },
+  "magazie": {
+    "scrollHeight": 746,
+    "clientHeight": 746,
+    "deruleaza": false
+  },
+  "analiza": {
+    "scrollHeight": 746,
+    "clientHeight": 746,
+    "deruleaza": false
+  },
+  "parcela": {
+    "scrollHeight": 746,
+    "clientHeight": 746,
+    "deruleaza": false
+  },
+  "carcasa": {
+    "banner": 32,
+    "textBanner": "16px",
+    "randBaraMax": 56,
+    "scrieMi": 56,
+    "subsol": [
+      {
+        "text": "Caietul Fermei: Acasă",
+        "h": 40
+      },
+      {
+        "text": "Notificări",
+        "h": 32
+      },
+      {
+        "text": "Acasă",
+        "h": 32
+      },
+      {
+        "text": "Comenzi și livrări",
+        "h": 32
+      },
+      {
+        "text": "Clienți",
+        "h": 32
+      },
+      {
+        "text": "Stocuri",
+        "h": 32
+      },
+      {
+        "text": "Vânzări",
+        "h": 32
+      },
+      {
+        "text": "Produse",
+        "h": 32
+      },
+      {
+        "text": "Material săditor",
+        "h": 32
+      },
+      {
+        "text": "Parcele",
+        "h": 32
+      },
+      {
+        "text": "Tratamente",
+        "h": 32
+      },
+      {
+        "text": "Recoltări",
+        "h": 32
+      },
+      {
+        "text": "Lucrări",
+        "h": 32
+      },
+      {
+        "text": "Culegători",
+        "h": 32
+      },
+      {
+        "text": "Bani și rapoarte",
+        "h": 32
+      },
+      {
+        "text": "Cheltuieli",
+        "h": 32
+      },
+      {
+        "text": "Investiții",
+        "h": 32
+      },
+      {
+        "text": "Planul tău",
+        "h": 32
+      },
+      {
+        "text": "Setări",
+        "h": 32
+      },
+      {
+        "text": "Scrie-mi o problemă sau o suge",
+        "h": 56
+      },
+      {
+        "text": "Contul: Cont demo",
+        "h": 48
+      },
+      {
+        "text": "Strânge bara laterală",
+        "h": 32
+      }
+    ]
+  }
+}

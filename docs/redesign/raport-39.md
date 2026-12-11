@@ -3,7 +3,7 @@
 Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, aprobat cu răspunsurile lui Andrei
 (1 A · 2 da · 3 da · 4 da · 5 32 px · 6 da · 7 fără cont · 8 da · 9 da · 10 da). Fără merge în `main`.
 
-> Raport în lucru: secțiunile se completează pe măsură ce se încheie; „Starea” de jos spune ce e gata și ce rămâne.
+> Toate secțiunile sunt încheiate. Migrarea din §3 e scrisă și **neaplicată**: o aplici tu, după verificare.
 
 ## Starea
 
@@ -11,9 +11,9 @@ Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, apr
 |---|---|
 | §3 încasarea (migrarea + aplicația) | gata (migrarea scrisă, **neaplicată**) |
 | §2 carcasa + densitatea extinsă | gata |
-| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | gata (capturile înainte / după urmează) |
+| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | gata, cu capturile înainte / după și paznicul `fise-39` |
 | §4 Admin / Asociație | fără cont de superadmin: rămâne verificarea din 38 (decizia 7) |
-| Capturile și rulările de la final | urmează |
+| Capturile și rulările de la final | gata (vezi „Rulările de la final”) |
 
 ---
 
@@ -87,6 +87,35 @@ am unit plantele cu suprafața și tratamentele cu fertirigarea și am pus butoa
 în demo: 770 / 770 px. Solarul (culturi, microclimat) nu intră în bugetul „fără derulare” (demo-ul de test e cel de
 fructe de pădure).
 
+### Capturile (1440 × 900 și 360)
+
+`e2e/smoke/capturi-39.spec.ts` (doar la cerere, `CAPTURI_39=<dosar>`), rulat pe build-ul de la `38f3c52` (înainte) și
+pe cel de acum (după), fiecare într-un demo nou. Nu scrie nimic în demo. Fișierele: `docs/redesign/capturi-39/inainte/`
+și `docs/redesign/capturi-39/dupa/`.
+
+| Fișa | Înainte | După | Panoul fișei, înainte → după |
+|---|---|---|---|
+| Aplicarea | [1440](capturi-39/inainte/1440-aplicare.jpg) | [1440](capturi-39/dupa/1440-aplicare.jpg) | 746 / 746 → 770 / 770 |
+| Capcanele | [1440](capturi-39/inainte/1440-capcane.jpg) | [1440](capturi-39/dupa/1440-capcane.jpg) | **934 / 673 (derula)** → 697 / 697 |
+| Magazia | [1440](capturi-39/inainte/1440-magazie.jpg) | [1440](capturi-39/dupa/1440-magazie.jpg) | 746 / 746 → 770 / 770 |
+| Analiza | [1440](capturi-39/inainte/1440-analiza.jpg) | [1440](capturi-39/dupa/1440-analiza.jpg) | 746 / 746 → 770 / 770 |
+| Parcela | [1440](capturi-39/inainte/1440-parcela.jpg) | [1440](capturi-39/dupa/1440-parcela.jpg) | 746 / 746 → 770 / 770 |
+| Carcasa (Acasă) | [1440](capturi-39/inainte/1440-carcasa.jpg) | [1440](capturi-39/dupa/1440-carcasa.jpg) | — |
+
+Înainte, în demo, doar capcanele derulau; celelalte încăpeau, dar cu o singură coloană de rânduri pe jumătate din
+lățime. Panoul a crescut cu 24 px fiindcă bannerul demo are acum 32 px în loc de 56.
+
+**Telefonul (360):** pentru fiecare fișă, lista și fișa deschisă de pe primul rând (`360-<fișa>-lista.jpg`,
+`360-<fișa>-fisa.jpg`), plus Acasă cu bannerul (`360-carcasa.jpg`), în ambele dosare. Comparate pixel cu pixel
+(prag 40 / 255): 8 din 11 perechi sunt **identice**. Celelalte trei diferă doar prin date: la analiză (lista și
+fișa) ordinea parcelelor („Maravilla + Delniwa Nord” / „Delniwa Nord + Maravilla”), care vine din ordinea în care
+demo-ul a scris parcelele analizei (codul listei și al foii, `lista.ts`, `AnalizaFisa.tsx`, `model.ts`, n-a fost atins
+în 39); în Acasă vremea de acum (4° față de 2° cu „vânt 32 km/h”).
+
+**Paznicul:** `e2e/smoke/fise-39.spec.ts` (în `test:e2e:smoke`): într-un demo nou, la 1440 × 900, fiecare dintre
+cele cinci fișe se deschide (`data-fisa`), are grila și cel puțin un tabel, iar panoul ei nu derulează. 5 / 5 verzi.
+
+
 ---
 
 ## §2 Carcasa compactă pe desktop
@@ -94,16 +123,20 @@ fructe de pădure).
 Doar de la 1024 px (clase `lg:` din `adaptiv`, „Carcasa”, sau `useEsteDesktop` unde se schimbă mărimea butonului);
 sub 1024 nimic nu se schimbă.
 
+Măsurat cu `capturi-39.spec.ts` (`carcasa.json` în `capturi-39/inainte` și `capturi-39/dupa`), pe build-ul de la
+`38f3c52` și pe cel de acum, în câte un demo nou, la 1440 × 900. Bannerele actelor și notificărilor nu apar în demo:
+coloana „Înainte” spune clasele lor de telefon, nu o măsură.
+
 | Element | Înainte (1440) | După (1440) |
 |---|---|---|
-| Bannerul demo | ~56 px, text 14 px, buton rotund `h-8`, „×” de 24 px | **32 px** exact, text 13 px pe un rând, „Creează-ți ferma” `d` (32), „×” `d-icon` (32) |
+| Bannerul demo | **56 px** (măsurat: bara laterală începea la 56), text 16 px, buton rotund `h-8`, „×” de 24 px | **32 px** (măsurat), text 13 px pe un rând, „Creează-ți ferma” `d` (32), „×” `d-icon` (32) |
 | Bara laterală (începe sub banner) | `top: 48` fix | `top: 32` pe desktop, 48 între 768 și 1023 |
-| Contul (subsolul barei) | 48 px, avatar 36 px, text 15 px, numele pe mai multe rânduri | 32 px, avatar 24 px, text 13.5 px, numele pe un rând (întreg în `title`) |
-| „Scrie-mi o problemă sau o sugestie” | pe două rânduri (~37 px) | „Scrie-mi o problemă” (decizia 6), textul întreg în `title` și `aria-label` |
+| Contul (subsolul barei) | **48 px** (măsurat), avatar 36 px, text 15 px, numele pe mai multe rânduri | 32 px, avatar 24 px, text 13.5 px, numele pe un rând (întreg în `title`) |
+| „Scrie-mi o problemă sau o sugestie” | **56 px** (măsurat: trei rânduri) | „Scrie-mi o problemă” (decizia 6), textul întreg în `title` și `aria-label` |
 | Numele din bară | puteau trece pe două rânduri când lista derulează | pe un rând (`lg:truncate`), cu `title` |
 | Subsolul barei | `p-2` | `p-1.5` |
-| Bannerul actelor fermei (decizia 9) | ~72 px, text 15 px, buton 48 | cel mult 36 px, text 13 px, butonul 32 |
-| Bannerul notificărilor (decizia 9) | ~64 px, iconița în casetă de 40 px | cel mult 36 px, caseta de 24 px, butoanele de 32 px |
+| Bannerul actelor fermei (decizia 9) | clasele de telefon: `py-3`, text 15 px, buton 48 | cel mult 36 px, text 13 px, butonul 32 |
+| Bannerul notificărilor (decizia 9) | clasele de telefon: iconița în casetă de 40 px, butoane 48 | cel mult 36 px, caseta de 24 px, butoanele de 32 px |
 
 Celelalte elemente ale carcasei, verificate: rândurile modulelor erau deja de 32 px (37), clopoțelul și „Strânge bara”
 32 px, antetul cu logo-ul neschimbat (logo-ul e desen, nu text). Banda „Instalează” e doar pe telefon (`md:hidden`).
@@ -114,6 +147,15 @@ desktop"]` + `[data-banner]`, cu regulile comune (text, controale, clase de tele
 peste 36 px). Proba pe Acasă, Comenzi, Tratamente și ferestrele barei a găsit la 1280 × 800 „Scrie-mi o problemă”
 la 37 px (lista derulează, bara de derulare îngustează rândul): numele stau acum pe un rând. După: 0 la 1440 și la 1280.
 Rularea întreagă e la final.
+
+---
+
+## §4 Admin și Asociație
+
+Fără cont de superadmin în sesiunea asta (decizia 7): `/admin/*` și Asociația nu s-au deschis, iar
+`e2e/admin-access.spec.ts` nu a rulat. Rămâne verificarea din promptul 38 (amândouă au `data-desktop-compact`). Ce s-a
+schimbat în 39 și le atinge: doar carcasa (bannerul demo, subsolul barei, bannerele), aceeași pentru toate paginile,
+măsurată de testul de densitate pe paginile fermei.
 
 ---
 
@@ -209,3 +251,39 @@ Scenariile, într-un demo nou, cu un operator invitat din link în acel demo:
 6. operator doar cu „Citește”: toate → `forbidden_read_only`;
 7. livratorul cu token: `POST /api/livrator/deliver` → neschimbat;
 8. `deliver_order_atomic` chemată de un utilizator → `permission denied`.
+
+---
+
+## Rulările de la final
+
+Înainte de fiecare push: `test:critical:unit` (205 fișiere, 1571 de teste), `lint` (0 erori, aceleași 4 avertismente
+vechi), `typecheck`, `check:kit` (411 fișiere), `check:brand`, `build`: toate verzi.
+
+`npm run test:e2e:smoke`, întreg, pe build-ul de producție (44,9 min): **39 trec, 5 pică, 7 sărite** (capturile la
+cerere). Testul de densitate a trecut la 1440 × 900 și la 1280 × 800, cu bara laterală și bannerele (zona `carcasa`).
+Cele 5 eșecuri aveau o singură cauză, a mea: în „Culesul și analiza” de pe fișa parcelei, linkul analizei era tăiat
+(`truncate`) în coloana îngustă (108 px la 1280, 36 px la 1440), iar testele „text în chenar” nu primesc text tăiat.
+Textul trece acum pe rândul următor (și pragul din fișa Magaziei, din același motiv).
+
+A doua rulare, a fișierelor picate (`desktop-35`, `desktop-36`, `desktop-37`, `text-in-chenar`, `fise-39`): 33 trec, 3
+pică, toate legate de fișa parcelei:
+- fișa derula iar la 1440 × 900 (rândul analizei pe două rânduri a lungit coloana din dreapta), în `fise-39` și
+  `desktop-37`: lăstarii se scriu „An 1” / „An 2” (nu mai trec pe două rânduri), graficul are 90 px în loc de 110;
+- `desktop-36` căuta caseta separată „Profit pe parcelă (estimat)” din promptul 36: după plan, profitul stă în grilă,
+  cu detaliul în `title`. Testul verifică acum celula „Profit estimat <an>” și detaliul ei (venitul, cheltuielile
+  comune).
+
+A treia rulare: `fise-39` 5 / 5, `desktop-36` + `desktop-37` 24 / 24. `desktop-35` și `text-in-chenar` au trecut în
+rularea a doua; ultima schimbare (lăstarii mai scurți, graficul mai mic) doar micșorează fișa parcelei, așa că nu le-am
+mai rulat. Capturile „după” sunt refăcute pe build-ul final.
+
+`e2e/admin-access.spec.ts` nu a rulat (decizia 7).
+
+## Ce rămâne
+
+1. Aplici migrarea `20261211100000_incasare_doar_proprietar.sql` și rulezi cele 8 scenarii din §3. Până atunci
+   aplicația merge pe drumul vechi (calea de rezervă la `PGRST202` / `42883`), fără ca operatorul să rămână blocat la
+   livrare.
+2. §4: Admin și Asociația, de văzut cu un cont de superadmin.
+3. Merge-ul în `main` îl faci tu.
+

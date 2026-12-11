@@ -119,7 +119,7 @@ export function randuriLastari(
   if (!peLastari.some((rand) => rand.lastar)) return []
   return peLastari.map((rand, index) => ({
     cheie: rand.lastar ?? String(index),
-    lastar: rand.lastar ? etichetaLastar(rand.lastar) : 'Parcela',
+    lastar: rand.lastar ? etichetaLastar(rand.lastar, 'scurt') : 'Parcela',
     stadiu: rand.stadiu ? eticheta(rand.stadiu, culturaTip, rand.lastar) : 'fără stadiu',
     din: rand.zi ? ziCuDataRo(rand.zi) : '—',
   }))

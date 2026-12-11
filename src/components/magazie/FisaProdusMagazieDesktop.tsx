@@ -48,7 +48,7 @@ export function FisaProdusMagazieDesktop({
           valoare:
             element.cheie === 'prag' && onSchimbaPrag ? (
               <span className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate">{element.valoare}</span>
+                <span className="min-w-0 break-words">{element.valoare}</span>
                 <Button type="button" variant="quiet" size="d" className="-my-1 shrink-0" onClick={onSchimbaPrag}>
                   Schimbă
                 </Button>

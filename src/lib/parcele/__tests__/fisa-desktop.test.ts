@@ -37,7 +37,7 @@ describe('fișa parcelei pe desktop (promptul 39, §1)', () => {
       ],
       'Zmeură',
     )
-    expect(randuri.map((r) => r.lastar)).toEqual(['Lăstar an 2', 'Lăstar an 1'])
+    expect(randuri.map((r) => r.lastar)).toEqual(['An 2', 'An 1'])
     expect(randuri[1]).toMatchObject({ stadiu: 'fără stadiu', din: '—' })
     expect(randuri[0].din).toBe('luni 1.06')
   })

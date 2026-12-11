@@ -684,7 +684,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                   bare={saptamani.map((item) => ({ cheie: item.cheie, eticheta: item.eticheta, valoare: item.kg, comparatie: item.kgAnTrecut }))}
                   formatare={(valoare) => `${formatNumber(valoare, 0)} kg`}
                   legenda={[azi.slice(0, 4), String(Number(azi.slice(0, 4)) - 1)]}
-                  inaltime={110}
+                  inaltime={90}
                 />
               </CasetaFisa>
             ) : null

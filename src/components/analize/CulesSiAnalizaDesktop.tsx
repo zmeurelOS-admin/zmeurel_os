@@ -40,7 +40,7 @@ export function CulesSiAnalizaDesktop({
         <div className="flex min-h-d-control items-center gap-2 px-3 py-1">
           <dt className="w-24 shrink-0 text-fg-subtle">Culesul</dt>
           <dd className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="min-w-0 flex-1 truncate" title={cules.detaliu}>
+            <span className="min-w-0 flex-1 break-words">
               <span className="font-semibold">{cules.titlu}</span>
               <span className="text-fg-muted"> · {cules.detaliu}</span>
             </span>
@@ -54,9 +54,9 @@ export function CulesSiAnalizaDesktop({
         {analiza ? (
           <div className="flex min-h-d-control items-center gap-2 px-3 py-1">
             <dt className="w-24 shrink-0 text-fg-subtle">Analiza</dt>
-            <dd className="flex min-w-0 flex-1 items-center gap-2">
+            <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
               <PastilaStare tone={analiza.tone}>{analiza.stare}</PastilaStare>
-              <Link href={hrefAnaliza} className="min-w-0 flex-1 truncate text-primary underline-offset-2 hover:underline" title={analiza.detaliu}>
+              <Link href={hrefAnaliza} className="min-w-0 flex-1 break-words text-primary underline-offset-2 hover:underline">
                 {analiza.detaliu}
               </Link>
             </dd>
