@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type BrowserContext, type Page } from '@playwright/test'
 
 /**
  * Ajutoarele setului smoke. Totul trece prin interfață: demo-ul se creează din `/start`, nu cu service role,
@@ -62,12 +62,19 @@ export function aziRo(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date())
 }
 
+/** Sesiunea Supabase din cookie-urile unui context: tokenul de acces, id-ul și emailul utilizatorului. */
+export interface SesiuneCookie {
+  accessToken: string
+  userId: string
+  email: string | null
+}
+
 /**
- * Emailul utilizatorului din sesiune, citit din cookie-ul Supabase (`sb-…-auth-token`, eventual pe bucăți `.0`, `.1`,
- * cu prefixul `base64-`). Fără cerere la bază.
+ * Sesiunea din cookie-ul Supabase (`sb-…-auth-token`, eventual pe bucăți `.0`, `.1`, cu prefixul `base64-`).
+ * Fără cerere la bază.
  */
-export async function emailSesiune(page: Page): Promise<string | null> {
-  const cookies = await page.context().cookies()
+export async function sesiuneDinContext(context: BrowserContext): Promise<SesiuneCookie | null> {
+  const cookies = await context.cookies()
   const bucati = cookies
     .filter((cookie) => /^sb-.*-auth-token(\.\d+)?$/.test(cookie.name))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
@@ -75,9 +82,15 @@ export async function emailSesiune(page: Page): Promise<string | null> {
   let valoare = bucati.map((cookie) => decodeURIComponent(cookie.value)).join('')
   if (valoare.startsWith('base64-')) valoare = Buffer.from(valoare.slice('base64-'.length), 'base64').toString('utf8')
   try {
-    const sesiune = JSON.parse(valoare) as { user?: { email?: string } }
-    return sesiune.user?.email ?? null
+    const sesiune = JSON.parse(valoare) as { access_token?: string; user?: { id?: string; email?: string } }
+    if (!sesiune.access_token || !sesiune.user?.id) return null
+    return { accessToken: sesiune.access_token, userId: sesiune.user.id, email: sesiune.user.email ?? null }
   } catch {
     return null
   }
+}
+
+/** Emailul utilizatorului din sesiune, citit din cookie-ul Supabase. Fără cerere la bază. */
+export async function emailSesiune(page: Page): Promise<string | null> {
+  return (await sesiuneDinContext(page.context()))?.email ?? null
 }

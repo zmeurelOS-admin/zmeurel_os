@@ -287,3 +287,77 @@ mai rulat. Capturile „după” sunt refăcute pe build-ul final.
 2. §4: Admin și Asociația, de văzut cu un cont de superadmin.
 3. Merge-ul în `main` îl faci tu.
 
+
+---
+
+## Verificarea de după merge (11.12.2026, branch `redesign/39-verificare`, din `origin/main` `edc0c01`)
+
+Migrarea `20261211100000_incasare_doar_proprietar.sql` e aplicată în producție (de Andrei). Totul a rulat pe un build
+de producție al lui `main` (`next start`), cu baza de producție, doar în demo-uri noi create din `/start`. Ferma
+`99485d6b-…` nu e atinsă: spec-ul se oprește înainte de orice scriere dacă sesiunea nu e un demo sau dacă ferma e
+aceea.
+
+### Încasarea pe server: `e2e/smoke/incasare-server.spec.ts` (nou), cu `INCASARE_SERVER=1`
+
+Spec-ul nu exista pe `main` (era doar în plan), l-am scris acum. Pornește doar cu `INCASARE_SERVER=1` (altfel e
+sărit, deci setul smoke obișnuit nu-l rulează). Un demo nou „Fructe de pădure”; proprietarul demo-ului invită din
+link (`/api/farm-members/create-invite`) doi operatori, „Scrie” și doar „Citește” pe Comenzi, care intră prin
+`POST /api/invite/accept`, în browsere separate (conturi `@operator.caietulfermei.local`). RPC-urile se cheamă cu
+cheia publică și tokenul din cookie-ul fiecăruia, fără service role. Comenzile de test (2 kg × 60 lei = 120 lei) le
+creează proprietarul, în demo, și le pune „în livrare” cu `set_comanda_in_delivery`.
+
+Rezultatul (demo `a57b24c5-…`): **7 / 7 teste trec, toate cele 8 scenarii ca în plan** (56 s).
+
+| # | Cine · ce | Rezultat |
+|---|---|---|
+| 1 | proprietarul: `adauga_plata_vanzare` (20 lei), apoi `mark_comanda_incasata` | merg; vânzarea „platit” |
+| 2 | operator „Scrie”: `mark_comanda_incasata` | refuzat: `42501` · `INCASARE_DOAR_PROPRIETAR` · „Doar proprietarul fermei încasează.” |
+| 3 | operator „Scrie”: `adauga_plata_vanzare` | refuzat: `42501` · `INCASARE_DOAR_PROPRIETAR`; vânzarea neschimbată |
+| 4a | operator „Scrie”: `set_comanda_delivered(…, 'platit')` | merge; vânzarea „platit” |
+| 4b | operator „Scrie”: `livreaza_comanda_cu_plata` cu 50 din 120 lei | merge; primiți 50, rest 70 |
+| 4c | aceeași cheie încă o dată | merge, nu dublează: tot 50 lei, cheia o singură dată în `plati_aplicate` |
+| 4d | altă cheie pe comanda deja livrată | refuzat: `P0001` · `COMANDA_DEJA_LIVRATA` |
+| 5a | operator „Scrie”: redeschide comanda încasată | refuzat: `42501` · `REDESCHIDERE_DOAR_PROPRIETAR`; rămâne livrată |
+| 5b | operator „Scrie”: redeschide comanda livrată neîncasată, fără avans | merge (status „confirmata”, vânzarea ștearsă) |
+| 6 | operator „Citește”: `set_comanda_delivered`, `livreaza_comanda_cu_plata`, `reopen_comanda_atomic` | refuzate: `forbidden_read_only` |
+| 6 | operator „Citește”: `mark_comanda_incasata`, `adauga_plata_vanzare` | refuzate, dar cu `INCASARE_DOAR_PROPRIETAR` (vezi mai jos) |
+| 7 | `POST /api/livrator/deliver` cu un token inexistent | `401`; comanda și vânzarea neschimbate |
+| 8 | operator „Scrie”: `deliver_order_atomic` | refuzat: `42501` · „permission denied for function deliver_order_atomic” |
+
+Două abateri de la textul planului, amândouă fără efect asupra regulii:
+
+- **Scenariul 6:** planul scria „toate → `forbidden_read_only`”. După migrare, `mark_comanda_incasata` și
+  `adauga_plata_vanzare` verifică întâi proprietarul, deci și operatorul „Citește” primește „Doar proprietarul fermei
+  încasează.” (`INCASARE_DOAR_PROPRIETAR`). E tot un refuz, cu mesajul mai precis; celelalte trei RPC-uri dau
+  `forbidden_read_only`, ca înainte.
+- **Scenariul 7:** n-am creat un livrator în demo. Rândul lui din `farm_members` n-are `user_id`, iar curățarea
+  demo-urilor îl numără ca „alt membru” (`semneFermaReala`), deci demo-ul n-ar mai fi fost șters niciodată. Am
+  verificat ruta cu un token inexistent (`401`, comanda neatinsă). Ruta și `markShopOrderLivrata` nu sunt atinse de
+  migrare și scriu doar `shop_orders.status`, niciodată în `vanzari`.
+
+Operatorii din link legați doar de acest demo pleacă la curățarea demo-ului (după 24 h), împreună cu el.
+
+### Setul smoke întreg, după ultimele reparații ale fișei parcelei
+
+`npm run test:e2e:smoke`, pe același build de producție al lui `main` (`edc0c01`): **72 trec, 0 pică, 14 sărite**
+(49,3 min). Sărite: capturile la cerere (`capturi-37` 4, `capturi-38` 1, `capturi-39` 2) și `incasare-server` (7, fără
+`INCASARE_SERVER=1`; rulat separat, mai sus).
+
+| Fișierul | Trec |
+|---|---|
+| `pasi-principali` | 19 / 19 |
+| `desktop-35` | 13 / 13 |
+| `desktop-36` | 17 / 17 |
+| `desktop-37` | 7 / 7 |
+| `desktop` | 4 / 4 |
+| `fise-39` (fișele la 1440 × 900) | 5 / 5 |
+| `densitate-desktop` (1440 × 900 și 1280 × 800, cu carcasa) | 2 / 2 |
+| `text-in-chenar` (360, 360 mare, 1440) | 3 / 3 |
+| `inapoi-foi` | 1 / 1 |
+| `demo-domeniu` | 1 / 1 |
+
+Cele trei eșecuri din a doua rulare a lui 39 (fișa parcelei la 1440 × 900 în `fise-39` / `desktop-37`, caseta de
+profit din `desktop-36`) nu mai apar; `desktop-35` și `text-in-chenar`, nerulate după ultima schimbare, trec și ele.
+
+Nimic nu s-a scris în afara demo-urilor create de teste. Punctul 1 din „Ce rămâne” e încheiat; rămân §4 (Admin și
+Asociația, cu un cont de superadmin) și curățarea demo-urilor, care le șterge singură după 24 h.
