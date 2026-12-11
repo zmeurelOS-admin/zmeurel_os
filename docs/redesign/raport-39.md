@@ -11,7 +11,7 @@ Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, apr
 |---|---|
 | §3 încasarea (migrarea + aplicația) | gata (migrarea scrisă, **neaplicată**) |
 | §2 carcasa + densitatea extinsă | gata |
-| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | aplicarea, capcanele, Magazia gata; analiza, parcela urmează |
+| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | gata (capturile înainte / după urmează) |
 | §4 Admin / Asociație | fără cont de superadmin: rămâne verificarea din 38 (decizia 7) |
 | Capturile și rulările de la final | urmează |
 
@@ -61,6 +61,31 @@ magazie, cât ajunge, pragul „pe terminate” cu „Schimbă”, ultima mișca
 proprietar) și tabelul mișcărilor (data, felul, cantitatea cu semn, detaliile; ieșirile duc la tratamentul lor;
 coloana prețului doar la proprietar, doar dacă există intrări cu preț). Fără date noi. Verificat în demo la
 1440 × 900.
+
+### Analiza (`/tratamente?tab=analize&id=…`)
+
+`FisaAnalizaDesktop` + `grilaAnaliza` / `randuriSubstante` / `pasiAnaliza` (`src/lib/analize/fisa-desktop.ts`,
+testată): antetul (parcelele și data, pastila stării, laboratorul, aceleași acțiuni), mesajul „la laborator de N
+zile” / „Neconform”, grila (prelevată cu PV-ul și cine, laboratorul, predată, parcelele, rezultatul, buletinul,
+raportul public activ / oprit, ce s-a analizat), substanțele (găsit, LMR, sub / peste limită, nedetectat, plus
+„restul nedetectate”), tratamentele din cele 30 de zile dinainte (pauza respectată sau nu) și etapele (`IstoricMic`).
+Raportul public nu are casetă separată: starea e în grilă, iar „Vezi raportul” rămâne acțiunea principală (aceeași
+fereastră `RaportSheet`). Fără date noi (`AnalizaRow` are deja substanțele). Verificat în demo: 770 / 770 px.
+
+### Parcela (`/parcele?selected=…`)
+
+`FisaParcelaDesktop` + `grilaParcela` / `randuriLastari` / `randuriJurnalParcela` (`src/lib/parcele/fisa-desktop.ts`,
+testată). Grila: cultura și soiul · plantele și suprafața · lăstarii (cu „Schimbă”) · stadiul acum, pe lăstari, și
+când s-a notat (cu „Actualizează”) · recoltat în an · pe plantă · tratamentele anului și ultima fertirigare · **profitul
+estimat** (doar proprietarul: „Rezultat direct” din același calcul ca în Bani; venitul, culesul, tratamentele și
+cheltuielile comune stau în `title`; tot calculul e în Bani și rapoarte). Sub grilă: „A început …?”, pauza și solarul,
+ca înainte. Stânga: jurnalul ca tabel (data, ce, detalii), ultimele 6 + „Tot jurnalul (n)”. Dreapta: stadiul pe
+lăstari (doar zmeură / mur cu lăstari), „Culesul și analiza” (aceeași logică din `CulesSiAnalizaParcela`, cu
+`desktop`: data culesului cu „Schimbă”, analiza sezonului; varianta compactă în `CulesSiAnalizaDesktop`) și recolta
+pe săptămâni. Data culesului nu se repetă în grilă: e în caseta ei, cu „Schimbă”. Prima variantă depășea cu 78 px;
+am unit plantele cu suprafața și tratamentele cu fertirigarea și am pus butoanele stadiului în celula lui. Verificat
+în demo: 770 / 770 px. Solarul (culturi, microclimat) nu intră în bugetul „fără derulare” (demo-ul de test e cel de
+fructe de pădure).
 
 ---
 

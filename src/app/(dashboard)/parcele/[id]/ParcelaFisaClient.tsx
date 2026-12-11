@@ -12,12 +12,9 @@ import {
   ActiuniFisa,
   AntetFisa,
   CasetaFisa,
-  GrilaDetalii,
-  IstoricMic,
   BigInput,
   BigTextarea,
   GraficBare,
-  SectiuneFisa,
   BottomSheet,
   Button,
   EmptyState,
@@ -42,7 +39,9 @@ import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { recoltaPeSaptamani } from '@/lib/dashboard/acasa-desktop'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ParceleDesktop } from '@/components/parcele/ParceleDesktop'
-import { formatLei, formatNumber } from '@/lib/format-ro'
+import { FisaParcelaDesktop } from '@/components/parcele/FisaParcelaDesktop'
+import { grilaParcela, randuriJurnalParcela, randuriLastari, type ProfitFisa } from '@/lib/parcele/fisa-desktop'
+import { formatNumber } from '@/lib/format-ro'
 import { textCine } from '@/lib/lucrari/formular'
 import { antetParcela, esteParcelaPersonala } from '@/lib/parcele/card'
 import { ETICHETA_MOD_LASTARI, MODURI_LASTARI, etichetaFaraLastar, etichetaLastar, type ModLastari } from '@/lib/parcele/lastari'
@@ -53,7 +52,6 @@ import { IntrebareStadiuParcela } from '@/components/plan/IntrebareStadiuParcela
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { queryKeys } from '@/lib/query-keys'
 import { citesteProfitAn, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
-import { REGULA_PROFIT_PARCELA, TITLU_PROFIT_PARCELA } from '@/lib/rapoarte/profit-parcela'
 import { getSupabase } from '@/lib/supabase/client'
 import { desfiinteazaCultura, getCulturiForSolar, type Cultura } from '@/lib/supabase/queries/culturi'
 import { normalizeCohort, setModLastari } from '@/lib/supabase/queries/parcela-stadii'
@@ -114,9 +112,6 @@ function MenuIcon({ children, danger = false }: { children: React.ReactNode; dan
  * și Sezon; jos „+ Lucrare” și „+ Tratament”. La solarii: culturile și microclimatul, pliate.
  * Meniul ⋯: Editează, Microclimat (solarii), Desființează cultura, Șterge parcela.
  */
-/** Câte intrări din jurnal arată fișa de desktop înainte de „Tot jurnalul”. */
-const JURNAL_SCURT = 4
-
 export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string; inPanou?: boolean }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -151,7 +146,6 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   const culturiActive = (culturiQuery.data ?? []).filter((cultura) => cultura.activa !== false)
 
   const [fila, setFila] = useState<'jurnal' | 'sezon'>('jurnal')
-  const [jurnalTot, setJurnalTot] = useState(false)
   const [meniu, setMeniu] = useState(false)
   const [foaie, setFoaie] = useState<null | 'sterge' | 'desfiinteaza' | 'lastari'>(null)
   const [form, setForm] = useState<null | 'editeaza' | 'stadiu' | 'lucrare' | 'cultura' | 'microclimat'>(null)
@@ -433,58 +427,26 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             ) : null}
           </>
         )
-  // Fișa de desktop (promptul 37, §3): grila detaliilor, stadiul, jurnalul pe zile în casete compacte. Jurnalul arată
-  // ultimele intrări (fișa încape la 1440 × 900); „Tot jurnalul” le deschide pe toate.
-  const pasiJurnal = azi
-    ? zile.flatMap((zi) =>
-        zi.intrari.map((intrare, index) => ({
-          cheie: intrare.key,
-          cand: index === 0 ? ziScurtaFisa(zi.zi, azi) : '',
-          ce: [intrare.titlu, intrare.detaliu].filter(Boolean).join(' · '),
-        })),
-      )
-    : []
-  const corpDesktop =
-    !parcela || !azi ? (
-      <div className="space-y-2" aria-busy="true" aria-label="Se încarcă parcela">
-        <div className="h-24 animate-pulse rounded-box bg-surface-muted" />
-        <div className="h-40 animate-pulse rounded-box bg-surface-muted" />
-      </div>
-    ) : (
+  // Fișa de desktop (promptul 39, §1): grila, stadiul pe lăstari, jurnalul în tabel (ultimele intrări; „Tot jurnalul”
+  // le arată pe toate), recolta pe săptămâni, culesul și analiza. Profitul estimat stă în grilă, cu detaliul în `title`.
+  const profitFisa: ProfitFisa | null | undefined =
+    !vedeProprietarul || personala
+      ? undefined
+      : profitAles?.rand
+        ? {
+            rezultat: profitAles.rand.rezultat ?? null,
+            kg: profitAles.rand.kg ?? 0,
+            venit: profitAles.rand.venit ?? null,
+            cules: profitAles.rand.cules ?? 0,
+            tratamente: profitAles.rand.tratamente ?? 0,
+            comune: profitAles.comune,
+            an: anProfit,
+          }
+        : null
+  const subDesktop =
+    parcela && azi ? (
       <>
-        <GrilaDetalii
-          elemente={[
-            { cheie: 'stadiu', eticheta: 'Stadiul', valoare: stadiu.text ?? 'Fără stadiu notat' },
-            { cheie: 'actualizat', eticheta: 'Notat', valoare: actualizat(stadiu.ziua, azi) },
-            {
-              cheie: 'lastari',
-              eticheta: 'Lăstarii',
-              valoare: stadiu.mod && stare.modLastariDisponibil ? ETICHETA_MOD_LASTARI[stadiu.mod].titlu : '—',
-              ascuns: !(stadiu.mod && stare.modLastariDisponibil),
-            },
-            { cheie: 'kg', eticheta: personala ? 'Recoltat (personal)' : `Recoltat ${azi.slice(0, 4)}`, valoare: sezon ? `${formatNumber(sezon.kg, 0)} kg` : '—' },
-            { cheie: 'planta', eticheta: 'Pe plantă', valoare: sezon && sezon.kgPePlanta !== null ? `${formatNumber(sezon.kgPePlanta, 1)} kg` : '—' },
-            { cheie: 'tratamente', eticheta: `Tratamente ${azi.slice(0, 4)}`, valoare: sezon ? String(sezon.tratamente) : '—' },
-            { cheie: 'fertirigare', eticheta: 'Ultima fertirigare', valoare: sezon?.ultimaFertirigare ? ziScurtaFisa(sezon.ultimaFertirigare, azi) : '—' },
-          ]}
-        />
-        {poateScrie || (stadiu.mod && stare.modLastariDisponibil) ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {poateScrie ? (
-              <Button type="button" variant="neutral" size="d" onClick={() => setForm('stadiu')}>
-                <Sprout aria-hidden />
-                Actualizează
-              </Button>
-            ) : null}
-            {stadiu.mod && stare.modLastariDisponibil && poateScrie ? (
-              <Button type="button" variant="quiet" size="d" onClick={() => setFoaie('lastari')}>
-                Cum lucrezi lăstarii
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
         {!personala ? <IntrebareStadiuParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} /> : null}
-        {!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} /> : null}
         {pauza ? (
           <Notice tone="warning" title={`Pauză până ${ziCuDataRo(pauza.panaLa)}`}>
             {`${detaliuPauza(pauza, azi)} Recoltările de azi doar cu motiv.`}
@@ -496,30 +458,8 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             <MicroclimatSolar parcelaId={parcelaId} tipUnitate={parcela.tip_unitate} coords={coords} poateScrie={poateScrie} onAdauga={() => setForm('microclimat')} />
           </>
         ) : null}
-        <CasetaFisa
-          titlu="Jurnal"
-          padding={false}
-          dreapta={
-            pasiJurnal.length > JURNAL_SCURT ? (
-              <button type="button" onClick={() => setJurnalTot((tot) => !tot)} className="h-8 rounded px-1 font-medium text-primary hover:underline">
-                {jurnalTot ? 'Doar ultimele' : `Tot jurnalul (${pasiJurnal.length})`}
-              </button>
-            ) : null
-          }
-        >
-          {stare.detaliiLoading ? (
-            <div className="space-y-2 p-3" aria-busy="true" aria-label="Se încarcă jurnalul">
-              <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
-              <div className="h-8 animate-pulse rounded-control bg-surface-muted" />
-            </div>
-          ) : zile.length > 0 ? (
-            <IstoricMic pasi={jurnalTot ? pasiJurnal : pasiJurnal.slice(0, JURNAL_SCURT)} />
-          ) : (
-            <p className="p-3 text-fg-muted">Nimic notat încă. Recoltările, tratamentele, lucrările și stadiile parcelei apar aici, pe zile.</p>
-          )}
-        </CasetaFisa>
       </>
-    )
+    ) : null
 
   const ferestre = (
     <>
@@ -662,14 +602,9 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
     </>
   )
 
-  // Desktop (promptul 35, §6): aceeași fișă în dreapta listei, cu acțiunile în cap; fără carcasa paginii.
+  // Desktop (promptul 35, §6; forma din promptul 39, §1): aceeași fișă în dreapta listei, cu acțiunile în cap.
   if (inPanou) {
-    return (
-      <div className="space-y-3.5">
-        <AntetFisa
-          titlu={stare.loading ? 'Parcelă' : titlu}
-          context={parcela ? `${antetParcela(parcela)}${personala ? ' · Personal' : ''}` : undefined}
-          actiuni={
+    const actiuniPanou =
             parcela ? (
               // Promptul 36, §A1: meniul „⋯” e un meniu derulant pe desktop (pe telefon rămâne foaia).
               <ActiuniFisa
@@ -704,69 +639,59 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                 etichetaMeniu="Mai multe acțiuni: editează, desființează, șterge"
               />
             ) : null
-          }
-        />
-        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className="min-w-0 space-y-3.5">{corpDesktop}</div>
-          <div className="min-w-0 space-y-3.5">
-            {saptamani.length > 0 ? (
-              <SectiuneFisa titlu={`Recolta pe săptămâni · ${azi?.slice(0, 4) ?? ''}`}>
+    if (!parcela || !azi) {
+      return (
+        <div className="space-y-3">
+          <AntetFisa titlu={stare.loading ? 'Parcelă' : titlu} />
+          <div className="space-y-2" aria-busy="true" aria-label="Se încarcă parcela">
+            <div className="h-24 animate-pulse rounded-box bg-surface-muted" />
+            <div className="h-40 animate-pulse rounded-box bg-surface-muted" />
+          </div>
+          {ferestre}
+        </div>
+      )
+    }
+    return (
+      <>
+        <FisaParcelaDesktop
+          titlu={titlu}
+          context={`${antetParcela(parcela)}${personala ? ' · Personal' : ''}`}
+          actiuni={actiuniPanou}
+          grila={grilaParcela({
+            parcela,
+            stadiuText: stadiu.text,
+            stadiuNotat: actualizat(stadiu.ziua, azi),
+            mod: stadiu.mod,
+            modDisponibil: stare.modLastariDisponibil,
+            sezon,
+            personala,
+            azi,
+            profit: profitFisa,
+            profitSeIncarca: profitQuery.isLoading,
+          })}
+          onActualizeazaStadiu={poateScrie ? () => setForm('stadiu') : undefined}
+          onLastari={poateScrie && stadiu.mod && stare.modLastariDisponibil ? () => setFoaie('lastari') : undefined}
+          sub={subDesktop}
+          lastari={randuriLastari(stadiu.peLastari, parcela.cultura ?? parcela.tip_fruct ?? null)}
+          jurnal={randuriJurnalParcela(zile)}
+          jurnalSeIncarca={stare.detaliiLoading}
+          cules={!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} desktop /> : null}
+          grafic={
+            saptamani.length > 0 ? (
+              <CasetaFisa titlu={`Recolta pe săptămâni · ${azi.slice(0, 4)}`}>
                 <GraficBare
                   eticheta={`Recolta parcelei ${titlu} pe săptămâni, în kilograme`}
                   bare={saptamani.map((item) => ({ cheie: item.cheie, eticheta: item.eticheta, valoare: item.kg, comparatie: item.kgAnTrecut }))}
                   formatare={(valoare) => `${formatNumber(valoare, 0)} kg`}
-                  legenda={[azi?.slice(0, 4) ?? '', String(Number(azi?.slice(0, 4) ?? 0) - 1)]}
+                  legenda={[azi.slice(0, 4), String(Number(azi.slice(0, 4)) - 1)]}
                   inaltime={110}
                 />
-              </SectiuneFisa>
-            ) : null}
-            {vedeProprietarul && !personala ? (
-              <SectiuneFisa
-                titlu={`${TITLU_PROFIT_PARCELA} · ${anProfit}`}
-                dreapta={
-                  <Button type="button" variant="quiet" size="d" onClick={() => router.push('/rapoarte')}>
-                    Bani și rapoarte
-                  </Button>
-                }
-              >
-                {profitQuery.isLoading ? (
-                  <div className="h-24 animate-pulse rounded-box bg-surface-muted" aria-busy="true" aria-label="Se calculează profitul" />
-                ) : profitQuery.isError || !profitAles ? (
-                  <p className="text-fg-muted">Profitul nu s-a putut calcula acum. Îl vezi în Bani și rapoarte.</p>
-                ) : (
-                  <>
-                    <GrilaDetalii
-                      coloane={2}
-                      elemente={[
-                        { cheie: 'kg', eticheta: 'Recoltat', valoare: `${formatNumber(profitAles.rand?.kg ?? 0)} kg` },
-                        {
-                          cheie: 'venit',
-                          eticheta: 'Venit estimat',
-                          valoare: profitAles.rand?.venit !== null && profitAles.rand?.venit !== undefined ? formatLei(profitAles.rand.venit) : 'nu se poate estima',
-                        },
-                        { cheie: 'cules', eticheta: 'Plata culesului', valoare: `− ${formatLei(profitAles.rand?.cules ?? 0)}` },
-                        { cheie: 'tratamente', eticheta: 'Tratamente (Magazia)', valoare: `− ${formatLei(profitAles.rand?.tratamente ?? 0)}` },
-                        {
-                          cheie: 'rezultat',
-                          eticheta: 'Rezultat direct',
-                          valoare: profitAles.rand?.rezultat !== null && profitAles.rand?.rezultat !== undefined ? formatLei(profitAles.rand.rezultat) : '—',
-                          lat: 2,
-                        },
-                      ]}
-                    />
-                    {/* Pe desktop regula lungă stă în `title` (și în Bani și rapoarte), ca fișa să încapă la 1440 × 900. */}
-                    <p className="text-fg-muted" title={REGULA_PROFIT_PARCELA}>
-                      {profitAles.pretMediuKg === null ? `Venitul nu se poate estima: nicio vânzare încasată în ${anProfit}. ` : 'Estimat. '}
-                      Cheltuielile comune ({formatLei(profitAles.comune)} în {anProfit}) nu sunt împărțite pe parcele.
-                    </p>
-                  </>
-                )}
-              </SectiuneFisa>
-            ) : null}
-          </div>
-        </div>
+              </CasetaFisa>
+            ) : null
+          }
+        />
         {ferestre}
-      </div>
+      </>
     )
   }
 

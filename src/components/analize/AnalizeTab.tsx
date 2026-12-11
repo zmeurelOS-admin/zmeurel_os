@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleAlert, FlaskConical, Hourglass } from 'lucide-react'
 
-import { ActiuniFisa, AntetFisa, BottomSheet, Button, EmptyState, ListRow, Notice, PastilaStare, RandLista, SectiuneFisa, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
+import { ActiuniFisa, BottomSheet, Button, EmptyState, ListRow, Notice, PastilaStare, RandLista, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ActiuneFisa, type ColoanaTabel } from '@/components/kit'
 import { AnalizaFisaContinut } from '@/components/analize/AnalizaFisa'
+import { FisaAnalizaDesktop } from '@/components/analize/FisaAnalizaDesktop'
 import { RaportSheet } from '@/components/analize/RaportSheet'
 import type { ParcelaAnaliza } from '@/components/analize/AnalizaNouaStepForm'
 import { dataScurtaAnaliza, ordoneazaAnalize, textParceleAnaliza, titluAnaliza, ultimaCuRezultat } from '@/lib/analize/lista'
@@ -189,16 +190,22 @@ export function AnalizeTab(props: AnalizeTabProps) {
               />
             )}
             randeazaFisa={(analiza) => (
-              <div className="space-y-3.5">
-                <AntetFisa
-                  titlu={`${nume(analiza)} · ${dataScurtaAnaliza(analiza.data_prelevare, azi)}`}
-                  context={analiza.laborator ?? undefined}
-                  actiuni={<ActiuniFisa {...actiuni(analiza)} etichetaMeniu="Mai multe acțiuni pentru analiză" />}
-                />
-                <SectiuneFisa className="max-w-3xl">
-                  <AnalizaFisaContinut key={analiza.id} fisa={analiza} azi={azi} aplicari={aplicari} activitati={activitati} activ />
-                </SectiuneFisa>
-              </div>
+              // Promptul 39, §1: fișa pe forma din prototip (grila, substanțele, etapele, tratamentele dinainte).
+              <FisaAnalizaDesktop
+                key={analiza.id}
+                analiza={analiza}
+                titlu={`${nume(analiza)} · ${dataScurtaAnaliza(analiza.data_prelevare, azi)}`}
+                stare={
+                  <PastilaStare tone={analiza.status === 'conform' ? 'success' : analiza.status === 'neconform' ? 'danger' : 'info'}>
+                    {ETICHETA_STARE_ANALIZA[analiza.status as keyof typeof ETICHETA_STARE_ANALIZA] ?? analiza.status}
+                  </PastilaStare>
+                }
+                actiuni={<ActiuniFisa {...actiuni(analiza)} etichetaMeniu="Mai multe acțiuni pentru analiză" />}
+                azi={azi}
+                numeParcele={numeParcele}
+                aplicari={aplicari}
+                activitati={activitati}
+              />
             )}
           />
         )}

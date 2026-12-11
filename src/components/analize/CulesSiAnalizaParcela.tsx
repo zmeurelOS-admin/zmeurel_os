@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { BottomSheet, Button, CalendarPanel, ListRow, Notice, kitTextAdaptiv as kitText, longDayRo } from '@/components/kit'
 import { dataScurtaAnaliza, neconformeInSezon, stareAnalizaParcela } from '@/lib/analize/lista'
+import { CulesSiAnalizaDesktop } from '@/components/analize/CulesSiAnalizaDesktop'
 import { dataLungaRo } from '@/lib/analize/memento'
 import { useMementoAnalize } from '@/lib/analize/useMementoAnalize'
 import { queryKeys } from '@/lib/query-keys'
@@ -40,7 +41,20 @@ function Insigna({ tone, children }: { tone: 'success' | 'warning' | 'danger' | 
  * rămâne doar în Acasă.
  * `?cules=1` (eticheta „fără dată de cules” din lista de parcele) deschide direct foaia „Schimbă”.
  */
-export function CulesSiAnalizaParcela({ parcelaId, azi, poateScrie, proprietar }: { parcelaId: string; azi: string; poateScrie: boolean; proprietar: boolean }) {
+export function CulesSiAnalizaParcela({
+  parcelaId,
+  azi,
+  poateScrie,
+  proprietar,
+  desktop = false,
+}: {
+  parcelaId: string
+  azi: string
+  poateScrie: boolean
+  proprietar: boolean
+  /** Fișa de desktop (promptul 39, §1): aceleași rânduri într-o casetă compactă (`CulesSiAnalizaDesktop`). */
+  desktop?: boolean
+}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -93,6 +107,80 @@ export function CulesSiAnalizaParcela({ parcelaId, azi, poateScrie, proprietar }
         ? `din prima recoltare din ${estimare.primaRecoltareAnTrecut.slice(0, 4)} (${dataScurtaAnaliza(estimare.primaRecoltareAnTrecut)})`
         : 'după ea se calculează mementoul și avertizările'
 
+  const deschideCules = () => {
+    setZi(estimare?.data ?? null)
+    setFoaie(true)
+  }
+  const foaieCules = (
+      <BottomSheet
+        open={foaie}
+        onOpenChange={setFoaie}
+        title="Când începe culesul?"
+        description={`Sezonul ${an}. După această dată se calculează mementoul analizei și avertizările la tratament.`}
+        footer={
+          <div className="flex flex-col gap-2.5">
+            <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={busy} disabled={!zi || !memento.culesDisponibil} onClick={() => void salveaza(zi)}>
+              {zi ? `Salvează: ${longDayRo(zi)}` : 'Alege ziua'}
+            </Button>
+            {estimare?.sursa === 'manual' ? (
+              <Button type="button" variant="quiet" size="touch" className="w-full" disabled={busy} onClick={() => void salveaza(null)}>
+                Estimează din recoltările de anul trecut
+              </Button>
+            ) : null}
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          {!memento.culesDisponibil ? (
+            <Notice tone="info" title="Se poate salva după actualizarea bazei de date">
+              Până atunci data se estimează din prima recoltare de anul trecut.
+            </Notice>
+          ) : null}
+          <CalendarPanel value={zi} onChange={setZi} min={`${an}-01-01`} max={`${an}-12-31`} shortcuts={false} />
+        </div>
+      </BottomSheet>
+  )
+
+  if (desktop) {
+    const analizaDesktop = !memento.analizeDisponibile
+      ? null
+      : stare.tip === 'rezultat'
+        ? {
+            stare: stare.status === 'conform' ? 'conform' : 'neconform',
+            tone: stare.status === 'conform' ? ('success' as const) : ('danger' as const),
+            detaliu: [stare.analiza.buletin_data ? `buletin din ${dataScurtaAnaliza(stare.analiza.buletin_data)}` : null, stare.status === 'conform' ? 'vezi raportul' : 'vezi analiza']
+              .filter(Boolean)
+              .join(' · '),
+          }
+        : {
+            stare: stare.tip === 'la_laborator' ? 'la laborator' : 'netrimisă',
+            tone: stare.tip === 'la_laborator' ? ('info' as const) : ('warning' as const),
+            detaliu:
+              stare.tip === 'la_laborator'
+                ? `prelevată ${dataScurtaAnaliza(stare.analiza.data_prelevare)}`
+                : proprietar && estimare?.data
+                  ? 'memento pornit, înainte de cules'
+                  : 'trimite o probă înainte de cules',
+          }
+    return (
+      <>
+        <CulesSiAnalizaDesktop
+          cules={{
+            titlu: estimare?.data ? `~${dataLungaRo(estimare.data)}` : 'fără dată',
+            detaliu: estimare?.data ? detaliuCules : 'pune data culesului',
+          }}
+          onSchimbaCules={poateScrie ? deschideCules : undefined}
+          analiza={analizaDesktop}
+          hrefAnaliza={
+            stare.tip === 'rezultat' && stare.status === 'conform' ? `/tratamente?tab=analize&raport=${encodeURIComponent(stare.analiza.id)}` : '/tratamente?tab=analize'
+          }
+          neconforma={Boolean(neconforma)}
+        />
+        {foaieCules}
+      </>
+    )
+  }
+
   return (
     <div className="space-y-2">
       {neconforma ? (
@@ -111,14 +199,7 @@ export function CulesSiAnalizaParcela({ parcelaId, azi, poateScrie, proprietar }
         title={estimare?.data ? `Culesul începe pe ~${dataLungaRo(estimare.data)}` : 'Pune data culesului'}
         detail={detaliuCules}
         trailing={poateScrie ? <span className={cn('font-semibold text-primary', kitText.secondary)}>Schimbă</span> : undefined}
-        onClick={
-          poateScrie
-            ? () => {
-                setZi(estimare?.data ?? null)
-                setFoaie(true)
-              }
-            : undefined
-        }
+        onClick={poateScrie ? deschideCules : undefined}
         aria-label={poateScrie ? 'Schimbă data culesului' : undefined}
       />
 
@@ -161,33 +242,7 @@ export function CulesSiAnalizaParcela({ parcelaId, azi, poateScrie, proprietar }
         />
       )}
 
-      <BottomSheet
-        open={foaie}
-        onOpenChange={setFoaie}
-        title="Când începe culesul?"
-        description={`Sezonul ${an}. După această dată se calculează mementoul analizei și avertizările la tratament.`}
-        footer={
-          <div className="flex flex-col gap-2.5">
-            <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={busy} disabled={!zi || !memento.culesDisponibil} onClick={() => void salveaza(zi)}>
-              {zi ? `Salvează: ${longDayRo(zi)}` : 'Alege ziua'}
-            </Button>
-            {estimare?.sursa === 'manual' ? (
-              <Button type="button" variant="quiet" size="touch" className="w-full" disabled={busy} onClick={() => void salveaza(null)}>
-                Estimează din recoltările de anul trecut
-              </Button>
-            ) : null}
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          {!memento.culesDisponibil ? (
-            <Notice tone="info" title="Se poate salva după actualizarea bazei de date">
-              Până atunci data se estimează din prima recoltare de anul trecut.
-            </Notice>
-          ) : null}
-          <CalendarPanel value={zi} onChange={setZi} min={`${an}-01-01`} max={`${an}-12-31`} shortcuts={false} />
-        </div>
-      </BottomSheet>
+      {foaieCules}
     </div>
   )
 }
