@@ -10,6 +10,8 @@ export const queryKeys = {
   /** Starea mementoului „analiza dinainte de cules” (doar proprietarul). */
   mementoAnalize: (an: number) => ['memento-analize', an] as const,
   ajustariStoc: ['ajustari-stoc'] as const,
+  /** Oamenii din Echipa (proprietarul): numele lui „Cine” din fișa aplicării. */
+  echipaMembri: ['echipa', 'membri'] as const,
   culturi: (solarId: string) => ['culturi', solarId] as const,
   culturiCounts: (scope: string) => ['culturi-counts', scope] as const,
   culturiTreatmentIntervals: (scope: string) => ['culturi-treatment-intervals', scope] as const,

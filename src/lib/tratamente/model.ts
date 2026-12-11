@@ -76,6 +76,11 @@ export interface AplicareRow {
   meteo_snapshot: unknown
   /** Linia de plan din care vine aplicarea (planul pe stadii, promptul 30). */
   plan_linie_id?: string | null
+  /** Fișa de desktop (promptul 39, §1): stadiul notat la aplicare, lăstarul, cine a notat, scopul. */
+  stadiu_la_aplicare?: string | null
+  cohort_la_aplicare?: string | null
+  created_by?: string | null
+  scop?: string | null
   /** Doar după migrarea `20261121160000`. */
   lot_id?: string | null
   /** Produsul din antet (aplicările vechi din plan). */

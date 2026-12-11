@@ -30,6 +30,8 @@ export interface DashboardAuthValue {
   linkOnly?: boolean
   /** Numele proprietarului fermei, doar pentru operatorul din link (textul de la ieșire). */
   ownerName?: string | null
+  /** Contul proprietarului, doar pentru operator (fișa aplicării: „Cine” = „Proprietarul”). */
+  ownerUserId?: string | null
 }
 
 const DashboardAuthContext = createContext<DashboardAuthValue>({
@@ -46,6 +48,7 @@ const DashboardAuthContext = createContext<DashboardAuthValue>({
   accessLevel: null,
   linkOnly: false,
   ownerName: null,
+  ownerUserId: null,
 })
 
 export function DashboardAuthProvider({

@@ -9,6 +9,8 @@ export type MembruEchipa = {
   id: string
   created_at: string
   role: 'operator' | 'livrator'
+  /** Contul omului (fișa aplicării: „Cine”). */
+  user_id?: string | null
   name: string
   phone: string | null
   invite_token: string | null

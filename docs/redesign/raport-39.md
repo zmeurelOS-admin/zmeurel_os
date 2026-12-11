@@ -11,9 +11,37 @@ Branch `redesign/39` (din `origin/main` `38f3c52`), planul în `plan-39.md`, apr
 |---|---|
 | §3 încasarea (migrarea + aplicația) | gata (migrarea scrisă, **neaplicată**) |
 | §2 carcasa + densitatea extinsă | gata |
-| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | urmează |
+| §1 fișele (aplicare, capcane, magazie, analiză, parcelă) | aplicarea gata; capcane, magazie, analiză, parcelă urmează |
 | §4 Admin / Asociație | fără cont de superadmin: rămâne verificarea din 38 (decizia 7) |
 | Capturile și rulările de la final | urmează |
+
+---
+
+## §1 Fișele pe forma tabelară
+
+### Aplicarea de tratament (`/tratamente`, fila Aplicări)
+
+`FisaAplicareDesktop` + `fisaAplicare` (`src/lib/tratamente/fisa-aplicare.ts`, testată): `AntetFisa` (tipul și ziua,
+pastila stării, „din planul …” / „Importat din Activități”, aceleași acțiuni ca înainte) → `GrilaDetalii` → caseta
+produselor (`TabelMic`) → „Din plan” și nota, alături.
+
+- **Grila:** Făcut / Planificat pe · Tipul · Metoda · Parcela(ele) · Stadiul · Apa la ha · Pauza până la cules ·
+  Cine (· Scopul, dacă e scris).
+- **Produse:** Produs · Doza (la 100 l / la ha / pe plantă) · Folosit (aceeași cantitate ca în jurnal) · Magazia
+  (cât a scos aplicarea și cât a rămas; la planificate, cât e în stoc; „—” fără magazie) · Pe sezon („a N-a din M”,
+  doar când eticheta are maxim; aceeași regulă ca avertizarea din formular).
+- **Date noi:** doar coloane în plus în același `select` (`stadiu_la_aplicare`, `cohort_la_aplicare`, `created_by`,
+  `scop`, care există în tabel). Stadiile vin din `usePlan` (deja citite pe fila Aplicări).
+- **Stadiul:** cel notat pe aplicare, altfel stadiul parcelei din ziua aplicării (`stadiuLaData`, regula din „Plan nou
+  din anul trecut”); altfel „—”.
+- **Apa la ha** (decizia 8): doar din doza la 100 l și cantitatea folosită (`cantitate / doză × 100` litri, pe
+  suprafața parcelelor), cu „~”; altfel „—”.
+- **Cine** (decizia 4): „Tu”; proprietarul vede numele din Echipa (`/api/farm-members`, cerut doar la proprietar, cu
+  fișa deschisă); operatorul vede „Proprietarul” / „Un coleg”. Pentru asta carcasa primește `ownerUserId` la operator
+  (`loadOwnerUserId`, service role: operatorul nu citește `tenants` prin RLS). Aplicările din demo n-au `created_by`,
+  deci acolo „Cine” e „—”.
+- Telefonul: foaia de azi, neschimbată (`continutAplicare` rămâne doar pentru ea).
+- Verificat în demo la 1440 × 900: fișa încape fără derulare (panoul 770 / 770 px).
 
 ---
 

@@ -11,7 +11,6 @@ import { accessLevelForModule } from '@/lib/farm-members/access'
 import {
   BaraUnelte,
   BottomSheet,
-  CasetaFisa,
   ChipuriFiltru,
   CorpDesktop,
   FileDesktop,
@@ -31,9 +30,7 @@ import {
   kitTextAdaptiv as kitText,
   type StatusTone,
   ActiuniFisa,
-  AntetFisa,
   OPTIUNI_VEDERE,
-  SectiuneFisa,
   TabelDate,
   VedereListaDetaliu,
   elementAles,
@@ -64,6 +61,9 @@ import { usePlan } from '@/lib/plan/usePlan'
 import { sarLinie } from '@/lib/supabase/queries/plan'
 import { TratamentStepForm, type ParcelaTratament } from '@/components/tratamente/TratamentStepForm'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
+import { FisaAplicareDesktop } from '@/components/tratamente/FisaAplicareDesktop'
+import { incarcaEchipa } from '@/lib/echipa/api'
+import { fisaAplicare } from '@/lib/tratamente/fisa-aplicare'
 import { useMeteo } from '@/hooks/useMeteo'
 import { queryKeys } from '@/lib/query-keys'
 import { getParcele } from '@/lib/supabase/queries/parcele'
@@ -147,7 +147,7 @@ export function TratamentePageClient() {
   const queryClient = useQueryClient()
   const searchParams = useSearchParams()
   const router = useRouter()
-  const { memberRole, memberAccess } = useDashboardAuth()
+  const { memberRole, memberAccess, userId, ownerUserId } = useDashboardAuth()
   const esteProprietar = memberRole !== 'operator'
   // Operatorul cu `tratamente: read` doar vede jurnalul; baza de date refuză oricum scrierea (`operator_can_write('tratamente')`).
   const isOperator = memberRole === 'operator'
@@ -228,6 +228,39 @@ export function TratamentePageClient() {
   const ordineParcele = useMemo(() => parcele.map((parcela) => parcela.id), [parcele])
   const deschis = esteDesktop ? alesDesktop : deschisTelefon
   const pauzeLista = pauzeOrdonate(pauze)
+
+  // ─── Fișa aplicării pe desktop (promptul 39, §1): din datele deja citite; „Cine” cu numele din Echipa (proprietarul). ───
+  const echipaQuery = useQuery({
+    queryKey: queryKeys.echipaMembri,
+    queryFn: incarcaEchipa,
+    staleTime: 5 * 60_000,
+    retry: false,
+    enabled: esteDesktop && esteProprietar && tab === 'aplicari' && Boolean(alesDesktop),
+  })
+  const numeMembri = useMemo(
+    () => new Map((echipaQuery.data ?? []).flatMap((membru) => (membru.user_id ? [[membru.user_id, membru.name] as const] : []))),
+    [echipaQuery.data],
+  )
+  const liniiPlan = useMemo(
+    () => new Map(plan.planuri.flatMap((p) => p.linii.map((linie) => [linie.id, { linie, plan: { nume: p.nume, cultura_tip: p.cultura_tip } }] as const))),
+    [plan.planuri],
+  )
+  const stadiiFisa = useMemo(() => [...plan.stadiiTrecut, ...plan.stadiiAn], [plan.stadiiTrecut, plan.stadiiAn])
+  const fisaDesktop =
+    esteDesktop && alesDesktop
+      ? fisaAplicare({
+          rand: alesDesktop,
+          numeParcele,
+          parcele,
+          iesiri: iesiriQuery.data ?? [],
+          stoc: magazieQuery.data ?? null,
+          aplicari,
+          catalog: catalogPeId,
+          stadii: stadiiFisa,
+          cine: { userId: userId ?? null, esteOperator: isOperator, ownerUserId: ownerUserId ?? null, numeMembri },
+          liniiPlan,
+        })
+      : null
 
   const subtitlu = useMemo(() => {
     if (!azi) return undefined
@@ -561,6 +594,20 @@ export function TratamentePageClient() {
           </div>
   ) : null
 
+  // Fișa din dreapta pe desktop: aceleași acțiuni ca foaia, pe forma din prototip (promptul 39, §1).
+  const fisaAplicareDesktop = (rand: RandJurnal) => {
+    const stare = azi ? stareRand(rand, azi) : null
+    return fisaDesktop ? (
+      <FisaAplicareDesktop
+        fisa={fisaDesktop}
+        stare={stare ? <PastilaStare tone={stare.tone}>{stare.text}</PastilaStare> : null}
+        actiuni={actiuniAplicareDesktop}
+        importat={rand.importat}
+        doarCitire={!poateScrie}
+      />
+    ) : null
+  }
+
   const coloaneAplicari: ColoanaTabel<RandJurnal>[] = [
     { id: 'data', titlu: 'Data', valoare: (rand) => rand.zi, afisare: (rand) => (rand.zi ? ZiCuDataRo(rand.zi) : 'Fără dată') },
     { id: 'parcele', titlu: 'Parcele', valoare: (rand) => textParcele(rand.parcelaIds, numeParcele) },
@@ -792,12 +839,7 @@ export function TratamentePageClient() {
               />
             )
           }}
-          randeazaFisa={() => (
-            <div className="space-y-3.5">
-              <AntetFisa titlu={titluAplicare} actiuni={actiuniAplicareDesktop} />
-              <CasetaFisa className="max-w-2xl">{continutAplicare}</CasetaFisa>
-            </div>
-          )}
+          randeazaFisa={(rand) => fisaAplicareDesktop(rand)}
         />
       ) : (
         <div className="p-6">
@@ -1089,12 +1131,7 @@ export function TratamentePageClient() {
                 </div>
               )
             }}
-            randeazaFisa={() => (
-              <div className="space-y-4">
-                <AntetFisa titlu={titluAplicare} actiuni={actiuniAplicareDesktop} />
-                <SectiuneFisa className="max-w-xl">{continutAplicare}</SectiuneFisa>
-              </div>
-            )}
+            randeazaFisa={(rand) => fisaAplicareDesktop(rand)}
           />
         ) : lista.length > 0 ? (
           <ul className="space-y-2">{randuri}</ul>

@@ -310,6 +310,13 @@ export async function loadFarmName(tenantId: string): Promise<string> {
 }
 
 /** Numele proprietarului fermei (din contul lui), pentru textele operatorului. */
+/** Contul proprietarului fermei (operatorul nu citește `tenants` prin RLS). */
+export async function loadOwnerUserId(tenantId: string): Promise<string | null> {
+  const admin = getSupabaseAdmin()
+  const { data } = await admin.from('tenants').select('owner_user_id').eq('id', tenantId).maybeSingle()
+  return data?.owner_user_id ?? null
+}
+
 export async function loadOwnerName(tenantId: string): Promise<string | null> {
   const admin = getSupabaseAdmin()
   const { data } = await admin.from('tenants').select('owner_user_id').eq('id', tenantId).maybeSingle()
