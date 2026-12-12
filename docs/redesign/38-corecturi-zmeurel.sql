@@ -3,6 +3,12 @@
 --
 -- NU A FOST RULAT NICIODATĂ, PE NICIO BAZĂ. Îl citește și îl rulează Andrei, manual, în editorul SQL Supabase.
 --
+-- Actualizat în promptul 40 (12.12.2026): versiunile noi ale migrărilor (20261212…), scriptul citit peste funcțiile din
+-- producție de după promptul 39. Instrucțiunile, sumele și cele 14 controale au rămas cele din promptul 38.
+-- Recitit pe producție la 12.12.2026, doar cu SELECT: valorile de plecare sunt cele din 2.12.2026 (304 vânzări,
+-- 61.822,50 lei, 2.390,25 kg; 50 de cheltuieli, 16.568,25 lei; investiții 2.245 lei; munca din recoltări 7.900,30 lei;
+-- 67 de recoltări cu tarif 0). Verificat doar cu parserul Postgres, nu pe o bază.
+--
 -- Ferma: 99485d6b-f186-49db-a379-bb9a12d34968 (o singură constantă, în tabelul temporar `_c38`). Nicio instrucțiune
 -- nu atinge rânduri din altă fermă: fiecare UPDATE / DELETE / INSERT e filtrat pe tenant_id.
 --
@@ -16,6 +22,15 @@
 --   3. Previzualizarea: editorul SQL arată doar rezultatul ultimei instrucțiuni. Pentru a vedea ce se schimbă, selectează
 --      și rulează separat fiecare SELECT marcat „PREVIZUALIZARE” (sunt doar citiri). Lista completă, cu valorile din
 --      2.12.2026, e și în comentariile fiecărui bloc.
+--
+--   4. Ordinea în producție: cele trei migrări 20261212…, apoi aplicația nouă, apoi scriptul. Dacă între timp s-a
+--      notat ceva în fermă (vânzări, recoltări, cheltuieli cu data în 2026), controalele nu mai ies și scriptul se
+--      anulează singur: întâi se recalculează valorile așteptate, nu se scot controalele.
+--
+-- CE S-A SCHIMBAT DUPĂ PROMPTUL 39
+--   Încasarea, plățile și redeschiderea sunt acum doar ale proprietarului, în RPC-uri. Scriptul nu cheamă niciun RPC
+--   de bani: modifică direct rândurile, din editorul SQL (rolul `postgres`), deci regulile acelea nu îl opresc și nici
+--   nu le ocolește pentru altcineva. `status_plata` și sumele încasate nu se ating.
 --
 -- CUM SE OPREȘTE
 --   Totul e într-un singur BEGIN … COMMIT. La final, un bloc DO calculează controalele; dacă unul nu iese, aruncă o
