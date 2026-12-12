@@ -185,7 +185,7 @@ function IncasareTelefon({
         onChange={(event) => setSumaText(event.target.value)}
         error={atins && !rezultat.ok ? rezultat.mesaj : undefined}
         hint={rezultat.ok && !rezultat.completeaza ? `Rămân ${formatLei(rezultat.restDupa)} de încasat` : undefined}
-        trailing={<span className="text-[15px] font-semibold text-[var(--text-secondary)]">lei</span>}
+        unit="lei"
       />
       <BigInput label="Data" type="date" max={aziIso} value={dataIso} onChange={(event) => setDataIso(event.target.value)} required />
       {eroare ? (

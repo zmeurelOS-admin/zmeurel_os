@@ -361,7 +361,7 @@ export function useComandaFisa({
           inputMode="decimal"
           autoComplete="off"
           enterKeyHint="done"
-          trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>kg</span>}
+          unit="kg"
           error={
             deliveredKg.trim() !== '' && !deliveredValid
               ? `Scrie o cantitate între 0 și ${formatKg(comanda.cantitate_kg)}.`

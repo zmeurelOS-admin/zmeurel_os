@@ -302,7 +302,7 @@ export function ProdusForm({ open, onOpenChange, produs }: ProdusFormProps) {
               inputMode="decimal"
               autoComplete="off"
               placeholder="500"
-              trailing={<span className={cn('font-bold text-fg-muted', kitText.base)}>g</span>}
+              unit="g"
               error={incercat ? erori.gramaj : undefined}
             />
           ) : null}
@@ -313,7 +313,7 @@ export function ProdusForm({ open, onOpenChange, produs }: ProdusFormProps) {
             inputMode="decimal"
             autoComplete="off"
             placeholder="18"
-            trailing={<span className={cn('font-bold text-fg-muted', kitText.base)}>lei</span>}
+            unit="lei"
             error={incercat ? erori.pret : undefined}
           />
         </div>

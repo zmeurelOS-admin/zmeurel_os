@@ -252,7 +252,7 @@ export function useVanzareFisa({
                 enterKeyHint="done"
                 value={pretText}
                 onChange={(event) => setPretText(event.target.value)}
-                trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>lei/kg</span>}
+                unit="lei/kg"
                 error={pretText.trim() !== '' && !pretNouValid ? 'Scrie prețul cu cifre, de exemplu 30.' : undefined}
                 hint={`${formatKg(kgOpened)}${esteFelFaraBani(opened.orderKind) ? ` · acum „${ETICHETA_FEL_FARA_BANI[opened.orderKind]}”, devine vânzare` : ''}`}
               />
@@ -333,7 +333,7 @@ export function useVanzareFisa({
                 placeholder="ex. 50"
                 value={parteText}
                 onChange={(event) => setParteText(event.target.value)}
-                trailing={<span className={cn('font-bold text-fg-muted', kitText.base)}>lei</span>}
+                unit="lei"
                 error={plataNoua && !plataNoua.ok && parteText.trim() !== '' ? plataNoua.motiv : undefined}
                 hint={`A dat până acum: ${formatLei(opened.primit)} · rest ${formatLei(opened.rest)}`}
               />

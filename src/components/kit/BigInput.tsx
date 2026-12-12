@@ -66,8 +66,10 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNod
 export interface BigInputProps extends ComponentProps<'input'>, FieldChromeProps {
   /** Iconiță în stânga, în interiorul câmpului (ex. lupa de la căutare). */
   leading?: ReactNode
-  /** Element în dreapta, în interiorul câmpului (ex. buton de ștergere, unitate). */
+  /** Buton în dreapta, în interiorul câmpului (ex. ștergere): are marginea lui, deci stă aproape de chenar. */
   trailing?: ReactNode
+  /** Unitatea din dreapta („lei/kg”, „kg”): text, la aceeași distanță de chenar ca valoarea din stânga. */
+  unit?: string
 }
 
 /** Câmp text mare: 56 px, text de 17 px. */
@@ -77,6 +79,7 @@ export function BigInput({
   error,
   leading,
   trailing,
+  unit,
   wrapperClassName,
   className,
   id,
@@ -84,6 +87,7 @@ export function BigInput({
   ...props
 }: BigInputProps) {
   const ids = useFieldIds(id, hint, error, ariaDescribedBy)
+  const unitateLunga = (unit?.length ?? 0) > 3
 
   return (
     <div data-kit="adaptiv" data-kit-nume="BigInput" className={cn('flex flex-col gap-2', adaptiv.campInvelis, wrapperClassName)}>
@@ -101,10 +105,30 @@ export function BigInput({
           id={ids.fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={ids.describedBy}
-          className={cn(fieldBase, 'h-touch-lg', adaptiv.campInput, leading && cn('pl-12', adaptiv.campCuStanga), trailing && cn('pr-14', adaptiv.campCuDreapta), className)}
+          className={cn(
+            fieldBase,
+            'h-touch-lg',
+            adaptiv.campInput,
+            leading && cn('pl-12', adaptiv.campCuStanga),
+            (trailing || unit) && cn('pr-14', adaptiv.campCuDreapta),
+            unitateLunga && cn('pr-20', adaptiv.campCuUnitateLunga),
+            className,
+          )}
           {...props}
         />
         {trailing ? <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">{trailing}</span> : null}
+        {unit && !trailing ? (
+          <span
+            data-unitate=""
+            className={cn(
+              'pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 whitespace-nowrap font-bold text-fg-muted',
+              kitTextAdaptiv.secondary,
+              adaptiv.campUnitate,
+            )}
+          >
+            {unit}
+          </span>
+        ) : null}
       </div>
       <FieldMessage id={ids.messageId} hint={hint} error={error} />
     </div>

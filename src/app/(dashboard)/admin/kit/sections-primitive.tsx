@@ -375,8 +375,11 @@ function CampuriDemo() {
           error="Numărul e prea scurt. Scrie toate cele 10 cifre."
         />
       </Stare>
+      <Stare label="Cu unitate">
+        <BigInput label="Preț pe kg" inputMode="decimal" defaultValue="30" unit="lei/kg" />
+      </Stare>
       <Stare label="Dezactivat">
-        <BigInput label="Preț pe kg" defaultValue="30 lei" disabled />
+        <BigInput label="Preț pe kg" defaultValue="30" unit="lei/kg" disabled />
       </Stare>
       <Stare label="Pe mai multe rânduri">
         <BigTextarea

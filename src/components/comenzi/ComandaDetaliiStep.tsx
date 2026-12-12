@@ -401,7 +401,7 @@ function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret, 
             inputMode="decimal"
             autoComplete="off"
             enterKeyHint="done"
-            trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>lei/kg</span>}
+            unit="lei/kg"
             error={text.trim() !== '' && !pretValid ? 'Scrie prețul cu cifre, de exemplu 35.' : undefined}
           />
           <div className="flex flex-wrap gap-2">

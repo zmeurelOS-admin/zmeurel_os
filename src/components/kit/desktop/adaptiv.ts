@@ -83,6 +83,8 @@ export const adaptiv = {
   campStanga: 'lg:left-2.5 lg:[&_svg]:size-4',
   campCuStanga: 'lg:pl-8',
   campCuDreapta: 'lg:pr-10',
+  campUnitate: 'lg:right-2.5',
+  campCuUnitateLunga: 'lg:pr-14',
 
   // ─── KgField ───────────────────────────────────────────────────────────────────────────────────────────────
   /** Câmpul de cantitate: un rând de 32 px, eticheta în stânga, valoarea și unitatea în dreapta. Se scrie de la tastatură. */

@@ -438,7 +438,7 @@ export function StopSheet({
             inputMode="decimal"
             autoComplete="off"
             enterKeyHint="done"
-            trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>lei</span>}
+            unit="lei"
             error={!plata.sumaValid ? `Scrie o sumă între 0 și ${formatLei(expected)}.` : undefined}
             hint={!plata.paidInFull && plata.sumaValid ? partialHint : undefined}
           />
@@ -544,7 +544,7 @@ export function StopSheet({
             inputMode="decimal"
             autoComplete="off"
             enterKeyHint="done"
-            trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>kg</span>}
+            unit="kg"
             error={!kgValid ? `Scrie o cantitate între 0 și ${formatKg(fullKg)}.` : undefined}
           />
         ) : null}
@@ -710,7 +710,7 @@ export function StopSheet({
           inputMode="decimal"
           autoComplete="off"
           enterKeyHint="done"
-          trailing={<span className={cn('font-bold text-fg-muted', kitText.secondary)}>kg</span>}
+          unit="kg"
           error={copyKg.trim() !== '' && (parsedCopyKg === null || parsedCopyKg <= 0) ? 'Scrie cantitatea cu cifre.' : undefined}
         />
         {dayPicker}
