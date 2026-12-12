@@ -7,7 +7,7 @@ import { round2, searchKey } from '@/lib/format-ro'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import type { Vanzare } from '@/lib/supabase/queries/vanzari'
 
-import { starePret, type StarePret } from './fara-pret'
+import { starePretVanzare, type StarePret } from './fara-pret'
 import { isVanzareIncasata, vanzarePrimit, vanzareRest, vanzareTotal, ziuaVenitului } from './incasari'
 
 /** Nota pusă pe comanda din spatele unei vânzări rapide: după ea se recunoaște în registru. */
@@ -71,7 +71,7 @@ export function buildVanzareRows(
       rest: vanzareRest(vanzare),
       rapida,
       orderKind: comanda?.order_kind ?? 'manual',
-      starePret: starePret({ pretLeiKg: vanzare.pret_lei_kg, orderKind: comanda?.order_kind, dataOrigin: comanda?.data_origin }),
+      starePret: starePretVanzare(vanzare, comanda),
     }
   })
 }
@@ -118,14 +118,6 @@ export function incasatInLuna(
     count += 1
   }
   return { lei: round2(lei), kg: round2(kg), count }
-}
-
-/** Vânzările la 0 lei, din orice lună: întâi cele fără preț (de corectat), apoi cele gratuite. */
-export function vanzariFaraPret<T extends Pick<VanzareRow, 'starePret'>>(rows: readonly T[]): { faraPret: T[]; gratuite: T[] } {
-  return {
-    faraPret: rows.filter((row) => row.starePret === 'fara_pret'),
-    gratuite: rows.filter((row) => row.starePret === 'gratuit'),
-  }
 }
 
 /** Toate vânzările cu ceva de primit, din orice lună. */

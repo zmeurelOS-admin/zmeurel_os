@@ -54,16 +54,12 @@ import {
   searchVanzari,
   sortVanzari,
   vanzariDinLuna,
-  vanzariFaraPret,
   vanzariNeincasate,
   type VanzareRow,
 } from '@/lib/vanzari/view'
-import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani } from '@/lib/vanzari/fara-pret'
+import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani, vanzariFaraBani } from '@/lib/vanzari/fara-pret'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
-
-const sumaKg = (rows: readonly VanzareRow[]) =>
-  Math.round(rows.reduce((total, row) => total + (Number(row.cantitate_kg) || 0), 0) * 100) / 100
 
 type Tab = 'toate' | 'neincasate' | 'fara-pret'
 function errorText(cause: unknown, fallback: string): string {
@@ -130,12 +126,9 @@ export function VanzariPageClient() {
   const rest = useMemo(() => restDeIncasat(rows), [rows])
   const neincasate = useMemo(() => vanzariNeincasate(rows), [rows])
   const monthRows = useMemo(() => (month ? vanzariDinLuna(rows, month) : []), [rows, month])
-  const faraPret = useMemo(() => vanzariFaraPret(rows), [rows])
-  const faraPretRows = useMemo(() => [...faraPret.faraPret, ...faraPret.gratuite], [faraPret])
-  const kgFaraPret = useMemo(
-    () => ({ faraPret: { kg: sumaKg(faraPret.faraPret) }, gratuit: { kg: sumaKg(faraPret.gratuite) } }),
-    [faraPret],
-  )
+  // Din orice lună: întâi cele fără preț (de corectat), apoi cele gratuite. Aceeași funcție ca rândul din Acasă.
+  const faraBani = useMemo(() => vanzariFaraBani(rows, comenzi), [rows, comenzi])
+  const faraPretRows = useMemo(() => [...faraBani.faraPret.vanzari, ...faraBani.gratuite.vanzari], [faraBani])
   // Fila apare doar când are ce arăta (sau când e cerută din link).
   const arataFilaFaraPret = faraPretRows.length > 0 || tab === 'fara-pret'
 
@@ -336,8 +329,8 @@ export function VanzariPageClient() {
           {tab === 'fara-pret' && faraPretRows.length > 0 ? (
             <p className={cn('px-1 text-fg-muted', kitText.secondary)}>
               Din toate lunile. Nu intră la venituri.
-              {kgFaraPret.faraPret.kg > 0 ? ` Fără preț: ${formatKg(kgFaraPret.faraPret.kg)}.` : ''}
-              {kgFaraPret.gratuit.kg > 0 ? ` Gratuite: ${formatKg(kgFaraPret.gratuit.kg)}.` : ''} Atinge una ca să-i pui prețul.
+              {faraBani.faraPret.kg > 0 ? ` Fără preț: ${formatKg(faraBani.faraPret.kg)}.` : ''}
+              {faraBani.gratuite.kg > 0 ? ` Gratuite: ${formatKg(faraBani.gratuite.kg)}.` : ''} Atinge una ca să-i pui prețul.
             </p>
           ) : null}
           {tab === 'neincasate' && neincasate.length > 0 ? (

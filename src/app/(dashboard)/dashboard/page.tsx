@@ -290,7 +290,7 @@ export default function DashboardPage() {
                       </Suspense>
                       <MementoCapcaneAcasa azi={todayIso} />
                       <NeincasatePeste30Acasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
-                      <VanzariFaraPretAcasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
+                      <VanzariFaraPretAcasa vanzari={vanzariQuery.data} comenzi={comenziQuery.data} azi={todayIso} proprietar={proprietar} />
                     </div>
                     <Acasa
                       doarDeFacut
@@ -327,7 +327,7 @@ export default function DashboardPage() {
               </Suspense>
               <MementoCapcaneAcasa azi={todayIso} />
               <NeincasatePeste30Acasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
-              <VanzariFaraPretAcasa comenzi={comenzi} azi={todayIso} proprietar={proprietar} />
+              <VanzariFaraPretAcasa vanzari={vanzariQuery.data} comenzi={comenziQuery.data} azi={todayIso} proprietar={proprietar} />
             </div>
 
             {/* Promptul 34, §4: „Pune Caietul pe ecranul telefonului”, doar pe telefon, doar aici. */}

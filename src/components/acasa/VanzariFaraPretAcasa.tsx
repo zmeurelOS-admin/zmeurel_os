@@ -5,16 +5,13 @@ import { Tag } from 'lucide-react'
 
 import { ListRow, adaptiv } from '@/components/kit'
 import { formatKg } from '@/lib/format-ro'
-import { LINK_FARA_PRET, randuriDinComenziLivrate, sumarFaraPret } from '@/lib/vanzari/fara-pret'
+import { LINK_FARA_PRET, vanzariDinAn, vanzariFaraBani, type ComandaDePret, type VanzareDePret } from '@/lib/vanzari/fara-pret'
 import { cn } from '@/lib/utils'
 
-type ComandaLivrata = Parameters<typeof randuriDinComenziLivrate>[0][number] & {
-  data_livrare?: string | null
-  data_comanda?: string | null
-}
-
 export interface VanzariFaraPretAcasaProps {
-  comenzi: readonly ComandaLivrata[]
+  /** Vânzările și comenzile (pentru felul lor); `undefined` cât se încarcă, ca să nu apară o cifră greșită. */
+  vanzari: readonly VanzareDePret[] | undefined
+  comenzi: readonly ComandaDePret[] | undefined
   /** Ziua de azi în București (`YYYY-MM-DD`); `null` până se știe. */
   azi: string | null
   /** Doar proprietarul vede banii. */
@@ -23,19 +20,20 @@ export interface VanzariFaraPretAcasaProps {
 
 /**
  * Rândul din Acasă (promptul 38-financiar, §1): „X kg vândute fără preț” (vânzări de corectat) sau, dacă nu sunt,
- * „X kg date fără bani anul acesta” (cadou, consum propriu, pierdere). Doar pentru proprietar, doar pe anul curent
- * și doar dacă există; atins, deschide lista din Vânzări, unde fiecare are „Pune prețul”.
+ * „X kg date fără bani în <anul acesta>” (cadou, consum propriu, pierdere). Cifra „fără preț” e cea din Vânzări →
+ * „Fără bani” (promptul 41: aceeași funcție, cu vânzările fără comandă, din orice an). Doar pentru proprietar și doar
+ * dacă există; atins, deschide lista din Vânzări, unde fiecare are „Pune prețul”.
  */
-export function VanzariFaraPretAcasa({ comenzi, azi, proprietar }: VanzariFaraPretAcasaProps) {
+export function VanzariFaraPretAcasa({ vanzari, comenzi, azi, proprietar }: VanzariFaraPretAcasaProps) {
   const router = useRouter()
-  if (!proprietar || !azi) return null
+  if (!proprietar || !azi || !vanzari || !comenzi) return null
   const an = azi.slice(0, 4)
-  const dinAn = comenzi.filter((comanda) => String(comanda.data_livrare ?? comanda.data_comanda ?? '').startsWith(an))
-  const sumar = sumarFaraPret(randuriDinComenziLivrate(dinAn))
-  const faraPret = sumar.faraPret.kg > 0
-  if (!faraPret && sumar.gratuit.kg <= 0) return null
+  const kgFaraPret = vanzariFaraBani(vanzari, comenzi).faraPret.kg
+  const faraPret = kgFaraPret > 0
+  const kgGratuite = faraPret ? 0 : vanzariFaraBani(vanzariDinAn(vanzari, an), comenzi).gratuite.kg
+  if (!faraPret && kgGratuite <= 0) return null
 
-  const titlu = faraPret ? `${formatKg(sumar.faraPret.kg)} vândute fără preț` : `${formatKg(sumar.gratuit.kg)} date fără bani în ${an}`
+  const titlu = faraPret ? `${formatKg(kgFaraPret)} vândute fără preț` : `${formatKg(kgGratuite)} date fără bani în ${an}`
   const detaliu = faraPret
     ? 'Nu intră la venituri · pune prețul'
     : 'Cadou, consum propriu, pierdere · verifică lista'
