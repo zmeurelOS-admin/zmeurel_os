@@ -108,3 +108,24 @@ Nerulate: celelalte teste smoke. Pachete noi: niciunul.
 
 **Ferma Zmeurel**, recitită la final (doar citire): 382 de comenzi, 304 vânzări (61.822,50 lei), 194 de recoltări, 50 de
 cheltuieli (16.568,25 lei), cu aceleași ore ale ultimei modificări ca înainte. Funcția din producție e tot cea veche.
+
+## După aplicarea migrării
+
+12 decembrie 2026, pe `main` (`39fa7ae`, cu tot promptul 41), după ce `20261212130000_pune_pretul_plata.sql` a fost
+aplicată în producție.
+
+- **Funcția din producție** e cea din fișier (același md5, `0aee2c31…`): o singură variantă, cu `p_primit`, chemabilă
+  doar de `authenticated` și `service_role`.
+- **Build:** trecut.
+- **`financiar-41` cu `PUNE_PRETUL_PLATA=1`: 12 din 12 trecute**, într-un demo nou (`adb8608a-…`). Cele două sărite înainte:
+
+| Scenariu | Rezultat |
+|---|---|
+| 7a. „Pune prețul” cu „Nu”, din interfață | o singură cerere; prețul și „neîncasat” se scriu împreună |
+| 7b. `p_primit` lipsă | plata și ziua încasării rămân cum erau |
+| 7b. `p_primit` false, cu avans de 50 lei | `neplatit`, fără zi de încasare; avansul rămâne |
+| 7b. `p_primit` true, cu avans de 50 lei | `platit`, azi; avansul rămâne |
+
+Din interfață, „Nu” scrie acum `neplatit`, nu `restanta`: aplicația folosește funcția nouă, nu drumul în doi pași.
+
+Ferma Zmeurel, recitită după test (doar citire): aceleași cifre și aceleași ore ale ultimei modificări ca mai sus.
