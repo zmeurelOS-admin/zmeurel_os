@@ -114,6 +114,8 @@ Proba „înainte” o confirmă. Pozele rămân publice la link, ca acum: magaz
 
 ## §3 Ce se schimbă în aplicație
 
+> **Înlocuit la aprobare (13 decembrie):** drumul se alege după drepturi, nu după lista goală. Vezi `raport-46.md`.
+
 **Regula, într-un singur loc.** `getParcele`, `getClienți`, `getCulegatori`, `getActivitatiAgricole` și `getVolumeParcele`
 citesc tabelul ca până acum. Dacă vine gol, cheamă funcția minimă; dacă funcția nu există încă (`PGRST202`), lista rămâne
 goală.
