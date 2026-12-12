@@ -33,7 +33,10 @@ import { aziRo, iesiDinCont, pornesteDemoNou, sesiuneDinContext } from './demo'
  *   9. „Livrează și copiază” cu avans (promptul 40, migrarea `20261212100000_pret_obligatoriu.sql`): operatorul cu
  *      „Scrie” livrează, notează 50 din 120 lei și primește comanda nouă; aceeași cheie încă o dată → același răspuns,
  *      o singură plată, o singură copie; altă cheie → refuzat; după livrare tot nu poate încasa restul. Doar cu
- *      „Citește” → `forbidden_read_only`. Pică înainte de migrarea 20261212100000.
+ *      „Citește” → `forbidden_read_only`. Pică înainte de migrarea 20261212100000;
+ *  10. livrările vechi ale magazinului (`deliver_shop_order_atomic`, `…_partial`) chemate de operator și de proprietar →
+ *      `permission denied`. Doar cu `MAGAZIN_INCHIS=1`, după migrarea 20261213120000. Id-ul comenzii e inexistent, deci
+ *      nici înainte de migrare nu s-ar livra nimic.
  */
 
 test.skip(process.env.INCASARE_SERVER !== '1', 'Pornește doar cu INCASARE_SERVER=1, după aplicarea migrării.')
@@ -445,4 +448,21 @@ test('9. „Livrează și copiază” cu avans: operatorul cu „Scrie” reușe
   asteaptaRefuz(incasare, 'mark_comanda_incasata după „Livrează și copiază” (operator Scrie)', { details: 'INCASARE_DOAR_PROPRIETAR', code: '42501' })
   expect(Number((await vanzareaComenzii(id)).vanzare!.suma_incasata_partial_lei)).toBe(50)
   noteaza(`9d. operator Scrie, după livrare: plata → ${descrie(plata)}; „Încasează” → ${descrie(incasare)}`)
+})
+
+test('10. livrările vechi ale magazinului nu se mai pot chema cu sesiunea unui utilizator', async () => {
+  test.skip(process.env.MAGAZIN_INCHIS !== '1', 'Pornește doar cu MAGAZIN_INCHIS=1, după migrarea 20261213120000.')
+  const inexistenta = crypto.randomUUID()
+  for (const [cine, client] of [['operator Scrie', scrie], ['proprietar', proprietar]] as const) {
+    const intreaga = await rpc(client, 'deliver_shop_order_atomic', { p_shop_order_id: inexistenta, p_payment_status: 'neplatit' })
+    asteaptaRefuz(intreaga, `deliver_shop_order_atomic (${cine})`, { code: '42501', message: /permission denied/i })
+    const partiala = await rpc(client, 'deliver_shop_order_atomic_partial', {
+      p_shop_order_id: inexistenta,
+      p_delivered_kg: 1,
+      p_payment_status: 'neplatit',
+      p_remaining_delivery_date: null,
+    })
+    asteaptaRefuz(partiala, `deliver_shop_order_atomic_partial (${cine})`, { code: '42501', message: /permission denied/i })
+    noteaza(`10. ${cine}: deliver_shop_order_atomic → ${descrie(intreaga)}; …_partial → ${descrie(partiala)}`)
+  }
 })
