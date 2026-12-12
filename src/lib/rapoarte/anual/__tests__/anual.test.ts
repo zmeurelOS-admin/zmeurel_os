@@ -11,6 +11,7 @@ import {
   luniPerioada,
   perioadaAn,
   perioadaDinParametri,
+  perioadaSezon,
   recomandari,
   type CheltuialaAnual,
   type ComandaAnual,
@@ -187,6 +188,30 @@ describe('raportul anual (promptul 38-financiar, §4)', () => {
     const faraCombustibil = calculeazaLivrari([comanda('2026-07-02', 2)], [], perioadaAn(2026))
     expect(faraCombustibil.luniFaraCombustibil).toEqual(['2026-07'])
     expect(faraCombustibil.combustibilPeComanda).toBeNull()
+  })
+
+  it('materialul săditor: rând separat pe anul sau sezonul ales, fără să atingă veniturile și profitul (promptul 40)', () => {
+    const butasi = [
+      { id: 'b1', status: 'livrata', total_lei: 1000, data_livrare_estimata: '2026-02-10', data_comanda: '2025-11-01' },
+      { id: 'b2', status: 'livrata', total_lei: 4409, data_livrare_estimata: null, data_comanda: '2026-04-02' },
+      { id: 'b3', status: 'noua', total_lei: 700, data_livrare_estimata: '2026-04-20', data_comanda: '2026-04-01' },
+      { id: 'b4', status: 'livrata', total_lei: 300, data_livrare_estimata: '2025-11-20', data_comanda: '2025-11-01' },
+    ]
+    const cuButasi = { ...date, butasi }
+    const an = calculeazaRaport(cuButasi, perioadaAn(2026))
+    expect(an.materialSaditor).toEqual({ lei: 5409, comenzi: 2 })
+    expect(an.indicatori).toEqual(raport.indicatori)
+    expect(an.din100).toEqual(raport.din100)
+    expect(an.luni).toEqual(raport.luni)
+    expect(calculeazaRaport(cuButasi, perioadaSezon('2026-03-01', '2026-11-30')).materialSaditor).toEqual({ lei: 4409, comenzi: 1 })
+    expect(calculeazaRaport(cuButasi, perioadaAn(2024)).materialSaditor).toEqual({ lei: 0, comenzi: 0 })
+    // Fără nicio comandă livrată, rândul nu apare.
+    expect(raport.materialSaditor).toBeNull()
+    expect(calculeazaRaport({ ...date, butasi: [butasi[2]!] }, perioadaAn(2026)).materialSaditor).toBeNull()
+
+    const html = htmlRaportAnual({ raport: an, calitate: calitateDate(cuButasi, an), recomandari: [], numeFerma: 'F', generatLa: '2026-12-12' })
+    expect(html).toContain('Material săditor, neinclus (2 comenzi livrate)')
+    expect(html).toContain('5.409 lei')
   })
 
   it('fără vânzări, recoltări și cheltuieli: nimic nu se împarte la 0', () => {

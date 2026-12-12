@@ -5,12 +5,15 @@ import { ascultaErori, iesiDinCont, pornesteDemoNou } from './demo'
 /**
  * Promptul 38-financiar, §4: raportul anual se deschide în demo la 360 și 1440 px, perioada se schimbă, iar
  * „Descarcă PDF” deschide fereastra de tipărire (interceptată: `window.open` întoarce o fereastră falsă care ține
- * HTML-ul). Capturile merg în `docs/redesign/capturi-38-financiar/`. Nu scrie nimic în demo.
+ * HTML-ul). Nu scrie nimic în demo. Capturile doar la cerere: `CAPTURI_FINANCIAR=<dosar>` (din promptul 40).
  */
 
 test.describe.configure({ mode: 'serial' })
 
-const DIR = 'docs/redesign/capturi-38-financiar'
+const DIR = process.env.CAPTURI_FINANCIAR || null
+const captura = async (page: Page, nume: string, fullPage = false) => {
+  if (DIR) await page.screenshot({ path: `${DIR}/${nume}.png`, fullPage })
+}
 
 /** `window.open` → o fereastră falsă: HTML-ul scris ajunge în `window.__pdf38`, `print()` doar numără. */
 async function intercepteazaTiparirea(page: Page) {
@@ -47,7 +50,7 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   await page.waitForURL(/\/rapoarte\/anual/)
   await expect(page.getByRole('heading', { name: 'Raport anual' })).toBeVisible()
   await expect(page.getByRole('region', { name: /Din 100 lei/ })).toBeVisible({ timeout: 30_000 })
-  await page.screenshot({ path: `${DIR}/telefon-360-raport-anual.png`, fullPage: true })
+  await captura(page, 'telefon-360-raport-anual', true)
 
   // Anul dinainte schimbă adresa; „Anul următor” revine.
   const an = new Date().getFullYear()
@@ -65,12 +68,12 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(`/rapoarte/anual?an=${an}`, { waitUntil: 'load' })
   await expect(page.getByRole('table', { name: 'Cheltuielile pe categorii' })).toBeVisible({ timeout: 30_000 })
-  await page.screenshot({ path: `${DIR}/desktop-1440-raport-anual.png` })
+  await captura(page, 'desktop-1440-raport-anual')
 
   await page.getByRole('tab', { name: 'Sezonul' }).click()
   await page.waitForURL(/de=\d{4}-03-01&pana=\d{4}-11-30/)
   await expect(page.getByLabel('De la')).toBeVisible()
-  await page.screenshot({ path: `${DIR}/desktop-1440-raport-sezon.png` })
+  await captura(page, 'desktop-1440-raport-sezon')
 
   // `addInitScript` repornește contorul la fiecare navigare: aici e prima tipărire de după `goto`.
   await page.getByRole('button', { name: /Descarcă PDF/ }).click()
@@ -87,7 +90,7 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   ] as const) {
     await page.goto(ruta, { waitUntil: 'load' })
     await page.waitForTimeout(1500)
-    await page.screenshot({ path: `${DIR}/desktop-1440-${nume}.png` })
+    await captura(page, `desktop-1440-${nume}`)
   }
   await page.setViewportSize({ width: 360, height: 780 })
   for (const [ruta, nume] of [
@@ -96,7 +99,7 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   ] as const) {
     await page.goto(ruta, { waitUntil: 'load' })
     await page.waitForTimeout(1500)
-    await page.screenshot({ path: `${DIR}/telefon-360-${nume}.png`, fullPage: true })
+    await captura(page, `telefon-360-${nume}`, true)
   }
 
   expect(erori, erori.join('\n')).toEqual([])

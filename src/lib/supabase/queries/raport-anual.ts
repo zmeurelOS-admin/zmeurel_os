@@ -60,7 +60,7 @@ async function citesteVanzari(client: ClientCitire): Promise<DateAnual['vanzari'
 
 export async function citesteDateAnual(supabase: unknown): Promise<DateAnual> {
   const client = supabase as ClientCitire
-  const [vanzari, comenzi, recoltari, cheltuieli, investitii, culegatori, clienti] = await Promise.all([
+  const [vanzari, comenzi, recoltari, cheltuieli, investitii, culegatori, clienti, butasi] = await Promise.all([
     citesteVanzari(client),
     toateRandurile<DateAnual['comenzi'][number]>(client, 'comenzi', 'id,status,data_livrare,data_comanda,cantitate_kg,pret_per_kg,order_kind,data_origin,linked_vanzare_id'),
     toateRandurile<DateAnual['recoltari'][number]>(client, 'recoltari', 'id,data,culegator_id,kg_cal1,kg_cal2,pret_lei_pe_kg_snapshot,valoare_munca_lei'),
@@ -68,6 +68,7 @@ export async function citesteDateAnual(supabase: unknown): Promise<DateAnual> {
     toateRandurile<DateAnual['investitii'][number]>(client, 'investitii', 'id,data,categorie,suma_lei'),
     toateRandurile<DateAnual['culegatori'][number]>(client, 'culegatori', 'id,nume_prenume,tarif_lei_kg,status_activ'),
     toateRandurile<DateAnual['clienti'][number]>(client, 'clienti', 'id,tip'),
+    toateRandurile<NonNullable<DateAnual['butasi']>[number]>(client, 'vanzari_butasi', 'id,status,total_lei,data_livrare_estimata,data_comanda'),
   ])
-  return { vanzari, comenzi, recoltari, cheltuieli, investitii, culegatori, clienti }
+  return { vanzari, comenzi, recoltari, cheltuieli, investitii, culegatori, clienti, butasi }
 }

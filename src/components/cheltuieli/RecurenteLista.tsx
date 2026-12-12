@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Repeat, Trash2 } from 'lucide-react'
 
-import { BottomSheet, Button, EmptyState, ListRow, Notice, SummaryList, SummaryRow, kitText } from '@/components/kit'
+import { BottomSheet, Button, EmptyState, ListRow, Notice, SummaryList, SummaryRow, adaptiv, kitTextAdaptiv as kitText } from '@/components/kit'
 import {
   LUNI_LUNG,
   descriereScurta,
@@ -167,7 +167,7 @@ export function RecurenteLista({ open, onOpenChange, reguli, randuri, onNoua, on
                 <ListRow
                   avatar={false}
                   leading={
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5" aria-hidden>
+                    <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg [&_svg]:size-5', adaptiv.randCerc)} aria-hidden>
                       <CategorieIcon kind="cheltuiala" categorie={regula.categorie} />
                     </span>
                   }

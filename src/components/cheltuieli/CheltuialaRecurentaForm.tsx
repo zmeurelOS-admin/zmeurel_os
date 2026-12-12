@@ -15,7 +15,8 @@ import {
   SummaryRow,
   Tile,
   TileGroup,
-  kitText,
+  adaptiv,
+  kitTextAdaptiv as kitText,
   parseDecimal,
   useStepForm,
 } from '@/components/kit'
@@ -281,8 +282,8 @@ export function CheltuialaRecurentaForm({ open, onOpenChange, todayIso, editing,
           ) : null}
         </>
       ) : (
-        <div className="space-y-3">
-          <p className={cn('px-1 text-fg-muted', kitText.secondary)}>Lunile goale nu se trec. Sumele pot fi diferite de la o lună la alta.</p>
+        <div className={cn('space-y-3', adaptiv.luniGrila)}>
+          <p className={cn('px-1 text-fg-muted', kitText.secondary, adaptiv.luniNota)}>Lunile goale nu se trec. Sumele pot fi diferite de la o lună la alta.</p>
           {LUNI_LUNG.map((nume, index) => (
             <div key={nume} className="space-y-2">
               <BigInput

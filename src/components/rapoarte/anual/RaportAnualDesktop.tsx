@@ -7,7 +7,7 @@ import { formatKg, formatLei, formatLeiKg, formatNumber } from '@/lib/format-ro'
 import { perioadaSezon, type CalitateDate, type PerioadaAnual, type RaportAnual, type Recomandare } from '@/lib/rapoarte/anual'
 import { cn } from '@/lib/utils'
 
-import { leiKgRo, leiSemn, procentRo } from './RaportAnual'
+import { leiKgRo, leiSemn, procentRo, textMaterialSaditor } from './RaportAnual'
 
 export interface RaportAnualDesktopProps {
   raport: RaportAnual
@@ -16,7 +16,8 @@ export interface RaportAnualDesktopProps {
   perioada: PerioadaAnual
 }
 
-const marcaj = (calitate: CalitateDate, cheie: 'venituri' | 'cheltuieli' | 'profit' | 'kg') => (calitate.afectati.has(cheie) ? ' · date incomplete' : '')
+/** Steluța de lângă eticheta cifrei; explicația („* Date incomplete …”) e sub tabelul calității datelor. */
+const marcaj = (calitate: CalitateDate, cheie: 'venituri' | 'cheltuieli' | 'profit' | 'kg') => (calitate.afectati.has(cheie) ? ' *' : '')
 
 /** Sezonul pe desktop: două câmpuri de dată, în selectorul din antet. */
 export function SezonDesktop({ perioada, onPerioada }: { perioada: PerioadaAnual; onPerioada: (perioada: PerioadaAnual) => void }) {
@@ -34,7 +35,10 @@ export function SezonDesktop({ perioada, onPerioada }: { perioada: PerioadaAnual
   )
 }
 
-/** Raportul anual pe desktop (promptul 38-financiar, §4): un tablou care derulează ca un singur panou. */
+/**
+ * Raportul anual pe desktop (promptul 38-financiar, §4): un tablou care derulează ca un singur panou. Din promptul 40
+ * (§3), cifrele sunt primele, iar calitatea datelor vine sub ele: la 1440 × 900 cifrele se văd fără derulare.
+ */
 export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: RaportAnualDesktopProps) {
   const i = raport.indicatori
   const fv = raport.fixeVariabile
@@ -45,11 +49,32 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
 
   return (
     <CorpDesktop derulare>
-      <div className="space-y-3.5 px-5 py-4">
+      <div className="space-y-3 px-5 py-3">
+        <section aria-label={`Indicatorii, ${perioada.eticheta}`} className="grid grid-cols-6 gap-2">
+          <PlacaCifra ton="principal" valoare={formatLei(i.venituri)} eticheta={`Venituri${marcaj(calitate, 'venituri')}`} />
+          <PlacaCifra valoare={formatLei(i.cheltuieli)} eticheta={`Cheltuieli${marcaj(calitate, 'cheltuieli')}`} />
+          <PlacaCifra ton={i.profitExploatare < 0 ? 'pericol' : 'succes'} valoare={leiSemn(i.profitExploatare)} eticheta={`Profit din exploatare${marcaj(calitate, 'profit')}`} />
+          <PlacaCifra valoare={procentRo(i.marja)} eticheta="Marja de profit" />
+          <PlacaCifra valoare={formatLei(i.investitii)} eticheta="Investiții · separat" />
+          <PlacaCifra ton={i.profitTotal < 0 ? 'avertizare' : undefined} valoare={leiSemn(i.profitTotal)} eticheta="Profit după investiții" />
+          <PlacaCifra valoare={formatNumber(i.kgRecoltate)} unitate="kg" eticheta="Recoltate" />
+          <PlacaCifra valoare={formatNumber(i.kgVandute)} unitate="kg" eticheta={`Vândute${marcaj(calitate, 'kg')}`} />
+          <PlacaCifra valoare={leiKgRo(i.pretMediu)} eticheta="Preț mediu" />
+          <PlacaCifra valoare={leiKgRo(i.costPeKg)} eticheta="Cost pe kg vândut" />
+          <PlacaCifra valoare={leiKgRo(i.profitPeKg)} eticheta="Profit pe kg vândut" />
+          <PlacaCifra ton={i.deIncasat > 0 ? 'avertizare' : undefined} valoare={formatLei(i.deIncasat)} eticheta={`De încasat · încasat ${formatLei(i.incasat)}`} />
+        </section>
+
+        {raport.materialSaditor ? (
+          <p className={cn('rounded-d border border-border bg-surface px-3 py-1.5 text-fg-muted', dText.secundar)}>
+            <span className="font-semibold text-fg">{textMaterialSaditor(raport.materialSaditor).titlu}.</span> {textMaterialSaditor(raport.materialSaditor).detaliu}
+          </p>
+        ) : null}
+
         {calitate.completa ? (
-          <CasetaFisa titlu={<span className="flex items-center gap-2">Calitatea datelor <PastilaStare tone="success">complete</PastilaStare></span>}>
-            <p className={cn('text-fg', dText.baza)}>Datele sunt complete pentru perioada aleasă.</p>
-          </CasetaFisa>
+          <p className={cn('flex items-center gap-2 rounded-d border border-border bg-surface px-3 py-1.5 text-fg', dText.secundar)}>
+            <PastilaStare tone="success">complete</PastilaStare> Datele sunt complete pentru perioada aleasă.
+          </p>
         ) : (
           <CasetaFisa
             titlu={
@@ -86,28 +111,13 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
                 },
               ]}
             />
-            <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>Cifrele marcate „date incomplete” se schimbă după corectare.</p>
+            <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>* Date incomplete: cifra se schimbă după corectare.</p>
           </CasetaFisa>
         )}
 
-        <section aria-label={`Indicatorii, ${perioada.eticheta}`} className="grid grid-cols-6 gap-3">
-          <PlacaCifra ton="principal" valoare={formatLei(i.venituri)} eticheta={`Venituri${marcaj(calitate, 'venituri')}`} />
-          <PlacaCifra valoare={formatLei(i.cheltuieli)} eticheta={`Cheltuieli${marcaj(calitate, 'cheltuieli')}`} />
-          <PlacaCifra ton={i.profitExploatare < 0 ? 'pericol' : 'succes'} valoare={leiSemn(i.profitExploatare)} eticheta={`Profit din exploatare${marcaj(calitate, 'profit')}`} />
-          <PlacaCifra valoare={procentRo(i.marja)} eticheta="Marja de profit" />
-          <PlacaCifra valoare={formatLei(i.investitii)} eticheta="Investiții · separat" />
-          <PlacaCifra ton={i.profitTotal < 0 ? 'avertizare' : undefined} valoare={leiSemn(i.profitTotal)} eticheta="Profit total, după investiții" />
-          <PlacaCifra valoare={formatNumber(i.kgRecoltate)} unitate="kg" eticheta="Recoltate" />
-          <PlacaCifra valoare={formatNumber(i.kgVandute)} unitate="kg" eticheta={`Vândute${marcaj(calitate, 'kg')}`} />
-          <PlacaCifra valoare={leiKgRo(i.pretMediu)} eticheta="Preț mediu" />
-          <PlacaCifra valoare={leiKgRo(i.costPeKg)} eticheta="Cost pe kg vândut" />
-          <PlacaCifra valoare={leiKgRo(i.profitPeKg)} eticheta="Profit pe kg vândut" />
-          <PlacaCifra ton={i.deIncasat > 0 ? 'avertizare' : undefined} valoare={formatLei(i.deIncasat)} eticheta={`De încasat · încasat ${formatLei(i.incasat)}`} />
-        </section>
-
-        <div className="grid gap-3.5 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <CasetaFisa titlu="Din 100 lei" padding={false}>
-            <p className={cn('px-3 pt-3 text-fg', dText.baza)}>
+            <p className={cn('px-3 pb-2 pt-3 text-fg', dText.baza)}>
               {i.venituri > 0
                 ? `Din fiecare 100 lei încasați, ${Math.round(manopera?.din100 ?? 0)} lei au mers pe manopera de cules, iar ${
                     (profit?.lei ?? 0) >= 0 ? `${Math.round(profit?.din100 ?? 0)} lei au rămas profit.` : `pierderea a fost de ${Math.round(Math.abs(profit?.din100 ?? 0))} lei.`
@@ -152,7 +162,7 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
           </CasetaFisa>
         </div>
 
-        <div className="grid gap-3.5 xl:grid-cols-3">
+        <div className="grid gap-3 xl:grid-cols-2">
           <CasetaFisa titlu="Veniturile pe prețuri" padding={false}>
             <TabelMic
               eticheta="Veniturile pe prețuri"
@@ -194,30 +204,9 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
               />
             )}
           </CasetaFisa>
-
-          <CasetaFisa titlu="Fixe, variabile și livrări" padding={false}>
-            <GrilaDetalii
-              coloane={2}
-              className="rounded-none border-0"
-              elemente={[
-                { cheie: 'variabile', eticheta: 'Variabile (cules, ambalaje)', valoare: formatLei(fv.variabile) },
-                { cheie: 'fixe', eticheta: 'Fixe', valoare: formatLei(fv.fixe) },
-                { cheie: 'contributie', eticheta: 'Contribuția pe kg', valoare: leiKgRo(fv.contributiePeKg) },
-                {
-                  cheie: 'prag',
-                  eticheta: 'Pragul de rentabilitate',
-                  valoare: fv.pragKg === null ? '—' : `${formatKg(Math.round(fv.pragKg))}${fv.pragProcent !== null ? ` · ${procentRo(fv.pragProcent)}` : ''}`,
-                },
-                { cheie: 'comenzi', eticheta: 'Comenzi livrate', valoare: `${lv.comenzi} în ${lv.zile} zile` },
-                { cheie: 'medie', eticheta: 'Comanda medie', valoare: lv.comandaMedieKg === null ? '—' : formatKg(Math.round(lv.comandaMedieKg * 10) / 10) },
-                { cheie: 'mici', eticheta: 'Comenzi ≤ 3 kg', valoare: `${lv.comenziMici} · ${procentRo(lv.procentMici)}`, ton: (lv.procentMici ?? 0) > 0.3 ? 'avertizare' : undefined },
-                { cheie: 'combustibil', eticheta: 'Combustibil pe comandă', valoare: lv.combustibilPeComanda === null ? '—' : formatLei(Math.round(lv.combustibilPeComanda * 100) / 100) },
-              ]}
-            />
-          </CasetaFisa>
         </div>
 
-        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <CasetaFisa titlu="Cheltuielile pe categorii" padding={false}>
             <TabelMic
               eticheta="Cheltuielile pe categorii"
@@ -242,26 +231,49 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
             />
           </CasetaFisa>
 
-          <CasetaFisa titlu="Recomandări">
-            {recomandari.length === 0 ? (
-              gol('Nicio regulă nu s-a declanșat pentru perioada aleasă.')
-            ) : (
-              <ol className="space-y-2.5">
-                {recomandari.map((rand, index) => (
-                  <li key={rand.cod} className="space-y-0.5 border-l-2 border-primary pl-2.5">
-                    <p className={cn('font-semibold text-fg', dText.baza)}>
-                      {index + 1}. {rand.titlu}
-                    </p>
-                    <p className={cn('text-fg', dText.secundar)}>{rand.detaliu}</p>
-                    <p className={cn('text-fg-subtle', dText.eticheta)}>
-                      Impact estimat: {rand.impactLei > 0 ? formatLei(rand.impactLei) : '—'} · {rand.cod}: {rand.regula}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
+          <CasetaFisa titlu="Fixe, variabile și livrări" padding={false}>
+            <GrilaDetalii
+              coloane={2}
+              className="rounded-none border-0"
+              elemente={[
+                { cheie: 'variabile', eticheta: 'Variabile (cules, ambalaje)', valoare: formatLei(fv.variabile) },
+                { cheie: 'fixe', eticheta: 'Fixe', valoare: formatLei(fv.fixe) },
+                { cheie: 'contributie', eticheta: 'Contribuția pe kg', valoare: leiKgRo(fv.contributiePeKg) },
+                {
+                  cheie: 'prag',
+                  eticheta: 'Pragul de rentabilitate',
+                  valoare: fv.pragKg === null ? '—' : `${formatKg(Math.round(fv.pragKg))}${fv.pragProcent !== null ? ` · ${procentRo(fv.pragProcent)}` : ''}`,
+                },
+                { cheie: 'comenzi', eticheta: 'Comenzi livrate', valoare: `${lv.comenzi} în ${lv.zile} zile` },
+                { cheie: 'medie', eticheta: 'Comanda medie', valoare: lv.comandaMedieKg === null ? '—' : formatKg(Math.round(lv.comandaMedieKg * 10) / 10) },
+                { cheie: 'mici', eticheta: 'Comenzi ≤ 3 kg', valoare: `${lv.comenziMici} · ${procentRo(lv.procentMici)}`, ton: (lv.procentMici ?? 0) > 0.3 ? 'avertizare' : undefined },
+                { cheie: 'combustibil', eticheta: 'Combustibil pe comandă', valoare: lv.combustibilPeComanda === null ? '—' : formatLei(Math.round(lv.combustibilPeComanda * 100) / 100) },
+              ]}
+            />
           </CasetaFisa>
         </div>
+
+        <CasetaFisa titlu="Recomandări" padding={false}>
+          <TabelMic
+            eticheta="Recomandări"
+            randuri={recomandari}
+            cheie={(rand) => rand.cod}
+            gol="Nicio regulă nu s-a declanșat pentru perioada aleasă."
+            coloane={[
+              {
+                id: 'ce',
+                titlu: 'Ce e de făcut',
+                afisare: (rand) => (
+                  <span>
+                    <span className="font-semibold text-fg">{rand.titlu}.</span> <span className="text-fg-muted">{rand.detaliu}</span>
+                  </span>
+                ),
+              },
+              { id: 'regula', titlu: 'Regula', afisare: (rand) => <span className="text-fg-subtle">{`${rand.cod}: ${rand.regula}`}</span> },
+              { id: 'impact', titlu: 'Impact estimat', dreapta: true, afisare: (rand) => (rand.impactLei > 0 ? formatLei(rand.impactLei) : '—') },
+            ]}
+          />
+        </CasetaFisa>
       </div>
     </CorpDesktop>
   )

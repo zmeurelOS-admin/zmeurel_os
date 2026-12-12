@@ -29,7 +29,7 @@ export function NeincasatePeste30Acasa({ comenzi, azi, proprietar }: NeincasateP
     <ListRow
       avatar={false}
       leading={
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-warning-bg text-warning-text [&_svg]:size-5" aria-hidden>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-warning-bg text-warning-text [&_svg]:size-5 lg:size-6 lg:[&_svg]:size-3.5" aria-hidden>
           <Banknote />
         </span>
       }

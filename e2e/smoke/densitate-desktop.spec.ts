@@ -4,8 +4,9 @@ import path from 'node:path'
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test'
 
 import { intrariMeniuDesktop, meniuDesktop } from '../../src/lib/navigatie/meniu'
-import { iesiDinCont, pornesteDemoNou } from './demo'
+import { aziRo, iesiDinCont, pornesteDemoNou } from './demo'
 import { SELECTOR_SUPRAPUNERI, descrieIncalcari, masoaraDensitate, type IncalcareDensitate } from './densitate'
+import { FINANCIAR_SIMULAT, simuleazaFinanciar } from './simulare-financiar'
 
 /**
  * Promptul 38, §1 — paznicul densității de desktop: pe desktop (≥ 1024 px) nu rămâne nimic la mărimea de telefon.
@@ -20,6 +21,10 @@ import { SELECTOR_SUPRAPUNERI, descrieIncalcari, masoaraDensitate, type Incalcar
  * - măsoară cu `masoaraDensitate` (`densitate.ts`); excepțiile, cu motiv, în `densitate-exceptii.ts`.
  * - pe fiecare pagină măsoară și carcasa (promptul 39, §2): bara laterală (rânduri de cel mult 32 px) și bannerele
  *   (demo 32 px, celelalte cel mult 36 px), zona `carcasa`.
+ *
+ * Cu `FINANCIAR_SIMULAT=1` (implicit oprit), ecranele care apar abia după migrările promptului 40 („Recurente”, „Pune
+ * prețul”, pragurile de preț) primesc răspunsuri simulate, doar în browserul testului (`simulare-financiar.ts`), iar
+ * raportul JSON poartă `simulat: true`.
  *
  * Nu scrie nimic în demo: butoanele care salvează, șterg, trimit sau bifează nu se apasă (lista `NU_APASA`), iar
  * ferestrele se închid fără salvare. Raportul complet (JSON) se scrie în `test-results/densitate-desktop/`.
@@ -49,6 +54,8 @@ const RUTE_MENIU = intrariMeniuDesktop(meniuDesktop({}))
   .map((intrare) => intrare.href)
   .filter((href) => href.startsWith('/') && href !== '/mai-mult')
 
+const AN = Number(aziRo().slice(0, 4))
+
 /** Vederile și filele care nu sunt în bara laterală. */
 const RUTE_VEDERI = [
   '/livrari',
@@ -66,6 +73,10 @@ const RUTE_VEDERI = [
   '/tratamente/magazie',
   '/tratamente/magazie?vedere=tabel',
   '/vanzari-butasi?sezon=toate&vedere=lista',
+  '/vanzari?fara-pret=1',
+  // Raportul anual (promptul 40): anul și sezonul.
+  '/rapoarte/anual',
+  `/rapoarte/anual?de=${AN}-03-01&pana=${AN}-11-30`,
   '/notificari',
   '/notificari/setari',
 ]
@@ -144,7 +155,7 @@ const ECRANE_PARTE = ECRANE.filter((_, index) => index % PARTI === PARTE - 1)
 
 /** Butoanele care deschid ceva (fereastră, foaie, panou, meniu, alt pas în fișă). */
 const DESCHIDE =
-  /^(\+|adaug|nou|nouă|editeaz|modific|încaseaz|mută|marchează livrat|am livrat|stadiu|actualizeaz|verifică|am cumpărat|filtr|sortare|sezon|mai multe|alege|schimbă|monteaz|programeaz|planific|ajusteaz|pierdere|corecteaz|invită|noteaz|din mesaj|vânzare|înregistreaz|cântăr|perioad|redeschide|tratament|analiz|plan nou|linie|recoltare|comand|cheltuial|investiți|client|culegător|parcel|lucrare|produs|aplicare|capcan|intrare|ieșire|vezi|detalii|livrare|ofert|preț|setează|contul|parola|fotografi|poz|atestat|act|document|exportă|raport)/i
+  /^(\+|adaug|nou|nouă|editeaz|modific|încaseaz|mută|marchează livrat|am livrat|stadiu|actualizeaz|verifică|am cumpărat|filtr|sortare|sezon|mai multe|alege|schimbă|monteaz|programeaz|planific|ajusteaz|pierdere|corecteaz|invită|noteaz|din mesaj|vânzare|înregistreaz|cântăr|perioad|redeschide|tratament|analiz|plan nou|linie|recoltare|comand|cheltuial|investiți|client|culegător|parcel|lucrare|produs|aplicare|capcan|intrare|ieșire|vezi|detalii|livrare|ofert|preț|setează|contul|parola|fotografi|poz|atestat|act|document|exportă|raport|recurent|pune preț)/i
 
 /** Ce nu se apasă niciodată: scrie în demo, iese din cont, navighează în afară sau descarcă. */
 const NU_APASA =
@@ -242,6 +253,8 @@ interface IntrareRaport {
   cale: string | null
   fereastra: string | null
   incalcari: IncalcareDensitate[]
+  /** Măsurat cu răspunsuri simulate (`FINANCIAR_SIMULAT=1`). */
+  simulat?: true
 }
 
 const RAPORT: IntrareRaport[] = []
@@ -267,7 +280,7 @@ async function captureaza(page: Page, latime: number, cale: string, fereastra: s
 
 function scrieRaport() {
   mkdirSync(DOSAR_RAPORT, { recursive: true })
-  writeFileSync(path.join(DOSAR_RAPORT, 'raport.json'), JSON.stringify(RAPORT, null, 2))
+  writeFileSync(path.join(DOSAR_RAPORT, 'raport.json'), JSON.stringify(FINANCIAR_SIMULAT ? RAPORT.map((rand) => ({ ...rand, simulat: true as const })) : RAPORT, null, 2))
 }
 
 // ─── Testele ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -311,6 +324,7 @@ test.describe('densitatea de desktop (promptul 38; carcasa din promptul 39)', ()
 
   async function paginaLa(browser: Browser, latime: number, inaltime: number): Promise<{ ctx: BrowserContext; page: Page }> {
     const ctx = await browser.newContext({ viewport: { width: latime, height: inaltime }, locale: 'ro-RO', timezoneId: 'Europe/Bucharest', storageState: stare, serviceWorkers: 'block' })
+    if (FINANCIAR_SIMULAT) await simuleazaFinanciar(ctx, AN)
     const page = await ctx.newPage()
     // Un `beforeunload` (formular deschis) nu oprește reîncărcarea.
     page.on('dialog', (dialog) => void dialog.accept().catch(() => undefined))

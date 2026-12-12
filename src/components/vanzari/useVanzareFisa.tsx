@@ -468,14 +468,17 @@ export function useVanzareFisa({
   )
 
   // Capul fișei de pe desktop: aceleași condiții ca butoanele foii de mai sus.
+  // Vânzarea „fără preț” (promptul 40, §3): întâi prețul, apoi încasarea (trece în „⋯”).
+  const intaiPretul = Boolean(opened && poatePunePret && opened.starePret === 'fara_pret')
+  const incaseaza: ActiuneFisa | null =
+    opened && incasare && !opened.incasata
+      ? { cheie: 'incasat', eticheta: 'Încasează', loading: busy === 'incasat' || busy === 'parte', disabled: busy !== null, onClick: deschideIncasare }
+      : null
   const actiuniDesktop: { principala: ActiuneFisa | null; rand: ActiuneFisa[]; meniu: ActiuneFisa[] } = !opened
     ? { principala: null, rand: [], meniu: [] }
     : {
         // Promptul 37, §5: pe desktop un singur „Încasează” (tot restul sau o parte, cu data).
-        principala:
-          incasare && !opened.incasata
-            ? { cheie: 'incasat', eticheta: 'Încasează', loading: busy === 'incasat' || busy === 'parte', disabled: busy !== null, onClick: deschideIncasare }
-            : null,
+        principala: intaiPretul ? { cheie: 'pune-pret', eticheta: 'Pune prețul', disabled: busy !== null, onClick: deschidePret } : incaseaza,
         rand: [
           ...(phone ? [{ cheie: 'whatsapp', eticheta: 'WhatsApp', icon: <MessageCircle aria-hidden />, href: `https://wa.me/${phone.wa}`, extern: true }] : []),
         ],
@@ -484,7 +487,8 @@ export function useVanzareFisa({
           ...(opened.comanda_id && !opened.rapida
             ? [{ cheie: 'comanda', eticheta: 'Vezi comanda', icon: <ShoppingBasket aria-hidden />, onClick: () => router.push('/comenzi?filter=livrate') }]
             : []),
-          ...(poatePunePret && opened.starePret !== 'cu_pret'
+          ...(intaiPretul && incaseaza ? [incaseaza] : []),
+          ...(poatePunePret && !intaiPretul && opened.starePret !== 'cu_pret'
             ? [{ cheie: 'pune-pret', eticheta: 'Pune prețul', onClick: deschidePret }]
             : []),
           ...(incasare && opened.incasata

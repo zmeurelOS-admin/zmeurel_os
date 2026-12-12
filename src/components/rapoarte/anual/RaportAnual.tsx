@@ -12,6 +12,15 @@ export const leiSemn = (valoare: number) => (valoare < 0 ? `− ${formatLei(Math
 export const procentRo = (valoare: number | null) => (valoare === null ? '—' : `${formatNumber(Math.round(valoare * 1000) / 10, 1)}%`)
 export const leiKgRo = (valoare: number | null) => (valoare === null ? '—' : formatLeiKg(Math.round(valoare * 100) / 100))
 
+/** „Material săditor: X lei, neinclus”: vizibil lângă cifre, în afara veniturilor și a profitului (promptul 40, §3). */
+export const textMaterialSaditor = (material: NonNullable<Raport['materialSaditor']>) => ({
+  titlu: `Material săditor: ${formatLei(material.lei)}, neinclus`,
+  detaliu:
+    material.comenzi === 0
+      ? 'Nicio comandă livrată în perioadă. Nu intră la venituri și la profit.'
+      : `${material.comenzi} ${material.comenzi === 1 ? 'comandă livrată' : 'comenzi livrate'} în perioadă. Nu intră la venituri și la profit.`,
+})
+
 export interface RaportAnualProps {
   raport: Raport
   calitate: CalitateDate
@@ -133,6 +142,12 @@ export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioad
         <StatTile label="Profit pe kg vândut" value={leiKgRo(i.profitPeKg)} />
         <StatTile label="Fără bani (gratuit, consum, pierdere)" value={formatNumber(i.kgGratuite)} unit="kg" />
       </div>
+
+      {raport.materialSaditor ? (
+        <ul aria-label="Material săditor" className="rounded-box border border-border bg-surface px-4 py-1">
+          <Rand eticheta="Material săditor, neinclus" detaliu={textMaterialSaditor(raport.materialSaditor).detaliu} valoare={formatLei(raport.materialSaditor.lei)} />
+        </ul>
+      ) : null}
 
       <Sectiune titlu="Din 100 lei">
         {i.venituri > 0 ? (

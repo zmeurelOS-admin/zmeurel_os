@@ -67,6 +67,22 @@ describe('raportul anual pe ecran (promptul 38-financiar, §4)', () => {
     expect(screen.getByRole('button', { name: /Anul următor/ })).toBeDisabled()
   })
 
+  it('materialul săditor se vede ca „neinclus”, pe telefon și pe desktop (promptul 40)', () => {
+    const { perioada, raport, calitate, recomandari: rec } = construieste({
+      ...cuDate,
+      butasi: [{ id: 'b1', status: 'livrata', total_lei: 5409, data_livrare_estimata: '2026-04-01', data_comanda: null }],
+    })
+    expect(raport.indicatori.venituri).toBe(3000)
+    const telefon = render(<RaportAnual raport={raport} calitate={calitate} recomandari={rec} perioada={perioada} onPerioada={vi.fn()} anCurent={2026} onPdf={vi.fn()} />)
+    expect(screen.getByRole('list', { name: 'Material săditor' })).toHaveTextContent(/Material săditor, neinclus.*1 comandă livrată.*5\.409 lei/)
+    telefon.unmount()
+    render(<RaportAnualDesktop raport={raport} calitate={calitate} recomandari={rec} perioada={perioada} />)
+    expect(screen.getByText('Material săditor: 5.409 lei, neinclus.')).toBeInTheDocument()
+    // Cifrele sunt înaintea calității datelor.
+    const cifre = screen.getByRole('region', { name: /Indicatorii/ })
+    expect(cifre.compareDocumentPosition(screen.getByRole('table', { name: 'Ce lipsește din date' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('desktop: tabelul calității are linkul spre corectare, iar cheltuielile au totalul', () => {
     const { perioada, raport, calitate, recomandari: rec } = construieste(cuDate)
     render(<RaportAnualDesktop raport={raport} calitate={calitate} recomandari={rec} perioada={perioada} />)

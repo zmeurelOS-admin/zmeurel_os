@@ -153,6 +153,7 @@ ${cifra('Încasat · de încasat', `${formatLei(ind.incasat)} · ${formatLei(ind
 <tr><td>Consum propriu</td><td class="n">${e(formatKg(ind.gratuitePeFel.consum_propriu))}</td></tr>
 <tr><td>Pierdere</td><td class="n">${e(formatKg(ind.gratuitePeFel.pierdere))}</td></tr>
 ${ind.gratuitePeFel.magazin > 0 ? `<tr><td>Din magazin, la 0 lei</td><td class="n">${e(formatKg(ind.gratuitePeFel.magazin))}</td></tr>` : ''}
+${raport.materialSaditor ? `<tr><td>Material săditor, neinclus (${raport.materialSaditor.comenzi} ${raport.materialSaditor.comenzi === 1 ? 'comandă livrată' : 'comenzi livrate'})</td><td class="n">${e(formatLei(raport.materialSaditor.lei))}</td></tr>` : ''}
 </tbody></table>
 <p class="mic">Venituri = vânzările cu preț din perioadă (cantitate × preț), pe ziua vânzării. Profit din exploatare = venituri − cheltuieli; profit total = profit din exploatare − investiții. Prețul mediu, costul și profitul pe kg se socotesc pe kg vândute.</p>
 </section>`

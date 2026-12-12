@@ -7,12 +7,15 @@
  *   intră la venituri, la kg vândute și la prețul mediu; apar separat;
  * - **cheltuieli** = `cheltuieli_diverse` din perioadă; **investițiile** separat;
  * - **profit din exploatare** = venituri − cheltuieli; **profit total** = profit din exploatare − investiții;
+ * - **materialul săditor** (comenzile livrate din perioadă) **nu** intră la venituri și la profit: e un rând separat,
+ *   informativ (promptul 40, §3), cu aceeași regulă ca în Bani (`butasiRevenueDate`);
  * - **variabile** = manopera de cules (rândurile automate din Recoltări) + ambalajele; restul sunt fixe.
  */
 import { esteManoperaCules, resolveCheltuialaCategorie, resolveInvestitieCategorie } from '@/lib/financial/categories'
 import { round2 } from '@/lib/format-ro'
 import { esteFelFaraBani, starePret, type FelFaraBani } from '@/lib/vanzari/fara-pret'
 import { isVanzareIncasata } from '@/lib/vanzari/incasari'
+import { butasiRevenueDate } from '@/lib/vanzari-butasi/revenue'
 
 import { inPerioada, luniPerioada } from './perioada'
 import type { CheltuialaAnual, ComandaAnual, DateAnual, PerioadaAnual, VanzareAnual } from './tipuri'
@@ -210,6 +213,12 @@ export interface Livrari {
   luniFaraCombustibil: string[]
 }
 
+/** Materialul săditor livrat în perioadă: informativ, în afara veniturilor și a profitului. */
+export interface MaterialSaditor {
+  lei: number
+  comenzi: number
+}
+
 export const PRAG_COMANDA_MICA_KG = 3
 
 const CLIENT_TIP_ETICHETA: Record<string, string> = { standard: 'Persoane', patiserie: 'Patiserii', magazin: 'Magazine' }
@@ -226,7 +235,15 @@ export interface RaportAnual {
   fixeVariabile: FixeVariabile
   pretPeKg: PretPeKgRand[]
   livrari: Livrari
+  /** `null` = ferma n-a vândut niciodată material săditor (rândul nu apare). */
+  materialSaditor: MaterialSaditor | null
   vanzari: VanzareClasificata[]
+}
+
+export function calculeazaMaterialSaditor(butasi: DateAnual['butasi'], perioada: PerioadaAnual): MaterialSaditor | null {
+  if (!butasi?.some((comanda) => butasiRevenueDate(comanda))) return null
+  const livrate = butasi.filter((comanda) => inPerioada(butasiRevenueDate(comanda), perioada))
+  return { lei: round2(livrate.reduce((suma, comanda) => suma + pozitiv(comanda.total_lei), 0)), comenzi: livrate.length }
 }
 
 export function calculeazaRaport(date: DateAnual, perioada: PerioadaAnual): RaportAnual {
@@ -376,6 +393,7 @@ export function calculeazaRaport(date: DateAnual, perioada: PerioadaAnual): Rapo
     fixeVariabile,
     pretPeKg,
     livrari: calculeazaLivrari(date.comenzi, cheltuieliPerioada, perioada),
+    materialSaditor: calculeazaMaterialSaditor(date.butasi, perioada),
     vanzari,
   }
 }

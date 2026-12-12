@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { Tag } from 'lucide-react'
 
-import { ListRow } from '@/components/kit'
+import { ListRow, adaptiv } from '@/components/kit'
 import { formatKg } from '@/lib/format-ro'
 import { LINK_FARA_PRET, randuriDinComenziLivrate, sumarFaraPret } from '@/lib/vanzari/fara-pret'
 import { cn } from '@/lib/utils'
@@ -46,6 +46,7 @@ export function VanzariFaraPretAcasa({ comenzi, azi, proprietar }: VanzariFaraPr
         <span
           className={cn(
             'flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-5',
+            adaptiv.randCerc,
             faraPret ? 'bg-warning-bg text-warning-text' : 'bg-surface-muted text-fg-muted',
           )}
           aria-hidden

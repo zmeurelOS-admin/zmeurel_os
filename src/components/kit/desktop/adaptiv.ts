@@ -221,6 +221,13 @@ export const adaptiv = {
   eroareTitlu: 'lg:text-d-cifra',
   eroareMesaj: 'lg:text-d-secundar',
   eroareButon: 'lg:h-d-principal lg:w-auto lg:min-w-28 lg:rounded-d lg:px-4 lg:text-d-baza',
+  /** Cele 12 luni ale unei cheltuieli recurente: pe două coloane în panoul de 480 px (promptul 40). */
+  luniGrila: 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-3 lg:gap-y-2 lg:space-y-0',
+  luniNota: 'lg:col-span-2',
+
+  // ─── Vremea pe 3 zile (Acasă, promptul 40): casetele de telefon devin rânduri, câte unul pe zi ───────────────
+  prognozaLista: 'lg:grid-cols-1 lg:gap-1.5',
+  prognozaZi: 'lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-2 lg:rounded-d lg:py-1.5',
   /** Detaliul unui rând cu o pastilă sub text: pastila trece lângă text pe desktop. */
   detaliuCuPastila: 'lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 lg:gap-y-0.5',
 

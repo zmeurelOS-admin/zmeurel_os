@@ -64,6 +64,15 @@ export interface ClientAnual {
   tip: string | null
 }
 
+/** Comanda de material săditor (`vanzari_butasi`): doar pentru rândul „Material săditor, neinclus” (promptul 40, §3). */
+export interface ButasiAnual {
+  id: string
+  status: string | null
+  total_lei: number | null
+  data_livrare_estimata: string | null
+  data_comanda: string | null
+}
+
 export interface DateAnual {
   vanzari: readonly VanzareAnual[]
   comenzi: readonly ComandaAnual[]
@@ -72,6 +81,8 @@ export interface DateAnual {
   investitii: readonly InvestitieAnual[]
   culegatori: readonly CulegatorAnual[]
   clienti: readonly ClientAnual[]
+  /** Lipsă sau goală = ferma nu vinde material săditor (rândul nu apare). */
+  butasi?: readonly ButasiAnual[]
 }
 
 export interface PerioadaAnual {
