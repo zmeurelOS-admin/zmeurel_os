@@ -59,6 +59,7 @@ import { formatKg, formatLei, formatLeiKg, formatNumber, round2, weekdayDateRo }
 import type { Comanda, ComandaPaymentStatus } from '@/lib/supabase/queries/comenzi'
 import { toast } from '@/lib/ui/toast'
 import { adaugaPlataVanzare } from '@/lib/supabase/queries/vanzari'
+import { poateScrieClienti } from '@/lib/clienti/drept-scriere'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { comandaAreBaniNotati, comandaRestDeIncasat } from '@/lib/comenzi/display'
 import { downloadVCard } from '@/lib/utils/downloadVCard'
@@ -122,7 +123,7 @@ export function useComandaFisa({
   onEdit,
 }: ComandaFisaOptions) {
   const actions = useComandaActions()
-  const { farmName, memberRole } = useDashboardAuth()
+  const { farmName, memberRole, memberAccess } = useDashboardAuth()
   const [view, setView] = useState<SheetView>('detalii')
   // Cheia plății din panoul „Încasează” (promptul 37, §5): aceeași cât e deschis panoul, și la reîncercare.
   const plataIdRef = useRef<string | null>(null)
@@ -180,6 +181,7 @@ export function useComandaFisa({
     areMesaj: Boolean(announceUrl),
     poateIncasa: poateIncasa(canWrite, memberRole),
     poateRedeschide: poateRedeschide({ canWrite, memberRole, areBaniNotati: comandaAreBaniNotati(comanda) }),
+    poateScrieClienti: poateScrieClienti(memberRole, memberAccess),
   })
   const are = (cheie: CheieActiuneComanda) => chei.includes(cheie)
 

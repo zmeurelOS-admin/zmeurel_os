@@ -14,7 +14,9 @@ import {
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { track } from '@/lib/analytics/track'
+import { poateScrieClienti } from '@/lib/clienti/drept-scriere'
 import { resolveExistingClientByPhone } from '@/lib/comenzi/ai-order-client'
 import { CANTITATI_KG, mesajEroareComanda } from '@/lib/comenzi/day-view'
 import { comandaClientName } from '@/lib/comenzi/display'
@@ -144,6 +146,9 @@ function readableSaveError(cause: unknown, mode: 'create' | 'edit'): string {
   return message || 'Verifică internetul și încearcă din nou.'
 }
 
+/** În locul lui „Client nou”, la operatorul fără „Scrie” pe Clienți. */
+const CLIENT_NOU_PROPRIETAR = 'Un client nou îl adaugă proprietarul.'
+
 /**
  * Comandă nouă sau editare, pe pași: clientul, apoi detaliile. Salvează direct din pasul 2.
  * Cheia formularului pleacă spre server ca `client_sync_id` (după migrarea 20261121140000): o reîncercare
@@ -167,6 +172,9 @@ export function ComandaStepForm({
 
   const prefillClientId = editing ? null : resolvePrefillClientId(prefill, clienti)
 
+  const { memberRole, memberAccess } = useDashboardAuth()
+  // Operatorul fără „Scrie” pe Clienți alege doar dintre clienții existenți (promptul 46).
+  const scrieClienti = poateScrieClienti(memberRole, memberAccess)
   const [addingClient, setAddingClient] = useState(false)
   const [clientSeed, setClientSeed] = useState({ nume: '', telefon: '' })
   const form = useStepForm({
@@ -504,11 +512,16 @@ export function ComandaStepForm({
           pickClient(picked)
           form.next()
         }}
-        onAddNew={(seed) => {
-          setClientSeed({ nume: seed.nume || draft.manualName, telefon: seed.telefon || draft.telefon })
-          setAddingClient(true)
-          form.next()
-        }}
+        onAddNew={
+          scrieClienti
+            ? (seed) => {
+                setClientSeed({ nume: seed.nume || draft.manualName, telefon: seed.telefon || draft.telefon })
+                setAddingClient(true)
+                form.next()
+              }
+            : undefined
+        }
+        faraAdaugare={scrieClienti ? undefined : CLIENT_NOU_PROPRIETAR}
       />
     )
   } else if (form.stepKey === 'client-nou') {
@@ -621,12 +634,17 @@ export function ComandaStepForm({
                   setAlegeAltClient(false)
                   if (form.stepKey === 'client') form.next()
                 }}
-                onAddNew={(seed) => {
-                  setClientSeed({ nume: seed.nume || draft.manualName, telefon: seed.telefon || draft.telefon })
-                  setAlegeAltClient(false)
-                  setAddingClient(true)
-                  if (form.stepKey === 'client') form.next()
-                }}
+                onAddNew={
+                  scrieClienti
+                    ? (seed) => {
+                        setClientSeed({ nume: seed.nume || draft.manualName, telefon: seed.telefon || draft.telefon })
+                        setAlegeAltClient(false)
+                        setAddingClient(true)
+                        if (form.stepKey === 'client') form.next()
+                      }
+                    : undefined
+                }
+                faraAdaugare={scrieClienti ? undefined : CLIENT_NOU_PROPRIETAR}
               />
             ),
         },

@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => {
         'src/app/[(]dashboard[)]/mai-mult/__tests__/*.test.tsx',
         'src/app/[(]dashboard[)]/settings/ferma/__tests__/*.test.tsx',
         'src/components/comenzi/__tests__/*.test.tsx',
+        'src/components/livrari/__tests__/*.test.tsx',
         'src/lib/__tests__/*.test.ts',
         // Navigarea operatorului (bara de jos, butonul „+”); restul testelor din folder nu sunt aici.
         'src/components/app/__tests__/BottomTabBar.operator.test.tsx',

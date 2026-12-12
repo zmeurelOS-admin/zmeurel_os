@@ -16,6 +16,8 @@ import {
   type NoticeTone,
   type StatusTone,
 } from '@/components/kit'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { poateScrieClienti } from '@/lib/clienti/drept-scriere'
 import {
   planOrderClientPersistence,
   resolveExistingClientByPhone,
@@ -258,6 +260,8 @@ export function ComenziDinMesajSheet({
   onComandaCreata,
 }: ComenziDinMesajSheetProps) {
   const queryClient = useQueryClient()
+  const { memberRole, memberAccess } = useDashboardAuth()
+  const scrieClienti = poateScrieClienti(memberRole, memberAccess)
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -421,19 +425,21 @@ export function ComenziDinMesajSheet({
       cheiCurente.current = chei
 
       let finalClientId = resolvedClientId
-      if (clientPlan.action === 'create-new') {
+      // Fără „Scrie” pe Clienți: comanda rămâne cu numele scris pe ea, iar proprietarul o leagă cu „Salvează în Clienți”.
+      const doarNume = clientPlan.action === 'create-new' && !scrieClienti
+      if (clientPlan.action === 'create-new' && !doarNume) {
         // Cu cheie: dacă comanda pică după ce clientul s-a salvat, reîncercarea primește același client.
         const createdClient = await createClienți({ ...clientPlan.input, client_sync_id: chei.client })
         finalClientId = createdClient.id
       }
 
-      if (!finalClientId) {
+      if (!finalClientId && !doarNume) {
         throw new Error('Clientul nu a putut fi rezolvat pentru salvarea comenzii.')
       }
 
       const createdComanda = await createComanda({
         client_id: finalClientId,
-        client_nume_manual: null,
+        client_nume_manual: doarNume ? currentDraft.clientName.trim() : null,
         telefon: currentDraft.phone.trim(),
         locatie_livrare: deliveryLocation,
         data_livrare: deliveryDate,
@@ -648,7 +654,11 @@ export function ComenziDinMesajSheet({
               <Notice tone="warning" title="Poți continua, dar verifică și completează câmpurile lipsă." />
             ) : null}
 
-            {clientMatch && clientMatchUi ? (
+            {clientMatch?.status === 'new' && !scrieClienti ? (
+              <Notice tone="info" title="Client negăsit">
+                Comanda se salvează cu numele și telefonul scrise aici. Un client nou îl adaugă proprietarul.
+              </Notice>
+            ) : clientMatch && clientMatchUi ? (
               <Notice tone={noticeTone(clientMatchUi.tone)} title={clientMatchUi.title}>
                 {clientMatchUi.description || existingTip ? (
                   <span className="flex flex-wrap items-center gap-2">

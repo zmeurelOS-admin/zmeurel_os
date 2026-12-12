@@ -36,6 +36,7 @@ import {
   kitTextAdaptiv as kitText,
   parseDecimal,
 } from '@/components/kit'
+import { poateScrieClienti } from '@/lib/clienti/drept-scriere'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import { comandaNota, comandaTelefon, phoneForLinks } from '@/lib/comenzi/display'
 import {
@@ -131,7 +132,7 @@ export function StopSheet({
   entry,
   todayIso,
   canWrite,
-  hasLocatie,
+  hasLocatie: areColoaneLocatie,
   hasPlataPartiala,
   navApp,
   noAnswerTime,
@@ -140,7 +141,9 @@ export function StopSheet({
   onMoveToEnd,
 }: StopSheetProps) {
   const actions = useComandaActions()
-  const { farmName } = useDashboardAuth()
+  const { farmName, memberRole, memberAccess } = useDashboardAuth()
+  // Locația stă pe client: fără „Scrie” pe Clienți nu se propune și nici nu se cere poziția (promptul 46).
+  const hasLocatie = areColoaneLocatie && poateScrieClienti(memberRole, memberAccess)
   const queryClient = useQueryClient()
 
   const [view, setView] = useState<SheetView>(entry)
@@ -783,7 +786,11 @@ export function StopSheet({
         {stop.location ? null : (
           <p id="oprire-fara-locatie" className={cn('px-1 text-fg-muted', kitText.helper)}>
             Navighează: fără locație încă.
-            {hasLocatie ? ' Se salvează la prima livrare, din „Salvează locația de aici”.' : ' Locațiile se activează după actualizarea bazei de date.'}
+            {hasLocatie
+              ? ' Se salvează la prima livrare, din „Salvează locația de aici”.'
+              : areColoaneLocatie
+                ? ' O salvează proprietarul.'
+                : ' Locațiile se activează după actualizarea bazei de date.'}
           </p>
         )}
 

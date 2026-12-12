@@ -75,6 +75,8 @@ export interface ComandaClientStepProps {
   onPick: (client: Client) => void
   /** Deschide „Client nou”, cu ce s-a scris în căutare pus deja în câmpuri. Fără el, butonul nu apare. */
   onAddNew?: (seed: { nume: string; telefon: string }) => void
+  /** Cine adaugă clienți când butonul lipsește. Implicit: „Clienții se adaugă din pagina Clienți.” */
+  faraAdaugare?: string
   /** Întrebarea de sus. Implicit: „Pentru cine e comanda?”. */
   title?: string
   /** Ce stă între căutare și listă (ex. „Fără client”). */
@@ -88,6 +90,7 @@ export function ComandaClientStep({
   initialQuery = '',
   onPick,
   onAddNew,
+  faraAdaugare = 'Clienții se adaugă din pagina Clienți.',
   title = 'Pentru cine e comanda?',
   extra,
 }: ComandaClientStepProps) {
@@ -135,10 +138,10 @@ export function ComandaClientStep({
             {searching
               ? onAddNew
                 ? 'Verifică numele sau adaugă-l ca „Client nou”.'
-                : 'Verifică numele sau telefonul.'
+                : `Verifică numele sau telefonul. ${faraAdaugare}`
               : onAddNew
                 ? 'Adaugă primul client cu butonul de mai sus.'
-                : 'Clienții se adaugă din pagina Clienți.'}
+                : faraAdaugare}
           </Notice>
         ) : (
           <ul className="space-y-2">

@@ -74,6 +74,7 @@ describe('actiuniComanda (promptul 36, §A1)', () => {
     expect(actiuniComanda({ ...baza, areClientId: false })).toContain('salveaza_client')
     expect(actiuniComanda({ ...baza, areClientId: false, areTelefonComanda: false })).not.toContain('salveaza_client')
     expect(actiuniComanda({ ...baza, areClientId: false, areNume: false })).not.toContain('salveaza_client')
+    expect(actiuniComanda({ ...baza, areClientId: false, poateScrieClienti: false })).not.toContain('salveaza_client')
   })
 })
 
