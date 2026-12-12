@@ -6,7 +6,7 @@ Model: Opus 5.5 · Effort: high
 
 Caietul Fermei (`caietulfermei.ro`). Producția = `main` (`39fa7ae`, promptul 41). Citește `CLAUDE.md` (în special „Banii doar proprietarul” și „Cifrele financiare”), `src/lib/rapoarte/registru-casa.ts` + testul lui, `documentRegistruCasa` din `src/lib/rapoarte/export.ts`, `src/components/rapoarte/BaniDesktop.tsx`, `src/lib/rapoarte/anual/` (Raportul anual + PDF), `docs/redesign/raport-40.md`, `docs/redesign/raport-41.md`.
 
-Promptul 42 (RLS) e înaintea ta: pornește de pe `origin/main` de atunci. Versiunile tale de migrare: `20261214100000` … `20261214199999`. Politicile RLS noi folosesc forma `(select public.current_tenant_id())` (regula din 42).
+Prompturile 42 (RLS) și 46 (securitatea operatorului) sunt înaintea ta: pornește de pe `origin/main` de atunci; drepturile din 46 rămân cum le-a lăsat el. Versiunile tale de migrare: `20261214100000` … `20261214199999`. Politicile RLS noi folosesc forma `(select public.current_tenant_id())` (regula din 42).
 
 **Ce există:** `registruCasa` (promptul 35) face o listă lunară: data, explicația, încasare, plată; fără sold, fără document, fără numerar / bancă; exportul e un `.xls` din HTML.
 
