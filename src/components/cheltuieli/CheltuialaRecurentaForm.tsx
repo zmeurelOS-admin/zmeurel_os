@@ -341,9 +341,9 @@ export function CheltuialaRecurentaForm({ open, onOpenChange, todayIso, editing,
       </SummaryList>
       <ul className={cn('grid grid-cols-2 gap-x-4 gap-y-1 px-1 text-fg', kitText.secondary)} aria-label="Sumele pe luni">
         {LUNI_LUNG.map((nume, index) => (
-          <li key={nume} className={cn('flex justify-between gap-2', valori[index] > 0 ? null : 'text-fg-muted')}>
+          <li key={nume} className={cn('flex min-w-0 flex-wrap gap-x-2', valori[index] > 0 ? null : 'text-fg-muted')}>
             <span>{nume}</span>
-            <span className="font-semibold">{valori[index] > 0 ? formatLei(valori[index]) : '—'}</span>
+            <span className="ml-auto whitespace-nowrap font-semibold">{valori[index] > 0 ? formatLei(valori[index]) : '—'}</span>
           </li>
         ))}
       </ul>
