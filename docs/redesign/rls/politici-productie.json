@@ -1,0 +1,3245 @@
+{
+  "citit_la": "2026-12-12 19:51:19.381555+00",
+  "politici": [
+    {
+      "schema": "public",
+      "tabel": "activitati_agricole",
+      "politica": "activitati_agricole_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_agricole",
+      "politica": "activitati_agricole_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_agricole",
+      "politica": "activitati_agricole_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_agricole",
+      "politica": "activitati_agricole_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_extra_season",
+      "politica": "activitati_extra_season_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_extra_season",
+      "politica": "activitati_extra_season_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_extra_season",
+      "politica": "activitati_extra_season_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "activitati_extra_season",
+      "politica": "activitati_extra_season_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('activitati'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_conversations",
+      "politica": "ai_conv_delete_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_conversations",
+      "politica": "ai_conv_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_conversations",
+      "politica": "ai_conv_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_conversations",
+      "politica": "ai_conv_update_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_usage_log",
+      "politica": "ai_usage_log_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "ai_usage_log",
+      "politica": "ai_usage_log_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "ajustari_stoc",
+      "politica": "ajustari_stoc_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "alert_dismissals",
+      "politica": "alert_dismissals_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "alert_dismissals",
+      "politica": "alert_dismissals_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))"
+    },
+    {
+      "schema": "public",
+      "tabel": "alert_dismissals",
+      "politica": "alert_dismissals_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "alert_dismissals",
+      "politica": "alert_dismissals_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))",
+      "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe",
+      "politica": "analize_fructe_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe",
+      "politica": "analize_fructe_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe",
+      "politica": "analize_fructe_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe",
+      "politica": "analize_fructe_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_parcele",
+      "politica": "analize_fructe_parcele_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_parcele",
+      "politica": "analize_fructe_parcele_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_parcele",
+      "politica": "analize_fructe_parcele_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_substante",
+      "politica": "analize_fructe_substante_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_substante",
+      "politica": "analize_fructe_substante_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_substante",
+      "politica": "analize_fructe_substante_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analize_fructe_substante",
+      "politica": "analize_fructe_substante_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_insert_own_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))"
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "analytics_events",
+      "politica": "analytics_events_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament",
+      "politica": "aplicari_tratament_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament",
+      "politica": "aplicari_tratament_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament",
+      "politica": "aplicari_tratament_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament",
+      "politica": "aplicari_tratament_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament_produse",
+      "politica": "aplicari_tratament_produse_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament_produse",
+      "politica": "aplicari_tratament_produse_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.aplicari_tratament aplicare\n  WHERE ((aplicare.id = aplicari_tratament_produse.aplicare_id) AND (aplicare.tenant_id = public.current_tenant_id())))) AND ((plan_linie_produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linie_produse plan_produs\n  WHERE ((plan_produs.id = aplicari_tratament_produse.plan_linie_produs_id) AND (plan_produs.tenant_id = public.current_tenant_id()))))) AND ((produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare produs\n  WHERE ((produs.id = aplicari_tratament_produse.produs_id) AND ((produs.tenant_id IS NULL) OR (produs.tenant_id = public.current_tenant_id())))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament_produse",
+      "politica": "aplicari_tratament_produse_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "aplicari_tratament_produse",
+      "politica": "aplicari_tratament_produse_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.aplicari_tratament aplicare\n  WHERE ((aplicare.id = aplicari_tratament_produse.aplicare_id) AND (aplicare.tenant_id = public.current_tenant_id())))) AND ((plan_linie_produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linie_produse plan_produs\n  WHERE ((plan_produs.id = aplicari_tratament_produse.plan_linie_produs_id) AND (plan_produs.tenant_id = public.current_tenant_id()))))) AND ((produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare produs\n  WHERE ((produs.id = aplicari_tratament_produse.produs_id) AND ((produs.tenant_id IS NULL) OR (produs.tenant_id = public.current_tenant_id())))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_categories",
+      "politica": "association_categories_public_read",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(is_active = true)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_members",
+      "politica": "association_members_delete_privileged",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "(public.is_superadmin() OR (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = 'admin'::text)))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_members",
+      "politica": "association_members_insert_privileged",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(public.is_superadmin() OR (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = 'admin'::text)))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_members",
+      "politica": "association_members_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_members",
+      "politica": "association_members_select_superadmin",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_members",
+      "politica": "association_members_update_privileged",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(public.is_superadmin() OR (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = 'admin'::text)))))",
+      "with_check": "(public.is_superadmin() OR (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = 'admin'::text)))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_product_offers",
+      "politica": "association_members_read_offers",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE (am.user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_product_offers",
+      "politica": "association_staff_review_offers",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text])))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text])))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_product_offers",
+      "politica": "farmer_own_offers",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.tenant_id = association_product_offers.tenant_id))))",
+      "with_check": "((EXISTS ( SELECT 1\n   FROM public.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.tenant_id = association_product_offers.tenant_id)))) AND (offered_by = ( SELECT auth.uid() AS uid)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_public_contacts",
+      "politica": "association_public_contacts_public_read",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "association_public_contacts",
+      "politica": "association_public_contacts_staff_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text])))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "association_public_contacts",
+      "politica": "association_public_contacts_staff_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text])))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text])))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "audit_logs",
+      "politica": "audit_logs_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "audit_logs",
+      "politica": "audit_logs_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "audit_logs",
+      "politica": "audit_logs_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "audit_logs",
+      "politica": "audit_logs_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_montate",
+      "politica": "capcane_montate_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_montate",
+      "politica": "capcane_montate_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_montate",
+      "politica": "capcane_montate_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_montate",
+      "politica": "capcane_montate_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_verificari",
+      "politica": "capcane_verificari_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_verificari",
+      "politica": "capcane_verificari_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_verificari",
+      "politica": "capcane_verificari_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "capcane_verificari",
+      "politica": "capcane_verificari_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_diverse",
+      "politica": "cheltuieli_diverse_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('recoltari'::text) AND ((categorie)::text = 'Manoperă cules'::text) AND (descriere ~~ '[AUTO_MANOPERA]%'::text))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_diverse",
+      "politica": "cheltuieli_diverse_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('recoltari'::text) AND ((categorie)::text = 'Manoperă cules'::text) AND (descriere ~~ '[AUTO_MANOPERA]%'::text))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_diverse",
+      "politica": "cheltuieli_diverse_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('recoltari'::text) AND ((categorie)::text = 'Manoperă cules'::text) AND (descriere ~~ '[AUTO_MANOPERA]%'::text))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_diverse",
+      "politica": "cheltuieli_diverse_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('recoltari'::text) AND ((categorie)::text = 'Manoperă cules'::text) AND (descriere ~~ '[AUTO_MANOPERA]%'::text))))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('recoltari'::text) AND ((categorie)::text = 'Manoperă cules'::text) AND (descriere ~~ '[AUTO_MANOPERA]%'::text))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_recurente",
+      "politica": "cheltuieli_recurente_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_recurente",
+      "politica": "cheltuieli_recurente_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_recurente",
+      "politica": "cheltuieli_recurente_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "cheltuieli_recurente",
+      "politica": "cheltuieli_recurente_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "clienti",
+      "politica": "clienti_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "clienti",
+      "politica": "clienti_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('clienti'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "clienti",
+      "politica": "clienti_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "clienti",
+      "politica": "clienti_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('clienti'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('clienti'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_association_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE (am.user_id = ( SELECT auth.uid() AS uid)))) AND (data_origin = 'magazin_asociatie'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_association_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))) AND (data_origin = 'magazin_asociatie'::text))",
+      "with_check": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))) AND (data_origin = 'magazin_asociatie'::text))"
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "comenzi",
+      "politica": "comenzi_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "configurari_parcela_sezon",
+      "politica": "configurari_parcela_sezon_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "configurari_parcela_sezon",
+      "politica": "configurari_parcela_sezon_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "configurari_parcela_sezon",
+      "politica": "configurari_parcela_sezon_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "configurari_parcela_sezon",
+      "politica": "configurari_parcela_sezon_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "consent_events",
+      "politica": "Superadmin can read consent_events",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "consent_events",
+      "politica": "consent_events_insert_service_only",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "false"
+    },
+    {
+      "schema": "public",
+      "tabel": "crop_varieties",
+      "politica": "crop_varieties_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crop_varieties",
+      "politica": "crop_varieties_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "crop_varieties",
+      "politica": "crop_varieties_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id IS NULL) OR (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crop_varieties",
+      "politica": "crop_varieties_superadmin_all",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "crop_varieties",
+      "politica": "crop_varieties_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id IS NULL) OR (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "crops",
+      "politica": "crops_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culegatori",
+      "politica": "culegatori_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culegatori",
+      "politica": "culegatori_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('culegatori'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culegatori",
+      "politica": "culegatori_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culegatori",
+      "politica": "culegatori_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('culegatori'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('culegatori'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culture_stage_logs",
+      "politica": "culture_stage_logs_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culture_stage_logs",
+      "politica": "culture_stage_logs_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culture_stage_logs",
+      "politica": "culture_stage_logs_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culture_stage_logs",
+      "politica": "culture_stage_logs_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "culturi",
+      "politica": "culturi_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "etape_cultura",
+      "politica": "etape_cultura_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "etape_cultura",
+      "politica": "etape_cultura_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "etape_cultura",
+      "politica": "etape_cultura_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "etape_cultura",
+      "politica": "etape_cultura_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "farm_invites",
+      "politica": "farm_invites_owner_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id IN ( SELECT t.id\n   FROM public.tenants t\n  WHERE (t.owner_user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farm_members",
+      "politica": "farm_members_owner_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id IN ( SELECT t.id\n   FROM public.tenants t\n  WHERE (t.owner_user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farm_members",
+      "politica": "member can read own row",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_delete_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_select_superadmin",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_update_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_legal_docs",
+      "politica": "farmer_legal_docs_update_superadmin",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_weekly_summary_runs",
+      "politica": "farmer_weekly_summary_runs_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_weekly_summary_runs",
+      "politica": "farmer_weekly_summary_runs_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_weekly_summary_runs",
+      "politica": "farmer_weekly_summary_runs_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "farmer_weekly_summary_runs",
+      "politica": "farmer_weekly_summary_runs_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "feedback",
+      "politica": "feedback_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((( SELECT auth.uid() AS uid) = user_id) AND ((tenant_id = ( SELECT profiles.tenant_id\n   FROM public.profiles\n  WHERE (profiles.id = ( SELECT auth.uid() AS uid)))) OR (EXISTS ( SELECT 1\n   FROM public.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.is_superadmin = true))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "feedback",
+      "politica": "feedback_select_superadmin",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.is_superadmin = true))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_admin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "((( SELECT auth.uid() AS uid) = user_id) AND public.is_superadmin())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((( SELECT auth.uid() AS uid) = user_id) AND public.is_superadmin() AND (tenant_id = ( SELECT tenants.id\n   FROM public.tenants\n  WHERE (tenants.owner_user_id = ( SELECT auth.uid() AS uid))\n LIMIT 1)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_admin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "((( SELECT auth.uid() AS uid) = user_id) AND public.is_superadmin())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_admin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((( SELECT auth.uid() AS uid) = user_id) AND public.is_superadmin())",
+      "with_check": "((( SELECT auth.uid() AS uid) = user_id) AND public.is_superadmin() AND (tenant_id = ( SELECT tenants.id\n   FROM public.tenants\n  WHERE (tenants.owner_user_id = ( SELECT auth.uid() AS uid))\n LIMIT 1)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "integrations_google_contacts",
+      "politica": "integrations_google_contacts_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "investitii",
+      "politica": "investitii_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "investitii",
+      "politica": "investitii_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "investitii",
+      "politica": "investitii_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "investitii",
+      "politica": "investitii_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_miscari",
+      "politica": "magazie_miscari_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id) AND (tip <> 'iesire_tratament'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_miscari",
+      "politica": "magazie_miscari_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (tip = ANY (ARRAY['intrare'::text, 'corectie'::text])) AND (aplicare_produs_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare p\n  WHERE ((p.id = magazie_miscari.produs_id) AND ((p.tenant_id IS NULL) OR (p.tenant_id = public.current_tenant_id()))))) AND ((cheltuiala_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.cheltuieli_diverse c\n  WHERE ((c.id = magazie_miscari.cheltuiala_id) AND (c.tenant_id = public.current_tenant_id()))))) AND (public.is_tenant_owner(tenant_id) OR (public.operator_can_write('tratamente'::text) AND (pret_total_lei IS NULL) AND (cheltuiala_id IS NULL))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_miscari",
+      "politica": "magazie_miscari_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_miscari",
+      "politica": "magazie_miscari_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id) AND (tip <> 'iesire_tratament'::text))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id) AND (tip = ANY (ARRAY['intrare'::text, 'corectie'::text])) AND (aplicare_produs_id IS NULL))"
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_produse",
+      "politica": "magazie_produse_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_produse",
+      "politica": "magazie_produse_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.operator_can_write('tratamente'::text) AND (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare p\n  WHERE ((p.id = magazie_produse.produs_id) AND ((p.tenant_id IS NULL) OR (p.tenant_id = public.current_tenant_id()))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_produse",
+      "politica": "magazie_produse_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "magazie_produse",
+      "politica": "magazie_produse_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_write('tratamente'::text))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.operator_can_write('tratamente'::text))"
+    },
+    {
+      "schema": "public",
+      "tabel": "memento_analize_sezon",
+      "politica": "memento_analize_sezon_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "memento_analize_sezon",
+      "politica": "memento_analize_sezon_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "memento_analize_sezon",
+      "politica": "memento_analize_sezon_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "message_log",
+      "politica": "Superadmin can read message_log",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "meteo_cache",
+      "politica": "meteo_cache_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(tenant_id = public.current_tenant_id())"
+    },
+    {
+      "schema": "public",
+      "tabel": "meteo_cache",
+      "politica": "meteo_cache_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "meteo_cache",
+      "politica": "meteo_cache_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": "(tenant_id = public.current_tenant_id())"
+    },
+    {
+      "schema": "public",
+      "tabel": "miscari_stoc",
+      "politica": "miscari_stoc_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "miscari_stoc",
+      "politica": "miscari_stoc_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "miscari_stoc",
+      "politica": "miscari_stoc_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "miscari_stoc",
+      "politica": "miscari_stoc_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "nomenclatoare",
+      "politica": "nomenclatoare_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "nomenclatoare",
+      "politica": "nomenclatoare_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "nomenclatoare",
+      "politica": "nomenclatoare_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "nomenclatoare",
+      "politica": "nomenclatoare_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "notificari_preferinte",
+      "politica": "notificari_preferinte_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(user_id = auth.uid())"
+    },
+    {
+      "schema": "public",
+      "tabel": "notificari_preferinte",
+      "politica": "notificari_preferinte_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = auth.uid())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "notificari_preferinte",
+      "politica": "notificari_preferinte_update_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(user_id = auth.uid())",
+      "with_check": "(user_id = auth.uid())"
+    },
+    {
+      "schema": "public",
+      "tabel": "notifications",
+      "politica": "notifications_delete_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "notifications",
+      "politica": "notifications_insert_service_only",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "false"
+    },
+    {
+      "schema": "public",
+      "tabel": "notifications",
+      "politica": "notifications_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "notifications",
+      "politica": "notifications_update_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele",
+      "politica": "parcele_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele",
+      "politica": "parcele_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele",
+      "politica": "parcele_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele",
+      "politica": "parcele_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele_planuri",
+      "politica": "parcele_planuri_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele_planuri",
+      "politica": "parcele_planuri_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele_planuri",
+      "politica": "parcele_planuri_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "parcele_planuri",
+      "politica": "parcele_planuri_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_anuntate",
+      "politica": "planuri_anuntate_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_exceptii",
+      "politica": "planuri_linii_exceptii_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_exceptii",
+      "politica": "planuri_linii_exceptii_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linii l\n  WHERE ((l.id = planuri_linii_exceptii.plan_linie_id) AND (l.tenant_id = public.current_tenant_id())))) AND (EXISTS ( SELECT 1\n   FROM public.parcele p\n  WHERE ((p.id = planuri_linii_exceptii.parcela_id) AND (p.tenant_id = public.current_tenant_id())))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_exceptii",
+      "politica": "planuri_linii_exceptii_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_sarite",
+      "politica": "planuri_linii_sarite_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_sarite",
+      "politica": "planuri_linii_sarite_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linii l\n  WHERE ((l.id = planuri_linii_sarite.plan_linie_id) AND (l.tenant_id = public.current_tenant_id())))) AND (EXISTS ( SELECT 1\n   FROM public.parcele p\n  WHERE ((p.id = planuri_linii_sarite.parcela_id) AND (p.tenant_id = public.current_tenant_id())))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_sarite",
+      "politica": "planuri_linii_sarite_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_linii_sarite",
+      "politica": "planuri_linii_sarite_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linii l\n  WHERE ((l.id = planuri_linii_sarite.plan_linie_id) AND (l.tenant_id = public.current_tenant_id())))) AND (EXISTS ( SELECT 1\n   FROM public.parcele p\n  WHERE ((p.id = planuri_linii_sarite.parcela_id) AND (p.tenant_id = public.current_tenant_id())))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_template",
+      "politica": "planuri_template_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(activ = true)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_template",
+      "politica": "planuri_template_superadmin_write",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "public.is_superadmin(( SELECT auth.uid() AS uid))",
+      "with_check": "public.is_superadmin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_template_linii",
+      "politica": "planuri_template_linii_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.planuri_template t\n  WHERE ((t.id = planuri_template_linii.template_id) AND (t.activ = true))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_template_linii",
+      "politica": "planuri_template_linii_superadmin_write",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "public.is_superadmin(( SELECT auth.uid() AS uid))",
+      "with_check": "public.is_superadmin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament",
+      "politica": "planuri_tratament_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament",
+      "politica": "planuri_tratament_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament",
+      "politica": "planuri_tratament_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament",
+      "politica": "planuri_tratament_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linie_produse",
+      "politica": "planuri_tratament_linie_produse_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linie_produse",
+      "politica": "planuri_tratament_linie_produse_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linii linie\n  WHERE ((linie.id = planuri_tratament_linie_produse.plan_linie_id) AND (linie.tenant_id = public.current_tenant_id())))) AND ((produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare produs\n  WHERE ((produs.id = planuri_tratament_linie_produse.produs_id) AND ((produs.tenant_id IS NULL) OR (produs.tenant_id = public.current_tenant_id())))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linie_produse",
+      "politica": "planuri_tratament_linie_produse_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linie_produse",
+      "politica": "planuri_tratament_linie_produse_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)) AND (EXISTS ( SELECT 1\n   FROM public.planuri_tratament_linii linie\n  WHERE ((linie.id = planuri_tratament_linie_produse.plan_linie_id) AND (linie.tenant_id = public.current_tenant_id())))) AND ((produs_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM public.produse_fitosanitare produs\n  WHERE ((produs.id = planuri_tratament_linie_produse.produs_id) AND ((produs.tenant_id IS NULL) OR (produs.tenant_id = public.current_tenant_id())))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linii",
+      "politica": "planuri_tratament_linii_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linii",
+      "politica": "planuri_tratament_linii_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linii",
+      "politica": "planuri_tratament_linii_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "planuri_tratament_linii",
+      "politica": "planuri_tratament_linii_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "association_members_read_products",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE (am.user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_delete_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_insert_association_staff_approved_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))) AND (EXISTS ( SELECT 1\n   FROM public.tenants t\n  WHERE ((t.id = produse.tenant_id) AND (t.is_association_approved = true) AND (COALESCE(t.is_demo, false) = false)))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_insert_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('produse'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_select_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_update_association_staff",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))) AND (EXISTS ( SELECT 1\n   FROM public.tenants t\n  WHERE ((t.id = produse.tenant_id) AND (t.is_association_approved = true)))))",
+      "with_check": "((EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))) AND (EXISTS ( SELECT 1\n   FROM public.tenants t\n  WHERE ((t.id = produse.tenant_id) AND (t.is_association_approved = true)))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse",
+      "politica": "produse_update_tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('produse'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('produse'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse_fitosanitare",
+      "politica": "produse_fitosanitare_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "produse_fitosanitare",
+      "politica": "produse_fitosanitare_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "produse_fitosanitare",
+      "politica": "produse_fitosanitare_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id IS NULL) OR (tenant_id = public.current_tenant_id()))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "produse_fitosanitare",
+      "politica": "produse_fitosanitare_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('tratamente'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_insert_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(id = auth.uid())"
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_own_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_select_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_select_superadmin",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin(( SELECT auth.uid() AS uid))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "profiles",
+      "politica": "profiles_update_own",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(id = ( SELECT auth.uid() AS uid))",
+      "with_check": "((id = ( SELECT auth.uid() AS uid)) AND public.profil_campuri_protejate_neschimbate(id, is_superadmin, tenant_id, ai_messages_count, last_ai_usage_date))"
+    },
+    {
+      "schema": "public",
+      "tabel": "push_subscriptions",
+      "politica": "users_own_push_subs_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "push_subscriptions",
+      "politica": "users_own_push_subs_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+    },
+    {
+      "schema": "public",
+      "tabel": "push_subscriptions",
+      "politica": "users_own_push_subs_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "push_subscriptions",
+      "politica": "users_own_push_subs_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+    },
+    {
+      "schema": "public",
+      "tabel": "recoltari",
+      "politica": "recoltari_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "recoltari",
+      "politica": "recoltari_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('recoltari'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "recoltari",
+      "politica": "recoltari_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "recoltari",
+      "politica": "recoltari_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('recoltari'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('recoltari'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "reguli_recomandare_platforma",
+      "politica": "reguli_recomandare_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(activ = true)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "reguli_recomandare_platforma",
+      "politica": "reguli_recomandare_superadmin_write",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "public.is_superadmin(( SELECT auth.uid() AS uid))",
+      "with_check": "public.is_superadmin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaign_adjustments",
+      "politica": "authenticated can select adjustments",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(campaign_id IN ( SELECT shop_campaigns.id\n   FROM public.shop_campaigns\n  WHERE (shop_campaigns.tenant_id = public.current_tenant_id())))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaign_milestone_rewards",
+      "politica": "authenticated can select rewards",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(campaign_id IN ( SELECT shop_campaigns.id\n   FROM public.shop_campaigns\n  WHERE (shop_campaigns.tenant_id = public.current_tenant_id())))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaign_milestones",
+      "politica": "anon can select milestones of active campaigns",
+      "permissive": "PERMISSIVE",
+      "roluri": "{anon}",
+      "cmd": "SELECT",
+      "qual": "(campaign_id IN ( SELECT shop_campaigns.id\n   FROM public.shop_campaigns\n  WHERE (shop_campaigns.status = 'active'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaign_milestones",
+      "politica": "authenticated can select milestones",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(campaign_id IN ( SELECT shop_campaigns.id\n   FROM public.shop_campaigns\n  WHERE (shop_campaigns.tenant_id = public.current_tenant_id())))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaigns",
+      "politica": "anon can select active campaigns",
+      "permissive": "PERMISSIVE",
+      "roluri": "{anon}",
+      "cmd": "SELECT",
+      "qual": "(status = 'active'::text)",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaigns",
+      "politica": "authenticated can select own campaigns",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaigns",
+      "politica": "shop_campaigns_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaigns",
+      "politica": "shop_campaigns_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_campaigns",
+      "politica": "shop_campaigns_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_customers",
+      "politica": "Tenant owner can read own customers",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id IN ( SELECT tenants.id\n   FROM public.tenants\n  WHERE (tenants.owner_user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_interest_list",
+      "politica": "Tenant owner reads interest list",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id IN ( SELECT tenants.id\n   FROM public.tenants\n  WHERE (tenants.owner_user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_notify_requests",
+      "politica": "anon can insert shop_notify_requests",
+      "permissive": "PERMISSIVE",
+      "roluri": "{anon}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((customer_phone IS NOT NULL) AND (length(TRIM(BOTH FROM customer_phone)) >= 9) AND (product_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM public.shop_products\n  WHERE ((shop_products.id = shop_notify_requests.product_id) AND (shop_products.available = true)))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_notify_requests",
+      "politica": "shop_notify_requests_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_notify_requests",
+      "politica": "superadmin can update shop_notify_requests",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_order_erp_links",
+      "politica": "shop_order_erp_links_tenant_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_orders",
+      "politica": "anon can insert shop_orders",
+      "permissive": "PERMISSIVE",
+      "roluri": "{anon}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((campaign_id IS NOT NULL) AND (tenant_id IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM public.shop_campaigns sc\n  WHERE ((sc.id = shop_orders.campaign_id) AND (sc.tenant_id = shop_orders.tenant_id) AND (sc.status = 'active'::text)))) AND (customer_name IS NOT NULL) AND (length(TRIM(BOTH FROM customer_name)) >= 2) AND (customer_phone IS NOT NULL) AND (length(TRIM(BOTH FROM customer_phone)) >= 9) AND (items IS NOT NULL) AND (jsonb_typeof(items) = 'array'::text) AND (jsonb_array_length(items) > 0) AND (status = 'noua'::text) AND (notified_wa = false))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_orders",
+      "politica": "authenticated can select shop_orders",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_orders",
+      "politica": "authenticated can update shop_orders",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text) OR public.operator_can_write('livrari'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text) OR public.operator_can_write('livrari'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_products",
+      "politica": "anon can select shop_products",
+      "permissive": "PERMISSIVE",
+      "roluri": "{anon}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "shop_products",
+      "politica": "superadmin can all shop_products",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "public.is_superadmin()",
+      "with_check": "public.is_superadmin()"
+    },
+    {
+      "schema": "public",
+      "tabel": "solar_climate_logs",
+      "politica": "solar_climate_logs_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "solar_climate_logs",
+      "politica": "solar_climate_logs_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "solar_climate_logs",
+      "politica": "solar_climate_logs_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "solar_climate_logs",
+      "politica": "solar_climate_logs_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "stadii_fenologice_parcela",
+      "politica": "stadii_fenologice_parcela_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "stadii_fenologice_parcela",
+      "politica": "stadii_fenologice_parcela_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "stadii_fenologice_parcela",
+      "politica": "stadii_fenologice_parcela_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "stadii_fenologice_parcela",
+      "politica": "stadii_fenologice_parcela_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('parcele'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "stock_reservations",
+      "politica": "stock_reservations_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "stock_reservations",
+      "politica": "stock_reservations_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "stock_reservations",
+      "politica": "stock_reservations_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "stock_reservations",
+      "politica": "stock_reservations_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND (public.is_tenant_owner(tenant_id) OR public.operator_can_write('comenzi'::text)))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_metrics_daily",
+      "politica": "tenant_metrics_daily_service_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "false"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_metrics_daily",
+      "politica": "tenant_metrics_daily_service_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "false",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_metrics_daily",
+      "politica": "tenant_metrics_daily_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.is_superadmin = true))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_settings",
+      "politica": "tenant_settings_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_settings",
+      "politica": "tenant_settings_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenant_settings",
+      "politica": "tenant_settings_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "association_staff_update_tenant_profile",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((is_association_approved = true) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))",
+      "with_check": "((is_association_approved = true) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = ( SELECT auth.uid() AS uid)) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenant_owner_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(owner_user_id = ( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenant_owner_policy",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "ALL",
+      "qual": "(owner_user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": "(owner_user_id = ( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_owner_or_superadmin_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((owner_user_id = ( SELECT auth.uid() AS uid)) OR public.is_superadmin())"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_owner_or_superadmin_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "((owner_user_id = ( SELECT auth.uid() AS uid)) OR public.is_superadmin())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_owner_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "(owner_user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": "(owner_user_id = ( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_select_association_members",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE (am.user_id = ( SELECT auth.uid() AS uid))))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_superadmin_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "public.is_superadmin()",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "tenants",
+      "politica": "tenants_superadmin_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "public.is_superadmin(( SELECT auth.uid() AS uid))",
+      "with_check": "public.is_superadmin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari",
+      "politica": "vanzari_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari",
+      "politica": "vanzari_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari",
+      "politica": "vanzari_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari",
+      "politica": "vanzari_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi",
+      "politica": "vanzari_butasi_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi",
+      "politica": "vanzari_butasi_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi",
+      "politica": "vanzari_butasi_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi",
+      "politica": "vanzari_butasi_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi_items",
+      "politica": "vanzari_butasi_items_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi_items",
+      "politica": "vanzari_butasi_items_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi_items",
+      "politica": "vanzari_butasi_items_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tenant_id = public.current_tenant_id())",
+      "with_check": null
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi_items",
+      "politica": "vanzari_butasi_items_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))",
+      "with_check": "((tenant_id = public.current_tenant_id()) AND public.is_tenant_owner(tenant_id))"
+    },
+    {
+      "schema": "public",
+      "tabel": "vanzari_butasi_plati",
+      "politica": "vanzari_butasi_plati_owner_select",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(public.is_tenant_owner(tenant_id) OR public.is_superadmin())",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Analize: citire pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'analize'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Analize: urcare pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'analize'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Analize: înlocuire pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'analize'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))",
+      "with_check": "((bucket_id = 'analize'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Analize: ștergere pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'analize'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Association staff can delete producer logos",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'producer-logos'::text) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = auth.uid()) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Association staff can delete producer photos",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'producer-photos'::text) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = auth.uid()) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Association staff can upload producer logos",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'producer-logos'::text) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = auth.uid()) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Association staff can upload producer photos",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'producer-photos'::text) AND (EXISTS ( SELECT 1\n   FROM public.association_members am\n  WHERE ((am.user_id = auth.uid()) AND (am.role = ANY (ARRAY['admin'::text, 'moderator'::text]))))))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Bonuri: tenantul isi citeste bonurile",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'bonuri'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Bonuri: tenantul isi inlocuieste bonurile",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'bonuri'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": "((bucket_id = 'bonuri'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Bonuri: tenantul isi sterge bonurile",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'bonuri'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Bonuri: tenantul isi urca bonurile",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'bonuri'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Capcane: citire pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'capcane'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_read('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Capcane: urcare pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'capcane'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Capcane: înlocuire pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'capcane'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))",
+      "with_check": "((bucket_id = 'capcane'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Capcane: ștergere pe tenant",
+      "permissive": "PERMISSIVE",
+      "roluri": "{authenticated}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'capcane'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text) AND public.operator_can_write('tratamente'::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Farmers can delete own legal docs",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'legal-docs'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Farmers can read own legal docs",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'legal-docs'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Farmers can update own legal docs",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'legal-docs'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))",
+      "with_check": "((bucket_id = 'legal-docs'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "Farmers can upload own legal docs",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'legal-docs'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = (public.current_tenant_id())::text))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "produse_photos_delete",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'produse-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = ( SELECT (profiles.tenant_id)::text AS tenant_id\n   FROM public.profiles\n  WHERE (profiles.id = auth.uid()))))",
+      "with_check": null
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "produse_photos_insert",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "((bucket_id = 'produse-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = ( SELECT (profiles.tenant_id)::text AS tenant_id\n   FROM public.profiles\n  WHERE (profiles.id = auth.uid()))))"
+    },
+    {
+      "schema": "storage",
+      "tabel": "objects",
+      "politica": "produse_photos_update",
+      "permissive": "PERMISSIVE",
+      "roluri": "{public}",
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'produse-photos'::text) AND (auth.uid() IS NOT NULL) AND ((storage.foldername(name))[1] = ( SELECT (profiles.tenant_id)::text AS tenant_id\n   FROM public.profiles\n  WHERE (profiles.id = auth.uid()))))",
+      "with_check": null
+    }
+  ]
+}

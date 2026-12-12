@@ -169,6 +169,8 @@ Migrations live in `supabase/migrations/` as `.sql` files. Run them manually in 
 
 Orice funcție nouă `SECURITY DEFINER` din `public` se încheie în aceeași migrare cu `revoke execute on function ... from public, anon;` și `grant execute on function ... to authenticated, service_role;` (sau doar `service_role`, dacă nu e RPC al aplicației). Funcțiile noi primesc implicit `EXECUTE` pentru `PUBLIC`.
 
+**Politicile RLS** (promptul 42): funcțiile care depind doar de sesiune se scriu `(select f())`, ca să ruleze o dată pe interogare, nu pe fiecare rând: `auth.uid()`, `public.current_tenant_id()`, `public.is_superadmin()`, `public.operator_can_read('…')`, `public.operator_can_write('…')`. Exemplu: `using (tenant_id = (select public.current_tenant_id()) and (select public.operator_can_read('tratamente')))`. Cele care primesc o coloană a rândului rămân fără `select`: `public.is_tenant_owner(tenant_id)`, `public.profil_campuri_protejate_neschimbate(id, …)`, `storage.foldername(name)`. Verifică `src/lib/security/__tests__/politici-noi.test.ts` (toate migrările de la `20261213100000` încolo; regulile în `scripts/rls-reguli.mjs`). Fotografia politicilor din producție, din care s-au generat migrările: `docs/redesign/rls/politici-productie.json`.
+
 ### Key Conventions
 
 - All user-facing text is in Romanian
