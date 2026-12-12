@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { MessageCircle, Phone, ShoppingBasket } from 'lucide-react'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, buttonVariants, kitTextAdaptiv as kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
+import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, Tile, TileGroup, buttonVariants, kitTextAdaptiv as kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { generateClientId } from '@/lib/offline/generateClientId'
@@ -69,6 +69,8 @@ export function useVanzareFisa({
   const praguri = usePraguriPret()
   const [pretText, setPretText] = useState('')
   const [pretConfirmat, setPretConfirmat] = useState<number | null>(null)
+  // „Ai primit banii?” (promptul 41): fără răspuns propus, fiindcă hotărăște dacă vânzarea intră la venituri.
+  const [pretPrimit, setPretPrimit] = useState<'da' | 'nu' | null>(null)
   const [sheetError, setSheetError] = useState<string | null>(null)
 
 
@@ -81,6 +83,7 @@ export function useVanzareFisa({
     setParteText('')
     setPretText('')
     setPretConfirmat(null)
+    setPretPrimit(null)
     setSheetError(null)
   }
   const close = () => {
@@ -191,15 +194,19 @@ export function useVanzareFisa({
     setSheetError(null)
     setPretText(String(praguri.standard || ''))
     setPretConfirmat(null)
+    setPretPrimit(null)
     setSheetView('pret')
   }
   const punePretul = async (row: VanzareRow) => {
-    if (busy || !pretNouOk || pretNou === null) return
+    if (busy || !pretNouOk || pretNou === null || pretPrimit === null) return
+    const primit = pretPrimit === 'da'
     setBusy('pret')
     setSheetError(null)
     try {
-      await corecteazaPretVanzare(row.id, pretNou)
-      toast.success(`Preț pus: ${formatLeiKg(pretNou)} · ${formatLei((Number(row.cantitate_kg) || 0) * pretNou)}`)
+      await corecteazaPretVanzare(row.id, pretNou, primit, todayIso ?? undefined)
+      toast.success(
+        `Preț pus: ${formatLeiKg(pretNou)} · ${formatLei((Number(row.cantitate_kg) || 0) * pretNou)} · ${primit ? 'încasat' : 'neîncasat'}`,
+      )
       setSheetView('detalii')
     } catch (cause) {
       setSheetError(errorText(cause, 'Nu s-a salvat. Verifică internetul și încearcă din nou.'))
@@ -221,6 +228,8 @@ export function useVanzareFisa({
               : `${capitalizeRo(weekdayDateRo(opened.data))} · ${opened.rapida ? 'vânzare rapidă' : opened.comanda_id ? 'din comanda livrată' : 'vânzare directă'}`
             : undefined
   const kgOpened = Number(opened.cantitate_kg) || 0
+  // Avansul notat înainte (la 0 lei, `primit` iese 0): rămâne cum e, orice s-ar răspunde.
+  const avansNotat = opened.incasata ? 0 : Math.max(0, Number(opened.suma_incasata_partial_lei ?? 0) || 0)
   const content = (
           sheetView === 'pret' ? (
             <form
@@ -248,7 +257,32 @@ export function useVanzareFisa({
                 hint={`${formatKg(kgOpened)}${esteFelFaraBani(opened.orderKind) ? ` · acum „${ETICHETA_FEL_FARA_BANI[opened.orderKind]}”, devine vânzare` : ''}`}
               />
               <AvertismentPret text={avertismentPretNou} confirmat={pretNouOk} onConfirma={() => setPretConfirmat(pretNou)} />
-              <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={busy === 'pret'} disabled={!pretNouOk || busy !== null}>
+              <div className="space-y-2">
+                <p id="pret-primit" className={cn('font-semibold text-fg', kitText.secondary)}>
+                  Ai primit banii?
+                </p>
+                <TileGroup
+                  type="single"
+                  columns={2}
+                  value={pretPrimit}
+                  onValueChange={(value) => setPretPrimit(value === 'da' || value === 'nu' ? value : null)}
+                  aria-labelledby="pret-primit"
+                >
+                  <Tile size="sm" value="da" title="Da" />
+                  <Tile size="sm" value="nu" title="Nu" />
+                </TileGroup>
+                {avansNotat > 0 ? (
+                  <p className={cn('text-fg-muted', kitText.helper)}>A dat deja {formatLei(avansNotat)}. „Da” înseamnă că a dat tot.</p>
+                ) : null}
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="touch-lg"
+                className="w-full"
+                loading={busy === 'pret'}
+                disabled={!pretNouOk || pretPrimit === null || busy !== null}
+              >
                 {pretNouValid && pretNou !== null ? `Pune prețul · ${formatLei(kgOpened * pretNou)}` : 'Pune prețul'}
               </Button>
               <Button

@@ -10,6 +10,7 @@ import { getSupabase } from '../client'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { ziuaInRomania } from '@/lib/utils/bucharest-date'
+import { isVanzareIncasata } from '@/lib/vanzari/incasari'
 
 export interface Vanzare {
   id: string
@@ -185,23 +186,46 @@ export async function setVanzareStatusPlata(
   return data as unknown as Vanzare
 }
 
+type PretRpc = (
+  fn: string,
+  args: Record<string, unknown>,
+) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>
+
 /**
  * „Pune prețul” (promptul 38-financiar, §1): vânzarea și comanda ei trec la prețul dat, comanda devine „Vânzare”.
- * Doar proprietarul, prin RPC-ul `corecteaza_pret_vanzare` (migrarea 20261212100000). Cantitatea, clientul, stocul
- * și plata nu se ating.
+ * Doar proprietarul, prin RPC-ul `corecteaza_pret_vanzare`. Cantitatea, clientul, stocul și avansul nu se ating.
+ *
+ * `primit` = răspunsul la „Ai primit banii?” (promptul 41): Da = încasată, Nu = neîncasată, `null` = plata rămâne cum e.
+ * Cu migrarea `20261212130000_pune_pretul_plata.sql`, prețul și plata se scriu într-o singură tranzacție. Fără ea
+ * (PGRST202 / 42883): apelul vechi pune prețul, apoi plata se schimbă separat.
  */
-export async function corecteazaPretVanzare(vanzareId: string, pretLeiKg: number): Promise<Vanzare> {
+export async function corecteazaPretVanzare(
+  vanzareId: string,
+  pretLeiKg: number,
+  primit: boolean | null = null,
+  /** Ziua încasării la „Da”, doar pe drumul fără migrare; serverul pune ziua de azi din România. */
+  aziIso?: string,
+): Promise<Vanzare> {
   const supabase = getSupabase()
-  const { data, error } = await (supabase.rpc as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>)('corecteaza_pret_vanzare', {
-    p_vanzare_id: vanzareId,
-    p_pret: pretLeiKg,
-  })
+  const cheama = (args: Record<string, unknown>) =>
+    (supabase.rpc.bind(supabase) as unknown as PretRpc)('corecteaza_pret_vanzare', args)
+  const vechi = { p_vanzare_id: vanzareId, p_pret: pretLeiKg }
+
+  let { data, error } = await cheama(primit === null ? vechi : { ...vechi, p_primit: primit })
+  const separat = primit !== null && isMissingRpcError(error)
+  if (separat) ({ data, error } = await cheama(vechi))
   if (error) {
-    if (error.code === 'PGRST202') throw new Error('„Pune prețul” merge după actualizarea bazei de date.')
+    if (isMissingRpcError(error)) throw new Error('„Pune prețul” merge după actualizarea bazei de date.')
     throw toReadableError(error, 'Nu am putut pune prețul.')
   }
-  return data as Vanzare
+  const vanzare = data as Vanzare
+  if (!separat) return vanzare
+
+  // Deja încasată și răspunsul e „Da”: ziua încasării notată atunci rămâne, ca pe server.
+  if (primit && isVanzareIncasata(vanzare.status_plata)) return vanzare
+  try {
+    return await setVanzareStatusPlata(vanzareId, primit ? 'platit' : 'restanta', aziIso)
+  } catch {
+    throw new Error('Prețul s-a pus, dar plata nu s-a notat. Apasă încă o dată.')
+  }
 }
