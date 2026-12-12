@@ -2,14 +2,13 @@
 
 import { getSupabase } from '../client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
+import { SURSE_COMANDA_BUTASI, isSursaComandaButasi, type SursaComandaButasi } from '@/lib/vanzari-butasi/sursa'
 
 export const VANZARE_BUTASI_STATUSES = ['noua', 'confirmata', 'pregatita', 'livrata', 'anulata'] as const
 
 export type VanzareButasiStatus = (typeof VANZARE_BUTASI_STATUSES)[number]
 
-export const SURSE_COMANDA_BUTASI = ['whatsapp', 'telefon', 'messenger', 'instagram', 'facebook', 'personal', 'altul'] as const
-
-export type SursaComandaButasi = (typeof SURSE_COMANDA_BUTASI)[number]
+export { SURSE_COMANDA_BUTASI, isSursaComandaButasi, type SursaComandaButasi }
 
 export const SURSA_COMANDA_BUTASI_LABELS: Record<SursaComandaButasi, string> = {
   whatsapp: 'WhatsApp',
@@ -19,10 +18,6 @@ export const SURSA_COMANDA_BUTASI_LABELS: Record<SursaComandaButasi, string> = {
   facebook: 'Facebook',
   personal: 'Personal',
   altul: 'Altul',
-}
-
-export function isSursaComandaButasi(value: unknown): value is SursaComandaButasi {
-  return typeof value === 'string' && (SURSE_COMANDA_BUTASI as readonly string[]).includes(value)
 }
 
 export interface VanzareButasiItem {

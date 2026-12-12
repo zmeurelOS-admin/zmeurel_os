@@ -1,3 +1,4 @@
+import { BONURI_BUCKET } from '@/lib/bonuri/bucket'
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
@@ -8,7 +9,7 @@ import { getTenantId } from '@/lib/tenant/get-tenant'
  * `{tenant_id}/{cheltuieli|investitii|magazie}/{client_sync_id}.jpg` (Magazia: „+ Am cumpărat”, promptul 28). În `document_url` se salvează calea din bucket;
  * o valoare veche care începe cu `http` se deschide direct.
  */
-export const BONURI_BUCKET = 'bonuri'
+export { BONURI_BUCKET }
 export const BON_MAX_SIDE = 1600
 export const BON_JPEG_QUALITY = 0.8
 export const BON_SIGNED_URL_SECONDS = 60 * 60

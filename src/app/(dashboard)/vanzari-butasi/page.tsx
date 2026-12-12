@@ -3,7 +3,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 import { VanzariButasiPageClient } from './VanzariButasiPageClient'
-import { isSursaComandaButasi, type VanzareButasi } from '@/lib/supabase/queries/vanzari-butasi'
+import type { VanzareButasi } from '@/lib/supabase/queries/vanzari-butasi'
+import { isSursaComandaButasi } from '@/lib/vanzari-butasi/sursa'
 
 export default async function VanzariButasiPage() {
   const supabase = await createClient()

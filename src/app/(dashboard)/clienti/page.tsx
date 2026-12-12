@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceRoleClient } from '@/lib/supabase/admin'
-import { normalizeClientTip } from '@/lib/supabase/queries/clienti'
+import { normalizeClientTip } from '@/lib/clienti/tip'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { ClientPageClient } from './ClientPageClient'
 import { APP_NAME } from '@/lib/brand'

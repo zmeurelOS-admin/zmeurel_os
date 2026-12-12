@@ -10,7 +10,7 @@ import QRCode from 'qrcode'
 
 import { APP_URL, originValida, primaOrigineValida } from '@/lib/brand'
 import { isMissingTableError } from '@/lib/notifications/preferinte'
-import { isMissingColumnError } from '@/lib/schema-features'
+import { isMissingColumnError } from '@/lib/supabase/erori-schema'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { farmDisplayNameOrFallback } from '@/lib/tenant/farm-display-name'
 import { adaugaZile } from '@/lib/tratamente/zile'

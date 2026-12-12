@@ -6,7 +6,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { BONURI_BUCKET } from '@/lib/bonuri'
+import { BONURI_BUCKET } from '@/lib/bonuri/bucket'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import {
   deleteTenantScopedData,

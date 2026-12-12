@@ -17,7 +17,10 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { getSupabase } from '@/lib/supabase/client'
+import { isMissingColumnError, type ProbeError } from '@/lib/supabase/erori-schema'
 import { citesteCheie, scrieCheie, stergeCheie } from '@/lib/storage/chei'
+
+export { isMissingColumnError }
 
 export type SchemaFeature =
   | 'comenziPrioritara'
@@ -73,17 +76,6 @@ const PROBES: Record<SchemaFeature, { table: string; column: string }> = {
   manoperaAutomata: { table: 'cheltuieli_diverse', column: 'auto_cheie' },
   // Cheltuielile recurente (20261212120000): tabelul `cheltuieli_recurente` și legătura lunilor generate.
   cheltuieliRecurente: { table: 'cheltuieli_diverse', column: 'regula_recurenta_id' },
-}
-
-const MISSING_COLUMN_CODES = new Set(['42703', 'PGRST204'])
-
-type ProbeError = { code?: string; message?: string } | null
-
-/** Coloana lipsește (și nu e o altă eroare: rețea, drepturi). */
-export function isMissingColumnError(error: ProbeError): boolean {
-  if (!error) return false
-  if (error.code && MISSING_COLUMN_CODES.has(error.code)) return true
-  return /column .* does not exist|could not find the .* column/i.test(error.message ?? '')
 }
 
 type ProbeClient = {

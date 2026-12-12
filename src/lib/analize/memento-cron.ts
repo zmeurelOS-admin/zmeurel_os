@@ -11,7 +11,7 @@
  */
 import { citestePreferinteNotificari } from '@/lib/notifications/preferinte-server'
 import { isMissingTableError, setariAnalize } from '@/lib/notifications/preferinte'
-import { isMissingColumnError } from '@/lib/schema-features'
+import { isMissingColumnError } from '@/lib/supabase/erori-schema'
 import type { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type { NotificareZilnica } from '@/lib/notifications/zilnice/common'
 

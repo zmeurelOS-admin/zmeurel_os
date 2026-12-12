@@ -1,11 +1,12 @@
 import { loadSchemaFeaturesSafe } from "@/lib/schema-features"
 import { getSupabase } from "@/lib/supabase/client"
 import { generateBusinessId } from "@/lib/supabase/business-ids"
+import { normalizeClientTip, type ClientTip } from "@/lib/clienti/tip"
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from "@/lib/supabase/idempotency"
 import { getTenantId } from "@/lib/tenant/get-tenant"
 import { normalizePhoneNumber } from "@/lib/utils/normalize-phone"
 
-export type ClientTip = 'standard' | 'patiserie' | 'magazin'
+export { normalizeClientTip, type ClientTip }
 
 export interface Client {
   id: string
@@ -62,10 +63,6 @@ export interface UpdateClientInput {
   pret_negociat_lei_kg?: number | null
   observatii?: string | null
   tip?: ClientTip
-}
-
-export function normalizeClientTip(value: string | null | undefined): ClientTip {
-  return value === 'patiserie' || value === 'magazin' ? value : 'standard'
 }
 
 function mapClientRow(row: ClientRowLike): Client {
