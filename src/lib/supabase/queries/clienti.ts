@@ -3,6 +3,7 @@ import { getSupabase } from "@/lib/supabase/client"
 import { generateBusinessId } from "@/lib/supabase/business-ids"
 import { normalizeClientTip, type ClientTip } from "@/lib/clienti/tip"
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from "@/lib/supabase/idempotency"
+import { citesteDupaDrepturi, type RandMinim } from "@/lib/supabase/drum-minim"
 import { getTenantId } from "@/lib/tenant/get-tenant"
 import { normalizePhoneNumber } from "@/lib/utils/normalize-phone"
 
@@ -98,7 +99,26 @@ const CLIENT_SELECT =
   "id,id_client,nume_client,telefon,email,adresa,pret_negociat_lei_kg,observatii,created_at,updated_at,tenant_id,tip,google_resource_name,google_etag,data_origin"
 const CLIENT_LOCATION_SELECT = "latitudine,longitudine,locatie_salvata_la,locatie_precizie_m"
 
+/** Clientul din lista minimă (Comenzi, Livrări): fără email, observații și legătura Google, pe care nu le primește. */
+function clientMinim(rand: RandMinim<'clienti_pentru_comenzi'>): Client {
+  return mapClientRow({
+    email: null,
+    observatii: null,
+    google_resource_name: null,
+    google_etag: null,
+    data_origin: null,
+    ...rand,
+  } as unknown as ClientRowLike)
+}
+
 export async function getClienți(): Promise<Client[]> {
+  return citesteDupaDrepturi('clienti_pentru_comenzi', {
+    tabel: citesteClientiTabel,
+    minim: (randuri) => randuri.map(clientMinim),
+  })
+}
+
+async function citesteClientiTabel(): Promise<Client[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 

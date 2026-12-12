@@ -13,6 +13,7 @@ import { RouteTransitionIndicator } from '@/components/app/RouteTransitionIndica
 import { NotificationToastProvider } from '@/components/notifications/NotificationToastProvider'
 import { AddActionProvider } from '@/contexts/AddActionContext'
 import { QUERY_DEFAULT_OPTIONS } from '@/lib/query-defaults'
+import { primeDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import { primeTenantIdCache } from '@/lib/tenant/get-tenant'
 
 export function Providers({
@@ -32,6 +33,8 @@ export function Providers({
   if (primedTenantKey !== tenantKey) {
     setPrimedTenantKey(tenantKey)
     primeTenantIdCache(initialAuth.userId, initialAuth.tenantId)
+    // Cu ele, funcțiile de query aleg drumul minim pentru operator (`src/lib/supabase/drum-minim.ts`).
+    if (initialAuth.tenantId) primeDrepturiSesiune(initialAuth.userId, initialAuth.memberRole, initialAuth.memberAccess)
   }
 
   return (

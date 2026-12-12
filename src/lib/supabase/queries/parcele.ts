@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase/client"
+import { citesteDupaDrepturi, type RandMinim } from "@/lib/supabase/drum-minim"
 import { getTenantId } from "@/lib/tenant/get-tenant"
 import type { Tables, TablesInsert, TablesUpdate } from "@/types/supabase"
 
@@ -80,7 +81,33 @@ export async function getParcelaDeleteImpact(id: string): Promise<ParcelaDeleteI
 // GET
 // =====================
 
+/**
+ * Parcela din lista minimă a operatorului fără modulul Parcele (promptul 46): ce nu primește (observații, coordonate,
+ * irigare) rămâne gol, iar ecranele celorlalte module nu le folosesc.
+ */
+function parcelaMinima(rand: RandMinim<"parcele_pentru_module">): Parcela {
+  return withParcelaDashboardDefaults({
+    observatii: null,
+    gps_lat: null,
+    gps_lng: null,
+    latitudine: null,
+    longitudine: null,
+    nr_randuri: null,
+    distanta_intre_randuri: null,
+    sistem_irigare: null,
+    data_plantarii: null,
+    ...rand,
+  })
+}
+
 export async function getParcele(): Promise<Parcela[]> {
+  return citesteDupaDrepturi("parcele_pentru_module", {
+    tabel: citesteParceleTabel,
+    minim: (randuri) => randuri.map(parcelaMinima),
+  })
+}
+
+async function citesteParceleTabel(): Promise<Parcela[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 
@@ -107,6 +134,16 @@ export async function getParcele(): Promise<Parcela[]> {
 }
 
 export async function getParcelaById(id: string): Promise<Parcela | null> {
+  return citesteDupaDrepturi("parcele_pentru_module", {
+    tabel: () => citesteParcelaTabel(id),
+    minim: (randuri) => {
+      const rand = randuri.find((parcela) => parcela.id === id)
+      return rand ? parcelaMinima(rand) : null
+    },
+  })
+}
+
+async function citesteParcelaTabel(id: string): Promise<Parcela | null> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 

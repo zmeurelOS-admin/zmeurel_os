@@ -8,7 +8,10 @@ import { adaugaPlataVanzare, type Vanzare } from './vanzari'
 import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 import { completeazaStareaPlatii, type StarePlataRpcClient } from '@/lib/comenzi/stare-plata'
 import { culturaPrincipala, culturileFermei } from '@/lib/parcele/culturi-ferma'
+import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { asiguraProdusCultura } from './produse-cultura'
+import { getClienți } from './clienti'
 
 export const COMENZI_STATUSES = [
   'noua',
@@ -412,17 +415,41 @@ async function resolveProdusComanda(
   try {
     let text = cultura?.trim() || null
     if (!text) {
-      const { data, error } = await supabase
-        .from('parcele')
-        .select('cultura,tip_fruct,status,status_operational')
-        .eq('tenant_id', tenantId)
-      if (error) return null
-      text = culturaPrincipala(culturileFermei(data ?? []))?.nume ?? null
+      type ParcelaCultura = Record<'cultura' | 'tip_fruct' | 'status' | 'status_operational', string | null>
+      const parcele = await citesteDupaDrepturi<'parcele_pentru_module', ParcelaCultura[]>('parcele_pentru_module', {
+        tabel: async () => {
+          const { data, error } = await supabase
+            .from('parcele')
+            .select('cultura,tip_fruct,status,status_operational')
+            .eq('tenant_id', tenantId)
+          if (error) throw error
+          return data ?? []
+        },
+        minim: (randuri) => randuri,
+      })
+      text = culturaPrincipala(culturileFermei(parcele))?.nume ?? null
     }
     return text ? await asiguraProdusCultura(text) : null
   } catch {
     return null
   }
+}
+
+/**
+ * Numele clientului vine prin legătura `clienti ( nume_client )`, pe care operatorul fără modulul Clienți nu o citește:
+ * la el se ia din lista minimă. Fără listă, comanda rămâne cu numele scris pe ea.
+ */
+async function completeazaNumeleClientilor(
+  supabase: ReturnType<typeof getSupabase>,
+  randuri: ComandaQueryRow[],
+): Promise<ComandaQueryRow[]> {
+  if (!randuri.some((rand) => rand.client_id && !rand.clienti)) return randuri
+  if (citesteModulul(await getDrepturiSesiune(supabase), 'clienti')) return randuri
+  const nume = new Map((await getClienți().catch(() => [])).map((client) => [client.id, client.nume_client]))
+  return randuri.map((rand) => {
+    const gasit = rand.client_id && !rand.clienti ? nume.get(rand.client_id) : undefined
+    return gasit ? { ...rand, clienti: { nume_client: gasit } } : rand
+  })
 }
 
 async function selectComandaRowById(
@@ -439,9 +466,10 @@ async function selectComandaRowById(
     .single()
 
   if (error) throw toReadableError(error, 'Nu am putut încărca comanda.')
-  const [row] = await completeazaStareaPlatii(supabase as unknown as StarePlataRpcClient, [
-    data as unknown as ComandaQueryRow,
-  ])
+  const [row] = await completeazaNumeleClientilor(
+    supabase,
+    await completeazaStareaPlatii(supabase as unknown as StarePlataRpcClient, [data as unknown as ComandaQueryRow]),
+  )
   return row
 }
 
@@ -497,7 +525,7 @@ export async function getComenzi(
     supabase as unknown as StarePlataRpcClient,
     (data ?? []) as unknown as ComandaQueryRow[],
   )
-  return rows.map(mapComanda)
+  return (await completeazaNumeleClientilor(supabase, rows)).map(mapComanda)
 }
 
 export async function createComanda(input: CreateComandaInput): Promise<Comanda> {

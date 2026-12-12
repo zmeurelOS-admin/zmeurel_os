@@ -5151,6 +5151,75 @@ export type Database = {
       }
     }
     Functions: {
+      clienti_pentru_comenzi: {
+        Args: never
+        Returns: {
+          adresa: string | null
+          id: string
+          id_client: string
+          latitudine: number | null
+          longitudine: number | null
+          nume_client: string
+          pret_negociat_lei_kg: number | null
+          telefon: string | null
+          tip: string | null
+        }[]
+      }
+      culegatori_pentru_module: {
+        Args: never
+        Returns: {
+          id: string
+          nume_prenume: string
+          status_activ: boolean
+          tarif_lei_kg: number | null
+        }[]
+      }
+      parcela_e_a_fermei: {
+        Args: { p_parcela_id: string }
+        Returns: boolean
+      }
+      parcele_pentru_module: {
+        Args: never
+        Returns: {
+          an_plantare: number | null
+          apare_in_dashboard: boolean | null
+          contribuie_la_productie: boolean | null
+          created_at: string
+          cultura: string | null
+          id: string
+          id_parcela: string
+          mod_lastari: string | null
+          nr_plante: number | null
+          nume_parcela: string
+          rol: string | null
+          soi: string | null
+          soi_plantat: string | null
+          stadiu: string | null
+          status: string | null
+          status_operational: string | null
+          suprafata_m2: number | null
+          tip_fruct: string | null
+          tip_unitate: string | null
+          volum_solutie_l: number | null
+        }[]
+      }
+      tratamente_vechi: {
+        Args: never
+        Returns: {
+          created_at: string
+          data_aplicare: string
+          doza: string | null
+          id: string
+          id_activitate: string | null
+          observatii: string | null
+          operator: string | null
+          parcela_id: string | null
+          produs_utilizat: string | null
+          status: string | null
+          timp_pauza_zile: number | null
+          tip_activitate: string | null
+        }[]
+      }
       admin_count_audit_logs: { Args: never; Returns: number }
       admin_list_audit_logs: {
         Args: { p_limit?: number; p_offset?: number }

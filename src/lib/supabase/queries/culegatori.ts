@@ -1,6 +1,7 @@
 import { getSupabase } from '../client'
 import { generateBusinessId } from '@/lib/supabase/business-ids'
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from '@/lib/supabase/idempotency'
+import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
 // ========================================
@@ -51,7 +52,31 @@ export interface UpdateCulegatorInput {
 // GET
 // ========================================
 
+/** Culegătorul din lista minimă (Recoltări, Lucrări): numele, dacă e activ și, doar cu Recoltări, tariful. */
+function culegatorMinim(rand: RandMinim<'culegatori_pentru_module'>): Culegator {
+  return {
+    id: rand.id,
+    id_culegator: '',
+    nume_prenume: rand.nume_prenume,
+    tarif_lei_kg: Number(rand.tarif_lei_kg ?? 0),
+    data_angajare: null,
+    status_activ: rand.status_activ,
+    telefon: null,
+    tip_angajare: null,
+    observatii: null,
+    created_at: '',
+    updated_at: '',
+  }
+}
+
 export async function getCulegatori(): Promise<Culegator[]> {
+  return citesteDupaDrepturi('culegatori_pentru_module', {
+    tabel: citesteCulegatoriTabel,
+    minim: (randuri) => randuri.map(culegatorMinim),
+  })
+}
+
+async function citesteCulegatoriTabel(): Promise<Culegator[]> {
   const supabase = getSupabase()
 
   const { data, error } = await supabase

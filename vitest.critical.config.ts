@@ -118,6 +118,7 @@ export default defineConfig(({ mode }) => {
         'src/components/stocuri/__tests__/*.test.tsx',
         'src/lib/produse/__tests__/*.test.ts',
         'src/lib/security/__tests__/*.test.ts',
+        'src/lib/supabase/queries/__tests__/drum-minim.test.ts',
         'src/lib/supabase/queries/__tests__/financial-saves.test.ts',
         'src/lib/supabase/queries/__tests__/livreaza-si-copiaza.test.ts',
         'src/lib/supabase/queries/__tests__/livreaza-cu-plata.test.ts',

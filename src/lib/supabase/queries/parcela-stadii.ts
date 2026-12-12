@@ -1,4 +1,5 @@
 import { getSupabase } from '@/lib/supabase/client'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { Cohorta } from '@/lib/parcele/configurare-sezon'
 import { normalizeStadiu } from '@/lib/parcele/stadii-canonic'
@@ -198,6 +199,13 @@ function lipsaColoanaModLastari(error: { code?: string; message?: string } | nul
  * aplicată: atunci rândul de pe fișă nu apare, iar modul se calculează mereu.
  */
 export async function getModLastariFerma(): Promise<Map<string, string | null> | null> {
+  return citesteDupaDrepturi<'parcele_pentru_module', Map<string, string | null> | null>('parcele_pentru_module', {
+    tabel: citesteModLastariTabel,
+    minim: (randuri) => new Map(randuri.map((rand) => [rand.id, rand.mod_lastari ?? null])),
+  })
+}
+
+async function citesteModLastariTabel(): Promise<Map<string, string | null> | null> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const { data, error } = await (supabase

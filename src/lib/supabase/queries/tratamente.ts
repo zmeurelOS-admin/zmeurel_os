@@ -8,6 +8,7 @@
  */
 import { getSupabase } from '@/lib/supabase/client'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { AplicareDeSalvat } from '@/lib/tratamente/formular'
 import type { AplicareRow, ProdusCatalog } from '@/lib/tratamente/model'
@@ -245,12 +246,18 @@ export async function salveazaVolumeParcele(volume: ReadonlyArray<{ id: string; 
 export async function getVolumeParcele(): Promise<Record<string, number>> {
   const { tratamenteLot } = await loadSchemaFeaturesSafe()
   if (!tratamenteLot) return {}
-  const supabase = getSupabase()
-  const tenantId = await getTenantId(supabase)
-  const { data, error } = await table(supabase, 'parcele').select('id,volum_solutie_l').eq('tenant_id', tenantId)
-  if (error) return {}
+  type RandVolum = { id: string; volum_solutie_l: number | null }
+  const randuri = await citesteDupaDrepturi<'parcele_pentru_module', RandVolum[]>('parcele_pentru_module', {
+    tabel: async () => {
+      const supabase = getSupabase()
+      const tenantId = await getTenantId(supabase)
+      const { data, error } = await table(supabase, 'parcele').select('id,volum_solutie_l').eq('tenant_id', tenantId)
+      return error ? [] : ((data ?? []) as RandVolum[])
+    },
+    minim: (parcele) => parcele,
+  }).catch((): RandVolum[] => [])
   const result: Record<string, number> = {}
-  for (const row of (data ?? []) as Array<{ id: string; volum_solutie_l: number | null }>) {
+  for (const row of randuri) {
     const volum = Number(row.volum_solutie_l)
     if (Number.isFinite(volum) && volum > 0) result[row.id] = volum
   }

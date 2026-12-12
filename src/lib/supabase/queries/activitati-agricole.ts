@@ -2,6 +2,7 @@
 import { getSupabase } from '../client'
 import { generateBusinessId } from '@/lib/supabase/business-ids'
 import { ACTIVITATI_PER_TIP } from '@/lib/activitati/activity-options'
+import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 
@@ -81,8 +82,41 @@ const toError = (error: SupabaseLikeError): Error & SupabaseLikeError => {
  * Activitățile făcute (lucrări și tratamentele vechi). Lucrările planificate (`status = 'planificata'`, după
  * migrarea `20261121180000`) nu intră: nu s-au făcut încă, deci nu țin pauze, „ultima activitate” sau rapoarte.
  * Le citește doar modulul Lucrări (`getLucrari`).
+ *
+ * Operatorul fără Lucrări primește doar tratamentele vechi din tabel (pauza de la recoltare, jurnalul „importate”).
  */
 export async function getActivitatiAgricole(): Promise<ActivitateAgricola[]> {
+  return citesteDupaDrepturi('tratamente_vechi', {
+    tabel: citesteActivitatiTabel,
+    minim: (randuri) => randuri.filter((rand) => rand.status !== 'planificata').map(tratamentVechi),
+  })
+}
+
+function tratamentVechi(rand: RandMinim<'tratamente_vechi'>): ActivitateAgricola {
+  return {
+    id: rand.id,
+    id_activitate: rand.id_activitate ?? '',
+    client_sync_id: '',
+    data_aplicare: rand.data_aplicare,
+    parcela_id: rand.parcela_id,
+    tip_activitate: rand.tip_activitate,
+    produs_utilizat: rand.produs_utilizat,
+    doza: rand.doza,
+    timp_pauza_zile: rand.timp_pauza_zile ?? 0,
+    operator: rand.operator,
+    observatii: rand.observatii,
+    sync_status: null,
+    conflict_flag: null,
+    tip_deprecat: true,
+    created_by: null,
+    updated_by: null,
+    created_at: rand.created_at,
+    updated_at: rand.created_at,
+    tenant_id: null,
+  }
+}
+
+async function citesteActivitatiTabel(): Promise<ActivitateAgricola[]> {
   const supabase = getSupabase()
   const { lucrariPlanificate } = await loadSchemaFeaturesSafe()
 

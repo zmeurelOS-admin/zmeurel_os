@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { resetDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import type { Database } from '@/types/supabase'
 
 type TenantSummary = Pick<Database['public']['Tables']['tenants']['Row'], 'id' | 'nume_ferma'>
@@ -170,9 +171,10 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined'
 }
 
-/** Golește tenantul ținut minte (delogare, schimbarea fermei, teste). */
+/** Golește tenantul și drepturile ținute minte (delogare, schimbarea fermei, teste). */
 export function resetTenantIdCache(): void {
   tenantCache = null
+  resetDrepturiSesiune()
 }
 
 /** Tenantul rezolvat deja de server pentru sesiunea curentă: următoarele `getTenantId` nu mai fac cereri. */
