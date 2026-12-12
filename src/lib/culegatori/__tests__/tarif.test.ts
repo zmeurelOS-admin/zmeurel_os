@@ -6,6 +6,8 @@ import {
   areTarif,
   eroareTarif,
   intrebareTarifVechi,
+  poateAplicaTarifVechi,
+  poatePuneTarif,
   recoltariFaraTarif,
   tarifValid,
 } from '@/lib/culegatori/tarif'
@@ -55,5 +57,20 @@ describe('tariful culegătorului (promptul 38-financiar, §2)', () => {
     expect(intrebareTarifVechi({ numar: 1, kg: 4 }, 2.5)?.titlu).toBe(
       'Aplic tariful nou și la recoltarea veche cu tarif 0?',
     )
+  })
+})
+
+describe('cine schimbă tarifele (promptul 40)', () => {
+  it('tariful pe recoltările vechi îl aplică doar proprietarul', () => {
+    expect(poateAplicaTarifVechi(null)).toBe(true)
+    expect(poateAplicaTarifVechi(undefined)).toBe(true)
+    expect(poateAplicaTarifVechi('operator')).toBe(false)
+  })
+
+  it('„Ce tarif are X?” rămâne și la operatorul cu „Scrie” pe Culegători', () => {
+    expect(poatePuneTarif(null, [])).toBe(true)
+    expect(poatePuneTarif('operator', [{ module: 'recoltari', level: 'write' }, { module: 'culegatori', level: 'write' }])).toBe(true)
+    expect(poatePuneTarif('operator', [{ module: 'recoltari', level: 'write' }])).toBe(false)
+    expect(poatePuneTarif('operator', [{ module: 'culegatori', level: 'read' }])).toBe(false)
   })
 })

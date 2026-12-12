@@ -6,6 +6,7 @@
  * și întrebarea „Aplic tariful nou și la recoltările vechi cu tarif 0?”.
  */
 import { formatKg, formatLei, round2 } from '@/lib/format-ro'
+import { accessLevelForModule, type FarmMemberModuleAccess } from '@/lib/farm-members/access'
 
 export const MESAJ_TARIF_LIPSA = 'Scrie tariful: e obligatoriu.'
 export const MESAJ_TARIF_ZERO = 'Tariful trebuie să fie mai mare ca 0, de exemplu 2,5.'
@@ -67,4 +68,20 @@ export function intrebareTarifVechi(
     detaliu: `${formatKg(fara.kg)} · +${formatLei(lei)} la manoperă`,
     lei,
   }
+}
+
+/**
+ * „Aplic tariful și la recoltările vechi?” (promptul 40): doar proprietarul, ca `aplica_tarif_recoltari_fara_tarif`
+ * în bază. Schimbă cheltuielile unor zile trecute.
+ */
+export function poateAplicaTarifVechi(memberRole: 'operator' | null | undefined): boolean {
+  return memberRole !== 'operator'
+}
+
+/** „Ce tarif are X?” scrie în Culegători: proprietarul sau operatorul cu „Scrie” acolo (regula din baza de date). */
+export function poatePuneTarif(
+  memberRole: 'operator' | null | undefined,
+  memberAccess: FarmMemberModuleAccess[] | undefined,
+): boolean {
+  return memberRole !== 'operator' || accessLevelForModule(memberAccess ?? [], 'culegatori') === 'write'
 }

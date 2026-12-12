@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NotebookPen } from 'lucide-react'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import {
   BigInput,
   BigTextarea,
@@ -24,7 +25,7 @@ import { formatKg, formatLei, formatNumber } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
 import { aplicaTarifRecoltariFaraTarif, createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
 import { getRecoltari } from '@/lib/supabase/queries/recoltari'
-import { eroareTarif, intrebareTarifVechi, recoltariFaraTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
+import { eroareTarif, intrebareTarifVechi, poateAplicaTarifVechi, recoltariFaraTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
 import { invalidateDupaRecoltare } from '@/lib/recoltari/invalidate'
 import { useSchemaFeatures } from '@/lib/schema-features'
 import { toast } from '@/lib/ui/toast'
@@ -78,11 +79,14 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<Culegator | null>(null)
   // „Aplic tariful nou și la recoltările vechi cu tarif 0?” (promptul 38-financiar, §2): după migrarea 20261212110000.
+  // Doar proprietarul (promptul 40): schimbă cheltuielile unor zile trecute.
+  const { memberRole } = useDashboardAuth()
   const { manoperaAutomata } = useSchemaFeatures()
+  const poateAplica = manoperaAutomata && poateAplicaTarifVechi(memberRole)
   const recoltariQuery = useQuery({
     queryKey: queryKeys.recoltari,
     queryFn: getRecoltari,
-    enabled: open && Boolean(editing) && manoperaAutomata,
+    enabled: open && Boolean(editing) && poateAplica,
   })
   const [aplicare, setAplicare] = useState<'intrebare' | 'se-aplica' | 'gata' | 'nu'>('intrebare')
   const [aplicareEroare, setAplicareEroare] = useState<string | null>(null)
@@ -153,7 +157,7 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
 
   // După salvarea unui tarif bun: recoltările vechi ale culegătorului cu tarif 0.
   const tarifSalvat = saved ? Number(saved.tarif_lei_kg) : 0
-  const faraTarif = saved && editing && manoperaAutomata ? recoltariFaraTarif(recoltariQuery.data ?? [], saved.id) : null
+  const faraTarif = saved && editing && poateAplica ? recoltariFaraTarif(recoltariQuery.data ?? [], saved.id) : null
   const intrebare = faraTarif ? intrebareTarifVechi(faraTarif, tarifSalvat) : null
   const aplicaTariful = async () => {
     if (!saved || aplicare === 'se-aplica') return

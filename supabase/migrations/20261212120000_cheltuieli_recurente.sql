@@ -3,6 +3,10 @@
 -- NEAPLICATĂ: o rulează Andrei. Aditivă: un tabel nou, o coloană nouă (`cheltuieli_diverse.regula_recurenta_id`), politici pe tabelul nou.
 -- Fără migrare, butonul „Cheltuială recurentă” nu apare.
 
+-- Promptul 40: pe 12.12.2026 nimic de aici nu există în producție (totul e nou). Nicio funcție nouă.
+
+begin;
+
 create table if not exists public.cheltuieli_recurente (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete cascade,
@@ -48,6 +52,7 @@ drop policy if exists cheltuieli_recurente_delete on public.cheltuieli_recurente
 create policy cheltuieli_recurente_delete on public.cheltuieli_recurente for delete to authenticated
   using (tenant_id = public.current_tenant_id() and public.is_tenant_owner(tenant_id));
 
+revoke all on public.cheltuieli_recurente from public, anon;
 grant select, insert, update, delete on public.cheltuieli_recurente to authenticated;
 
 -- Legătura lunii generate cu regula. Lunile generate au `client_sync_id` derivat din regulă și lună
@@ -59,3 +64,5 @@ alter table public.cheltuieli_diverse
 create index if not exists cheltuieli_diverse_regula_recurenta_idx
   on public.cheltuieli_diverse (regula_recurenta_id)
   where regula_recurenta_id is not null;
+
+commit;

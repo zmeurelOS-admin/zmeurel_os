@@ -16,6 +16,12 @@
 --   drop trigger if exists recoltari_manopera_delete on public.recoltari;
 --   (coloana, indexul și funcțiile pot rămâne; aplicația revine singură la sincronizarea din browser
 --    doar dacă se șterge și coloana auto_cheie.)
+--
+-- Promptul 40: pe 12.12.2026 nicio funcție, coloană sau index de aici nu există în producție (totul e nou). Schimbat:
+-- triggerul nu mai scrie pentru o fermă care tocmai se șterge, iar `aplica_tarif_recoltari_fara_tarif` e doar a
+-- proprietarului.
+
+begin;
 
 alter table public.cheltuieli_diverse add column if not exists auto_cheie text;
 
@@ -27,7 +33,7 @@ create unique index if not exists cheltuieli_diverse_auto_cheie_uq
 -- browser (`upsertManoperaCheltuiala`, încă în `main` până la merge), care caută rândul zilei și îl actualizează, dar
 -- îl inserează dacă nu-l găsește (de ex. două salvări în același timp). Cu indexul, a doua inserare pică (23505);
 -- codul vechi o arată doar ca avertisment, iar rândul triggerului rămâne. Predicatul e același cu al politicilor RLS
--- și al codului din browser. Pe 2.12.2026 nu există nicio zi cu două rânduri pe nicio fermă; dacă între timp apare
+-- și al codului din browser. Pe 12.12.2026 nu există nicio zi cu două rânduri pe nicio fermă; dacă între timp apare
 -- una, migrarea se oprește aici cu mesajul de mai jos, fără să schimbe nimic.
 do $$
 begin
@@ -61,6 +67,11 @@ declare
   v_descriere text;
 begin
   if p_tenant_id is null or p_data is null then
+    return;
+  end if;
+
+  -- 40: la ștergerea unei ferme, recoltările pleacă în cascadă după rândul din `tenants`: nu mai e cui să-i scriem.
+  if not exists (select 1 from public.tenants t where t.id = p_tenant_id) then
     return;
   end if;
 
@@ -248,6 +259,7 @@ grant execute on function public.manopera_sincronizeaza_zi(uuid, date) to servic
 
 -- „Aplic tariful nou și la recoltările vechi cu tarif 0?”: doar rândurile cu tarif 0 / gol ale culegătorului.
 -- Triggerul de mai sus reface manopera zilelor atinse.
+-- 40: doar proprietarul, fiindcă schimbă cheltuielile unor zile trecute (operatorul cu „Scrie” pe Recoltări era permis).
 create or replace function public.aplica_tarif_recoltari_fara_tarif(p_culegator_id uuid)
 returns table (recoltari_actualizate integer, kg numeric, lei numeric)
 language plpgsql
@@ -261,8 +273,9 @@ begin
   if auth.uid() is null or v_tenant is null then
     raise exception 'Neautorizat' using errcode = '42501';
   end if;
-  if not (public.is_tenant_owner(v_tenant) or public.operator_can_write('recoltari')) then
-    raise exception 'forbidden_read_only' using errcode = '42501';
+  if not public.is_tenant_owner(v_tenant) then
+    raise exception 'Doar proprietarul fermei aplică tariful la recoltările vechi.'
+      using errcode = '42501', detail = 'TARIF_DOAR_PROPRIETAR';
   end if;
 
   select c.tarif_lei_kg into v_tarif
@@ -292,3 +305,5 @@ end;
 $function$;
 revoke execute on function public.aplica_tarif_recoltari_fara_tarif(uuid) from public, anon;
 grant execute on function public.aplica_tarif_recoltari_fara_tarif(uuid) to authenticated, service_role;
+
+commit;

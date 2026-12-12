@@ -29,7 +29,11 @@ import { aziRo, iesiDinCont, pornesteDemoNou, sesiuneDinContext } from './demo'
  *   6. operator doar cu „Citește”: livrarea, livrarea cu plată, redeschiderea → `forbidden_read_only`; încasarea și
  *      plata → refuzate (după migrare, cu `INCASARE_DOAR_PROPRIETAR`, verificarea de proprietar vine prima);
  *   7. `POST /api/livrator/deliver` fără token valid → 401, comanda neatinsă;
- *   8. `deliver_order_atomic` chemată de operator → `permission denied`.
+ *   8. `deliver_order_atomic` chemată de operator → `permission denied`;
+ *   9. „Livrează și copiază” cu avans (promptul 40, migrarea `20261212100000_pret_obligatoriu.sql`): operatorul cu
+ *      „Scrie” livrează, notează 50 din 120 lei și primește comanda nouă; aceeași cheie încă o dată → același răspuns,
+ *      o singură plată, o singură copie; altă cheie → refuzat; după livrare tot nu poate încasa restul. Doar cu
+ *      „Citește” → `forbidden_read_only`. Pică înainte de migrarea 20261212100000.
  */
 
 test.skip(process.env.INCASARE_SERVER !== '1', 'Pornește doar cu INCASARE_SERVER=1, după aplicarea migrării.')
@@ -378,4 +382,67 @@ test('8. deliver_order_atomic nu mai e chemabilă de un utilizator', async () =>
   asteaptaRefuz(r, 'deliver_order_atomic (operator Scrie)', { code: '42501', message: /permission denied/i })
   expect((await vanzareaComenzii(comanda)).comanda.status).toBe('in_livrare')
   noteaza(`8. operator Scrie: deliver_order_atomic → ${descrie(r)}`)
+})
+
+test('9. „Livrează și copiază” cu avans: operatorul cu „Scrie” reușește, o singură plată, fără încasare după', async () => {
+  const id = await comandaInLivrare('9 livrează și copiază')
+  const cheie = crypto.randomUUID()
+  const args = {
+    p_comanda_id: id,
+    p_new_cantitate_kg: 3,
+    p_new_data_livrare: aziRo(),
+    p_status_plata: 'neplatit',
+    p_suma_primita_lei: 50,
+    p_plata_id: cheie,
+  }
+  const copiile = async () => {
+    const { data, error } = await proprietar.from('comenzi').select('id, cantitate_kg, pret_per_kg, order_kind, status').eq('parent_comanda_id', id)
+    expect(error).toBeNull()
+    return data as { id: string; cantitate_kg: number; pret_per_kg: number; order_kind: string; status: string }[]
+  }
+
+  const faraDrept = await rpc(citeste, 'livreaza_si_copiaza_comanda', args)
+  asteaptaRefuz(faraDrept, 'livreaza_si_copiaza_comanda (Citește)', { message: /forbidden_read_only/ })
+  expect(await copiile()).toHaveLength(0)
+
+  const prima = await rpc(scrie, 'livreaza_si_copiaza_comanda', args)
+  asteaptaReusita(prima, 'livreaza_si_copiaza_comanda cu avans (operator Scrie)')
+  const nouaId = (prima.data as { new_order: { id: string } }).new_order.id
+  let stare = await vanzareaComenzii(id)
+  expect(stare.comanda.status).toBe('livrata')
+  expect(Number(stare.vanzare!.suma_incasata_partial_lei)).toBe(50)
+  expect(stare.vanzare!.status_plata).not.toBe('platit')
+  let copii = await copiile()
+  expect(copii).toHaveLength(1)
+  expect(copii[0]).toMatchObject({ id: nouaId, order_kind: 'manual', status: 'programata' })
+  expect(Number(copii[0].cantitate_kg)).toBe(3)
+  expect(Number(copii[0].pret_per_kg)).toBe(PRET)
+  noteaza('9a. operator Scrie: livreaza_si_copiaza_comanda cu avans 50 din 120 lei → ok, rest 70, comanda nouă 3 kg „programata”')
+
+  const aDoua = await rpc(scrie, 'livreaza_si_copiaza_comanda', args)
+  asteaptaReusita(aDoua, 'reîncercarea cu aceeași cheie')
+  expect((aDoua.data as { new_order: { id: string } }).new_order.id).toBe(nouaId)
+  stare = await vanzareaComenzii(id)
+  expect(Number(stare.vanzare!.suma_incasata_partial_lei)).toBe(50)
+  expect(stare.vanzare!.plati_aplicate).toEqual([cheie])
+  copii = await copiile()
+  expect(copii).toHaveLength(1)
+  noteaza('9b. aceeași cheie încă o dată → ok, aceeași comandă nouă, o singură plată, o singură copie')
+
+  const altaCheie = await rpc(scrie, 'livreaza_si_copiaza_comanda', { ...args, p_plata_id: crypto.randomUUID() })
+  asteaptaRefuz(altaCheie, 'altă cheie pe comanda livrată', {})
+  expect(await copiile()).toHaveLength(1)
+  noteaza(`9c. altă cheie → ${descrie(altaCheie)}`)
+
+  const plata = await rpc(scrie, 'adauga_plata_vanzare', {
+    p_vanzare_id: stare.vanzare!.id,
+    p_suma_lei: 70,
+    p_data: aziRo(),
+    p_plata_id: crypto.randomUUID(),
+  })
+  asteaptaRefuz(plata, 'adauga_plata_vanzare după „Livrează și copiază” (operator Scrie)', { details: 'INCASARE_DOAR_PROPRIETAR', code: '42501' })
+  const incasare = await rpc(scrie, 'mark_comanda_incasata', { p_comanda_id: id })
+  asteaptaRefuz(incasare, 'mark_comanda_incasata după „Livrează și copiază” (operator Scrie)', { details: 'INCASARE_DOAR_PROPRIETAR', code: '42501' })
+  expect(Number((await vanzareaComenzii(id)).vanzare!.suma_incasata_partial_lei)).toBe(50)
+  noteaza(`9d. operator Scrie, după livrare: plata → ${descrie(plata)}; „Încasează” → ${descrie(incasare)}`)
 })

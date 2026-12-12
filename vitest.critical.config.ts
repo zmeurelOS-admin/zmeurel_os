@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => {
         'src/app/api/cron/__tests__/*.test.ts',
         'src/app/api/integrations/google/__tests__/*.test.ts',
         'src/components/cheltuieli/__tests__/*.test.tsx',
+        'src/components/culegatori/__tests__/*.test.tsx',
         'src/components/rapoarte/anual/__tests__/*.test.tsx',
         'src/components/investitii/__tests__/*.test.tsx',
         'src/components/kit/__tests__/*.test.{ts,tsx}',

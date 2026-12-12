@@ -4,12 +4,13 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { UserPlus } from 'lucide-react'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { BigInput, Button, Notice, StepFormTitle, Tile, TileGroup, parseDecimal } from '@/components/kit'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { queryKeys } from '@/lib/query-keys'
 import { formatKg, splitWorkerName } from '@/lib/recoltari/day-view'
 import { createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
-import { areTarif, eroareTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
+import { areTarif, eroareTarif, poatePuneTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
 
 // ─── Pasul 1: alegerea culegătorului ───────────────────────────────────────────
 
@@ -172,6 +173,7 @@ export function RecoltareTarifCulegator({ culegator, onSaved }: RecoltareTarifCu
   const tarifNumar = parseDecimal(tarif)
   const valid = esteTarifValid(tarifNumar)
   const nume = splitWorkerName(culegator.nume_prenume).first
+  const { memberRole, memberAccess } = useDashboardAuth()
 
   const save = async () => {
     if (!valid || tarifNumar === null || saving) return
@@ -189,6 +191,18 @@ export function RecoltareTarifCulegator({ culegator, onSaved }: RecoltareTarifCu
     } finally {
       setSaving(false)
     }
+  }
+
+  // Operatorul fără „Scrie” pe Culegători (promptul 40): baza i-ar refuza salvarea; îi spunem dinainte cine o face.
+  if (!poatePuneTarif(memberRole, memberAccess)) {
+    return (
+      <div className="space-y-4">
+        <StepFormTitle>{nume} nu are tarif</StepFormTitle>
+        <Notice tone="warning" title="Tariful îl pune proprietarul">
+          Nu ai drept de scriere pe Culegători. Cere proprietarului să pună tariful lui {nume}, apoi notează recoltarea.
+        </Notice>
+      </div>
+    )
   }
 
   return (
