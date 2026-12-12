@@ -215,6 +215,9 @@ export function mesajEroareComanda(error: unknown): string | null {
   const raw = error as { message?: string; details?: string; hint?: string }
   const text = `${raw.details ?? ''} ${raw.message ?? ''}`
   if (text.includes('COMANDA_LIVRATA_BLOCATA')) return COMANDA_LIVRATA_MESAJ
+  // Paza din bază (promptul 38-financiar, §1): o comandă de vânzare are preț.
+  if (text.includes('comenzi_vanzare_cu_pret_check')) return 'Scrie prețul sau alege „Fără bani…”.'
+  if (text.includes('comenzi_order_kind_check')) return '„Pierdere” merge după actualizarea bazei de date.'
   const stock = parseStocInsuficient(error)
   if (stock) {
     return `Nu ajunge stocul: lipsesc ${formatKg(Math.max(0, round2(stock.necesarKg - stock.disponibilKg)))}.`

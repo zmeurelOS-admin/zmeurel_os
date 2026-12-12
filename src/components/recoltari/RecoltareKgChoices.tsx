@@ -25,6 +25,7 @@ export const RECOLTARE_CHOICE_LABEL: Record<RecoltareKgChoiceKey, string> = {
   cultura: 'Cultura',
   nota: 'Notă',
   tratament: 'Tratament',
+  tarif: 'Tarif',
 }
 
 export interface RecoltareKgChoiceProps {

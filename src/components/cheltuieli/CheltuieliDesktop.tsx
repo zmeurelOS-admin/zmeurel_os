@@ -54,6 +54,8 @@ export interface CheltuieliDesktopProps {
   cautare: string
   onCautare: (text: string) => void
   comutatorVedere?: ReactNode
+  /** id cheltuială → regula recurentă care a generat-o (promptul 38-financiar, §3). */
+  regulaRandului?: ReadonlyMap<string, string>
 }
 
 /**
@@ -74,6 +76,7 @@ export function CheltuieliDesktop({
   cautare,
   onCautare,
   comutatorVedere,
+  regulaRandului,
 }: CheltuieliDesktopProps) {
   const gol = <EmptyState icon={<Wallet />} title="Nimic în perioada aleasă" description="Schimbă luna (anul, la investiții) sau căutarea." />
   const investitii = randuri.some((item) => item.kind === 'investitie')
@@ -142,7 +145,13 @@ export function CheltuieliDesktop({
             nume={titluRand(item)}
             valoare={formatLei(Number(item.row.suma_lei) || 0)}
             detalii={[shortDateRo(item.row.data), categorieRand(item) === titluRand(item) ? null : categorieRand(item), item.row.furnizor?.trim()].filter(Boolean).join(' · ')}
-            stare={item.row.document_url ? <PastilaStare>bon</PastilaStare> : null}
+            stare={
+              regulaRandului?.has(item.row.id) ? (
+                <PastilaStare tone="info">recurentă</PastilaStare>
+              ) : item.row.document_url ? (
+                <PastilaStare>bon</PastilaStare>
+              ) : null
+            }
           />
         )}
         randeazaFisa={(item) => {
@@ -160,7 +169,13 @@ export function CheltuieliDesktop({
             <div className="space-y-3.5">
               <AntetFisa
                 titlu={titluRand(item)}
-                stare={auto ? <PastilaStare tone="info">Automat din Recoltări</PastilaStare> : null}
+                stare={
+                  auto ? (
+                    <PastilaStare tone="info">Automat din Recoltări</PastilaStare>
+                  ) : regulaRandului?.has(item.row.id) ? (
+                    <PastilaStare tone="info">Recurentă</PastilaStare>
+                  ) : null
+                }
                 context={capitalizeRo(weekdayDateRo(item.row.data))}
                 actiuni={actiuniFisa ? <ActiuniFisa {...actiuniFisa} etichetaMeniu="Mai multe acțiuni pentru cheltuială" /> : null}
               />
@@ -183,6 +198,10 @@ export function CheltuieliDesktop({
               {auto ? (
                 <CasetaFisa titlu="Se schimbă doar din Recoltări" className="max-w-xl">
                   Suma urmează kilogramele notate și tarifele culegătorilor din ziua aceea.
+                </CasetaFisa>
+              ) : regulaRandului?.has(item.row.id) ? (
+                <CasetaFisa titlu={`Din „${regulaRandului.get(item.row.id)}”`} className="max-w-xl">
+                  O lună dintr-o cheltuială recurentă. „Editează” schimbă doar luna aceasta; o lună schimbată nu mai urmează regula.
                 </CasetaFisa>
               ) : null}
             </div>

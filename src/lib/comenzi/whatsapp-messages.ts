@@ -5,6 +5,7 @@
  */
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { farmDisplayName } from '@/lib/tenant/farm-display-name'
+import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 
 import { phoneForLinks } from './display'
 
@@ -42,9 +43,9 @@ export function numeFermaPentruMesaj(nume: string | null | undefined): string | 
   return afisat
 }
 
-/** Cadourile și consumul propriu nu primesc mesaje despre bani și livrare. */
+/** Cadourile, consumul propriu și pierderile nu primesc mesaje despre bani și livrare. */
 export function canSendOrderMessage(comanda: Pick<Comanda, 'order_kind'>): boolean {
-  return comanda.order_kind !== 'cadou' && comanda.order_kind !== 'consum_propriu'
+  return !esteFelFaraBani(comanda.order_kind)
 }
 
 /** „Am primit comanda dvs.” */

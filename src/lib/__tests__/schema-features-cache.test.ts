@@ -60,7 +60,7 @@ describe('verificarea structurii bazei de date, ținută minte în browser', () 
     expect(server.requests).toHaveLength(1)
     expect(server.requests[0]).toContain('tenants?id,')
     expect(server.requests[0]).toContain('comenzi(prioritara,client_sync_id)')
-    expect(server.requests[0]).toContain('tenant_settings(pret_standard_perioada,acasa_perioada_mod)')
+    expect(server.requests[0]).toContain('tenant_settings(pret_standard_perioada,acasa_perioada_mod,pret_prag_minim_lei_kg)')
   })
 
   it('următoarele deschideri: nicio cerere', async () => {

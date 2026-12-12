@@ -1,7 +1,8 @@
 /**
  * Categoriile de cheltuieli și investiții.
  *
- * Din 20.11.2026 sunt 8 categorii de cheltuieli și 6 de investiții. **Datele vechi nu se modifică în baza de date**:
+ * Din 20.11.2026 sunt 8 categorii de cheltuieli și 6 de investiții; din 2.12.2026 (promptul 38-financiar) 10 de
+ * cheltuieli: „Motorină și curent” s-a împărțit în „Combustibil” și „Curent”, iar „Lucrări mecanizate” e nouă. **Datele vechi nu se modifică în baza de date**:
  * categoriile vechi se afișează sub cele noi prin maparea de mai jos. Înregistrările noi se scriu cu numele noi.
  *
  * Orice cititor de categorii (liste, rapoarte, exporturi) trece valoarea din bază prin
@@ -16,7 +17,9 @@ export const CATEGORII_CHELTUIELI = [
   'Tratamente',
   'Manoperă',
   'Ambalaje',
-  'Motorină și curent',
+  'Combustibil',
+  'Curent',
+  'Lucrări mecanizate',
   'Reparații și consumabile',
   'Taxe și servicii',
   'Altele',
@@ -36,6 +39,8 @@ export const CATEGORII_CHELTUIELI_VECHI = [
   'Reparații și întreținere',
   'Servicii și taxe',
   'Diverse operaționale',
+  // Între 20.11 și 2.12.2026 a fost categorie nouă; acum se afișează la „Combustibil”.
+  'Motorină și curent',
 ] as const
 
 export type CategorieCheltuialaVeche = (typeof CATEGORII_CHELTUIELI_VECHI)[number]
@@ -79,19 +84,22 @@ export const CATEGORII_INVESTITII_ACCEPTATE = unique<string>([...CATEGORII_INVES
 // ─── Mapare vechi → nou ───────────────────────────────────────────────────────
 
 export const CHELTUIELI_LEGACY_MAP: Record<string, CategorieCheltuiala> = {
+  // Categoria dintre 20.11 și 2.12.2026, împărțită apoi în „Combustibil” și „Curent”. Rândurile ei rămân la
+  // „Combustibil” (nu se poate ști care erau curent).
+  'Motorină și curent': 'Combustibil',
   // Cele 10 categorii de până la 20.11.2026.
   Fertilizanți: 'Îngrășăminte',
   'Tratamente fitosanitare': 'Tratamente',
   'Forță de muncă': 'Manoperă',
-  'Combustibil și energie': 'Motorină și curent',
+  'Combustibil și energie': 'Combustibil',
   Consumabile: 'Reparații și consumabile',
-  'Transport și livrare': 'Motorină și curent',
+  'Transport și livrare': 'Combustibil',
   'Reparații și întreținere': 'Reparații și consumabile',
   'Servicii și taxe': 'Taxe și servicii',
   'Diverse operaționale': 'Altele',
   // Categoriile și mai vechi (dinainte de martie 2026).
-  Electricitate: 'Motorină și curent',
-  'Motorina Transport': 'Motorină și curent',
+  Electricitate: 'Curent',
+  'Motorina Transport': 'Combustibil',
   Etichete: 'Ambalaje',
   'Reparatii Utilaje': 'Reparații și consumabile',
   'Intretinere Curenta': 'Reparații și consumabile',
@@ -104,7 +112,7 @@ export const CHELTUIELI_LEGACY_MAP: Record<string, CategorieCheltuiala> = {
   'Material Saditor': 'Altele',
   'Sistem Sustinere': 'Altele',
   'Sistem Irigatie': 'Altele',
-  Transport: 'Motorină și curent',
+  Transport: 'Combustibil',
   Diverse: 'Altele',
 }
 
@@ -155,9 +163,12 @@ const INVESTITII_BY_KEY = normalizedMap(CATEGORII_INVESTITII, INVESTITII_LEGACY_
 const CHELTUIELI_KEYWORDS: ReadonlyArray<[RegExp, CategorieCheltuiala]> = [
   [/ingras|fertiliz|azot|npk|gunoi/, 'Îngrășăminte'],
   [/tratament|pesticid|fungicid|insecticid|erbicid|stropi/, 'Tratamente'],
-  [/manoper|cules|zilier|salari|munca|muncitor/, 'Manoperă'],
   [/ambalaj|caserol|ladit|etichet|pung|cutii/, 'Ambalaje'],
-  [/motorin|benzin|combustibil|carburant|curent|electric|energie|transport|livrare/, 'Motorină și curent'],
+  [/curent|electric|energie/, 'Curent'],
+  [/motorin|benzin|combustibil|carburant|transport|livrare/, 'Combustibil'],
+  // Cu margini de cuvânt: „arat” apare și în „reparat”.
+  [/\b(arat|aratul|discuit|discuitul|frezat|grapat|tocat)\b|lucrari mecaniz|prestari|\btractor/, 'Lucrări mecanizate'],
+  [/manoper|cules|zilier|salari|munca|muncitor/, 'Manoperă'],
   [/repara|intretin|consumabil|scule|piese|service/, 'Reparații și consumabile'],
   [/tax|impozit|servici|contabil|asigur|abonament|comision/, 'Taxe și servicii'],
 ]
@@ -179,7 +190,7 @@ function byKeyword<T extends string>(normalized: string, keywords: ReadonlyArray
 
 /**
  * Categoria nouă a unei cheltuieli, pentru orice valoare din bază: nume nou, nume vechi sau text liber.
- * Întoarce mereu una dintre cele 8.
+ * Întoarce mereu una dintre cele 10.
  */
 export function resolveCheltuialaCategorie(raw: string | null | undefined): CategorieCheltuiala {
   if (!raw || !raw.trim()) return 'Altele'
@@ -192,4 +203,15 @@ export function resolveInvestitieCategorie(raw: string | null | undefined): Cate
   if (!raw || !raw.trim()) return 'Altele'
   const normalized = normalizeCategoryKey(raw)
   return INVESTITII_BY_KEY.get(normalized) ?? byKeyword(normalized, INVESTITII_KEYWORDS) ?? 'Altele'
+}
+
+/** Categoria brută a rândului automat din Recoltări (`[AUTO_MANOPERA]`), păstrată în bază. */
+export const CATEGORIE_MANOPERA_CULES = 'Manoperă cules'
+
+/**
+ * „Manoperă cules” (rândul automat din Recoltări) e costul variabil al culesului: în liste apare la „Manoperă”,
+ * dar raportul anual îl citește separat. Primește valoarea brută din bază.
+ */
+export function esteManoperaCules(raw: string | null | undefined): boolean {
+  return normalizeCategoryKey(raw ?? '') === normalizeCategoryKey(CATEGORIE_MANOPERA_CULES)
 }

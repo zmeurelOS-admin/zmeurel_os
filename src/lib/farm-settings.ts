@@ -29,6 +29,11 @@ export interface FarmSettings {
   pretVarf: number | null
   pretMediu: number | null
   pretPerioada: PerioadaPret | null
+  /** Coloanele de prag „Sigur?” există (promptul 38-financiar, §1). */
+  pragConfigurabil: boolean
+  /** Pragurile fixe din Setări; `null` = pragul relativ la prețul standard. */
+  pretPragMinim: number | null
+  pretPragMaxim: number | null
 
   /** Coloanele pentru perioada Acasă există. */
   acasaConfigurabil: boolean
@@ -55,6 +60,9 @@ export const FARM_SETTINGS_REZERVA: FarmSettings = {
   pretVarf: null,
   pretMediu: null,
   pretPerioada: null,
+  pragConfigurabil: false,
+  pretPragMinim: null,
+  pretPragMaxim: null,
   acasaConfigurabil: false,
   acasaPerioadaMod: 'auto',
   extrasezonInceputLa: null,
@@ -70,6 +78,8 @@ const PRET_COLUMNS = [
   'pret_standard_perioada',
 ] as const
 
+const PRAG_COLUMNS = ['pret_prag_minim_lei_kg', 'pret_prag_maxim_lei_kg'] as const
+
 const ACASA_COLUMNS = [
   'acasa_perioada_mod',
   'extrasezon_inceput_la',
@@ -78,7 +88,9 @@ const ACASA_COLUMNS = [
   'acasa_extrasezon_afiseaza',
 ] as const
 
-type SettingsRow = Partial<Record<(typeof PRET_COLUMNS)[number] | (typeof ACASA_COLUMNS)[number], unknown>>
+type SettingsRow = Partial<
+  Record<(typeof PRET_COLUMNS)[number] | (typeof PRAG_COLUMNS)[number] | (typeof ACASA_COLUMNS)[number], unknown>
+>
 
 const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -109,8 +121,9 @@ function toAfiseaza(value: unknown): AcasaExtrasezonAfiseaza {
 /** Funcție pură: rândul din `tenant_settings` (sau `null`) → setările, cu rezervele puse. */
 export function mapFarmSettings(
   row: SettingsRow | null,
-  has: { pretStandard: boolean; acasaPerioada: boolean },
+  has: { pretStandard: boolean; acasaPerioada: boolean; pretObligatoriu?: boolean },
 ): FarmSettings {
+  const cuPraguri = has.pretObligatoriu === true
   const perioada = row?.pret_standard_perioada
   const mod = row?.acasa_perioada_mod
   const intrebare = row?.extrasezon_intrebare_din
@@ -121,6 +134,9 @@ export function mapFarmSettings(
     pretMediu: has.pretStandard ? toPrice(row?.pret_standard_mediu_lei_kg) : null,
     pretPerioada:
       has.pretStandard && (perioada === 'inceput' || perioada === 'varf' || perioada === 'mediu') ? perioada : null,
+    pragConfigurabil: cuPraguri,
+    pretPragMinim: cuPraguri ? toPrice(row?.pret_prag_minim_lei_kg) : null,
+    pretPragMaxim: cuPraguri ? toPrice(row?.pret_prag_maxim_lei_kg) : null,
     acasaConfigurabil: has.acasaPerioada,
     acasaPerioadaMod: has.acasaPerioada && (mod === 'sezon' || mod === 'extrasezon') ? mod : 'auto',
     extrasezonInceputLa: has.acasaPerioada ? toIsoDay(row?.extrasezon_inceput_la) : null,
@@ -198,8 +214,16 @@ export async function saveTenantSettingsRow(values: Record<string, unknown>): Pr
 
 export async function getFarmSettings(): Promise<FarmSettings> {
   const features = await loadSchemaFeaturesSafe()
-  const has = { pretStandard: features.pretStandard, acasaPerioada: features.acasaPerioada }
-  const columns = [...(has.pretStandard ? PRET_COLUMNS : []), ...(has.acasaPerioada ? ACASA_COLUMNS : [])]
+  const has = {
+    pretStandard: features.pretStandard,
+    acasaPerioada: features.acasaPerioada,
+    pretObligatoriu: features.pretObligatoriu,
+  }
+  const columns = [
+    ...(has.pretStandard ? PRET_COLUMNS : []),
+    ...(has.pretObligatoriu ? PRAG_COLUMNS : []),
+    ...(has.acasaPerioada ? ACASA_COLUMNS : []),
+  ]
   if (columns.length === 0) return FARM_SETTINGS_REZERVA
 
   const tenantId = await getTenantId(getSupabase())
@@ -213,6 +237,8 @@ export interface FarmSettingsPatch {
   pretVarf?: number | null
   pretMediu?: number | null
   pretPerioada?: PerioadaPret | null
+  pretPragMinim?: number | null
+  pretPragMaxim?: number | null
   acasaPerioadaMod?: AcasaPerioadaMod
   extrasezonInceputLa?: string | null
   extrasezonAmanatPana?: string | null
@@ -220,11 +246,16 @@ export interface FarmSettingsPatch {
   acasaExtrasezonAfiseaza?: AcasaExtrasezonAfiseaza
 }
 
-const PATCH_COLUMNS: Record<keyof FarmSettingsPatch, { column: string; group: 'pretStandard' | 'acasaPerioada' }> = {
+const PATCH_COLUMNS: Record<
+  keyof FarmSettingsPatch,
+  { column: string; group: 'pretStandard' | 'acasaPerioada' | 'pretObligatoriu' }
+> = {
   pretInceput: { column: 'pret_standard_inceput_lei_kg', group: 'pretStandard' },
   pretVarf: { column: 'pret_standard_varf_lei_kg', group: 'pretStandard' },
   pretMediu: { column: 'pret_standard_mediu_lei_kg', group: 'pretStandard' },
   pretPerioada: { column: 'pret_standard_perioada', group: 'pretStandard' },
+  pretPragMinim: { column: 'pret_prag_minim_lei_kg', group: 'pretObligatoriu' },
+  pretPragMaxim: { column: 'pret_prag_maxim_lei_kg', group: 'pretObligatoriu' },
   acasaPerioadaMod: { column: 'acasa_perioada_mod', group: 'acasaPerioada' },
   extrasezonInceputLa: { column: 'extrasezon_inceput_la', group: 'acasaPerioada' },
   extrasezonAmanatPana: { column: 'extrasezon_amanat_pana', group: 'acasaPerioada' },

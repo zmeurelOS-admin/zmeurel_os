@@ -1013,8 +1013,10 @@ export type Database = {
           furnizor: string | null
           id: string
           id_cheltuiala: string
+          auto_cheie: string | null
           is_auto_generated: boolean | null
           metoda_plata: string | null
+          regula_recurenta_id: string | null
           suma_lei: number
           sync_status: string | null
           tenant_id: string
@@ -1035,8 +1037,10 @@ export type Database = {
           furnizor?: string | null
           id?: string
           id_cheltuiala: string
+          auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          regula_recurenta_id?: string | null
           suma_lei: number
           sync_status?: string | null
           tenant_id?: string
@@ -1057,8 +1061,10 @@ export type Database = {
           furnizor?: string | null
           id?: string
           id_cheltuiala?: string
+          auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          regula_recurenta_id?: string | null
           suma_lei?: number
           sync_status?: string | null
           tenant_id?: string
@@ -1068,6 +1074,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "cheltuieli_diverse_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cheltuieli_recurente: {
+        Row: {
+          an: number
+          categorie: string
+          client_sync_id: string | null
+          created_at: string
+          created_by: string | null
+          descriere: string
+          furnizor: string | null
+          id: string
+          mod: string
+          suma_anuala: number | null
+          tenant_id: string
+          updated_at: string
+          valori_luni: number[]
+        }
+        Insert: {
+          an: number
+          categorie: string
+          client_sync_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          descriere: string
+          furnizor?: string | null
+          id?: string
+          mod: string
+          suma_anuala?: number | null
+          tenant_id: string
+          updated_at?: string
+          valori_luni: number[]
+        }
+        Update: {
+          an?: number
+          categorie?: string
+          client_sync_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          descriere?: string
+          furnizor?: string | null
+          id?: string
+          mod?: string
+          suma_anuala?: number | null
+          tenant_id?: string
+          updated_at?: string
+          valori_luni?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cheltuieli_recurente_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -4200,6 +4262,8 @@ export type Database = {
           pret_standard_inceput_lei_kg: number | null
           pret_standard_mediu_lei_kg: number | null
           pret_standard_perioada: string | null
+          pret_prag_maxim_lei_kg: number | null
+          pret_prag_minim_lei_kg: number | null
           pret_standard_varf_lei_kg: number | null
           tenant_id: string
           updated_at: string | null
@@ -4217,6 +4281,8 @@ export type Database = {
           pret_standard_inceput_lei_kg?: number | null
           pret_standard_mediu_lei_kg?: number | null
           pret_standard_perioada?: string | null
+          pret_prag_maxim_lei_kg?: number | null
+          pret_prag_minim_lei_kg?: number | null
           pret_standard_varf_lei_kg?: number | null
           tenant_id: string
           updated_at?: string | null
@@ -4234,6 +4300,8 @@ export type Database = {
           pret_standard_inceput_lei_kg?: number | null
           pret_standard_mediu_lei_kg?: number | null
           pret_standard_perioada?: string | null
+          pret_prag_maxim_lei_kg?: number | null
+          pret_prag_minim_lei_kg?: number | null
           pret_standard_varf_lei_kg?: number | null
           tenant_id?: string
           updated_at?: string | null

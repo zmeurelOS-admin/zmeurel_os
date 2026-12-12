@@ -692,7 +692,7 @@ function buildSystemPrompt(ctx: {
   parts.push(`Linkuri markdown [Pagina](/ruta). Dacă lipsesc date: "Nu am această informație."`)
   parts.push(`ADĂUGARE DATE → returnezi EXCLUSIV JSON (fără alt text):
 Cheltuiala(OPEX): {"action":"open_form","form":"cheltuiala","prefill":{"suma":N,"categorie":"C","data":"D","descriere":"S"}}
-Categ.OPEX: Fertilizanți|Tratamente fitosanitare|Ambalaje|Forță de muncă|Combustibil și energie|Consumabile|Transport și livrare|Reparații și întreținere|Servicii și taxe|Diverse operaționale
+Categ.OPEX: Fertilizanți|Tratamente fitosanitare|Ambalaje|Forță de muncă|Combustibil și energie|Curent|Lucrări mecanizate|Consumabile|Transport și livrare|Reparații și întreținere|Servicii și taxe|Diverse operaționale
 Investiție(CAPEX): {"action":"open_form","form":"investitie","prefill":{"suma":N,"categorie":"C","data":"D","descriere":"S"}}
 Categ.CAPEX: Material săditor|Irigații și fertigare|Sisteme de susținere și protecție|Construcții și amenajări|Utilaje și echipamente|Depozitare și răcire|Infrastructură și utilități|IT și automatizări|Alte investiții
 Recoltare: {"action":"open_form","form":"recoltare","prefill":{"cantitate_kg":N,"parcela":"S","data":"D","calitate":"Cal I"}}

@@ -11,6 +11,7 @@ import {
   Tractor,
   Users,
   Wrench,
+  Zap,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -26,7 +27,9 @@ const CHELTUIELI_ICONS: Record<CategorieCheltuiala, LucideIcon> = {
   Tratamente: FlaskConical,
   Manoperă: Users,
   Ambalaje: Package,
-  'Motorină și curent': Fuel,
+  Combustibil: Fuel,
+  Curent: Zap,
+  'Lucrări mecanizate': Tractor,
   'Reparații și consumabile': Wrench,
   'Taxe și servicii': Receipt,
   Altele: Banknote,
