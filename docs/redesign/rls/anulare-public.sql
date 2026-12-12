@@ -1,5 +1,5 @@
 -- Anularea migrării 20261213100000_rls_inveleste_public.sql (promptul 42, §1): expresiile din producție de dinainte, citite la
--- 2026-12-12 19:51:19.381555+00. Drepturile sunt aceleași în ambele forme; se rulează doar dacă apare o problemă.
+-- 2026-12-12 21:43:03.139567+00. Drepturile sunt aceleași în ambele forme; se rulează doar dacă apare o problemă.
 -- GENERATĂ de scripts/rls-inveleste.mjs. Nu se editează de mână.
 
 begin;

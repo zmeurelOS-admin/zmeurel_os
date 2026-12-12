@@ -5,7 +5,7 @@
 --
 -- NEAPLICATĂ la scriere. O aplică Andrei, în editorul SQL Supabase, tot fișierul odată. Se poate rula de mai multe ori.
 -- GENERATĂ de scripts/rls-inveleste.mjs din docs/redesign/rls/politici-productie.json (citită din producție la
--- 2026-12-12 19:51:19.381555+00). Nu se editează de mână.
+-- 2026-12-12 21:43:03.139567+00). Nu se editează de mână.
 --
 -- 23 de politici, pe 1 tabel: singura schimbare e `f()` → `(select f())` la funcțiile care depind doar de
 -- sesiune (auth.uid, current_tenant_id, is_superadmin, operator_can_read, operator_can_write). Funcțiile care primesc o
