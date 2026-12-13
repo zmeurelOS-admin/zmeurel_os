@@ -15,12 +15,13 @@ export default async function RapoartePage() {
         .from('vanzari')
         .select('id,data,client_id,cantitate_kg,pret_lei_kg,status_plata,data_incasare')
         .order('data', { ascending: false }),
+      // `*`: `parcela_id` (promptul 44) vine după migrare, fără să ceară o coloană care poate lipsi.
       supabase
         .from('cheltuieli_diverse')
-        .select('id,data,categorie,suma_lei,furnizor,descriere,document_url')
+        .select('*')
         .order('data', { ascending: false }),
       // `rol`: parcelele personale nu intră la kg recoltate în plăci.
-      supabase.from('parcele').select('id,nume_parcela,nr_plante,rol'),
+      supabase.from('parcele').select('id,nume_parcela,nr_plante,rol,suprafata_m2,an_plantare,status,status_operational'),
       supabase.from('culegatori').select('id,nume_prenume'),
       supabase.from('clienti').select('id,nume_client'),
       // Material săditor: venitul = comenzile livrate (la data livrării, `butasiRevenueDate` ignoră restul); celelalte
@@ -32,19 +33,20 @@ export default async function RapoartePage() {
       // Investițiile: secțiune proprie, nu intră la cheltuieli și nu scad din profit.
       supabase
         .from('investitii')
-        .select('id,data,categorie,suma_lei,furnizor,descriere,document_url')
+        .select('id,data,categorie,suma_lei,parcela_id,furnizor,descriere,document_url')
         .order('data', { ascending: false }),
     ])
 
   // Magazia (promptul 28) și parcela fiecărei ieșiri (promptul 35, §8): pentru linia „Tratamente: X lei” și profitul
   // estimat pe parcelă. Doar proprietarul le citește (RLS); fără migrare, listele sunt goale. Aceeași citire ca în fișa
   // parcelei (promptul 36, §A6): `citesteMagazieSiIesiri`.
-  const { magazieMiscari, iesiriParcele } = await citesteMagazieSiIesiri(supabase as unknown as ClientCitireProfit)
+  const { magazieMiscari, iesiriParcele, cheltuieliMagazie } = await citesteMagazieSiIesiri(supabase as unknown as ClientCitireProfit)
 
   return (
     <RapoartePageClient
       magazieMiscari={magazieMiscari}
       iesiriParcele={iesiriParcele}
+      cheltuieliMagazie={cheltuieliMagazie}
       date={{
         recoltari: recoltari ?? [],
         vanzari: vanzari ?? [],

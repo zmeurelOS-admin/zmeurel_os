@@ -400,3 +400,69 @@ export function aniiParcelei(ani: readonly ProfitAn[], parcelaId: string): AnPar
       }
     })
 }
+
+// ─── Totaluri și anii fără bani ───────────────────────────────────────────────
+
+export interface TotalParcele {
+  kg: number
+  venit: number | null
+  cules: number
+  tratamente: number
+  alte: number
+  comunePartea: number
+  investitii: number
+}
+
+/** Rândul de total al tabelului. Rezultatul total e `ProfitPeParcele.total`, același cu sau fără împărțire. */
+export function totalParcele(parcele: readonly RandCuComune[]): TotalParcele {
+  const suma = (camp: (rand: RandCuComune) => number) => round2(parcele.reduce((total, rand) => total + camp(rand), 0))
+  return {
+    kg: suma((rand) => rand.kg),
+    venit: parcele.some((rand) => rand.venit === null) ? null : suma((rand) => rand.venit ?? 0),
+    cules: suma((rand) => rand.cules),
+    tratamente: suma((rand) => rand.tratamente),
+    alte: suma((rand) => rand.alte),
+    comunePartea: suma((rand) => rand.comunePartea),
+    investitii: suma((rand) => rand.investitii),
+  }
+}
+
+/**
+ * Anii unei parcele doar din recoltări (operatorul: kg și kg pe plantă, fără bani). Plantele unui an sunt cele notate
+ * pentru el, altfel cele de azi (`planteDeAzi`).
+ */
+export function aniiDinRecoltari(input: {
+  recoltari: ReadonlyArray<{ data?: string | null; kg_cal1?: number | null; kg_cal2?: number | null }>
+  nrPlante: number | null | undefined
+  planteSezon?: readonly Pick<PlanteSezon, 'an' | 'nr_plante_sezon'>[]
+  azi: string
+}): AnParcela[] {
+  const kgPeAn = new Map<number, number>()
+  for (const recoltare of input.recoltari) {
+    const data = zi(recoltare.data)
+    if (!data || data > input.azi) continue
+    const an = Number(data.slice(0, 4))
+    kgPeAn.set(an, (kgPeAn.get(an) ?? 0) + (Number(recoltare.kg_cal1) || 0) + (Number(recoltare.kg_cal2) || 0))
+  }
+  return [...kgPeAn.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([an, brut]) => {
+      const kg = round2(brut)
+      const notate = pozitiv(input.planteSezon?.find((rand) => rand.an === an)?.nr_plante_sezon)
+      const plante = notate ?? pozitiv(input.nrPlante)
+      const trecut = kgPeAn.get(an - 1) ?? 0
+      return {
+        an,
+        kg,
+        kgPePlanta: plante === null ? null : round2(kg / plante),
+        planteDeAzi: notate === null,
+        venit: null,
+        rezultat: null,
+        tendinta: trecut > 0 ? Math.round(((kg - trecut) / trecut) * 100) : null,
+      }
+    })
+}
+
+/** „↑ 12 %” / „↓ 8 %” / „la fel”, față de anul dinainte. */
+export const textTendinta = (tendinta: number | null): string | null =>
+  tendinta === null ? null : tendinta === 0 ? 'la fel' : `${tendinta > 0 ? '↑' : '↓'} ${Math.abs(tendinta)} %`

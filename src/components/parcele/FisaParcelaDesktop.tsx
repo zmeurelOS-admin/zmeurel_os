@@ -41,6 +41,7 @@ export function FisaParcelaDesktop({
   jurnalSeIncarca,
   grafic,
   cules,
+  anii,
 }: {
   titlu: string
   context?: ReactNode
@@ -58,8 +59,11 @@ export function FisaParcelaDesktop({
   jurnalSeIncarca: boolean
   grafic?: ReactNode
   cules?: ReactNode
+  /** Caseta „Anii”, sub jurnal; cu ea jurnalul scurt are mai puține rânduri, ca fișa să încapă. */
+  anii?: ReactNode
 }) {
   const [tot, setTot] = useState(false)
+  const scurt = anii ? JURNAL_SCURT - 2 : JURNAL_SCURT
   return (
     <div className="space-y-3" data-fisa="parcela">
       <AntetFisa titlu={titlu} context={context} actiuni={actiuni} />
@@ -89,7 +93,7 @@ export function FisaParcelaDesktop({
             titlu="Jurnal"
             padding={false}
             dreapta={
-              jurnal.length > JURNAL_SCURT ? (
+              jurnal.length > scurt ? (
                 <Button type="button" variant="quiet" size="d" onClick={() => setTot((v) => !v)}>
                   {tot ? 'Doar ultimele' : `Tot jurnalul (${jurnal.length})`}
                 </Button>
@@ -105,13 +109,14 @@ export function FisaParcelaDesktop({
                   { id: 'ce', titlu: 'Ce', afisare: (rand: RandJurnalParcela) => <span className="font-semibold">{rand.ce}</span> },
                   { id: 'detalii', titlu: 'Detalii', afisare: (rand: RandJurnalParcela) => rand.detalii },
                 ]}
-                randuri={tot ? jurnal : jurnal.slice(0, JURNAL_SCURT)}
+                randuri={tot ? jurnal : jurnal.slice(0, scurt)}
                 cheie={(rand) => rand.cheie}
                 eticheta="Jurnalul parcelei"
                 gol="Nimic notat încă. Recoltările, tratamentele, lucrările și stadiile parcelei apar aici, pe zile."
               />
             )}
           </CasetaFisa>
+          {anii}
         </div>
         <div className="min-w-0 space-y-3">
           {lastari.length > 0 ? (

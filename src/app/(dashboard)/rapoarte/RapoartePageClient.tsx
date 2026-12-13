@@ -8,6 +8,8 @@ import { AppShell } from '@/components/app/AppShell'
 import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitTextAdaptiv as kitText } from '@/components/kit'
 import { BaniDesktop } from '@/components/rapoarte/BaniDesktop'
 import { ExportRaportSheet } from '@/components/rapoarte/ExportRaportSheet'
+import { useProgresParcele } from '@/components/parcele/useTotalEstimari'
+import { textProgres } from '@/lib/parcele/estimare'
 import type { IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
@@ -100,11 +102,14 @@ export function RapoartePageClient({
   date,
   magazieMiscari = [],
   iesiriParcele = [],
+  cheltuieliMagazie = [],
 }: {
   date: DateRaport
   magazieMiscari?: readonly MiscareStoc[]
   /** Ieșirile din Magazie cu parcela aplicării (profitul estimat pe parcelă, desktop). */
   iesiriParcele?: readonly IesireMagazieParcela[]
+  /** Cheltuielile scrise din Magazie: nu intră la „Alte directe”. */
+  cheltuieliMagazie?: readonly string[]
 }) {
   useTrackModuleView('rapoarte')
   const router = useRouter()
@@ -113,6 +118,7 @@ export function RapoartePageClient({
   // Desktop (promptul 35, §8): implicit anul, cu comutatorul în antet.
   const [tipDesktop, setTipDesktop] = useState<TipPerioada>('an')
   const [lista, setLista] = useState<Lista>('parcele')
+  const progres = useProgresParcele(azi, date.recoltari)
   const [exportOpen, setExportOpen] = useState(false)
 
   // Pe desktop, exporturile urmează perioada aleasă în antet; pe telefon, segmentele din pagină.
@@ -138,13 +144,16 @@ export function RapoartePageClient({
         <ListRow
           avatar={false}
           title={parcela.nume}
-          detail={
+          detail={[
             parcela.personal
               ? 'Personal · nu intră la kg recoltate'
               : parcela.nrPlante
                 ? `${formatNumber(parcela.nrPlante)} plante · ${formatNumber(parcela.kgPePlanta ?? 0, 1)} kg/plantă`
-                : 'Fără număr de plante'
-          }
+                : 'Fără număr de plante',
+            !parcela.personal && progres.has(parcela.id) ? textProgres(progres.get(parcela.id)!) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           trailing={cifra(formatKg(parcela.kg))}
         />
       </li>
@@ -211,7 +220,16 @@ export function RapoartePageClient({
       }
     >
       {azi ? (
-        <BaniDesktop azi={azi} tip={tipDesktop} date={date} magazieMiscari={magazieMiscari} iesiriParcele={iesiriParcele} onExporturi={() => setExportOpen(true)} />
+        <BaniDesktop
+          azi={azi}
+          tip={tipDesktop}
+          date={date}
+          magazieMiscari={magazieMiscari}
+          iesiriParcele={iesiriParcele}
+          cheltuieliMagazie={cheltuieliMagazie}
+          progres={progres}
+          onExporturi={() => setExportOpen(true)}
+        />
       ) : null}
       <ScreenBody className="space-y-3.5 pb-8 lg:hidden">
         <Segments
@@ -264,6 +282,13 @@ export function RapoartePageClient({
               detail="Venituri, cheltuieli, din 100 lei, recomandări, PDF"
               chevron
               onClick={() => router.push('/rapoarte/anual')}
+            />
+            <ListRow
+              avatar={false}
+              title="Profit pe parcele, pe ani"
+              detail="Venit estimat minus cheltuielile parcelei, an de an"
+              chevron
+              onClick={() => router.push('/rapoarte/parcele')}
             />
             <ListRow
               avatar={false}

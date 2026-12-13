@@ -49,15 +49,17 @@ import { jurnalParcela, type TipIntrare } from '@/lib/parcele/jurnal-parcela'
 import { sezonParcela } from '@/lib/parcele/sezon-parcela'
 import { formatStadiuFenologicLabel, grupBiologicParcela } from '@/lib/parcele/stadiu-curent'
 import { IntrebareStadiuParcela } from '@/components/plan/IntrebareStadiuParcela'
+import { AniiParcela } from '@/components/parcele/AniiParcela'
+import { AniiParcelaDesktop } from '@/components/parcele/AniiParcelaDesktop'
 import { CardEstimare } from '@/components/parcele/CardEstimare'
+import { useAniiParcela } from '@/components/parcele/useAniiParcela'
 import { FoaieEstimare } from '@/components/parcele/FoaieEstimare'
 import { useEstimareParcela } from '@/components/parcele/useEstimareParcela'
 import { celulaEstimare } from '@/lib/parcele/estimare'
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { queryKeys } from '@/lib/query-keys'
-import { citesteProfitAni, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
-import { useSchemaFeatures } from '@/lib/schema-features'
-import { getSupabase } from '@/lib/supabase/client'
+import { profitParcela } from '@/lib/rapoarte/date-profit'
+import { useProfitAni } from '@/components/rapoarte/useProfitAni'
 import { desfiinteazaCultura, getCulturiForSolar, type Cultura } from '@/lib/supabase/queries/culturi'
 import { normalizeCohort, setModLastari } from '@/lib/supabase/queries/parcela-stadii'
 import { deleteParcela } from '@/lib/supabase/queries/parcele'
@@ -129,18 +131,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   // Promptul 36, §A6: profitul estimat al parcelei, pe anul curent, cu același calcul ca în Bani. Doar pe desktop (în
   // panou) și doar la proprietar: la operator și pe telefon cererea nici nu pornește.
   const anProfit = Number((azi ?? '').slice(0, 4)) || new Date().getFullYear()
-  const schema = useSchemaFeatures()
-  const profitQuery = useQuery({
-    queryKey: queryKeys.profitAni,
-    queryFn: () =>
-      citesteProfitAni(getSupabase() as unknown as ClientCitireProfit, azi!, {
-        cheltuieliParcela: schema.cheltuieliParcela,
-        estimareParcela: schema.estimareParcela,
-      }),
-    enabled: inPanou && vedeProprietarul && Boolean(azi) && schema.ready,
-    staleTime: 60_000,
-    refetchOnMount: 'always',
-  })
+  const profitQuery = useProfitAni(azi, inPanou && vedeProprietarul)
   const profitAn = profitQuery.data?.find((item) => item.an === anProfit)?.profit ?? null
   const profitAles = profitAn ? profitParcela(profitAn, parcelaId) : null
 
@@ -202,6 +193,8 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
     activ: !personala && !stare.detaliiLoading,
   })
   const [foaieEstimare, setFoaieEstimare] = useState(false)
+  // „Anii” (promptul 44, §2): pe telefon doar când e deschisă fila „Sezon”, pe desktop în panou.
+  const anii = useAniiParcela({ parcela, azi, proprietar: vedeProprietarul, activ: !personala && (inPanou || fila === 'sezon') })
 
   const sezon = useMemo(
     () =>
@@ -449,6 +442,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                 <p className={cn('px-1 text-fg-muted', kitText.helper)}>
                   {stare.start ? `Sezonul de la ${ziCuDataRo(stare.start)} (prima recoltare din an).` : null}
                 </p>
+                {anii ? <AniiParcela date={anii} /> : null}
               </div>
             ) : null}
           </>
@@ -704,6 +698,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
           lastari={randuriLastari(stadiu.peLastari, parcela.cultura ?? parcela.tip_fruct ?? null)}
           jurnal={randuriJurnalParcela(zile)}
           jurnalSeIncarca={stare.detaliiLoading}
+          anii={anii && anii.ani.length > 0 ? <AniiParcelaDesktop date={anii} /> : null}
           cules={!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} desktop /> : null}
           grafic={
             saptamani.length > 0 ? (

@@ -74,3 +74,11 @@ export async function getRecoltariParcelaAn(parcelaId: string, an: number): Prom
   if (error) throw error
   return data ?? []
 }
+
+/** Toate recoltările unei parcele (anii de pe fișă, la operator). */
+export async function getRecoltariParcela(parcelaId: string): Promise<RecoltareEstimare[]> {
+  const supabase = getSupabase()
+  const { data, error } = await supabase.from('recoltari').select('parcela_id,data,kg_cal1,kg_cal2').eq('parcela_id', parcelaId)
+  if (error) throw error
+  return (data ?? []) as unknown as RecoltareEstimare[]
+}

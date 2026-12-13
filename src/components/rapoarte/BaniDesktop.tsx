@@ -10,6 +10,7 @@ import { useRegistru } from '@/components/registru/useRegistru'
 import { useFarmSettings } from '@/lib/farm-settings'
 import { sumarSezonButasi } from '@/lib/vanzari-butasi/sezon'
 import { formatKg, formatLei, formatNumber } from '@/lib/format-ro'
+import { textProgres, type TotalEstimari } from '@/lib/parcele/estimare'
 import type { MiscareStoc } from '@/lib/magazie/stoc'
 import { ETICHETA_COMUNE, profitPeParcele, REGULA_PROFIT_PARCELA, TITLU_PROFIT_PARCELA, type IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
 import { luniRaport, peClienti, peCulegatori, perioadaRaport, sumarRaport, type DateRaport, type TipPerioada } from '@/lib/rapoarte/raport'
@@ -25,6 +26,9 @@ export interface BaniDesktopProps {
   date: DateRaport
   magazieMiscari: readonly MiscareStoc[]
   iesiriParcele: readonly IesireMagazieParcela[]
+  cheltuieliMagazie?: readonly string[]
+  /** Estimarea fiecărei parcele și cât s-a cules din ea (promptul 44). */
+  progres?: ReadonlyMap<string, TotalEstimari>
   /** Deschide exporturile existente (raportul perioadei, registrul de tratamente). */
   onExporturi: () => void
 }
@@ -35,7 +39,7 @@ export interface BaniDesktopProps {
  * neîmpărțite pe parcele”), totalurile registrului de încasări și plăți (ecranul lui e `/rapoarte/registru`), sezonul de butași, pe culegători / clienți și
  * „Registre și exporturi”. Un tablou: corpul derulează ca un singur panou (`CorpDesktop derulare`).
  */
-export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onExporturi }: BaniDesktopProps) {
+export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, cheltuieliMagazie, progres, onExporturi }: BaniDesktopProps) {
   const esteDesktop = useEsteDesktop()
   const perioada = useMemo(() => perioadaRaport(tip, azi, date.recoltari), [azi, date.recoltari, tip])
   const sumar = useMemo(() => sumarRaport(date, perioada), [date, perioada])
@@ -50,10 +54,12 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
         cheltuieli: date.cheltuieli,
         miscariMagazie: magazieMiscari,
         iesiri: iesiriParcele,
+        investitii: date.investitii,
+        cheltuieliMagazie,
         start: perioada.start,
         end: perioada.end,
       }),
-    [date, iesiriParcele, magazieMiscari, perioada],
+    [cheltuieliMagazie, date, iesiriParcele, magazieMiscari, perioada],
   )
   const culegatori = useMemo(() => peCulegatori(date, perioada).slice(0, 8), [date, perioada])
   const clienti = useMemo(() => peClienti(date, perioada).slice(0, 8), [date, perioada])
@@ -114,19 +120,44 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
             )}
           </CasetaFisa>
 
-          <CasetaFisa titlu={TITLU_PROFIT_PARCELA} padding={false}>
+          <CasetaFisa
+            titlu={TITLU_PROFIT_PARCELA}
+            padding={false}
+            dreapta={
+              <Button asChild variant="neutral" size="d">
+                <Link href="/rapoarte/parcele">Pe ani</Link>
+              </Button>
+            }
+          >
             {profit.parcele.length === 0 ? (
               <div className="p-3">{gol(`Nicio recoltare și nicio cheltuială directă pe parcele ${perioada.eticheta}.`)}</div>
             ) : (
               <TabelMic
                 eticheta={TITLU_PROFIT_PARCELA}
-                randuri={[...profit.parcele.map((rand) => ({ ...rand, comune: false })), { id: '__comune', nume: ETICHETA_COMUNE, kg: null, venit: null, directe: profit.comune, rezultat: -profit.comune, cules: 0, tratamente: 0, comune: true }]}
+                randuri={[
+                  ...profit.parcele.map((rand) => ({ ...rand, comune: false })),
+                  { id: '__comune', nume: ETICHETA_COMUNE, kg: null, venit: null, directe: profit.comune, alte: 0, rezultat: -profit.comune, comune: true },
+                ]}
                 cheie={(rand) => rand.id}
                 coloane={[
                   { id: 'parcela', titlu: 'Parcelă', afisare: (rand) => <span className={rand.comune ? 'text-fg-muted' : 'font-medium'}>{rand.nume}</span> },
                   { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => (rand.kg === null ? '' : formatNumber(rand.kg)) },
                   { id: 'venit', titlu: 'Venit estimat', dreapta: true, afisare: (rand) => (rand.comune ? '' : rand.venit === null ? '—' : formatLei(rand.venit)) },
+                  ...(progres && progres.size > 0
+                    ? [
+                        {
+                          id: 'estimare',
+                          titlu: 'Din estimare',
+                          dreapta: true,
+                          afisare: (rand: { id: string }) => {
+                            const total = progres.get(rand.id)
+                            return total ? <span title={textProgres(total)}>{`${total.procent} % din ~${formatNumber(total.estimat, 0)} kg`}</span> : ''
+                          },
+                        },
+                      ]
+                    : []),
                   { id: 'directe', titlu: 'Directe', dreapta: true, afisare: (rand) => formatLei(rand.directe) },
+                  { id: 'alte', titlu: 'din care alte', dreapta: true, afisare: (rand) => (rand.comune ? '' : formatLei(rand.alte)) },
                   {
                     id: 'rezultat',
                     titlu: 'Rezultat',
