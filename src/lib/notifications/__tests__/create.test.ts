@@ -1,3 +1,5 @@
+import '@/test/asociatie-pornita'
+
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import {
@@ -142,6 +144,14 @@ describe('createNotification', () => {
 })
 
 describe('createNotificationsForAssociationAdmins', () => {
+  it('cu Asociația pe pauză (promptul 47) nu citește membrii și nu scrie nimic', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    mocks.lastAssociationQuery = null
+    await createNotificationsForAssociationAdmins('system', 'Titlu')
+    expect(mocks.lastAssociationQuery).toBeNull()
+    vi.unstubAllEnvs()
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.insertPayloads = []

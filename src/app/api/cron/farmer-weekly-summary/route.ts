@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
@@ -19,6 +20,11 @@ function hasValidCronSecret(request: Request): boolean {
 export async function GET(request: Request) {
   if (!hasValidCronSecret(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  // Rezumatul numără doar vânzările din magazinul asociației: cât Asociația e pe pauză (promptul 47), nu are ce trimite.
+  if (!asociatiaActiva()) {
+    return NextResponse.json({ ok: true, oprit: 'asociatie', generated: 0, summaries: [] })
   }
 
   try {

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import '@/test/asociatie-pornita'
+
+import { describe, expect, it, vi } from 'vitest'
 
 import { getNotificationHref } from '@/lib/notifications/navigation'
 
@@ -54,5 +56,17 @@ describe('getNotificationHref', () => {
     expect(getNotificationHref({ type: 'incasari_restante', data: { grup: true, client_ids: ['a', 'b'] } }, null)).toBe('/clienti')
     expect(getNotificationHref({ type: 'meteo_inghet', data: {} }, null)).toBe('/dashboard')
     expect(getNotificationHref({ type: 'meteo_grindina', data: {} }, null)).toBe('/dashboard')
+  })
+})
+
+describe('Asociația pe pauză (promptul 47)', () => {
+  it('notificările vechi ale asociației duc la lista de notificări, nu la o pagină 404', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    expect(getNotificationHref({ type: 'order_new', data: { channel: 'association_shop' } }, null)).toBe('/notificari')
+    expect(getNotificationHref({ type: 'offer_new', data: {} }, null)).toBe('/notificari')
+    expect(getNotificationHref({ type: 'order_new', data: {} }, 'admin')).toBe('/notificari')
+    expect(getNotificationHref({ type: 'order_new', data: { channel: 'farm_shop' } }, null)).toBe('/comenzi')
+    expect(getNotificationHref({ type: 'offer_approved', data: {} }, null)).toBe('/produse')
+    vi.unstubAllEnvs()
   })
 })

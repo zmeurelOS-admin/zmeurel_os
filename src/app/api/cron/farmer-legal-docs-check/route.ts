@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import {
   createNotificationForTenantOwner,
   createNotificationsForAssociationAdmins,
@@ -84,21 +85,24 @@ export async function GET(request: Request) {
 
     let unlistedProducts = 0
     for (const item of expired) {
-      const { data: rows, error: unlistError } = await admin
-        .from('produse')
-        .update({
-          association_listed: false,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('tenant_id', item.tenantId)
-        .eq('association_listed', true)
-        .select('id')
+      // Delistarea din magazinul asociației și anunțul către administratorii ei: doar cu Asociația pornită (promptul 47).
+      if (asociatiaActiva()) {
+        const { data: rows, error: unlistError } = await admin
+          .from('produse')
+          .update({
+            association_listed: false,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('tenant_id', item.tenantId)
+          .eq('association_listed', true)
+          .select('id')
 
-      if (unlistError) {
-        throw unlistError
+        if (unlistError) {
+          throw unlistError
+        }
+
+        unlistedProducts += rows?.length ?? 0
       }
-
-      unlistedProducts += rows?.length ?? 0
 
       await createNotificationForTenantOwner(
         item.tenantId,
@@ -110,14 +114,16 @@ export async function GET(request: Request) {
         item.tenantId,
       )
 
-      await createNotificationsForAssociationAdmins(
-        NOTIFICATION_TYPES.legal_docs_expired,
-        notificareAsociatieAtestatExpirat(item.farmName, item.expiryDate).title,
-        notificareAsociatieAtestatExpirat(item.farmName, item.expiryDate).body,
-        { tenantId: item.tenantId, expiryDate: item.expiryDate, farmName: item.farmName },
-        'farmer_legal_docs',
-        item.tenantId,
-      )
+      if (asociatiaActiva()) {
+        await createNotificationsForAssociationAdmins(
+          NOTIFICATION_TYPES.legal_docs_expired,
+          notificareAsociatieAtestatExpirat(item.farmName, item.expiryDate).title,
+          notificareAsociatieAtestatExpirat(item.farmName, item.expiryDate).body,
+          { tenantId: item.tenantId, expiryDate: item.expiryDate, farmName: item.farmName },
+          'farmer_legal_docs',
+          item.tenantId,
+        )
+      }
     }
 
     return NextResponse.json({

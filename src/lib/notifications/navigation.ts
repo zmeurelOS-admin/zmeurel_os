@@ -1,3 +1,4 @@
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import type { AssociationRole } from '@/lib/association/auth'
 import type { Json } from '@/types/supabase'
 
@@ -24,6 +25,13 @@ export function getNotificationHref(
   notification: NotificationNavInput,
   associationRole: AssociationRole | null,
 ): string {
+  const href = destinatieDupaTip(notification, associationRole)
+  // Asociația pe pauză (promptul 47): notificările ei vechi rămân în listă, dar nu duc la o pagină 404.
+  if (!asociatiaActiva() && href.startsWith('/asociatie')) return '/notificari'
+  return href
+}
+
+function destinatieDupaTip(notification: NotificationNavInput, associationRole: AssociationRole | null): string {
   const { type } = notification
   const d = asDataRecord(notification.data)
   const isAssociationMember = associationRole !== null

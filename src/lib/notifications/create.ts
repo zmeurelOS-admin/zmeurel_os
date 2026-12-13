@@ -1,3 +1,4 @@
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { getAssociationRoleForUserId } from '@/lib/association/resolve-association-role-server'
 import { shouldSendWebPushForType } from '@/lib/notifications/config'
 import { getNotificationHref } from '@/lib/notifications/navigation'
@@ -118,6 +119,7 @@ export async function createNotificationsForAssociationAdmins(
   entityType?: string | null,
   entityId?: string | null,
 ): Promise<void> {
+  if (!asociatiaActiva()) return // Asociația pe pauză (promptul 47).
   try {
     const admin = getSupabaseAdmin() as AnyAdmin
     const { data: members, error } = await admin

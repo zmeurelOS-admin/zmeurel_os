@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { getAssociationRoleForUserId } from '@/lib/association/resolve-association-role-server'
 import { APP_URL, DEFAULT_APP_URL } from '@/lib/brand'
 import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
@@ -250,6 +251,7 @@ export async function sendPushToAssociationAdmins(
   body: string,
   data?: { notificationId?: string; type?: string },
 ): Promise<void> {
+  if (!asociatiaActiva()) return // Asociația pe pauză (promptul 47).
   if (!ensureVapidConfigured()) return
 
   try {
