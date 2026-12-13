@@ -37,7 +37,7 @@ export function CampuriDocument({ value, onChange }: { value: DocumentPlata; onC
       <p className={cn('font-semibold text-fg', kitText.secondary)}>Document</p>
       <TileGroup type="single" columns={3} aria-label="Felul documentului" allowDeselect value={value.tip} onValueChange={(tip) => onChange({ ...value, tip: tip as DocumentTip | null })}>
         {DOCUMENT_TIPURI.map((tip) => (
-          <Tile key={tip} size="sm" value={tip} title={ETICHETA_DOCUMENT[tip]} />
+          <Tile key={tip} size="sm" value={tip} title={tip === 'altul' ? 'Altul' : ETICHETA_DOCUMENT[tip]} />
         ))}
       </TileGroup>
       <BigInput

@@ -77,6 +77,8 @@ const ECRANE: Ecran[] = [
   { nume: 'Lucrări', deschide: (p) => mergiLa(p, '/lucrari') },
   { nume: 'Echipa', deschide: (p) => mergiLa(p, '/settings/echipa') },
   { nume: 'Setări', deschide: (p) => mergiLa(p, '/settings') },
+  { nume: 'Registrul · luna', deschide: (p) => mergiLa(p, '/rapoarte/registru') },
+  { nume: 'Registrul · anul', deschide: (p) => mergiLa(p, `/rapoarte/registru?an=${new Date().getFullYear()}`) },
   {
     nume: 'Recoltare nouă',
     deschide: async (p) => {

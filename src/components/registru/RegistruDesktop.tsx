@@ -35,7 +35,7 @@ const coloane: ColoanaMica<RandTabel>[] = [
         if (item.fel === 'total') return <b className="whitespace-nowrap">{suma(item.sume[id])}</b>
         if (item.rand[id] === 0) return null
         return (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
             {item.rand.faraMetoda ? <MarcajLipsa /> : null}
             {suma(item.rand[id])}
           </span>

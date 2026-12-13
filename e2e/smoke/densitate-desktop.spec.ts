@@ -77,6 +77,9 @@ const RUTE_VEDERI = [
   // Raportul anual (promptul 40): anul și sezonul.
   '/rapoarte/anual',
   `/rapoarte/anual?de=${AN}-03-01&pana=${AN}-11-30`,
+  // Registrul de încasări și plăți (promptul 43): luna de acum și anul.
+  '/rapoarte/registru',
+  `/rapoarte/registru?an=${AN}`,
   '/notificari',
   '/notificari/setari',
 ]

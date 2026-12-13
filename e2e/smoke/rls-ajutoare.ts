@@ -35,7 +35,10 @@ const CU_FERMA = `activitati_agricole activitati_extra_season ai_conversations a
   nomenclatoare parcele parcele_planuri planuri_anuntate planuri_linii_exceptii planuri_linii_sarite planuri_tratament
   planuri_tratament_linie_produse planuri_tratament_linii produse produse_fitosanitare profiles recoltari shop_campaigns
   shop_customers shop_interest_list shop_order_erp_links shop_orders solar_climate_logs stadii_fenologice_parcela
-  stock_reservations tenant_settings vanzari vanzari_butasi vanzari_butasi_items vanzari_butasi_plati`.split(/\s+/)
+  stock_reservations tenant_settings vanzari vanzari_butasi vanzari_butasi_items vanzari_butasi_plati${
+    // Jurnalul încasărilor (promptul 43), după migrarea 20261214100000.
+    process.env.REGISTRU_MIGRAT === '1' ? ' vanzari_incasari' : ''
+  }`.split(/\s+/)
 const FARA_FERMA = `association_categories association_members association_public_contacts audit_logs consent_events
   message_log notificari_preferinte notifications planuri_template planuri_template_linii push_subscriptions
   reguli_recomandare_platforma shop_campaign_adjustments shop_campaign_milestone_rewards shop_campaign_milestones

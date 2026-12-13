@@ -100,7 +100,7 @@ export function RegistruPageClient() {
       desktop={esteDesktop ? 'plin' : undefined}
       header={
         <ScreenHeader
-          title="Registrul de încasări și plăți"
+          title={esteDesktop ? 'Registrul de încasări și plăți' : 'Încasări și plăți'}
           backHref="/rapoarte"
           desktop={
             vedere
