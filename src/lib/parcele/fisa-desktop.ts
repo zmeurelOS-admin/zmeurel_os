@@ -76,6 +76,8 @@ export function grilaParcela(input: {
   /** `undefined` = nu se arată (operator, personală); `null` = se calculează sau n-a mers. */
   profit?: ProfitFisa | null
   profitSeIncarca?: boolean
+  /** Producția estimată (promptul 44); `undefined` = nu se arată. */
+  estimare?: { valoare: string; titlu?: string } | null
 }): ElementGrilaParcela[] {
   const { sezon, azi } = input
   const an = azi.slice(0, 4)
@@ -101,6 +103,9 @@ export function grilaParcela(input: {
       valoare: sezon ? `${sezon.tratamente}${sezon.ultimaFertirigare ? ` · ultima fertirigare ${ziCuDataRo(sezon.ultimaFertirigare)}` : ''}` : '—',
     },
   ]
+  if (input.estimare) {
+    elemente.push({ cheie: 'estimare', eticheta: `Estimat ${an}`, valoare: input.estimare.valoare, titlu: input.estimare.titlu })
+  }
   if (input.profit !== undefined) {
     const profit = input.profit
     elemente.push({

@@ -51,6 +51,8 @@ import {
 import { randuriTabelRecoltari, totaluriRecoltari, zileRecoltare, type RandTabelRecoltare, type ZiRecoltare } from '@/lib/recoltari/tabel'
 import { getCulegatori } from '@/lib/supabase/queries/culegatori'
 import { getParcele } from '@/lib/supabase/queries/parcele'
+import { EstimariCulturi } from '@/components/recoltari/EstimariCulturi'
+import { EstimariCulturiDesktop } from '@/components/recoltari/EstimariCulturiDesktop'
 import { getRecoltari, type Recoltare } from '@/lib/supabase/queries/recoltari'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -360,7 +362,12 @@ export function RecoltariPageClient() {
           cheie={(zi) => zi.zi}
           idAles={elementAles(zile, (zi) => zi.zi, ziDinUrl)?.zi ?? null}
           onAlege={(id, { push }) => alegeZi(id, { push })}
-          capLista={<TitluLista>{`Zilele de recoltare din ${an}`}</TitluLista>}
+          capLista={
+            <>
+              <EstimariCulturiDesktop azi={todayIso} recoltari={recoltari} />
+              <TitluLista>{`Zilele de recoltare din ${an}`}</TitluLista>
+            </>
+          }
           randeazaRand={(zi) => (
             <RandLista
               nume={todayIso ? capitalize(shortDayLabel(zi.zi, todayIso)) : zi.zi}
@@ -439,6 +446,8 @@ export function RecoltariPageClient() {
               ]}
             />
 
+            <EstimariCulturi azi={todayIso} recoltari={recoltari} />
+
             {canWriteRecoltari ? <div className="hidden md:block lg:max-w-md">{addButton}</div> : null}
 
             <section aria-labelledby="recoltari-notati" className="space-y-2">
@@ -469,6 +478,7 @@ export function RecoltariPageClient() {
         ) : (
           <>
             {dayRow}
+            <EstimariCulturi azi={todayIso} recoltari={recoltari} />
             <EmptyState
               icon={<Scale />}
               title={isToday ? 'Nimic notat azi' : `Nimic notat ${dayName}`}

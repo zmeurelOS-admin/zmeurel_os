@@ -61,6 +61,8 @@ describe('schema-features', () => {
         'cheltuieli_diverse.auto_cheie',
         'cheltuieli_diverse.regula_recurenta_id',
         'cheltuieli_diverse.document_tip',
+        'configurari_parcela_sezon.estimare_kg',
+        'cheltuieli_diverse.parcela_id',
       ]),
     )
     await expect(probeSchemaFeatures(client)).resolves.toEqual(NO_SCHEMA_FEATURES)
@@ -82,8 +84,10 @@ describe('schema-features', () => {
       manoperaAutomata: true,
       cheltuieliRecurente: true,
       registruIncasari: true,
+      estimareParcela: true,
+      cheltuieliParcela: true,
     })
-    expect(calls).toHaveLength(13)
+    expect(calls).toHaveLength(15)
   })
 
   it('o altă eroare nu e luată drept „lipsește”: verificarea se reia', async () => {

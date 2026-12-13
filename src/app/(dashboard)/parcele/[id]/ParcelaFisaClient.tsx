@@ -49,6 +49,10 @@ import { jurnalParcela, type TipIntrare } from '@/lib/parcele/jurnal-parcela'
 import { sezonParcela } from '@/lib/parcele/sezon-parcela'
 import { formatStadiuFenologicLabel, grupBiologicParcela } from '@/lib/parcele/stadiu-curent'
 import { IntrebareStadiuParcela } from '@/components/plan/IntrebareStadiuParcela'
+import { CardEstimare } from '@/components/parcele/CardEstimare'
+import { FoaieEstimare } from '@/components/parcele/FoaieEstimare'
+import { useEstimareParcela } from '@/components/parcele/useEstimareParcela'
+import { celulaEstimare } from '@/lib/parcele/estimare'
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { queryKeys } from '@/lib/query-keys'
 import { citesteProfitAni, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
@@ -186,6 +190,18 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
       azi,
     })
   }, [azi, grup, parcela, parcelaId, stare.aplicari, stare.lucrari, stare.recoltari, stare.stadii, vedeProprietarul])
+
+  // Producția estimată (promptul 44): pe fișa parcelelor de vânzare, după ce s-au citit recoltările.
+  const stadiiParcela = useMemo(() => stare.stadii.filter((rand) => rand.parcela_id === parcelaId), [parcelaId, stare.stadii])
+  const estimare = useEstimareParcela({
+    parcela,
+    azi,
+    mod: stadiu.mod,
+    stadii: stadiiParcela,
+    recoltari: stare.recoltari,
+    activ: !personala && !stare.detaliiLoading,
+  })
+  const [foaieEstimare, setFoaieEstimare] = useState(false)
 
   const sezon = useMemo(
     () =>
@@ -372,6 +388,8 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             {!personala ? <IntrebareStadiuParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} /> : null}
 
             {!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} /> : null}
+
+            {!personala && estimare ? <CardEstimare parcela={parcela} mod={stadiu.mod} date={estimare} /> : null}
 
             {pauza ? (
               <Notice tone="warning" title={`Pauză până ${ziCuDataRo(pauza.panaLa)}`}>
@@ -677,7 +695,9 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             azi,
             profit: profitFisa,
             profitSeIncarca: profitQuery.isLoading,
+            estimare: !personala && estimare ? celulaEstimare(estimare.situatie) : null,
           })}
+          onEstimare={estimare?.poateScrie ? () => setFoaieEstimare(true) : undefined}
           onActualizeazaStadiu={poateScrie ? () => setForm('stadiu') : undefined}
           onLastari={poateScrie && stadiu.mod && stare.modLastariDisponibil ? () => setFoaie('lastari') : undefined}
           sub={subDesktop}
@@ -700,6 +720,9 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
           }
         />
         {ferestre}
+        {foaieEstimare && estimare ? (
+          <FoaieEstimare open={foaieEstimare} onOpenChange={setFoaieEstimare} parcela={parcela} situatie={estimare.situatie} mod={stadiu.mod} />
+        ) : null}
       </>
     )
   }

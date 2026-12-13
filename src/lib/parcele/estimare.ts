@@ -220,6 +220,19 @@ export function textRitm(p: Progres): string | null {
   return `În ultimele ${ZILE_RITM} zile: ${peZi} kg pe zi. La ritmul ăsta, încă ~${kgIntreg(p.ramas)} kg ar ține cam ${textZile(p.zile)}.`
 }
 
+/** Ce se scrie în celula „Estimat” din fișa de desktop: valoarea scurtă și detaliul din `title`. */
+export function celulaEstimare(situatie: Pick<SituatieEstimare, 'total' | 'progres' | 'lastari'>): { valoare: string; titlu?: string; are: boolean } {
+  const { total, progres: p, lastari } = situatie
+  if (total !== null) {
+    const titlu = p ? [textProgres(p), textRitm(p)].filter(Boolean).join(' · ') : undefined
+    return { valoare: `~${kgIntreg(total)} kg${p ? ` · cules ${p.procent} %` : ''}`, titlu, are: true }
+  }
+  if (lastari.length > 0) {
+    return { valoare: lastari.map((rand) => `${rand.lastar === 'an2' ? 'an 2' : 'an 1'} ~${kgIntreg(rand.estimat)} kg`).join(' · '), are: true }
+  }
+  return { valoare: '—', are: false }
+}
+
 // ─── Mai multe parcele ────────────────────────────────────────────────────────
 
 export interface TotalEstimari {
@@ -266,4 +279,92 @@ export function totalEstimari(input: {
 /** „pe 3 din 4 parcele”; `null` când toate au estimare. */
 export function textAcoperire(total: Pick<TotalEstimari, 'cuEstimare' | 'parcele'>): string | null {
   return total.cuEstimare < total.parcele ? `pe ${total.cuEstimare} din ${total.parcele} parcele` : null
+}
+
+// ─── Situația unei parcele (ce arată fișa) ────────────────────────────────────
+
+export type LastarRecolta = 'an2' | 'an1'
+
+export const ETICHETA_LASTAR_RECOLTA: Record<LastarRecolta, string> = { an2: 'An 2 · vara', an1: 'An 1 · toamna' }
+
+export interface SituatieLastar {
+  lastar: LastarRecolta
+  estimat: number
+  /** `null` = recolta nu se poate despărți sau nu se văd recoltările. */
+  progres: Progres | null
+}
+
+export interface SituatieEstimare {
+  an: number
+  estimare: EstimareSezon | null
+  total: number | null
+  progres: Progres | null
+  lastari: SituatieLastar[]
+  /** Ziua recoltei de toamnă din anul acesta. */
+  toamna: ZiToamna | null
+  anTrecut: {
+    an: number
+    kg: number
+    toamna: ZiToamna | null
+    /** Întrebarea din pauza de cules, doar cât ziua anului trecut nu se știe. */
+    sugestie: { zi: string; pauza: number } | null
+    planteTinute: number | null
+  }
+  propunere: Propunere | null
+  propunereLastari: Record<LastarRecolta, Propunere | null> | null
+}
+
+export function situatieEstimare(input: {
+  parcela: { id: string; nr_plante?: number | null }
+  azi: string
+  mod: ModLastari | null
+  stadii: readonly RandStadiuLastar[]
+  estimari: readonly EstimareSezon[]
+  /** Recoltările parcelei din anul acesta și din anul trecut (pot fi și mai multe; se filtrează). */
+  recoltari: readonly RecoltareEstimare[]
+  vedeRecoltari: boolean
+}): SituatieEstimare {
+  const an = Number(input.azi.slice(0, 4))
+  const { parcela, mod, stadii, estimari } = input
+  const randul = (cerut: number) => estimari.find((e) => e.parcela_id === parcela.id && e.an === cerut) ?? null
+  const estimare = randul(an)
+  const trecut = randul(an - 1)
+  const total = estimareTotala(estimare)
+  const acum = recoltariParcela(input.recoltari, parcela.id, an, input.azi)
+  const atunci = recoltariParcela(input.recoltari, parcela.id, an - 1)
+  const toamna = ziToamna({ an, mod, estimare, stadii })
+  const toamnaTrecut = ziToamna({ an: an - 1, mod, estimare: trecut, stadii })
+
+  const parti = toamna ? imparteRecolte(acum, toamna.zi) : null
+  const lastari = (['an2', 'an1'] as const).flatMap<SituatieLastar>((lastar) => {
+    const estimat = pozitiv(lastar === 'an2' ? estimare?.estimare_kg_an2 : estimare?.estimare_kg_an1)
+    if (estimat === null) return []
+    return [{ lastar, estimat, progres: parti && input.vedeRecoltari ? progres({ estimat, recoltari: parti[lastar], azi: input.azi }) : null }]
+  })
+
+  const kgTrecut = input.vedeRecoltari ? totalKg(atunci) : 0
+  const planteTinute = pozitiv(trecut?.nr_plante_sezon)
+  const dinAnTrecut = (kg: number) => propunere({ kgAnTrecut: kg, planteAnTrecut: planteTinute, planteAcum: parcela.nr_plante })
+  const partiTrecut = toamnaTrecut ? imparteRecolte(atunci, toamnaTrecut.zi) : null
+
+  return {
+    an,
+    estimare,
+    total,
+    progres: total !== null && input.vedeRecoltari ? progres({ estimat: total, recoltari: acum, azi: input.azi }) : null,
+    lastari,
+    toamna,
+    anTrecut: {
+      an: an - 1,
+      kg: kgTrecut,
+      toamna: toamnaTrecut,
+      sugestie: mod === 'an1_an2' && !toamnaTrecut && kgTrecut > 0 ? sugestiePauza(atunci, an - 1) : null,
+      planteTinute,
+    },
+    propunere: dinAnTrecut(kgTrecut),
+    propunereLastari:
+      mod === 'an1_an2' && partiTrecut && input.vedeRecoltari
+        ? { an2: dinAnTrecut(totalKg(partiTrecut.an2)), an1: dinAnTrecut(totalKg(partiTrecut.an1)) }
+        : null,
+  }
 }

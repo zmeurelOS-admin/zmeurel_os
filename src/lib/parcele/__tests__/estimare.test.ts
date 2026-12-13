@@ -8,6 +8,7 @@ import {
   progres,
   propunere,
   recoltariParcela,
+  situatieEstimare,
   sugestiePauza,
   textAcoperire,
   textProgres,
@@ -139,5 +140,34 @@ describe('mai multe parcele', () => {
 
   it('nicio estimare: nimic', () => {
     expect(totalEstimari({ parcele: [{ id: 'm1' }], estimari: [], recoltari: [], azi: '2026-08-01' })).toBeNull()
+  })
+})
+
+describe('situația parcelei pe fișă', () => {
+  const recoltari = [rec('2025-07-01', 722.09), rec('2025-08-11', 1077.89), rec('2026-07-01', 700), rec('2026-09-05', 100), rec('2026-09-05', 999, 'm2')]
+  const baza = { parcela: { id: 'm1', nr_plante: 500 }, azi: '2026-09-10', mod: 'an1_an2' as const, stadii: [], recoltari, vedeRecoltari: true }
+
+  it('pe lăstari: progres doar cu ziua de toamnă; propunerea pe lăstari din anul trecut despărțit', () => {
+    const rand = estimare({ estimare_kg_an2: 800, estimare_kg_an1: 1200, data_recolta_an1: '2026-08-11' })
+    const trecut = estimare({ an: 2025, data_recolta_an1: '2025-08-11', nr_plante_sezon: 400 })
+    const s = situatieEstimare({ ...baza, estimari: [rand, trecut] })
+    expect(s.total).toBe(2000)
+    expect(s.progres).toMatchObject({ recoltat: 800, procent: 40 })
+    expect(s.lastari.map((l) => [l.lastar, l.progres?.recoltat])).toEqual([['an2', 700], ['an1', 100]])
+    expect(s.propunere).toMatchObject({ kg: 2249.98, planteAnTrecut: 400, cuPlanteDeAzi: false })
+    expect(s.propunereLastari?.an2?.kg).toBe(902.61)
+    expect(s.anTrecut.sugestie).toBeNull()
+
+    const faraZi = situatieEstimare({ ...baza, estimari: [estimare({ estimare_kg_an2: 800 })] })
+    expect(faraZi.total).toBeNull()
+    expect(faraZi.lastari).toEqual([{ lastar: 'an2', estimat: 800, progres: null }])
+    expect(faraZi.anTrecut.sugestie).toEqual({ zi: '2025-08-11', pauza: 41 })
+  })
+
+  it('fără drept pe Recoltări: estimarea se vede, progresul și propunerea nu', () => {
+    const s = situatieEstimare({ ...baza, vedeRecoltari: false, estimari: [estimare({ estimare_kg: 1800 })] })
+    expect(s.total).toBe(1800)
+    expect(s.progres).toBeNull()
+    expect(s.propunere).toBeNull()
   })
 })

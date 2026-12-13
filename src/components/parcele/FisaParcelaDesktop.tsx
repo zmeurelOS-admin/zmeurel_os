@@ -34,6 +34,7 @@ export function FisaParcelaDesktop({
   grila,
   onActualizeazaStadiu,
   onLastari,
+  onEstimare,
   sub,
   lastari,
   jurnal,
@@ -48,6 +49,8 @@ export function FisaParcelaDesktop({
   /** „Actualizează” în celula stadiului, „Schimbă” la lăstari (cu drept de scriere). */
   onActualizeazaStadiu?: () => void
   onLastari?: () => void
+  /** „Pune” / „Schimbă” la producția estimată (cu drept de scriere). */
+  onEstimare?: () => void
   /** „A început…?”, pauza, solarul (culturi, microclimat). */
   sub?: ReactNode
   lastari: readonly RandLastar[]
@@ -66,7 +69,13 @@ export function FisaParcelaDesktop({
           eticheta: element.eticheta,
           valoare: cuButon(
             element.titlu ? <span title={element.titlu}>{element.valoare}</span> : element.valoare,
-            element.cheie === 'stadiu' ? { text: 'Actualizează', onClick: onActualizeazaStadiu } : element.cheie === 'lastari' ? { text: 'Schimbă', onClick: onLastari } : null,
+            element.cheie === 'stadiu'
+              ? { text: 'Actualizează', onClick: onActualizeazaStadiu }
+              : element.cheie === 'lastari'
+                ? { text: 'Schimbă', onClick: onLastari }
+                : element.cheie === 'estimare'
+                  ? { text: element.valoare === '—' ? 'Pune' : 'Schimbă', onClick: onEstimare }
+                  : null,
           ),
           lat: element.lat,
           ton: element.ton,

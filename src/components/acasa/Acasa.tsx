@@ -14,6 +14,7 @@ import {
   SprayCan,
   Sprout,
   Truck,
+  Gauge,
 } from 'lucide-react'
 
 import { adaptiv, Button, ListRow, Notice, StatusPill, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
@@ -47,6 +48,8 @@ import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 
 import { PrognozaZile, PuneLoculFermei } from './PrognozaZile'
+import { useTotalEstimari } from '@/components/parcele/useTotalEstimari'
+import { textAcoperire, textProgres } from '@/lib/parcele/estimare'
 
 type MeteoLike = {
   current?: { temp: number | null; windSpeed: number | null } | null
@@ -130,6 +133,7 @@ export function Acasa({
   const router = useRouter()
   const queryClient = useQueryClient()
   const { settings } = useFarmSettings()
+  const estimari = useTotalEstimari(todayIso, recoltari)
   const [answering, setAnswering] = useState<'da' | 'amana' | null>(null)
 
   const stare = useMemo(() => resolvePerioada(settings, todayIso, recoltari), [recoltari, settings, todayIso])
@@ -320,6 +324,17 @@ export function Acasa({
               title={`${sezon.dePusInLivrareCount} ${sezon.dePusInLivrareCount === 1 ? 'comandă de pus în livrare' : 'comenzi de pus în livrare'}`}
               detail="Din Comenzi, cu „Pune în livrare azi”"
               onClick={go('/comenzi')}
+            />
+          </li>
+        ) : null}
+        {estimari.total ? (
+          <li data-estimare>
+            <ListRow
+              avatar={false}
+              leading={<RowIcon tone="success"><Gauge aria-hidden /></RowIcon>}
+              title={textProgres(estimari.total)}
+              detail={textAcoperire(estimari.total) ?? 'Din estimarea ta, pe toată ferma'}
+              onClick={go('/parcele')}
             />
           </li>
         ) : null}

@@ -29,6 +29,10 @@ export const queryKeys = {
   culegatori: ['culegatori'] as const,
   dashboard: ['dashboard'] as const,
   /** Profitul estimat pe parcelă, pe un an (fișa parcelei pe desktop, promptul 36, §A6). */
+  /** Producția estimată pe parcele (promptul 44). */
+  estimari: ['parcele', 'estimari'] as const,
+  /** Recoltările unei parcele dintr-un an (anul trecut, pentru propunerea estimării). */
+  recoltariParcelaAn: (parcelaId: string, an: number) => ['recoltari', 'parcela-an', parcelaId, an] as const,
   /** Profitul pe parcele pe toți anii (promptul 44): pagina `/rapoarte/parcele` și fișa parcelei. */
   profitAni: ['rapoarte', 'profit-parcele', 'ani'] as const,
   investitii: ['investitii'] as const,
