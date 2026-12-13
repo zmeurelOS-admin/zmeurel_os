@@ -6,6 +6,7 @@ import { getAssociationRole } from '@/lib/association/auth'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -32,6 +33,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ productId: string }> },
 ) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let productIdForSentry: string | null = null
 

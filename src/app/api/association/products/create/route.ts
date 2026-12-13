@@ -7,6 +7,7 @@ import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -46,6 +47,9 @@ const bodySchema = z.object({
 type ProduseRow = Database['public']['Tables']['produse']['Row']
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 

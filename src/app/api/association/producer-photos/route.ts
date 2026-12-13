@@ -5,6 +5,7 @@ import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { getAssociationRole } from '@/lib/association/auth'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -100,6 +101,9 @@ function extractBucketPath(photoUrl: string): string | null {
 }
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 
@@ -175,6 +179,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 

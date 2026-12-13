@@ -6,6 +6,7 @@ import { getAssociationRole } from '@/lib/association/auth'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createNotificationForTenantOwner, NOTIFICATION_TYPES } from '@/lib/notifications/create'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -40,6 +41,9 @@ async function requireAssociationStaff() {
 }
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let orderId: string | null = null
   try {

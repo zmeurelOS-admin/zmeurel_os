@@ -11,19 +11,27 @@ import {
   ASSOCIATION_SHOP_PRODUCATORI_PATH,
 } from '@/lib/shop/association-routes'
 import { PLATFORMA_TEHNICA } from '@/lib/shop/association/tech-platform'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 /* DRAFT_LEGAL_REVIEW */
 
 const title = 'Despre comerciant — Magazinul Gustă din Bucovina'
 const description = 'Informații despre Asociația Gustă din Bucovina și despre magazinul online.'
 
-export const metadata: Metadata = {
+const metadataAsociatie: Metadata = {
   title,
   description,
   openGraph: { title, description },
 }
 
+// Asociația pe pauză (promptul 47): pagina 404 nu poartă titlul magazinului.
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? metadataAsociatie : {}
+}
+
 export default async function MagazinAsociatieDesprePage() {
+  cereAsociatiaActiva()
   const settings = await loadAssociationSettingsCached()
   const m = resolveMerchantPublicInfo(settings)
   const desc = settings.description?.trim() || gustaAssociationBrand.description

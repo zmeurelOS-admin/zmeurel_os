@@ -10,6 +10,7 @@ import { createNotification, NOTIFICATION_TYPES } from '@/lib/notifications/crea
 import { createClient } from '@/lib/supabase/server'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { APP_NAME } from '@/lib/brand'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -68,6 +69,9 @@ async function countAdmins(admin: AnyAdmin): Promise<number> {
 }
 
 export async function GET() {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const gate = await requireAssociationAdminApi()
@@ -83,6 +87,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)
@@ -164,6 +171,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)
@@ -242,6 +252,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)

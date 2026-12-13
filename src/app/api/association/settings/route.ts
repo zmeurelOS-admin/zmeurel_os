@@ -10,6 +10,7 @@ import {
 } from '@/lib/association/public-settings'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -61,6 +62,9 @@ async function requireAssociationModerator() {
 }
 
 export async function GET() {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const access = await requireAssociationModerator()
@@ -83,6 +87,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)

@@ -4,10 +4,14 @@ import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { isSuperAdmin } from '@/lib/auth/isSuperAdmin'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 

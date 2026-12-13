@@ -7,6 +7,7 @@ import { captureApiError } from '@/lib/monitoring/report-error'
 import { createNotificationForTenantOwner, NOTIFICATION_TYPES } from '@/lib/notifications/create'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -37,6 +38,9 @@ const patchBodySchema = z
 type ProduseRow = Database['public']['Tables']['produse']['Row']
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let productIdForSentry: string | null = null
 

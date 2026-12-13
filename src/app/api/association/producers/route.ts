@@ -9,6 +9,7 @@ import { createNotification, NOTIFICATION_TYPES } from '@/lib/notifications/crea
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
 import { APP_NAME_GENITIV } from '@/lib/brand'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -25,6 +26,9 @@ const postBodySchema = z.object({
 type TenantRow = Database['public']['Tables']['tenants']['Row']
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 
@@ -134,6 +138,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 

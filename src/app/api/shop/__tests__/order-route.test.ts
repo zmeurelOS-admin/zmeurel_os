@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { POST } from '@/app/api/shop/order/route'
 import { __resetPublicWriteGuardForTests } from '@/lib/api/public-write-guard'
@@ -87,6 +87,8 @@ const activeProduct = {
 }
 
 describe('POST /api/shop/order', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   beforeEach(() => {
     insertPayloads.length = 0
     vi.clearAllMocks()
@@ -95,6 +97,7 @@ describe('POST /api/shop/order', () => {
   })
 
   it("channel 'association_shop' → data_origin = magazin_asociatie", async () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '1') // canalul merge doar cu Asociația pornită (promptul 47)
     const req = createSameOriginRequest('/api/shop/order', {
       method: 'POST',
       json: {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { POST } from '@/app/api/shop/order/route'
 import { __resetPublicWriteGuardForTests } from '@/lib/api/public-write-guard'
@@ -95,10 +95,26 @@ function baseBody(overrides: Record<string, unknown> = {}) {
 }
 
 describe('POST /api/shop/order — canal și preț (extended)', () => {
+  // Canalul asociației merge doar cu Asociația pornită (promptul 47).
+  beforeEach(() => vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '1'))
+  afterEach(() => vi.unstubAllEnvs())
+
   beforeEach(() => {
     insertPayloads.length = 0
     vi.clearAllMocks()
     __resetPublicWriteGuardForTests()
+  })
+
+  it("Asociația oprită: canalul ei răspunde 404 și nu scrie nimic", async () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    const res = await POST(
+      createSameOriginRequest('http://localhost:3000/api/shop/order', {
+        method: 'POST',
+        json: baseBody({ channel: 'association_shop' }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    expect(insertPayloads).toHaveLength(0)
   })
 
   it("association_shop: data_origin magazin_asociatie", async () => {

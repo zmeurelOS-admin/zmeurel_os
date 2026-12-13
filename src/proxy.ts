@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { APP_URL } from '@/lib/brand'
 import { buildLoginUrl } from '@/lib/auth/redirects'
 import {
@@ -84,6 +85,12 @@ export async function proxy(request: NextRequest) {
     appUrl: APP_URL,
   })
   if (redirectDomeniu) return NextResponse.redirect(redirectDomeniu, 308)
+
+  // Asociația pe pauză (promptul 47): API-ul ei răspunde 404 înainte de sesiune, ca un vizitator fără cont să nu
+  // primească redirecționare la login. Fiecare rută are și garda ei (`raspunsAsociatieOprita`).
+  if (!asociatiaActiva() && request.nextUrl.pathname.startsWith('/api/association')) {
+    return NextResponse.json({ ok: false, success: false, error: 'Nu există.' }, { status: 404 })
+  }
 
   const requestHeaders = new Headers(request.headers)
   stripProxyOwnedHeaders(requestHeaders)

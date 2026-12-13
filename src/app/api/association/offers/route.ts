@@ -11,6 +11,7 @@ import {
 } from '@/lib/notifications/create'
 import { createClient } from '@/lib/supabase/server'
 import { getTenantIdByUserId } from '@/lib/tenant/get-tenant'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -33,6 +34,9 @@ const deleteBodySchema = z.object({
 })
 
 export async function GET(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const supabase = await createClient()
@@ -94,6 +98,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)
@@ -212,6 +219,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)
@@ -374,6 +384,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   try {
     const invalidOrigin = validateSameOriginMutation(request)

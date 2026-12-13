@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { GustProducerProfilePage } from '@/components/shop/association/producers/GustProducerProfilePage'
 import { loadProducerProfileCached } from '@/lib/shop/load-producer-profile'
 import { APP_URL } from '@/lib/brand'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +14,7 @@ type Props = { params: Promise<{ tenantId: string }> }
 const siteUrl = APP_URL
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!asociatiaActiva()) return {}
   const { tenantId } = await params
   const profile = await loadProducerProfileCached(tenantId)
   if (!profile) {
@@ -41,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MagazinAsociatieProducerProfilePage({ params }: Props) {
+  cereAsociatiaActiva()
   const { tenantId } = await params
   const profile = await loadProducerProfileCached(tenantId)
   if (!profile) notFound()

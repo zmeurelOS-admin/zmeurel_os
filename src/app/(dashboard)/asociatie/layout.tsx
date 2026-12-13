@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
 import { requireAssociationAccess } from '@/lib/association/auth'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 
-export const metadata: Metadata = {
-  title: 'Gustă din Bucovina — Administrare',
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? { title: 'Gustă din Bucovina — Administrare' } : {}
 }
 
 export default async function AsociatieLayout({ children }: { children: React.ReactNode }) {

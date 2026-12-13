@@ -1,19 +1,27 @@
 import type { Metadata } from 'next'
 
 import { AssociationLegalDoc, AssociationLegalSection } from '@/components/shop/association/AssociationLegalDoc'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 /* DRAFT_LEGAL_REVIEW */
 
 const title = 'Politica de cookies — Magazinul Gustă din Bucovina'
 const description = 'Informații despre cookie-uri în magazinul online al Asociației Gustă din Bucovina.'
 
-export const metadata: Metadata = {
+const metadataAsociatie: Metadata = {
   title,
   description,
   openGraph: { title, description },
 }
 
+// Asociația pe pauză (promptul 47): pagina 404 nu poartă titlul magazinului.
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? metadataAsociatie : {}
+}
+
 export default function MagazinAsociatieCookiesPage() {
+  cereAsociatiaActiva()
   return (
     <AssociationLegalDoc title="Politica de cookies — Magazinul Gustă din Bucovina">
       <AssociationLegalSection title="1. Ce sunt cookie-urile">

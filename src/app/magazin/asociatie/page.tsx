@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { AssociationLandingView } from '@/components/shop/association/AssociationLandingView'
 import { loadAssociationSettingsCached } from '@/lib/association/public-settings'
 import { APP_NAME } from '@/lib/brand'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 const title = 'Gustă din Bucovina — Produse locale din Suceava'
 const description =
@@ -10,7 +12,7 @@ const description =
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+const metadataAsociatie: Metadata = {
   title,
   description,
   openGraph: {
@@ -20,7 +22,13 @@ export const metadata: Metadata = {
   },
 }
 
+// Asociația pe pauză (promptul 47): pagina 404 nu poartă titlul magazinului.
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? metadataAsociatie : {}
+}
+
 export default async function MagazinAsociatieLandingPage() {
+  cereAsociatiaActiva()
   const settings = await loadAssociationSettingsCached()
   return <AssociationLandingView settings={settings} />
 }

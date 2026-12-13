@@ -24,6 +24,7 @@ import {
 import { notifyFarmerShopOrder } from '@/lib/shop/notify-farmer-shop-order'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/supabase'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 type TenantShopRow = Pick<
   Database['public']['Tables']['tenants']['Row'],
@@ -136,6 +137,11 @@ export async function POST(request: Request) {
     (save_consent ?? false) && (canal_confirmare === 'whatsapp' || canal_confirmare === 'sms')
   const orderChannel: 'farm_shop' | 'association_shop' =
     channel ?? (checkoutContext === 'association' ? 'association_shop' : 'farm_shop')
+  // Asociația pe pauză (promptul 47): magazinul ei nu mai primește comenzi. Magazinul unei ferme rămâne.
+  if (orderChannel === 'association_shop') {
+    const oprit = raspunsAsociatieOprita()
+    if (oprit) return oprit
+  }
   const orderDataOrigin = orderChannel === 'association_shop' ? 'magazin_asociatie' : 'magazin_public'
   const requestFingerprint = buildShopOrderFingerprint({
     tenantId,

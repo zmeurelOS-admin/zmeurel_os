@@ -5,6 +5,8 @@ import { WithdrawalFormDownloadButton } from '@/components/shop/association/lega
 import { loadAssociationSettingsCached } from '@/lib/association/public-settings'
 import { resolveMerchantPublicInfo } from '@/lib/shop/association/merchant-info'
 import { APP_HOST, APP_NAME, APP_URL } from '@/lib/brand'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 /* DRAFT_LEGAL_REVIEW — conținut provizoriu; revizuire juridică obligatorie înainte de producție */
 
@@ -12,13 +14,19 @@ const title = 'Termeni și condiții — Magazinul Gustă din Bucovina'
 const description =
   'Termeni și condiții pentru comenzile plasate prin magazinul online al Asociației Gustă din Bucovina.'
 
-export const metadata: Metadata = {
+const metadataAsociatie: Metadata = {
   title,
   description,
   openGraph: { title, description },
 }
 
+// Asociația pe pauză (promptul 47): pagina 404 nu poartă titlul magazinului.
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? metadataAsociatie : {}
+}
+
 export default async function MagazinAsociatieTermeniPage() {
+  cereAsociatiaActiva()
   const settings = await loadAssociationSettingsCached()
   const m = resolveMerchantPublicInfo(settings)
   const zoneDetail =

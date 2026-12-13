@@ -10,10 +10,12 @@ import { loadAssociationCatalogCached } from '@/lib/shop/load-association-catalo
 import '@/styles/association-shop.css'
 import '@/styles/gusta-brand.css'
 import { APP_NAME, APP_URL } from '@/lib/brand'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 
 const siteUrl = APP_URL
 
-export const metadata: Metadata = {
+const metadataAsociatie: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Gustă din Bucovina', template: '%s · Gustă din Bucovina' },
   description:
@@ -26,6 +28,11 @@ export const metadata: Metadata = {
       'Magazin online al Asociației Gustă din Bucovina — produse locale din Suceava.',
     images: [{ url: '/images/asociatie/logo_hero_pe_verde.png', alt: 'Gustă din Bucovina' }],
   },
+}
+
+// Asociația pe pauză (promptul 47): pagina 404 nu poartă titlul magazinului.
+export function generateMetadata(): Metadata {
+  return asociatiaActiva() ? metadataAsociatie : {}
 }
 
 export const viewport: Viewport = {
@@ -46,6 +53,7 @@ const inter = Inter({
 })
 
 export default async function AsociatieMagazinLayout({ children }: { children: React.ReactNode }) {
+  cereAsociatiaActiva()
   const [products, publicSettings, categoryDefinitions] = await Promise.all([
     loadAssociationCatalogCached(),
     loadAssociationSettingsCached(),

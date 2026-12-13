@@ -5,6 +5,7 @@ import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { getAssociationRole } from '@/lib/association/auth'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 
 export const runtime = 'nodejs'
 
@@ -29,6 +30,9 @@ function normalizePhotos(values: string[] | undefined): string[] | undefined {
 }
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 

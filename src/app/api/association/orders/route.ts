@@ -13,6 +13,7 @@ import { getAssociationRole } from '@/lib/association/auth'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createNotificationForTenantOwner, NOTIFICATION_TYPES } from '@/lib/notifications/create'
 import { createClient } from '@/lib/supabase/server'
+import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
 export const runtime = 'nodejs'
 
 const MAGAZIN_ASOCIATIE = 'magazin_asociatie'
@@ -38,6 +39,9 @@ function normalizeInternalNote(value: string | null | undefined): string | null 
 }
 
 export async function PATCH(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
   let orderIdForSentry: string | null = null
 
@@ -198,6 +202,9 @@ const addLineBodySchema = z.object({
 })
 
 export async function POST(request: Request) {
+  const oprit = raspunsAsociatieOprita()
+  if (oprit) return oprit
+
   let userId: string | null = null
 
   try {
