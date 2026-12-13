@@ -195,13 +195,13 @@ async function probaModule(a: Ferma, actori: Record<string, Sesiune>): Promise<D
   const stoc = async (client: SupabaseClient) => {
     const sumar = await client.rpc('get_sellable_cal1_stock_summary', { p_tenant_id: a.tenantId })
     const pe = await client.rpc('stoc_cal1_pe_cultura', { p_tenant_id: a.tenantId })
-    if (sumar.error || pe.error) return { text: `eroare ${sumar.error?.code ?? pe.error?.code}`, rezervat: Number.NaN }
+    if (sumar.error || pe.error) return { text: `eroare ${sumar.error?.code ?? pe.error?.code}`, sumar: null }
     const culturi = (pe.data as Rand[]).map((rand) => JSON.stringify(rand)).sort()
-    return { text: JSON.stringify([sumar.data, culturi]), rezervat: Number((sumar.data as Rand[])[0].rezervat_activ_cal1_kg) }
+    return { text: JSON.stringify([sumar.data, culturi]), sumar: (sumar.data as Rand[])[0] }
   }
   const comparaStocul = async (cheie: string) => {
     const reper = await stoc(a.client)
-    expect(reper.rezervat, `${cheie}: ${reper.text}`).not.toBeNaN()
+    expect(reper.sumar, `${cheie}: ${reper.text}`).not.toBeNull()
     for (const actor of Object.keys(OPERATORI)) {
       const alLui = await stoc(actori[actor].client)
       noteaza(cheie, actor, alLui.text === reper.text ? 'la fel ca proprietarul' : alLui.text.startsWith('eroare') ? alLui.text : 'ALTE CIFRE')
@@ -211,13 +211,19 @@ async function probaModule(a: Ferma, actori: Record<string, Sesiune>): Promise<D
   const inainte = await comparaStocul('stocul vândabil și rezervările')
   const clientulComenzii = await prima('clienti')
   const produs = (await doar(a.client.from('comenzi').select('produs_id').eq('tenant_id', a.tenantId).limit(1), 'produs comandă')) as Rand[]
-  const { error: eroareComanda } = await actori['operator A'].client.from('comenzi').insert({
+  const { data: comandaNoua, error: eroareComanda } = await actori['operator A'].client.from('comenzi').insert({
     tenant_id: a.tenantId, client_id: clientulComenzii.id, data_comanda: azi, data_livrare: azi, cantitate_kg: 1, pret_per_kg: 30,
     total: 30, status: 'confirmata', produs_id: produs[0]?.produs_id ?? null, observatii: marcaj,
-  })
+  }).select('id').single()
   noteaza('comandă nouă', 'operator A', eroareComanda ? `refuzat (${eroareComanda.code})` : 'salvată')
-  const dupa = await comparaStocul('stocul după comanda de 1 kg')
-  noteaza('comanda de 1 kg rezervă', 'proprietar A', `${Math.round((dupa.rezervat - inainte.rezervat) * 100) / 100} kg`)
+  // Stocul se rezervă când comanda pleacă în livrare.
+  const { error: eroareLivrare } = await actori['operator A'].client.rpc('set_comanda_in_delivery', { p_comanda_id: comandaNoua?.id })
+  noteaza('comanda pusă în livrare', 'operator A', eroareLivrare ? `refuzat (${eroareLivrare.code})` : 'trece')
+  const dupa = await comparaStocul('stocul cu 1 kg rezervat')
+  for (const coloana of ['rezervat_activ_cal1_kg', 'disponibil_cal1_kg']) {
+    const diferenta = Math.round((Number(dupa.sumar?.[coloana]) - Number(inainte.sumar?.[coloana])) * 100) / 100
+    noteaza(`comanda de 1 kg în livrare: ${coloana}`, 'proprietar A', `${diferenta} kg`)
+  }
 
   // O recoltare cap-coadă, cu parcela și culegătorul din ce vede operatorul.
   const recoltari = actori['operator Recoltări'].client

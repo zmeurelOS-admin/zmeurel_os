@@ -1,0 +1,909 @@
+{
+  "rulat_la": "2026-12-13T00:12:38.325Z",
+  "ferme": {
+    "A": "5132a7fd-fde6-4ed8-9cb8-0131c03ddd27",
+    "B": "83b92d58-fce8-438d-9700-5921966e4419"
+  },
+  "fara_randuri_in_demo": [
+    "activitati_extra_season",
+    "ai_conversations",
+    "ai_usage_log",
+    "ajustari_stoc",
+    "alert_dismissals",
+    "association_members",
+    "association_product_offers",
+    "cheltuieli_recurente",
+    "clienti_merge_audit",
+    "crop_varieties",
+    "crops",
+    "culture_stage_logs",
+    "culturi",
+    "etape_cultura",
+    "farmer_weekly_summary_runs",
+    "feedback",
+    "integrations_google_contacts",
+    "memento_analize_sezon",
+    "nomenclatoare",
+    "notificari_preferinte",
+    "notifications",
+    "planuri_anuntate",
+    "planuri_linii_exceptii",
+    "push_subscriptions",
+    "shop_campaigns",
+    "shop_customers",
+    "shop_interest_list",
+    "shop_order_erp_links",
+    "shop_orders",
+    "solar_climate_logs",
+    "stock_reservations",
+    "tenant_settings",
+    "vanzari_butasi",
+    "vanzari_butasi_items",
+    "vanzari_butasi_plati"
+  ],
+  "drepturi": {
+    "activitati_agricole": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "activitati_extra_season": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "ai_conversations": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "ai_usage_log": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "ajustari_stoc": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —"
+    },
+    "alert_dismissals": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "analize_fructe": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "analize_fructe_parcele": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare nu vede rândul",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare nu vede rândul"
+    },
+    "analize_fructe_substante": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "analytics_events": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare nu vede rândul",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "aplicari_tratament": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "aplicari_tratament_produse": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece"
+    },
+    "association_categories": {
+      "proprietar A": "citire rânduri: da | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: da | inserare refuzat | modificare —"
+    },
+    "association_members": {
+      "proprietar A": "citire rânduri: nu | inserare oprit (42P17) | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare oprit (42P17) | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare oprit (42P17) | modificare —",
+      "operator A": "citire rânduri: nu | inserare oprit (42P17) | modificare —",
+      "operator Recoltări": "citire rânduri: nu | inserare oprit (42P17) | modificare —",
+      "operator Tratamente": "citire rânduri: nu | inserare oprit (42P17) | modificare —",
+      "operator Produse": "citire rânduri: nu | inserare oprit (42P17) | modificare —"
+    },
+    "association_product_offers": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "association_public_contacts": {
+      "proprietar A": "citire rânduri: da | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: da | inserare refuzat | modificare —"
+    },
+    "audit_logs": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "capcane_montate": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "capcane_verificari": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "cheltuieli_diverse": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: o parte, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "cheltuieli_recurente": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "clienti": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "clienti_merge_audit": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "comenzi": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "configurari_parcela_sezon": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "consent_events": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "crop_varieties": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: da | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: da | inserare refuzat | modificare —"
+    },
+    "crops": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: da | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: da | inserare refuzat | modificare —"
+    },
+    "culegatori": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "culture_stage_logs": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "culturi": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "etape_cultura": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "farm_invites": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "farm_members": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: o parte, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "farmer_legal_docs": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "farmer_weekly_summary_runs": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "feedback": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "integrations_google_contacts": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "investitii": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "magazie_miscari": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "magazie_produse": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare oprit (23514)",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare oprit (23514)"
+    },
+    "memento_analize_sezon": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "message_log": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "meteo_cache": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "miscari_stoc": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "nomenclatoare": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "notificari_preferinte": {
+      "proprietar A": "citire rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "notifications": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "parcele": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare refuzat",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare refuzat",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare refuzat",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare refuzat"
+    },
+    "parcele_planuri": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "planuri_anuntate": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "planuri_linii_exceptii": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "planuri_linii_sarite": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "planuri_template": {
+      "proprietar A": "citire rânduri: da | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: da | inserare refuzat | modificare —"
+    },
+    "planuri_template_linii": {
+      "proprietar A": "citire rânduri: da | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: da | inserare refuzat | modificare —"
+    },
+    "planuri_tratament": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "planuri_tratament_linie_produse": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare trece"
+    },
+    "planuri_tratament_linii": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "produse": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare oprit (P0001) | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece"
+    },
+    "produse_fitosanitare": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: da | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: da | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: da | inserare trece | modificare trece"
+    },
+    "profiles": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare refuzat",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: da | inserare refuzat | modificare nu vede rândul"
+    },
+    "push_subscriptions": {
+      "proprietar A": "citire rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "recoltari": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "reguli_recomandare_platforma": {
+      "proprietar A": "citire rânduri: da | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: da | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: da | inserare refuzat | modificare —"
+    },
+    "shop_campaign_adjustments": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_campaign_milestone_rewards": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_campaign_milestones": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: da | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_campaigns": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: nimic, B: nimic, alte rânduri: da | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_customers": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_interest_list": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_notify_requests": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare refuzat | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "shop_order_erp_links": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —"
+    },
+    "shop_orders": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare refuzat | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —"
+    },
+    "shop_products": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: da | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "solar_climate_logs": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "stadii_fenologice_parcela": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: tot, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "stock_reservations": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —"
+    },
+    "tenant_metrics_daily": {
+      "proprietar A": "citire rânduri: nu | inserare refuzat | modificare —",
+      "proprietar B": "citire rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire rânduri: nu | inserare refuzat | modificare —"
+    },
+    "tenant_settings": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "tenants": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "vanzari": {
+      "proprietar A": "citire A: tot, B: nimic, alte rânduri: nu | inserare trece | modificare trece",
+      "proprietar B": "citire A: nimic, B: tot, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare fără drept pe tabel",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare nu vede rândul"
+    },
+    "vanzari_butasi": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare trece | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare refuzat | modificare —"
+    },
+    "vanzari_butasi_items": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —",
+      "operator Recoltări": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —",
+      "operator Tratamente": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —",
+      "operator Produse": "citire A: nimic, B: nimic, alte rânduri: nu | inserare oprit (P0001) | modificare —"
+    },
+    "vanzari_butasi_plati": {
+      "proprietar A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "proprietar B": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —",
+      "vizitator": "citire A: eroare 42501, B: eroare 42501, alte rânduri: eroare 42501 | inserare fără drept pe tabel | modificare —",
+      "operator A": "citire A: nimic, B: nimic, alte rânduri: nu | inserare fără drept pe tabel | modificare —"
+    },
+    "activitati_extended": {
+      "proprietar A": "citire A: tot, alte rânduri: nu",
+      "proprietar B": "citire A: nimic, alte rânduri: da",
+      "vizitator": "citire A: eroare 42501, alte rânduri: eroare 42501",
+      "operator A": "citire A: tot, alte rânduri: nu",
+      "operator Recoltări": "citire A: tot, alte rânduri: nu",
+      "operator Tratamente": "citire A: tot, alte rânduri: nu",
+      "operator Produse": "citire A: tot, alte rânduri: nu"
+    },
+    "activitati_extra_extended": {
+      "proprietar A": "citire A: nimic, alte rânduri: nu",
+      "proprietar B": "citire A: nimic, alte rânduri: nu",
+      "vizitator": "citire A: eroare 42501, alte rânduri: eroare 42501",
+      "operator A": "citire A: nimic, alte rânduri: nu",
+      "operator Recoltări": "citire A: nimic, alte rânduri: nu",
+      "operator Tratamente": "citire A: nimic, alte rânduri: nu",
+      "operator Produse": "citire A: nimic, alte rânduri: nu"
+    },
+    "parcele_extended": {
+      "proprietar A": "citire A: tot, alte rânduri: nu",
+      "proprietar B": "citire A: nimic, alte rânduri: da",
+      "vizitator": "citire A: eroare 42501, alte rânduri: eroare 42501",
+      "operator A": "citire A: tot, alte rânduri: nu",
+      "operator Recoltări": "citire A: tot, alte rânduri: nu",
+      "operator Tratamente": "citire A: tot, alte rânduri: nu",
+      "operator Produse": "citire A: tot, alte rânduri: nu"
+    },
+    "vanzari_butasi_extended": {
+      "proprietar A": "citire A: nimic, alte rânduri: nu",
+      "proprietar B": "citire A: nimic, alte rânduri: nu",
+      "vizitator": "citire A: eroare 42501, alte rânduri: eroare 42501",
+      "operator A": "citire A: nimic, alte rânduri: nu",
+      "operator Recoltări": "citire A: nimic, alte rânduri: nu",
+      "operator Tratamente": "citire A: nimic, alte rânduri: nu",
+      "operator Produse": "citire A: nimic, alte rânduri: nu"
+    },
+    "vanzari_extended": {
+      "proprietar A": "citire A: tot, alte rânduri: nu",
+      "proprietar B": "citire A: nimic, alte rânduri: da",
+      "vizitator": "citire A: eroare 42501, alte rânduri: eroare 42501",
+      "operator A": "citire A: nimic, alte rânduri: nu",
+      "operator Recoltări": "citire A: nimic, alte rânduri: nu",
+      "operator Tratamente": "citire A: nimic, alte rânduri: nu",
+      "operator Produse": "citire A: nimic, alte rânduri: nu"
+    }
+  },
+  "stergere": {
+    "clienti": {
+      "vizitator": "fără drept pe tabel",
+      "proprietar B": "nu vede rândul",
+      "operator A": "nu vede rândul",
+      "proprietar A": "șterge"
+    },
+    "culegatori": {
+      "vizitator": "fără drept pe tabel",
+      "proprietar B": "nu vede rândul",
+      "operator A": "nu vede rândul",
+      "proprietar A": "șterge"
+    },
+    "cheltuieli_diverse": {
+      "vizitator": "fără drept pe tabel",
+      "proprietar B": "nu vede rândul",
+      "operator A": "nu vede rândul",
+      "proprietar A": "șterge"
+    },
+    "capcane_montate": {
+      "vizitator": "fără drept pe tabel",
+      "proprietar B": "nu vede rândul",
+      "operator A": "nu vede rândul",
+      "proprietar A": "șterge"
+    }
+  },
+  "fisiere": {
+    "analize": {
+      "proprietar A": "urcă | înlocuire trece | ștergere trece",
+      "vizitator": "urcare refuzat | listă refuzat | înlocuire refuzat | ștergere refuzat",
+      "proprietar B": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator A": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Recoltări": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator Tratamente": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Produse": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat"
+    },
+    "bonuri": {
+      "proprietar A": "urcă | înlocuire trece | ștergere trece",
+      "vizitator": "urcare refuzat | listă refuzat | înlocuire refuzat | ștergere refuzat",
+      "proprietar B": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator A": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Recoltări": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Tratamente": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Produse": "urcare trece | listă vede | înlocuire trece | ștergere trece"
+    },
+    "capcane": {
+      "proprietar A": "urcă | înlocuire trece | ștergere trece",
+      "vizitator": "urcare refuzat | listă refuzat | înlocuire refuzat | ștergere refuzat",
+      "proprietar B": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator A": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Recoltări": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator Tratamente": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Produse": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat"
+    },
+    "legal-docs": {
+      "proprietar A": "urcă | înlocuire trece | ștergere trece",
+      "vizitator": "urcare refuzat | listă refuzat | înlocuire refuzat | ștergere refuzat",
+      "proprietar B": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator A": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Recoltări": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Tratamente": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Produse": "urcare trece | listă vede | înlocuire trece | ștergere trece"
+    },
+    "produse-photos": {
+      "proprietar A": "urcă | înlocuire refuzat | ștergere refuzat",
+      "vizitator": "urcare refuzat | listă refuzat | înlocuire refuzat | ștergere refuzat",
+      "proprietar B": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator A": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator Recoltări": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator Tratamente": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat",
+      "operator Produse": "urcare refuzat | listă nu vede | înlocuire refuzat | ștergere refuzat"
+    },
+    "producer-logos": {
+      "proprietar A": "refuzat la urcare",
+      "vizitator": "urcare refuzat",
+      "proprietar B": "urcare refuzat",
+      "operator A": "urcare refuzat",
+      "operator Recoltări": "urcare refuzat",
+      "operator Tratamente": "urcare refuzat",
+      "operator Produse": "urcare refuzat"
+    },
+    "producer-photos": {
+      "proprietar A": "refuzat la urcare",
+      "vizitator": "urcare refuzat",
+      "proprietar B": "urcare refuzat",
+      "operator A": "urcare refuzat",
+      "operator Recoltări": "urcare refuzat",
+      "operator Tratamente": "urcare refuzat",
+      "operator Produse": "urcare refuzat"
+    },
+    "bonuri / magazie": {
+      "operator A": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Recoltări": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Tratamente": "urcare trece | listă vede | înlocuire trece | ștergere trece",
+      "operator Produse": "urcare trece | listă vede | înlocuire trece | ștergere trece"
+    },
+    "produse-photos, cu upsert": {
+      "proprietar A": "poza nouă refuzat | peste ea refuzat",
+      "operator Produse": "poza nouă refuzat | peste ea refuzat"
+    }
+  },
+  "module": {
+    "operator_can_read('parcele')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('comenzi')": {
+      "proprietar A": "true",
+      "operator A": "true",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('livrari')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('recoltari')": {
+      "proprietar A": "true",
+      "operator A": "true",
+      "operator Recoltări": "true",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('clienti')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('culegatori')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('produse')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "true"
+    },
+    "operator_can_read('activitati')": {
+      "proprietar A": "true",
+      "operator A": "false",
+      "operator Recoltări": "false",
+      "operator Tratamente": "false",
+      "operator Produse": "false"
+    },
+    "operator_can_read('tratamente')": {
+      "proprietar A": "true",
+      "operator A": "true",
+      "operator Recoltări": "false",
+      "operator Tratamente": "true",
+      "operator Produse": "false"
+    },
+    "clienti_pentru_comenzi": {
+      "proprietar A": "lipsește",
+      "operator A": "lipsește",
+      "operator Recoltări": "lipsește",
+      "operator Tratamente": "lipsește",
+      "operator Produse": "lipsește"
+    },
+    "culegatori_pentru_module": {
+      "proprietar A": "lipsește",
+      "operator A": "lipsește",
+      "operator Recoltări": "lipsește",
+      "operator Tratamente": "lipsește",
+      "operator Produse": "lipsește"
+    },
+    "parcele_pentru_module": {
+      "proprietar A": "lipsește",
+      "operator A": "lipsește",
+      "operator Recoltări": "lipsește",
+      "operator Tratamente": "lipsește",
+      "operator Produse": "lipsește"
+    },
+    "tratamente_vechi": {
+      "proprietar A": "lipsește",
+      "operator A": "lipsește",
+      "operator Recoltări": "lipsește",
+      "operator Tratamente": "lipsește",
+      "operator Produse": "lipsește"
+    },
+    "list_shop_orders_in_delivery_today": {
+      "proprietar A": "răspunde",
+      "operator A": "răspunde",
+      "operator Recoltări": "răspunde",
+      "operator Tratamente": "răspunde",
+      "operator Produse": "răspunde"
+    },
+    "numele clientului pe comandă": {
+      "proprietar A": "prin legătură",
+      "operator A": "prin legătură"
+    },
+    "stocul vândabil și rezervările": {
+      "operator A": "la fel ca proprietarul",
+      "operator Recoltări": "la fel ca proprietarul",
+      "operator Tratamente": "la fel ca proprietarul",
+      "operator Produse": "la fel ca proprietarul"
+    },
+    "comandă nouă": {
+      "operator A": "salvată"
+    },
+    "comanda pusă în livrare": {
+      "operator A": "trece"
+    },
+    "stocul cu 1 kg rezervat": {
+      "operator A": "la fel ca proprietarul",
+      "operator Recoltări": "la fel ca proprietarul",
+      "operator Tratamente": "la fel ca proprietarul",
+      "operator Produse": "la fel ca proprietarul"
+    },
+    "comanda de 1 kg în livrare: rezervat_activ_cal1_kg": {
+      "proprietar A": "1 kg"
+    },
+    "comanda de 1 kg în livrare: disponibil_cal1_kg": {
+      "proprietar A": "-1 kg"
+    },
+    "recoltare cap-coadă": {
+      "operator Recoltări": "salvată, cu tarif"
+    },
+    "„Sar peste” din plan": {
+      "operator Tratamente": "salvată",
+      "operator Recoltări": "refuzat (42501)"
+    }
+  }
+}
