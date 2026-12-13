@@ -6,6 +6,16 @@
  */
 import { formatKg, formatLei, formatLeiKg, formatNumber } from '@/lib/format-ro'
 import { escapeHtml } from '@/lib/rapoarte/export'
+import {
+  cuComuneImpartite,
+  ETICHETA_COMUNE,
+  ETICHETA_IMPARTIRE,
+  regulaProfit,
+  textDiferentaIncasat,
+  totalParcele,
+  type ImpartireComune,
+  type ProfitPeParcele,
+} from '@/lib/rapoarte/profit-parcela'
 
 import type { GrupaCost, RaportAnual } from './calcul'
 import type { CalitateDate } from './calitate'
@@ -60,8 +70,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @media print{tr,.reco,.cifra{break-inside:avoid}h2,h3{break-after:avoid}}
 `
 
-function antet(titlu: string, numeFerma: string, perioada: string, pagina: number): string {
-  return `<header><h1>${e(titlu)}</h1><span>${e(numeFerma)} · ${e(perioada)} · pagina ${pagina} din 4</span></header>`
+function antet(titlu: string, numeFerma: string, perioada: string, pagina: number, pagini: number): string {
+  return `<header><h1>${e(titlu)}</h1><span>${e(numeFerma)} · ${e(perioada)} · pagina ${pagina} din ${pagini}</span></header>`
 }
 
 function cifra(eticheta: string, valoare: string, incomplet: boolean, mare = false): string {
@@ -114,10 +124,40 @@ export interface PdfRaportAnual {
   numeFerma: string
   /** `AAAA-LL-ZZ`. */
   generatLa: string
+  /** Pagina 5, „Pe parcele” (promptul 44), cu împărțirea aleasă pe ecran; lipsă sau fără rânduri = patru pagini. */
+  parcele?: { profit: ProfitPeParcele; impartire: ImpartireComune }
 }
 
-export function htmlRaportAnual({ raport, calitate, recomandari, numeFerma, generatLa }: PdfRaportAnual): string {
+/** Tabelul „Pe parcele”, cu rândul „Comune” sau comunele împărțite, totalul și regula dedesubt. */
+function tabelParcele({ profit, impartire }: NonNullable<PdfRaportAnual['parcele']>): string {
+  const cu = cuComuneImpartite(profit, impartire)
+  const total = totalParcele(cu.parcele)
+  const n = (text: string) => `<td class="n">${e(text)}</td>`
+  const comune = cu.impartit ? `<th class="n">Comune (după ${e(ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO'))})</th>` : ''
+  const randuri = cu.parcele
+    .map(
+      (rand) =>
+        `<tr><td>${e(rand.nume)}</td>${n(formatNumber(rand.kg))}${n(rand.venit === null ? '—' : formatLei(rand.venit))}${n(formatLei(rand.cules))}${n(formatLei(rand.tratamente))}${n(formatLei(rand.alte))}${
+          cu.impartit ? n(formatLei(rand.comunePartea)) : ''
+        }${n(rand.rezultat === null ? '—' : leiSemn(rand.rezultat))}</tr>`,
+    )
+    .join('')
+  const randComune = cu.impartit ? '' : `<tr><td>${e(ETICHETA_COMUNE)}</td>${n('')}${n('')}${n('')}${n('')}${n('')}${n(leiSemn(-cu.comune))}</tr>`
+  const randTotal = `<tr><td><b>Total</b></td>${n(formatNumber(total.kg))}${n(total.venit === null ? '—' : formatLei(total.venit))}${n(formatLei(total.cules))}${n(formatLei(total.tratamente))}${n(formatLei(total.alte))}${
+    cu.impartit ? n(formatLei(total.comunePartea)) : ''
+  }${n(profit.total === null ? '—' : leiSemn(profit.total))}</tr>`
+  const diferenta = textDiferentaIncasat(profit)
+  return `<table><thead><tr><th>Parcelă</th><th class="n">Kg</th><th class="n">Venit estimat</th><th class="n">Cules</th><th class="n">Tratamente</th><th class="n">Alte directe</th>${comune}<th class="n">Rezultat</th></tr></thead><tbody>${randuri}${randComune}${randTotal}</tbody></table>
+${total.investitii > 0 ? `<p>Investiții cu parcela pusă: ${e(formatLei(total.investitii))}, care nu scad din rezultat.</p>` : ''}
+${cu.faraBaza.length > 0 ? `<p>Fără ${impartire === 'suprafata' ? 'suprafață' : 'număr de plante'}, deci nu primesc din comune: ${e(cu.faraBaza.join(', '))}.</p>` : ''}
+<p class="mic">Împărțirea comunelor: ${e(ETICHETA_IMPARTIRE[impartire])}. ${e(regulaProfit(impartire))}</p>
+<p class="mic">${profit.pretMediuKg === null ? 'Nicio vânzare încasată în perioadă.' : `Prețul de aici e cel mediu încasat (${e(formatLeiKg(profit.pretMediuKg))}); „Preț mediu” de pe pagina 1 e al vânzărilor din perioadă, deci pot diferi.`} ${e(diferenta ?? '')}</p>`
+}
+
+export function htmlRaportAnual({ raport, calitate, recomandari, numeFerma, generatLa, parcele }: PdfRaportAnual): string {
   const { indicatori: ind, perioada } = raport
+  const cuParcele = Boolean(parcele && (parcele.profit.parcele.length > 0 || parcele.profit.comune > 0))
+  const pagini = cuParcele ? 5 : 4
   const titlu = 'Raport financiar'
   const per = perioada.eticheta
   const af = calitate.afectati
@@ -129,7 +169,7 @@ export function htmlRaportAnual({ raport, calitate, recomandari, numeFerma, gene
         .map((problema) => `<li><b>${e(problema.titlu)}.</b> ${e(problema.detaliu)}</li>`)
         .join('')}</ul></div>`
 
-  const pagina1 = `<section class="pagina">${antet(titlu, numeFerma, per, 1)}
+  const pagina1 = `<section class="pagina">${antet(titlu, numeFerma, per, 1, pagini)}
 ${banner}
 <h2>Indicatorii</h2>
 <div class="grila">
@@ -166,7 +206,7 @@ ${raport.materialSaditor ? `<tr><td>Material săditor, neinclus (${raport.materi
     .join('')
   const manopera = raport.din100.find((rand) => rand.grupa === 'manopera')
   const profitRand = raport.din100.find((rand) => rand.grupa === 'profit')
-  const pagina2 = `<section class="pagina">${antet(titlu, numeFerma, per, 2)}
+  const pagina2 = `<section class="pagina">${antet(titlu, numeFerma, per, 2, pagini)}
 <h2>Structura veniturilor: din 100 lei</h2>
 ${
   ind.venituri > 0
@@ -196,7 +236,7 @@ ${
 
   const fv = raport.fixeVariabile
   const lv = raport.livrari
-  const pagina3 = `<section class="pagina">${antet(titlu, numeFerma, per, 3)}
+  const pagina3 = `<section class="pagina">${antet(titlu, numeFerma, per, 3, pagini)}
 <h2>Evoluția lunară</h2>
 ${graficLunar(raport)}
 <h2>Structura prețului pe kg</h2>
@@ -222,7 +262,7 @@ ${fv.pragKg !== null ? `Pragul de rentabilitate: ${e(formatKg(Math.round(fv.prag
 <p>${lv.comenzi} comenzi livrate în ${lv.zile} zile, ${e(formatKg(lv.kg))}; comanda medie ${e(lv.comandaMedieKg === null ? '—' : formatKg(Math.round(lv.comandaMedieKg * 10) / 10))}; ${e(procent(lv.procentMici))} din comenzi au avut cel mult 3 kg. Combustibil estimat pe comandă: ${e(lv.combustibilPeComanda === null ? '—' : formatLei(Math.round(lv.combustibilPeComanda * 100) / 100))}.</p>
 </section>`
 
-  const pagina4 = `<section class="pagina">${antet(titlu, numeFerma, per, 4)}
+  const pagina4 = `<section class="pagina">${antet(titlu, numeFerma, per, 4, pagini)}
 <h2>Recomandări</h2>
 ${
   recomandari.length > 0
@@ -244,5 +284,7 @@ ${
 <p class="mic">Impactul e o estimare din reguli simple, nu o promisiune. Generat pe ${e(ziRo)} din datele notate în aplicație.</p>
 </section>`
 
-  return `<!doctype html><html lang="ro"><head><meta charset="utf-8" /><title>${e(`${titlu} · ${per} · ${numeFerma}`)}</title><style>${STIL}</style></head><body>${pagina1}${pagina2}${pagina3}${pagina4}</body></html>`
+  const pagina5 = cuParcele ? `<section class="pagina">${antet(titlu, numeFerma, per, 5, pagini)}<h2>Pe parcele</h2>${tabelParcele(parcele!)}</section>` : ''
+
+  return `<!doctype html><html lang="ro"><head><meta charset="utf-8" /><title>${e(`${titlu} · ${per} · ${numeFerma}`)}</title><style>${STIL}</style></head><body>${pagina1}${pagina2}${pagina3}${pagina4}${pagina5}</body></html>`
 }

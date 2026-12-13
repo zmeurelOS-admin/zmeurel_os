@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Download } from 'lucide-react'
 
@@ -9,6 +9,9 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { Button, EmptyState, FileDesktop, NavigarePerioada } from '@/components/kit'
 import { RaportAnual } from '@/components/rapoarte/anual/RaportAnual'
 import { RaportAnualDesktop, SezonDesktop } from '@/components/rapoarte/anual/RaportAnualDesktop'
+import { PeParceleDesktop } from '@/components/rapoarte/anual/PeParceleDesktop'
+import { usePeParcele } from '@/components/rapoarte/anual/usePeParcele'
+import { ProfitAniTelefon } from '@/components/rapoarte/ProfitAniTelefon'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { trackEvent } from '@/lib/analytics/trackEvent'
@@ -28,6 +31,7 @@ import {
   type DateAnual,
   type PerioadaAnual,
 } from '@/lib/rapoarte/anual'
+import type { ImpartireComune } from '@/lib/rapoarte/profit-parcela'
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -55,6 +59,11 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
   const calitate = useMemo(() => (date && raport ? calitateDate(date, raport, praguri) : null), [date, raport, praguri])
   const recomandari = useMemo(() => (raport && calitate ? genereazaRecomandari(raport, calitate) : []), [raport, calitate])
 
+  // „Pe parcele” (promptul 44): comutatorul comunelor pornește pe „Nu” și merge și în PDF.
+  const profitParcele = usePeParcele(perioada, azi, proprietar)
+  const [impartire, setImpartire] = useState<ImpartireComune>('nu')
+  const areParcele = Boolean(profitParcele && (profitParcele.parcele.length > 0 || profitParcele.comune > 0))
+
   const schimbaPerioada = useCallback(
     (noua: PerioadaAnual) => {
       router.replace(hrefPerioada(noua), { scroll: false })
@@ -70,13 +79,14 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
       recomandari,
       numeFerma: farmName ?? '',
       generatLa: azi ?? '',
+      parcele: profitParcele ? { profit: profitParcele, impartire } : undefined,
     })
     if (!tipareste(html)) {
       toast.error(`Browserul a blocat fereastra de tipărire. Permite ferestrele noi pentru ${APP_NAME} și încearcă din nou.`)
       return
     }
     trackEvent({ eventName: 'export_raport', moduleName: 'rapoarte', status: 'success', metadata: { format: 'pdf', reportType: `raport_anual_${raport.perioada.tip}` } })
-  }, [azi, calitate, farmName, raport, recomandari])
+  }, [azi, calitate, farmName, impartire, profitParcele, raport, recomandari])
 
   const gata = Boolean(raport && calitate && perioada)
 
@@ -137,7 +147,17 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
         </ScreenBody>
       ) : raport && calitate && perioada ? (
         esteDesktop ? (
-          <RaportAnualDesktop raport={raport} calitate={calitate} recomandari={recomandari} perioada={perioada} />
+          <RaportAnualDesktop
+            raport={raport}
+            calitate={calitate}
+            recomandari={recomandari}
+            perioada={perioada}
+            peParcele={
+              areParcele && profitParcele ? (
+                <PeParceleDesktop profit={profitParcele} eticheta={perioada.eticheta} impartire={impartire} onImpartire={setImpartire} />
+              ) : null
+            }
+          />
         ) : (
           <ScreenBody className="pb-8">
             <RaportAnual
@@ -148,6 +168,11 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
               onPerioada={schimbaPerioada}
               anCurent={anCurent}
               onPdf={descarcaPdf}
+              peParcele={
+                areParcele && profitParcele ? (
+                  <ProfitAniTelefon profit={profitParcele} an={perioada.eticheta} impartire={impartire} onImpartire={setImpartire} />
+                ) : null
+              }
             />
           </ScreenBody>
         )

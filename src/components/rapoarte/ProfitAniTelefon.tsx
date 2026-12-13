@@ -33,7 +33,8 @@ export function ProfitAniTelefon({
   onImpartire,
 }: {
   profit: ProfitPeParcele
-  an: number
+  /** Anul sau eticheta perioadei („sezonul 01.03 – 30.11”). */
+  an: number | string
   impartire: ImpartireComune
   onImpartire: (value: ImpartireComune) => void
 }) {

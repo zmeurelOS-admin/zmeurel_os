@@ -14,6 +14,8 @@ export interface RaportAnualDesktopProps {
   calitate: CalitateDate
   recomandari: Recomandare[]
   perioada: PerioadaAnual
+  /** Caseta „Pe parcele” (promptul 44), construită de pagină. */
+  peParcele?: React.ReactNode
 }
 
 /** Steluța de lângă eticheta cifrei; explicația („* Date incomplete …”) e sub tabelul calității datelor. */
@@ -39,7 +41,7 @@ export function SezonDesktop({ perioada, onPerioada }: { perioada: PerioadaAnual
  * Raportul anual pe desktop (promptul 38-financiar, §4): un tablou care derulează ca un singur panou. Din promptul 40
  * (§3), cifrele sunt primele, iar calitatea datelor vine sub ele: la 1440 × 900 cifrele se văd fără derulare.
  */
-export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: RaportAnualDesktopProps) {
+export function RaportAnualDesktop({ raport, calitate, recomandari, perioada, peParcele }: RaportAnualDesktopProps) {
   const i = raport.indicatori
   const fv = raport.fixeVariabile
   const lv = raport.livrari
@@ -252,6 +254,8 @@ export function RaportAnualDesktop({ raport, calitate, recomandari, perioada }: 
             />
           </CasetaFisa>
         </div>
+
+        {peParcele}
 
         <CasetaFisa titlu="Recomandări" padding={false}>
           <TabelMic

@@ -29,6 +29,8 @@ export interface RaportAnualProps {
   onPerioada: (perioada: PerioadaAnual) => void
   anCurent: number
   onPdf: () => void
+  /** Secțiunea „Pe parcele” (promptul 44), construită de pagină. */
+  peParcele?: React.ReactNode
 }
 
 const incomplet = (calitate: CalitateDate, ...chei: Array<'venituri' | 'cheltuieli' | 'profit' | 'kg'>) =>
@@ -93,7 +95,7 @@ export function AlegePerioadaTelefon({ perioada, onPerioada, anCurent }: Pick<Ra
 }
 
 /** Raportul anual pe telefon: o coloană cu secțiuni, aceleași ca în PDF. */
-export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioada, anCurent, onPdf }: RaportAnualProps) {
+export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioada, anCurent, onPdf, peParcele }: RaportAnualProps) {
   const router = useRouter()
   const i = raport.indicatori
   const fv = raport.fixeVariabile
@@ -262,6 +264,8 @@ export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioad
           <Rand eticheta="Combustibil estimat pe comandă" valoare={lv.combustibilPeComanda === null ? '—' : formatLei(Math.round(lv.combustibilPeComanda * 100) / 100)} />
         </ul>
       </Sectiune>
+
+      {peParcele ? <Sectiune titlu="Pe parcele">{peParcele}</Sectiune> : null}
 
       <Sectiune titlu="Recomandări">
         {recomandari.length === 0 ? (

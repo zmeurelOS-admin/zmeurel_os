@@ -18,7 +18,7 @@ export function CalculParcela({
 }: {
   /** `null` = foaia e închisă. */
   rand: RandCuComune | null
-  an: number
+  an: number | string
   impartire?: ImpartireComune
   /** Comunele neîmpărțite ale anului (scrise sub calcul). */
   comune?: number

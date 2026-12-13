@@ -36,6 +36,7 @@ export const queryKeys = {
   /** Recoltările unei parcele dintr-un an (anul trecut, pentru propunerea estimării). */
   recoltariParcelaAn: (parcelaId: string, an: number) => ['recoltari', 'parcela-an', parcelaId, an] as const,
   /** Profitul pe parcele pe toți anii (promptul 44): pagina `/rapoarte/parcele` și fișa parcelei. */
+  dateProfit: ['rapoarte', 'profit-parcele', 'date'] as const,
   profitAni: ['rapoarte', 'profit-parcele', 'ani'] as const,
   investitii: ['investitii'] as const,
   /** Registrul de încasări și plăți (promptul 43, doar proprietarul): se recitește la fiecare deschidere. */

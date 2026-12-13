@@ -342,6 +342,19 @@ export interface ProfitAn {
   profit: ProfitPeParcele
 }
 
+/** Profitul pe o perioadă oarecare (raportul anual): până azi, cu plantele notate pentru anul în care începe. */
+export function profitPerioada(
+  input: DateProfit & { planteSezon?: readonly PlanteSezon[] },
+  perioada: { start: string; end: string },
+  azi: string,
+): ProfitPeParcele {
+  const an = Number(perioada.start.slice(0, 4))
+  const planteSezon = new Map(
+    (input.planteSezon ?? []).filter((rand) => rand.an === an && pozitiv(rand.nr_plante_sezon) !== null).map((rand) => [rand.parcela_id, Number(rand.nr_plante_sezon)]),
+  )
+  return profitPeParcele({ ...input, start: perioada.start, end: perioada.end > azi ? azi : perioada.end, planteSezon })
+}
+
 /**
  * Fiecare an calendaristic cu date (recoltări, vânzări încasate sau cheltuieli), cel mai nou întâi. Anul curent merge
  * până azi.

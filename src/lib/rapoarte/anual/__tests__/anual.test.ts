@@ -305,3 +305,36 @@ describe('raportul anual (promptul 38-financiar, §4)', () => {
     expect(html).not.toMatch(/#[0-9a-f]{3,6}\b/i)
   })
 })
+
+describe('„Pe parcele” în PDF (promptul 44)', () => {
+  const rand = (id: string, nume: string, kg: number, rezultat: number) => ({
+    id, nume, kg, plante: null, kgPePlanta: null, planteDeAzi: true, venit: rezultat + 100, cules: 100, tratamente: 0, alte: 0, directe: 100, rezultat, investitii: 0,
+  })
+  const profit = {
+    pretMediuKg: 30, incasatLei: 900, incasatKg: 30,
+    parcele: [rand('a', 'M1', 30, 800), rand('b', 'M2', 10, 200)],
+    participante: [{ id: 'a', nume: 'M1', suprafata: 300, plante: null }, { id: 'b', nume: 'M2', suprafata: 100, plante: null }],
+    comune: 400, totalCheltuieli: 600, total: 600,
+  }
+  const pdf = (impartire: 'nu' | 'suprafata') => {
+    const date = sezonFermaReala()
+    const raport = calculeazaRaport(date, perioadaAn(2026))
+    return htmlRaportAnual({ raport, calitate: calitateDate(date, raport), recomandari: [], numeFerma: 'F', generatLa: '2026-12-13', parcele: { profit, impartire } })
+  }
+
+  it('adaugă pagina 5, cu rândul comunelor și regula', () => {
+    const html = pdf('nu')
+    expect(html.match(/class="pagina"/g)).toHaveLength(5)
+    expect(html).toContain('pagina 5 din 5')
+    expect(html).toContain('Comune, neîmpărțite pe parcele')
+    expect(html).toContain('Împărțirea comunelor: Nu.')
+  })
+
+  it('cu împărțirea aleasă, comunele trec pe parcele și totalul rămâne', () => {
+    const html = pdf('suprafata')
+    expect(html).toContain('Comune (după suprafață)')
+    expect(html).not.toContain('Comune, neîmpărțite pe parcele</td>')
+    expect(html).toContain('500 lei')
+    expect(html).toContain('Împărțirea comunelor: Suprafață.')
+  })
+})
