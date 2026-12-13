@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 
 import { cleanupCheckoutOrder, provisionCheckoutTestData } from './fixtures/checkout-data'
 
+test.skip(process.env.NEXT_PUBLIC_ASOCIATIE_ACTIVA !== '1', 'Asociația e pe pauză (promptul 47): pornește cu NEXT_PUBLIC_ASOCIATIE_ACTIVA=1.')
+
 let testData: Awaited<ReturnType<typeof provisionCheckoutTestData>>
 let createdOrderId: string | null = null
 

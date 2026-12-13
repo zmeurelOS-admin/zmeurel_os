@@ -39,7 +39,6 @@ const DESKTOP = [
   '/notificari',
   '/settings',
   '/settings/ferma',
-  '/asociatie',
   '/admin',
 ]
 

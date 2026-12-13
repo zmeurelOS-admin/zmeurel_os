@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
+    env:
+      # Asociația e pe pauză (promptul 47); testul cumpără din magazinul ei, deci aici e pornită (și la build).
+      NEXT_PUBLIC_ASOCIATIE_ACTIVA: '1'
+
     steps:
       - uses: actions/checkout@v4
 

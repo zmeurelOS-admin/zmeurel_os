@@ -2,6 +2,8 @@ import { expect, test, type Page, type Request } from '@playwright/test'
 
 import { createServiceRoleClient, deleteAuthUserAndTenant } from '../helpers/supabase-admin-e2e'
 
+test.skip(process.env.NEXT_PUBLIC_ASOCIATIE_ACTIVA !== '1', 'Asociația e pe pauză (promptul 47): pornește cu NEXT_PUBLIC_ASOCIATIE_ACTIVA=1.')
+
 type AssociationProduseExtendedCtx = {
   service: ReturnType<typeof createServiceRoleClient>
   userId: string
