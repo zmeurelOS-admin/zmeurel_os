@@ -157,7 +157,8 @@ export function normalizeLegalDocsPayload(values: LegalDocsFormValues) {
       phone: normalizedPhone,
       certificate_photo_url: values.certificate_photo_url.trim(),
       legal_accepted_at: new Date().toISOString(),
-      cui: null,
+      // Registrul de încasări și plăți (promptul 43) îl scrie în antet și pentru atestat: salvarea actelor nu-l șterge.
+      cui: values.cui?.trim() || null,
     }
   }
 
