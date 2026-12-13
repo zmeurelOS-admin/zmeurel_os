@@ -43,6 +43,10 @@ export interface CreateInvestitieInput {
   document_url?: string
   /** Cheia de idempotență a formularului (aceeași la reîncercare). */
   client_sync_id?: string | null
+  /** Metoda și documentul din registru (promptul 43); se trimit doar când coloanele există. */
+  metoda_plata?: string | null
+  document_tip?: string | null
+  document_nr?: string | null
 }
 
 export interface UpdateInvestitieInput {
@@ -55,6 +59,10 @@ export interface UpdateInvestitieInput {
   suma_lei?: number
   /** `null` scoate bonul. */
   document_url?: string | null
+  /** Metoda și documentul din registru (promptul 43); se trimit doar când coloanele există. */
+  metoda_plata?: string | null
+  document_tip?: string | null
+  document_nr?: string | null
 }
 
 function normalizeInvestitieRow(row: Record<string, unknown>): Investitie {
@@ -165,6 +173,8 @@ export async function createInvestitie(
       descriere: input.descriere ?? null,
       suma_lei: input.suma_lei,
       document_url: input.document_url || null,
+      ...(input.metoda_plata !== undefined ? { metoda_plata: input.metoda_plata } : {}),
+      ...(input.document_tip !== undefined ? { document_tip: input.document_tip, document_nr: input.document_nr ?? null } : {}),
     })
     .select()
     .single()

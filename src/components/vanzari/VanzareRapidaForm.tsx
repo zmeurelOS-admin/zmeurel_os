@@ -18,6 +18,7 @@ import {
   useKeypadFields,
   useStepForm,
 } from '@/components/kit'
+import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { track } from '@/lib/analytics/track'
 import { parseStocInsuficient } from '@/lib/comenzi/day-view'
 import { formatKg, formatLei, formatLeiKg, formatNumber, round2 } from '@/lib/format-ro'
@@ -65,6 +66,8 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
   const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'vanzari' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 4 })
 
+  // Cash sau card / transfer, pentru registru (promptul 43).
+  const nota = usePlataIncasata(open ? form.clientSyncId : null)
   const [client, setClient] = useState<Client | null>(null)
   /** Prețul scris de mână. Cât e `false`, se arată prețul clientului sau cel standard. */
   const [pretTouched, setPretTouched] = useState(false)
@@ -138,12 +141,14 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
         kg,
         pretLeiKg: pret,
         todayIso,
+        metoda: nota.metoda,
         clientSyncId: key,
         pendingComandaId: pending.current?.key === key ? pending.current.comandaId : null,
         onPendingChange: (comandaId) => {
           pending.current = comandaId ? { key, comandaId } : null
         },
       })
+      await nota.dupaIncasare({ sursa: 'vanzare', sursaId: result.vanzare.id, data: todayIso })
       track('vanzare_rapida_add', { kg, pret, cu_client: Boolean(client) })
       hapticSuccess()
       if (liveKeyRef.current === key) {
@@ -287,6 +292,8 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
           active={fields.active === 'pret'}
           onActivate={() => fields.setActive('pret')}
         />
+
+        {nota.doarMetoda}
 
         <AvertismentPret text={avertismentPret} confirmat={pretOk} onConfirma={() => setPretConfirmat(pret)} />
 

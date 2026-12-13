@@ -5,6 +5,7 @@
  * refuză cu `STOC_INSUFICIENT` dacă nu ajunge marfa. RPC-ul vechi `create_vanzare_with_stock` nu se folosește:
  * scrie în registrul vechi `miscari_stoc`, paralel cu disponibilul derivat (vezi `queries/vanzari.ts`).
  */
+import type { MetodaPlata } from '@/lib/rapoarte/registru'
 import { round2 } from '@/lib/format-ro'
 import {
   createComanda,
@@ -24,6 +25,7 @@ export interface VanzareRapidaInput {
   kg: number
   pretLeiKg: number
   todayIso: string
+  metoda?: MetodaPlata | null
   /**
    * Cheia de idempotență a formularului (`form.clientSyncId`): aceeași la reîncercare. Pleacă drept
    * `client_sync_id` pe comanda „La poartă”; o cerere repetată primește comanda deja scrisă, nu face alta.
@@ -87,7 +89,7 @@ export async function saveVanzareRapida(input: VanzareRapidaInput): Promise<Vanz
   // întoarce vânzarea existentă.
   const statusAnterior = comandaId ? await getComandaStatus(comandaId) : null
   if (comandaId && statusAnterior === 'livrata') {
-    const result = await deliverComanda({ comandaId, cantitateLivrataKg: kg, statusPlata: 'platit' })
+    const result = await deliverComanda({ comandaId, cantitateLivrataKg: kg, statusPlata: 'platit', metoda: input.metoda })
     input.onPendingChange(null)
     return { vanzare: result.vanzare, comandaId, deductedStockKg: result.deductedStockKg }
   }
@@ -115,7 +117,7 @@ export async function saveVanzareRapida(input: VanzareRapidaInput): Promise<Vanz
   }
 
   try {
-    const result = await deliverComanda({ comandaId, cantitateLivrataKg: kg, statusPlata: 'platit' })
+    const result = await deliverComanda({ comandaId, cantitateLivrataKg: kg, statusPlata: 'platit', metoda: input.metoda })
     input.onPendingChange(null)
     return { vanzare: result.vanzare, comandaId, deductedStockKg: result.deductedStockKg }
   } catch (cause) {

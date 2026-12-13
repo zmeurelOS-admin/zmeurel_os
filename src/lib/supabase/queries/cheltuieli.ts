@@ -34,6 +34,10 @@ export interface CreateCheltuialaInput {
   suma_lei: number;
   furnizor?: string;
   document_url?: string;
+  /** Metoda și documentul din registru (promptul 43); se trimit doar când coloanele există. */
+  metoda_plata?: string | null;
+  document_tip?: string | null;
+  document_nr?: string | null;
 }
 
 export interface UpdateCheltuialaInput {
@@ -44,6 +48,10 @@ export interface UpdateCheltuialaInput {
   furnizor?: string;
   /** `null` scoate bonul. */
   document_url?: string | null;
+  /** Metoda și documentul din registru (promptul 43); se trimit doar când coloanele există. */
+  metoda_plata?: string | null;
+  document_tip?: string | null;
+  document_nr?: string | null;
 }
 
 type SupabaseLikeError = {
@@ -229,6 +237,8 @@ export async function createCheltuiala(
         suma_lei: input.suma_lei,
         furnizor: input.furnizor || null,
         document_url: input.document_url || null,
+        ...(input.metoda_plata !== undefined ? { metoda_plata: input.metoda_plata } : {}),
+        ...(input.document_tip !== undefined ? { document_tip: input.document_tip, document_nr: input.document_nr ?? null } : {}),
         sync_status: input.sync_status ?? 'synced',
         created_by: userId,
         updated_by: userId,

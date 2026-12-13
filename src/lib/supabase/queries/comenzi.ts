@@ -1,3 +1,5 @@
+import type { MetodaPlata } from '@/lib/rapoarte/registru/tipuri'
+import { cuMetoda } from '@/lib/supabase/metoda-antet'
 import { getSupabase } from '../client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
@@ -120,6 +122,8 @@ export interface DeliverComandaInput {
   cantitateLivrataKg: number
   statusPlata: ComandaPaymentStatus
   dataLivrareRamasa?: string | null
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
 }
 
 export interface DeliverShopOrderPartialInput {
@@ -733,11 +737,14 @@ export async function deliverComanda(input: DeliverComandaInput): Promise<{
   }
 
   const rpcClient = getSupabase() as ComenziRpcClient
-  const { data, error } = await rpcClient.rpc('set_comanda_delivered', {
-    p_comanda_id: input.comandaId,
-    p_delivered_qty: deliveredQty,
-    p_status_plata: input.statusPlata,
-  })
+  const { data, error } = await cuMetoda(
+    rpcClient.rpc('set_comanda_delivered', {
+      p_comanda_id: input.comandaId,
+      p_delivered_qty: deliveredQty,
+      p_status_plata: input.statusPlata,
+    }),
+    input.metoda,
+  )
 
   if (error) {
     throw toReadableError(error, 'Nu am putut finaliza livrarea comenzii.')
@@ -764,6 +771,8 @@ export interface LivreazaCuPlataInput {
   plataId: string
   /** Ziua plății pe drumul vechi (fără migrare). */
   dataIso: string
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
 }
 
 export interface LivreazaCuPlataRezultat {
@@ -795,17 +804,20 @@ export async function livreazaComandaCuPlata(input: LivreazaCuPlataInput): Promi
       args: { p_comanda_id: string; p_delivered_qty: number; p_suma_primita_lei: number; p_plata_id: string },
     ) => Promise<{ data: DeliverOrderAtomicPayload | null; error: SupabaseLikeError | null }>
   }
-  const { data, error } = await rpcClient.rpc('livreaza_comanda_cu_plata', {
-    p_comanda_id: input.comandaId,
-    p_delivered_qty: deliveredQty,
-    p_suma_primita_lei: suma,
-    p_plata_id: input.plataId,
-  })
+  const { data, error } = await cuMetoda(
+    rpcClient.rpc('livreaza_comanda_cu_plata', {
+      p_comanda_id: input.comandaId,
+      p_delivered_qty: deliveredQty,
+      p_suma_primita_lei: suma,
+      p_plata_id: input.plataId,
+    }),
+    input.metoda,
+  )
 
   if (error?.code === 'PGRST202' || error?.code === '42883') {
     const livrare = await deliverComanda({ comandaId: input.comandaId, cantitateLivrataKg: deliveredQty, statusPlata: 'neplatit' })
     try {
-      const vanzare = await adaugaPlataVanzare({ vanzareId: livrare.vanzare.id, sumaLei: suma, dataIso: input.dataIso, plataId: input.plataId })
+      const vanzare = await adaugaPlataVanzare({ vanzareId: livrare.vanzare.id, sumaLei: suma, dataIso: input.dataIso, plataId: input.plataId, metoda: input.metoda })
       return { deliveredOrder: livrare.deliveredOrder, vanzare, remainingOrder: livrare.remainingOrder, plataNotata: true }
     } catch {
       return { deliveredOrder: livrare.deliveredOrder, vanzare: livrare.vanzare, remainingOrder: livrare.remainingOrder, plataNotata: false }
@@ -836,6 +848,7 @@ export interface DeliverAndCloneComandaInput {
     sumaPrimitaLei: number
     /** Cheia plății: aceeași la reîncercare. */
     plataId: string
+    metoda?: MetodaPlata | null
   }
 }
 
@@ -861,19 +874,25 @@ export async function deliverAndCloneComanda(input: DeliverAndCloneComandaInput)
   const plata = input.plata
   const { data, error } =
     plata && plata.statusPlata === 'neplatit'
-      ? await rpcClient.rpc('livreaza_si_copiaza_comanda', {
-          p_comanda_id: input.comandaId,
-          p_new_cantitate_kg: newCantitateKg,
-          p_new_data_livrare: input.newDataLivrare,
-          p_status_plata: 'neplatit',
-          p_suma_primita_lei: round2(Math.max(0, plata.sumaPrimitaLei)),
-          p_plata_id: plata.plataId,
-        })
-      : await rpcClient.rpc('deliver_and_clone_comanda', {
-          p_comanda_id: input.comandaId,
-          p_new_cantitate_kg: newCantitateKg,
-          p_new_data_livrare: input.newDataLivrare,
-        })
+      ? await cuMetoda(
+          rpcClient.rpc('livreaza_si_copiaza_comanda', {
+            p_comanda_id: input.comandaId,
+            p_new_cantitate_kg: newCantitateKg,
+            p_new_data_livrare: input.newDataLivrare,
+            p_status_plata: 'neplatit',
+            p_suma_primita_lei: round2(Math.max(0, plata.sumaPrimitaLei)),
+            p_plata_id: plata.plataId,
+          }),
+          plata.metoda,
+        )
+      : await cuMetoda(
+          rpcClient.rpc('deliver_and_clone_comanda', {
+            p_comanda_id: input.comandaId,
+            p_new_cantitate_kg: newCantitateKg,
+            p_new_data_livrare: input.newDataLivrare,
+          }),
+          plata?.metoda,
+        )
 
   if (error?.code === 'PGRST202' || error?.code === '42883') {
     throw new Error(
@@ -923,11 +942,9 @@ export async function deliverShopOrderPartial(
   }
 }
 
-export async function markComandaIncasata(comandaId: string): Promise<Vanzare> {
+export async function markComandaIncasata(comandaId: string, metoda?: MetodaPlata | null): Promise<Vanzare> {
   const rpcClient = getSupabase() as ComenziRpcClient
-  const { data, error } = await rpcClient.rpc('mark_comanda_incasata', {
-    p_comanda_id: comandaId,
-  })
+  const { data, error } = await cuMetoda(rpcClient.rpc('mark_comanda_incasata', { p_comanda_id: comandaId }), metoda)
 
   if (error) {
     throw toReadableError(error, 'Nu am putut marca plata ca încasată.')

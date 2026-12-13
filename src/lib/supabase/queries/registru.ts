@@ -4,6 +4,7 @@
  * registrul se face din coloanele vechi: fără document, cu metoda doar la cheltuieli.
  */
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
+import { citesteDocumentTip, citesteMetoda } from '@/lib/rapoarte/registru/metoda'
 import type { AntetRegistru, DateRegistru, IncasareJurnal, NotaPlata, RandJurnal } from '@/lib/rapoarte/registru'
 import { getSupabase } from '@/lib/supabase/client'
 import { EroareCitire, toateRandurile, type ClientCitire } from '@/lib/supabase/toate-randurile'
@@ -105,6 +106,13 @@ export async function salveazaNotaRand(rand: Pick<RandJurnal, 'sursa' | 'sursaId
     .select('id')
   if (error) throw eroare(error, 'Nu am putut salva rândul.')
   if (!data || data.length === 0) throw new Error('Rândul nu mai există. Reîncarcă registrul.')
+}
+
+/** Metoda și documentul unei cheltuieli sau investiții, pentru editare (listele nu le aduc). */
+export async function citesteNota(tabel: 'cheltuieli_diverse' | 'investitii', id: string): Promise<NotaPlata> {
+  const { data, error } = await getSupabase().from(tabel).select('metoda_plata,document_tip,document_nr').eq('id', id).maybeSingle()
+  if (error) throw eroare(error, 'Nu am putut citi documentul.')
+  return { metoda: citesteMetoda(data?.metoda_plata), documentTip: citesteDocumentTip(data?.document_tip), documentNr: data?.document_nr ?? '' }
 }
 
 /** Antetul registrului, în Actele fermei (CUI-ul e cel de acolo). */

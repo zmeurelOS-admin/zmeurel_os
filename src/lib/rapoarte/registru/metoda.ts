@@ -1,5 +1,5 @@
 /** Metoda de plată și documentul: textele și coloana lor în registru (promptul 43). Pur, fără client Supabase. */
-import { DOCUMENT_TIPURI, type DocumentTip, type MetodaPlata } from './tipuri'
+import { DOCUMENT_TIPURI, type DocumentTip, type MetodaPlata, type NotaPlata } from './tipuri'
 
 export const ETICHETA_DOCUMENT: Record<DocumentTip, string> = {
   bon: 'Bon',
@@ -37,4 +37,12 @@ export function textDocument(tip: DocumentTip | null, nr: string | null | undefi
   if (tip === 'altul') return numar || ETICHETA_DOCUMENT.altul
   if (!tip) return numar ? `nr. ${numar}` : ''
   return numar ? `${ETICHETA_DOCUMENT[tip]} nr. ${numar}` : ETICHETA_DOCUMENT[tip]
+}
+
+export const FARA_NOTA: NotaPlata = { metoda: null, documentTip: null, documentNr: '' }
+
+/** „Cash · Factură nr. 12”, pentru rândul restrâns din formular; gol = nimic notat. */
+export function textNota(nota: NotaPlata): string {
+  const metoda = nota.metoda === null ? '' : nota.metoda === 'cash' ? 'Cash' : 'Card / transfer'
+  return [metoda, textDocument(nota.documentTip, nota.documentNr)].filter(Boolean).join(' · ')
 }

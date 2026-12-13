@@ -25,6 +25,7 @@ import { adaptiv } from '@/components/kit/desktop/adaptiv'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { captureReactError } from '@/lib/monitoring/report-error'
+import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { queryKeys } from '@/lib/query-keys'
 import { createClienți, getClienți, type Client } from '@/lib/supabase/queries/clienti'
 import { getParcele, type Parcela } from '@/lib/supabase/queries/parcele'
@@ -526,6 +527,9 @@ export function ComandaButasiWizard({
   })()
   const avans = Math.min(avansValue, total)
   const rest = Math.max(0, total - avans)
+  // Cum a dat avansul, pentru registru (promptul 43): doar cât se notează bani noi.
+  const plataNota = usePlataIncasata(open ? (s.editingId ?? 'noua') : null)
+  const avansNou = avans > 0 && avans !== Number(editOrder?.avans_suma ?? 0)
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
@@ -689,6 +693,7 @@ export function ComandaButasiWizard({
           data_livrare_estimata: livrare,
           observatii: s.observatii.trim() || null,
           avans_suma: avans,
+          metoda: avansNou ? plataNota.metoda : null,
           avans_data: avans > 0 ? (editOrder?.avans_data ?? s.dataComanda) : null,
           ...(s.itemsDirty
             ? {
@@ -711,6 +716,7 @@ export function ComandaButasiWizard({
         data_livrare_estimata: s.livrare || null,
         observatii: s.observatii.trim() || null,
         avans_suma: avans,
+        metoda: avansNou ? plataNota.metoda : null,
         avans_data: avans > 0 ? s.dataComanda : null,
         items: s.items.map((it) => ({
           soi: it.soi.trim(),
@@ -720,6 +726,7 @@ export function ComandaButasiWizard({
       })
     },
     onSuccess: (saved) => {
+      if (avansNou) void plataNota.dupaIncasare({ sursa: 'butasi', sursaId: saved.id, data: s.dataComanda })
       queryClient.invalidateQueries({ queryKey: queryKeys.vanzariButasi })
       if (s.editingId) {
         hapticSuccess()
@@ -1382,6 +1389,7 @@ export function ComandaButasiWizard({
           <span>{rest === 0 ? 'Achitat integral' : 'Rest de încasat'}</span>
           <span>{rest === 0 ? '✓' : lei(rest)}</span>
         </div>
+        {avansNou ? plataNota.doarMetoda : null}
         <div className="space-y-2">
           <label htmlFor="wiz_obs" className="block text-[15px] font-semibold text-[var(--agri-text)]">
             Observații <span className="font-normal text-[var(--text-secondary)]">(opțional)</span>

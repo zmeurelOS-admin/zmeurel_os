@@ -33,6 +33,7 @@ export const queryKeys = {
   investitii: ['investitii'] as const,
   /** Registrul de încasări și plăți (promptul 43, doar proprietarul): se recitește la fiecare deschidere. */
   registru: ['rapoarte', 'registru'] as const,
+  notaPlata: (tabel: string, id: string) => ['rapoarte', 'nota-plata', tabel, id] as const,
   /** Lucrările (rândurile din `activitati_agricole`, cu planificatele, după migrarea `20261121180000`). */
   lucrari: ['lucrari'] as const,
   /** Stadiile și configurările de sezon ale tuturor parcelelor fermei, pe an (lista de parcele). */

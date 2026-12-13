@@ -1,9 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { FileText, Plus } from 'lucide-react'
-
-import { BigInput, Button, Tile, TileGroup, kitTextAdaptiv as kitText } from '@/components/kit'
+import { BigInput, Tile, TileGroup, kitTextAdaptiv as kitText } from '@/components/kit'
 import { DOCUMENT_TIPURI, ETICHETA_DOCUMENT, type DocumentTip, type MetodaPlata } from '@/lib/rapoarte/registru'
 import { cn } from '@/lib/utils'
 
@@ -53,20 +50,4 @@ export function CampuriDocument({ value, onChange }: { value: DocumentPlata; onC
       />
     </div>
   )
-}
-
-/** Rândul restrâns din formulare: „+ Document”, deschis pe loc. Pornește deschis dacă documentul e deja notat. */
-export function RandDocument({ value, onChange }: { value: DocumentPlata; onChange: (document: DocumentPlata) => void }) {
-  const areDeja = value.tip !== null || value.nr.trim() !== ''
-  const [deschis, setDeschis] = useState(areDeja)
-  if (!deschis && !areDeja) {
-    return (
-      <Button type="button" variant="neutral" size="touch" className="w-full justify-start" onClick={() => setDeschis(true)}>
-        <Plus aria-hidden />
-        Document (bon, factură, chitanță)
-        <FileText className="ml-auto text-fg-muted" aria-hidden />
-      </Button>
-    )
-  }
-  return <CampuriDocument value={value} onChange={onChange} />
 }

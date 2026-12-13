@@ -50,6 +50,7 @@ import { ButasiDesktop } from '@/components/vanzari-butasi/desktop/ButasiDesktop
 import { BigInput, Button as ButonKit, PanouIncasare, BottomSheet as FoaieKit, BaraUnelte, CautareLista, ChipuriFiltru, FileDesktop, MeniuSortare, MesajUnelte, SelectorMeniu, todayIso } from '@/components/kit'
 import { useFarmSettings } from '@/lib/farm-settings'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { valideazaIncasare } from '@/lib/incasari/incasare'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { useParametruUrl } from '@/lib/ui/useIdDinUrl'
@@ -156,12 +157,14 @@ function IncasareTelefon({
   aziIso,
   eroare,
   ocupat,
+  extra,
   onIncaseaza,
 }: {
   rest: number
   aziIso: string
   eroare: string | null
   ocupat: boolean
+  extra: React.ReactNode
   onIncaseaza: (sumaLei: number, dataIso: string) => void
 }) {
   const [sumaText, setSumaText] = useState(() => String(Math.round(rest * 100) / 100).replace('.', ','))
@@ -188,6 +191,7 @@ function IncasareTelefon({
         unit="lei"
       />
       <BigInput label="Data" type="date" max={aziIso} value={dataIso} onChange={(event) => setDataIso(event.target.value)} required />
+      {extra}
       {eroare ? (
         <p role="alert" className="rounded-2xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-[15px] font-semibold text-[var(--status-danger-text)]">
           {eroare}
@@ -635,6 +639,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
   const [incasareComanda, setIncasareComanda] = useState<VanzareButasi | null>(null)
   const [eroareIncasare, setEroareIncasare] = useState<string | null>(null)
   const plataIdRef = useRef<string | null>(null)
+  const notaPlata = usePlataIncasata(incasareComanda?.id ?? null)
   const deschideIncasare = (vanzare: VanzareButasi) => {
     plataIdRef.current = generateClientId()
     setEroareIncasare(null)
@@ -657,7 +662,9 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
   const incasareMutation = useMutation({
     mutationFn: async ({ vanzare, sumaLei, dataIso }: { vanzare: VanzareButasi; sumaLei: number; dataIso: string }) => {
       if (!plataIdRef.current) plataIdRef.current = generateClientId()
-      return adaugaPlataButasi({ comanda: vanzare, sumaLei, dataIso, plataId: plataIdRef.current })
+      const rezultat = await adaugaPlataButasi({ comanda: vanzare, sumaLei, dataIso, plataId: plataIdRef.current, metoda: notaPlata.metoda })
+      await notaPlata.dupaIncasare({ sursa: 'butasi', sursaId: vanzare.id, data: dataIso })
+      return rezultat
     },
     onSuccess: (_rezultat, { vanzare, sumaLei }) => {
       const restNou = Math.max(0, orderRest(vanzare) - sumaLei)
@@ -1138,6 +1145,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
               aziIso={azi}
               eroare={eroareIncasare}
               ocupat={incasareMutation.isPending}
+              extra={notaPlata.campuri}
               onRenunta={() => setIncasareComanda(null)}
               onIncaseaza={async ({ sumaLei, dataIso }) => {
                 setEroareIncasare(null)
@@ -1151,6 +1159,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
               aziIso={azi}
               eroare={eroareIncasare}
               ocupat={incasareMutation.isPending}
+              extra={notaPlata.campuri}
               onIncaseaza={(sumaLei, dataIso) => {
                 setEroareIncasare(null)
                 incasareMutation.mutate({ vanzare: incasareComanda, sumaLei, dataIso })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { formatLeiScurt, valideazaIncasare } from '@/lib/incasari/incasare'
@@ -23,6 +23,8 @@ export interface PanouIncasareProps {
   eroare?: string | null
   /** Se salvează. */
   ocupat?: boolean
+  /** Câmpuri în plus, sub sumă (metoda și documentul, promptul 43). */
+  extra?: ReactNode
 }
 
 const formatSuma = (lei: number) => lei.toLocaleString('ro-RO', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false })
@@ -31,7 +33,7 @@ const formatSuma = (lei: number) => lei.toLocaleString('ro-RO', { minimumFractio
  * Panoul „Încasează” (promptul 37, §5): tot restul (precompletat) sau o sumă parțială, cu data. Pe desktop, în
  * fereastra centrată a `BottomSheet`. Suma se verifică față de rest (`valideazaIncasare`, aceleași reguli ca RPC-ul).
  */
-export function PanouIncasare({ total, primit, rest, aziIso, onIncaseaza, onRenunta, eroare, ocupat = false }: PanouIncasareProps) {
+export function PanouIncasare({ total, primit, rest, aziIso, onIncaseaza, onRenunta, eroare, ocupat = false, extra }: PanouIncasareProps) {
   const baza = useId()
   const [sumaText, setSumaText] = useState(() => formatSuma(rest))
   const [dataIso, setDataIso] = useState(aziIso)
@@ -81,6 +83,7 @@ export function PanouIncasare({ total, primit, rest, aziIso, onIncaseaza, onRenu
           <span className={cn('text-fg-subtle', dText.secundar)}>Rămân {formatLeiScurt(rezultat.restDupa)} de încasat</span>
         ) : null}
       </div>
+      {extra}
       {eroare ? (
         <p role="alert" className={cn('rounded-d border border-danger-border bg-danger-bg px-3 py-2 text-danger-text', dText.baza)}>
           {eroare}

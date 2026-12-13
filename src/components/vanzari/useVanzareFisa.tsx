@@ -9,6 +9,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { BigInput, Button, Notice, PanouIncasare, StatusPill, SummaryList, SummaryRow, Tile, TileGroup, buttonVariants, kitTextAdaptiv as kitText, parseDecimal, type ActiuneFisa } from '@/components/kit'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import { capitalizeRo, formatKg, formatLei, formatLeiKg, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
+import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { generateClientId } from '@/lib/offline/generateClientId'
 import { queryKeys } from '@/lib/query-keys'
 import { adaugaPlataVanzare, corecteazaPretVanzare, setVanzareStatusPlata } from '@/lib/supabase/queries/vanzari'
@@ -91,6 +92,8 @@ export function useVanzareFisa({
     onCloseExtern()
   }
   const onCloseExtern = onClose
+  // Metoda și documentul, pentru registru (promptul 43).
+  const nota = usePlataIncasata(sessionKey)
   const refreshPayments = () => {
     for (const queryKey of PAYMENT_INVALIDATED) void queryClient.invalidateQueries({ queryKey })
   }
@@ -100,7 +103,8 @@ export function useVanzareFisa({
     setBusy(status === 'platit' ? 'incasat' : 'neincasat')
     setSheetError(null)
     try {
-      await setVanzareStatusPlata(row.id, status, todayIso)
+      await setVanzareStatusPlata(row.id, status, todayIso, status === 'platit' ? nota.metoda : null)
+      if (status === 'platit') await nota.dupaIncasare({ sursa: 'vanzare', sursaId: row.id, data: todayIso })
       toast.success(status === 'platit' ? `Încasat: ${formatLei(row.total)}` : 'Trecută ca neîncasată')
       close()
     } catch (cause) {
@@ -121,7 +125,8 @@ export function useVanzareFisa({
     setBusy('parte')
     setSheetError(null)
     try {
-      await adaugaPlataVanzare({ vanzareId: opened.id, sumaLei: parteLei, dataIso: todayIso, plataId: plataIdRef.current })
+      await adaugaPlataVanzare({ vanzareId: opened.id, sumaLei: parteLei, dataIso: todayIso, plataId: plataIdRef.current, metoda: nota.metoda })
+      await nota.dupaIncasare({ sursa: 'vanzare', sursaId: opened.id, data: todayIso })
       plataIdRef.current = null
       toast.success(
         plataNoua.completeaza
@@ -158,7 +163,8 @@ export function useVanzareFisa({
       setBusy('incasat')
       setSheetError(null)
       try {
-        await setVanzareStatusPlata(row.id, 'platit', plata.dataIso)
+        await setVanzareStatusPlata(row.id, 'platit', plata.dataIso, nota.metoda)
+        await nota.dupaIncasare({ sursa: 'vanzare', sursaId: row.id, data: plata.dataIso })
         toast.success(`Încasat: ${formatLei(row.total)}`)
         setSheetView('detalii')
       } catch (cause) {
@@ -173,7 +179,8 @@ export function useVanzareFisa({
     setBusy('parte')
     setSheetError(null)
     try {
-      await adaugaPlataVanzare({ vanzareId: row.id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current })
+      await adaugaPlataVanzare({ vanzareId: row.id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current, metoda: nota.metoda })
+      await nota.dupaIncasare({ sursa: 'vanzare', sursaId: row.id, data: plata.dataIso })
       plataIdRef.current = null
       toast.success(plata.completeaza ? `Încasat tot: ${formatLei(row.total)}` : `A dat ${formatLei(plata.sumaLei)} · rest ${formatLei(Math.max(0, row.rest - plata.sumaLei))}`)
       setSheetView('detalii')
@@ -203,7 +210,8 @@ export function useVanzareFisa({
     setBusy('pret')
     setSheetError(null)
     try {
-      await corecteazaPretVanzare(row.id, pretNou, primit, todayIso ?? undefined)
+      await corecteazaPretVanzare(row.id, pretNou, primit, todayIso ?? undefined, nota.metoda)
+      if (primit) await nota.dupaIncasare({ sursa: 'vanzare', sursaId: row.id, data: todayIso ?? row.data })
       toast.success(
         `Preț pus: ${formatLeiKg(pretNou)} · ${formatLei((Number(row.cantitate_kg) || 0) * pretNou)} · ${primit ? 'încasat' : 'neîncasat'}`,
       )
@@ -271,6 +279,7 @@ export function useVanzareFisa({
                   <Tile size="sm" value="da" title="Da" />
                   <Tile size="sm" value="nu" title="Nu" />
                 </TileGroup>
+                {pretPrimit === 'da' ? nota.doarMetoda : null}
                 {avansNotat > 0 ? (
                   <p className={cn('text-fg-muted', kitText.helper)}>A dat deja {formatLei(avansNotat)}. „Da” înseamnă că a dat tot.</p>
                 ) : null}
@@ -306,6 +315,7 @@ export function useVanzareFisa({
               aziIso={todayIso ?? new Date().toISOString().slice(0, 10)}
               eroare={sheetError}
               ocupat={busy !== null}
+              extra={nota.campuri}
               onRenunta={() => {
                 setSheetError(null)
                 setSheetView('detalii')
@@ -344,6 +354,7 @@ export function useVanzareFisa({
                     : `După plată: rest ${formatLei(plataNoua.rest)}. Vânzarea rămâne neîncasată până vine restul.`}
                 </p>
               ) : null}
+              {nota.campuri}
               <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={busy === 'parte'} disabled={!parteValid}>
                 {parteValid && parteLei !== null ? `Notează ${formatLei(parteLei)}` : 'Notează suma'}
               </Button>
@@ -420,6 +431,7 @@ export function useVanzareFisa({
               {/* Pe desktop (promptul 36, §A1) acțiunile stau în capul fișei (`actiuniDesktop`). */}
               {inPanou ? null : (
               <div className="flex flex-col gap-2.5">
+                {incasare && !opened.incasata ? nota.campuri : null}
                 {incasare && !opened.incasata ? (
                   <Button
                     type="button"

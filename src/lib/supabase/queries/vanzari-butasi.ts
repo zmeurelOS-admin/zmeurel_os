@@ -1,5 +1,7 @@
 // src/lib/supabase/queries/vanzari-butasi.ts
 
+import type { MetodaPlata } from '@/lib/rapoarte/registru/tipuri'
+import { cuMetoda } from '@/lib/supabase/metoda-antet'
 import { getSupabase } from '../client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { SURSE_COMANDA_BUTASI, isSursaComandaButasi, type SursaComandaButasi } from '@/lib/vanzari-butasi/sursa'
@@ -73,6 +75,8 @@ export interface CreateVanzareButasiInput {
   observatii?: string | null
   avans_suma?: number
   avans_data?: string | null
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
   sursa_comanda?: SursaComandaButasi | null
   items: VanzareButasiItemInput[]
 }
@@ -87,6 +91,8 @@ export interface UpdateVanzareButasiInput {
   observatii?: string | null
   avans_suma?: number
   avans_data?: string | null
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
   sursa_comanda?: SursaComandaButasi | null
   items?: VanzareButasiItemInput[]
 }
@@ -409,11 +415,14 @@ export async function createVanzareButasi(input: CreateVanzareButasiInput): Prom
   }
   const sursaComanda = isSursaComandaButasi(input.sursa_comanda) ? input.sursa_comanda : null
   const { data, error } = await runWithSursaFallback((includeSursa) =>
-    supabase
-      .from('vanzari_butasi')
-      .insert(includeSursa ? { ...insertPayload, sursa_comanda: sursaComanda } : insertPayload)
-      .select('id')
-      .single(),
+    cuMetoda(
+      supabase
+        .from('vanzari_butasi')
+        .insert(includeSursa ? { ...insertPayload, sursa_comanda: sursaComanda } : insertPayload)
+        .select('id')
+        .single(),
+      input.metoda,
+    ),
   )
 
   if (error) {
@@ -518,11 +527,14 @@ export async function updateVanzareButasi(id: string, input: UpdateVanzareButasi
   }
 
   const { error: updateError } = await runWithSursaFallback((includeSursa) =>
-    supabase
-      .from('vanzari_butasi')
-      .update(includeSursa && hasSursaUpdate ? { ...payload, sursa_comanda: sursaComanda } : payload)
-      .eq('id', id)
-      .eq('tenant_id', tenantId),
+    cuMetoda(
+      supabase
+        .from('vanzari_butasi')
+        .update(includeSursa && hasSursaUpdate ? { ...payload, sursa_comanda: sursaComanda } : payload)
+        .eq('id', id)
+        .eq('tenant_id', tenantId),
+      input.metoda,
+    ),
   )
 
   if (updateError) throw toReadableError(updateError, 'Nu am putut actualiza comanda de butasi.')
@@ -592,6 +604,8 @@ export interface AdaugaPlataButasiInput {
   dataIso: string
   /** Cheia plății: aceeași cât e deschis panoul (și la reîncercare). */
   plataId: string
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
 }
 
 type RpcRezultat = { data: unknown; error: { code?: string; message?: string } | null }
@@ -612,12 +626,15 @@ export async function adaugaPlataButasi(input: AdaugaPlataButasiInput): Promise<
   const supabase = getSupabase()
 
   const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<RpcRezultat>
-  const { error } = await rpc.call(supabase, 'adauga_plata_butasi', {
-    p_comanda_id: input.comanda.id,
-    p_suma_lei: suma,
-    p_data: input.dataIso,
-    p_plata_id: input.plataId,
-  })
+  const { error } = await cuMetoda(
+    rpc.call(supabase, 'adauga_plata_butasi', {
+      p_comanda_id: input.comanda.id,
+      p_suma_lei: suma,
+      p_data: input.dataIso,
+      p_plata_id: input.plataId,
+    }),
+    input.metoda,
+  )
   if (!error) return { cuIstoric: true }
   if (!lipsesteRpc(error)) throw toReadableError(error, 'Nu am putut nota încasarea.')
 

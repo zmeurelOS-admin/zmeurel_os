@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Camera, MapPin, NotebookPen, Tag } from 'lucide-react'
+import { CalendarDays, Camera, MapPin, NotebookPen, ReceiptText, Tag } from 'lucide-react'
 
 import {
   BigInput,
@@ -22,6 +22,9 @@ import {
   useStepForm,
   adaptiv,
 } from '@/components/kit'
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { CampuriDocument, PlatitCu } from '@/components/registru/CampuriPlata'
+import { retineMetoda, ultimaMetoda } from '@/components/registru/ultima-metoda'
 import { track } from '@/lib/analytics/track'
 import {
   BON_UNREADABLE_MESSAGE,
@@ -42,6 +45,8 @@ import {
 } from '@/lib/financial/categories'
 import { formatLei, relativeDayRo, round2 } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
+import { FARA_NOTA, textNota, type NotaPlata } from '@/lib/rapoarte/registru'
+import { useSchemaFeatures } from '@/lib/schema-features'
 import {
   createCheltuiala,
   getFrequentCheltuieliSuppliers,
@@ -49,6 +54,7 @@ import {
   type Cheltuiala,
 } from '@/lib/supabase/queries/cheltuieli'
 import { createInvestitie, updateInvestitie, type Investitie } from '@/lib/supabase/queries/investitii'
+import { citesteNota } from '@/lib/supabase/queries/registru'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
@@ -84,9 +90,9 @@ const FIELDS = ['suma'] as const
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
-type Choice = 'data' | 'detalii' | 'parcela'
+type Choice = 'data' | 'detalii' | 'parcela' | 'plata'
 
-const CHOICE_LABEL: Record<Choice, string> = { data: 'Data', detalii: 'Detalii', parcela: 'Parcela' }
+const CHOICE_LABEL: Record<Choice, string> = { data: 'Data', detalii: 'Detalii', parcela: 'Parcela', plata: 'Plata și documentul' }
 
 interface Draft {
   categorie: string | null
@@ -167,6 +173,22 @@ export function CheltuialaStepForm({
   const resolve = isInvestitie ? resolveInvestitieCategorie : resolveCheltuialaCategorie
   const prefillCategorie = prefill?.categorie.trim() ? resolve(prefill.categorie) : null
 
+  // Plata și documentul, pentru Registrul de încasări și plăți (promptul 43): doar proprietarul, după migrare.
+  const { userId, memberRole } = useDashboardAuth()
+  const { registruIncasari } = useSchemaFeatures()
+  const cuNota = registruIncasari && memberRole !== 'operator'
+  const tabelNota = isInvestitie ? 'investitii' : 'cheltuieli_diverse'
+  const notaQuery = useQuery({
+    queryKey: queryKeys.notaPlata(tabelNota, editing?.id ?? ''),
+    queryFn: () => citesteNota(tabelNota, editing?.id ?? ''),
+    enabled: open && cuNota && editing !== null,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  })
+  /** `null` = neatinsă: la editare rămâne ce e în bază, la un rând nou pleacă ultima metodă folosită. */
+  const [notaScrisa, setNotaScrisa] = useState<NotaPlata | null>(null)
+  const nota: NotaPlata = notaScrisa ?? (editing ? (notaQuery.data ?? FARA_NOTA) : { ...FARA_NOTA, metoda: cuNota ? ultimaMetoda(userId) : null })
+
   const esteDesktop = useEsteDesktop()
   const form = useStepForm({
     steps: STEPS,
@@ -235,6 +257,7 @@ export function CheltuialaStepForm({
     setBonPreparing(false)
     setBonReadError(false)
     setBonUploadFailed(false)
+    setNotaScrisa(null)
 
     setChoice(null)
     setConfirmingClose(false)
@@ -282,6 +305,7 @@ export function CheltuialaStepForm({
       draft.furnizor.trim() !== (editing.furnizor ?? '').trim() ||
       draft.descriere.trim() !== (editing.descriere ?? '').trim() ||
       (isInvestitie && draft.parcelaId !== ('parcela_id' in editing ? editing.parcela_id : null)) ||
+      notaScrisa !== null ||
       bonChanged
     : suma > 0 || draft.categorie !== null || bon.kind === 'new'
 
@@ -380,6 +404,8 @@ export function CheltuialaStepForm({
       removeAfterSave = editing.document_url
     }
     const bonPatch = documentUrl !== undefined ? { document_url: documentUrl } : {}
+    const notaPatch =
+      cuNota && (!editing || notaScrisa) ? { metoda_plata: nota.metoda, document_tip: nota.documentTip, document_nr: nota.documentNr.trim() || null } : {}
 
     try {
       if (isInvestitie) {
@@ -393,6 +419,7 @@ export function CheltuialaStepForm({
             // Categoria se rescrie doar dacă a fost schimbată: un rând vechi își păstrează numele din bază.
             ...(categorie !== resolveInvestitieCategorie(editing.categorie) ? { categorie } : {}),
             ...bonPatch,
+            ...notaPatch,
           })
           track('investitie_edit', { id: editing.id })
         } else {
@@ -406,6 +433,7 @@ export function CheltuialaStepForm({
             document_url: documentUrl ?? undefined,
             // Cheia formularului: o reîncercare nu dublează investiția (după migrarea 20261121140000).
             client_sync_id: key,
+            ...notaPatch,
           })
           sentKeys.current.add(key)
           track('investitie_add', { suma, categorie })
@@ -420,6 +448,7 @@ export function CheltuialaStepForm({
             descriere,
             ...(categorie !== resolveCheltuialaCategorie(editing.categorie) ? { categorie } : {}),
             ...bonPatch,
+            ...notaPatch,
           })
           track('cheltuiala_edit', { id: editing.id })
         } else {
@@ -432,11 +461,13 @@ export function CheltuialaStepForm({
             furnizor: furnizor || undefined,
             descriere: descriere || undefined,
             document_url: documentUrl ?? undefined,
+            ...notaPatch,
           })
           track('cheltuiala_add', { suma, categorie })
         }
         void queryClient.invalidateQueries({ queryKey: queryKeys.cheltuieli })
       }
+      if (cuNota) retineMetoda(userId, nota.metoda)
       // Bonul scos: fișierul se șterge după ce rândul nu-l mai arată (best effort, fără să blocheze).
       if (removeAfterSave) void removeBon(removeAfterSave)
       if (documentUrl) void queryClient.invalidateQueries({ queryKey: queryKeys.bonUrl(documentUrl) })
@@ -565,6 +596,20 @@ export function CheltuialaStepForm({
           ) : null}
         </div>
 
+        {cuNota ? (
+          <Button
+            type="button"
+            variant="quiet"
+            size="touch"
+            className="w-full min-w-0 px-2"
+            disabled={saving || (editing !== null && notaQuery.isPending)}
+            aria-label={textNota(nota) ? `Plata și documentul: ${textNota(nota)}. Schimbă` : 'Adaugă cum ai plătit și documentul (opțional)'}
+            onClick={() => setChoice('plata')}
+          >
+            <ReceiptText aria-hidden />
+            <span className="truncate">{textNota(nota) || '+ Plata și documentul'}</span>
+          </Button>
+        ) : null}
         <BonRow bon={bon} savedUrl={savedBonUrl} preparing={bonPreparing} disabled={saving} onPick={pickBon} onRemove={dropBon} />
         {/*
           Problemele cu bonul stau aici, sub rândul bonului, nu deasupra sumei: la 390 px o bandă deasupra
@@ -680,6 +725,21 @@ export function CheltuialaStepForm({
             />
           ))}
         </TileGroup>
+      </div>
+    )
+  } else if (showChoice && choice === 'plata') {
+    content = (
+      <div className="space-y-4">
+        <StepFormTitle>Cum ai plătit?</StepFormTitle>
+        <PlatitCu value={nota.metoda} onChange={(metoda) => setNotaScrisa({ ...nota, metoda })} />
+        <CampuriDocument
+          value={{ tip: nota.documentTip, nr: nota.documentNr }}
+          onChange={(document) => setNotaScrisa({ ...nota, documentTip: document.tip, documentNr: document.nr })}
+        />
+        <p className={cn('text-fg-muted', kitText.helper)}>Opțional. Apare în Registrul de încasări și plăți.</p>
+        <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => setChoice(null)}>
+          Gata
+        </Button>
       </div>
     )
   } else if (showChoice && choice === 'detalii') {

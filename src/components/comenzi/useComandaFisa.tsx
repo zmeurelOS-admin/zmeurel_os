@@ -67,6 +67,7 @@ import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 import { cn } from '@/lib/utils'
 
+import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { useComandaActions } from './useComandaActions'
 
 export type SheetView = 'detalii' | 'muta' | 'livreaza' | 'sterge' | 'redeschide' | 'anuleaza' | 'incaseaza'
@@ -131,6 +132,8 @@ export function useComandaFisa({
   const [error, setError] = useState<string | null>(null)
   const [deliveredKg, setDeliveredKg] = useState('')
   const [payment, setPayment] = useState<ComandaPaymentStatus>('platit')
+  // Metoda și documentul, pentru registru (promptul 43).
+  const plataNota = usePlataIncasata(activ && comanda ? comanda.id : null)
 
   // La fiecare deschidere (sau altă comandă) foaia pornește de la detalii.
   const sessionKey = activ && comanda ? comanda.id : null
@@ -253,7 +256,9 @@ export function useComandaFisa({
         comandaId: comanda.id,
         cantitateLivrataKg: parsedDeliveredKg,
         statusPlata: zeroPrice ? 'platit' : payment,
+        metoda: !zeroPrice && payment === 'platit' ? plataNota.metoda : null,
       })
+      if (!zeroPrice && payment === 'platit') await plataNota.dupaIncasare({ sursa: 'vanzare', sursaId: result.vanzare.id, data: result.vanzare.data_incasare ?? todayIso })
       toast.success(
         result.remainingOrder
           ? `Livrat ${formatKg(parsedDeliveredKg)}. Au rămas ${formatKg(result.remainingOrder.cantitate_kg)} într-o comandă nouă.`
@@ -286,7 +291,8 @@ export function useComandaFisa({
 
   const markPaid = () =>
     run('incasat', async () => {
-      await actions.markPaid(comanda.id)
+      const vanzare = await actions.markPaid(comanda.id, plataNota.metoda)
+      await plataNota.dupaIncasare({ sursa: 'vanzare', sursaId: vanzare.id, data: vanzare.data_incasare ?? todayIso })
       toast.success('Marcată ca încasată')
     })
 
@@ -304,12 +310,14 @@ export function useComandaFisa({
   const incaseaza = (plata: { sumaLei: number; dataIso: string; completeaza: boolean }) =>
     run('incasat', async () => {
       if (plata.completeaza && plata.dataIso === todayIso) {
-        await actions.markPaid(comanda.id)
+        const vanzare = await actions.markPaid(comanda.id, plataNota.metoda)
+        await plataNota.dupaIncasare({ sursa: 'vanzare', sursaId: vanzare.id, data: vanzare.data_incasare ?? todayIso })
       } else {
         if (!comanda.linked_vanzare_id) throw new Error('Comanda nu are vânzarea legată; reîncarcă pagina.')
         if (!plataIdRef.current) plataIdRef.current = generateClientId()
         try {
-          await adaugaPlataVanzare({ vanzareId: comanda.linked_vanzare_id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current })
+          await adaugaPlataVanzare({ vanzareId: comanda.linked_vanzare_id, sumaLei: plata.sumaLei, dataIso: plata.dataIso, plataId: plataIdRef.current, metoda: plataNota.metoda })
+          await plataNota.dupaIncasare({ sursa: 'vanzare', sursaId: comanda.linked_vanzare_id, data: plata.dataIso })
         } finally {
           actions.refresh()
         }
@@ -382,6 +390,7 @@ export function useComandaFisa({
             ]}
           />
         )}
+        {!zeroPrice && payment === 'platit' ? plataNota.campuri : null}
         <Button
           type="button"
           variant="primary"
@@ -443,6 +452,7 @@ export function useComandaFisa({
         aziIso={todayIso}
         eroare={error}
         ocupat={busy === 'incasat'}
+        extra={plataNota.campuri}
         onRenunta={() => setView('detalii')}
         onIncaseaza={async (plata) => {
           await incaseaza(plata)
@@ -549,6 +559,7 @@ export function useComandaFisa({
                 Vezi în Livrări
               </Link>
             ) : null}
+            {are('incaseaza') ? plataNota.campuri : null}
             {are('incaseaza') ? (
               <Button
                 type="button"

@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { track } from '@/lib/analytics/track'
+import type { MetodaPlata } from '@/lib/rapoarte/registru'
 import { invalidateStock, queryKeys, STOCK_QUERY_KEYS } from '@/lib/query-keys'
 import { createClienți, type CreateClientInput } from '@/lib/supabase/queries/clienti'
 import { getSupabase } from '@/lib/supabase/client'
@@ -66,7 +67,7 @@ export function useComandaActions() {
   )
 
   const deliver = useCallback(
-    async (input: { comandaId: string; cantitateLivrataKg: number; statusPlata: ComandaPaymentStatus }) => {
+    async (input: { comandaId: string; cantitateLivrataKg: number; statusPlata: ComandaPaymentStatus; metoda?: MetodaPlata | null }) => {
       try {
         const result = await deliverComanda({ ...input, dataLivrareRamasa: null })
         queryClient.setQueryData<Comanda[]>(queryKeys.comenzi, (previous) => {
@@ -103,9 +104,9 @@ export function useComandaActions() {
   )
 
   const markPaid = useCallback(
-    async (comandaId: string) => {
+    async (comandaId: string, metoda?: MetodaPlata | null) => {
       try {
-        return await markComandaIncasata(comandaId)
+        return await markComandaIncasata(comandaId, metoda)
       } finally {
         refresh()
       }

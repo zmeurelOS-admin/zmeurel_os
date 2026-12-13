@@ -6,6 +6,8 @@
 // unificare (2026-07-11): acele RPC-uri validau și scriau ledgerul vechi miscari_stoc,
 // paralel cu disponibilul derivat. Pagina Vânzări rămâne registru read-only, cu excepția
 // statusului de plată (update financiar direct, fără efect pe stoc).
+import type { MetodaPlata } from '@/lib/rapoarte/registru/tipuri'
+import { cuMetoda } from '@/lib/supabase/metoda-antet'
 import { getSupabase } from '../client'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { getTenantId } from '@/lib/tenant/get-tenant'
@@ -121,6 +123,8 @@ export interface AdaugaPlataInput {
    * Baza de date nu adună de două ori o plată cu aceeași cheie.
    */
   plataId: string
+  /** Cum s-a plătit, pentru jurnalul de încasări (antet, promptul 43). */
+  metoda?: MetodaPlata | null
 }
 
 /**
@@ -139,12 +143,15 @@ export async function adaugaPlataVanzare(input: AdaugaPlataInput): Promise<Vanza
       args: { p_vanzare_id: string; p_suma_lei: number; p_data: string; p_plata_id: string },
     ) => Promise<{ data: Vanzare | null; error: SupabaseLikeError | null }>
   }
-  const { data, error } = await rpcClient.rpc('adauga_plata_vanzare', {
-    p_vanzare_id: input.vanzareId,
-    p_suma_lei: suma,
-    p_data: input.dataIso,
-    p_plata_id: input.plataId,
-  })
+  const { data, error } = await cuMetoda(
+    rpcClient.rpc('adauga_plata_vanzare', {
+      p_vanzare_id: input.vanzareId,
+      p_suma_lei: suma,
+      p_data: input.dataIso,
+      p_plata_id: input.plataId,
+    }),
+    input.metoda,
+  )
 
   if (isMissingRpcError(error)) {
     throw new Error('Plățile pe bucăți se activează după actualizarea bazei de date.')
@@ -165,22 +172,26 @@ export async function setVanzareStatusPlata(
   status: VanzareStatusPlataUpdate,
   /** Ziua încasării, pe calendarul telefonului. Fără ea: ziua de azi în România. */
   dataIncasareIso?: string,
+  metoda?: MetodaPlata | null,
 ): Promise<Vanzare> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const today = dataIncasareIso || ziuaInRomania()
 
-  const { data, error } = await supabase
-    .from('vanzari')
-    .update({
-      status_plata: status,
-      data_incasare: status === 'platit' ? today : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .eq('tenant_id', tenantId)
-    .select(selectWithComanda)
-    .single()
+  const { data, error } = await cuMetoda(
+    supabase
+      .from('vanzari')
+      .update({
+        status_plata: status,
+        data_incasare: status === 'platit' ? today : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .eq('tenant_id', tenantId)
+      .select(selectWithComanda)
+      .single(),
+    metoda,
+  )
 
   if (error) throw toReadableError(error, 'Nu am putut actualiza statusul plății.')
   return data as unknown as Vanzare
@@ -205,10 +216,11 @@ export async function corecteazaPretVanzare(
   primit: boolean | null = null,
   /** Ziua încasării la „Da”, doar pe drumul fără migrare; serverul pune ziua de azi din România. */
   aziIso?: string,
+  metoda?: MetodaPlata | null,
 ): Promise<Vanzare> {
   const supabase = getSupabase()
   const cheama = (args: Record<string, unknown>) =>
-    (supabase.rpc.bind(supabase) as unknown as PretRpc)('corecteaza_pret_vanzare', args)
+    cuMetoda((supabase.rpc.bind(supabase) as unknown as PretRpc)('corecteaza_pret_vanzare', args), primit ? metoda : null)
   const vechi = { p_vanzare_id: vanzareId, p_pret: pretLeiKg }
 
   let { data, error } = await cheama(primit === null ? vechi : { ...vechi, p_primit: primit })
@@ -224,7 +236,7 @@ export async function corecteazaPretVanzare(
   // Deja încasată și răspunsul e „Da”: ziua încasării notată atunci rămâne, ca pe server.
   if (primit && isVanzareIncasata(vanzare.status_plata)) return vanzare
   try {
-    return await setVanzareStatusPlata(vanzareId, primit ? 'platit' : 'restanta', aziIso)
+    return await setVanzareStatusPlata(vanzareId, primit ? 'platit' : 'restanta', aziIso, primit ? metoda : null)
   } catch {
     throw new Error('Prețul s-a pus, dar plata nu s-a notat. Apasă încă o dată.')
   }

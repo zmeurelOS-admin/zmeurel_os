@@ -268,6 +268,8 @@ export function StopSheet({
   const sumaShown = sumaEdited ? sumaText : formatNumber(expectedLei)
   const parsedSuma = parseDecimal(sumaShown)
   const { sumaValid, receivedLei, paidInFull } = plataLaLivrare({ expectedLei, payment, parsedSuma, zeroPrice })
+  // Metoda aleasă pleacă odată cu banii, pentru registru (promptul 43); livratorul nu vede nimic în plus.
+  const metoda = zeroPrice || payment === 'neplatit' ? null : payment
   const position = geo.status === 'ok' ? geo.position : null
   const positionSaveable = position !== null && canSaveLocation(position.accuracyM)
 
@@ -284,11 +286,13 @@ export function StopSheet({
             sumaPrimitaLei: receivedLei,
             plataId,
             dataIso: todayIso,
+            metoda,
           })
         : await actions.deliver({
             comandaId: comanda.id,
             cantitateLivrataKg: deliveredKg,
             statusPlata: paidInFull ? 'platit' : 'neplatit',
+            metoda: paidInFull ? metoda : null,
           })
 
       let partialNote = ''
@@ -402,7 +406,7 @@ export function StopSheet({
         comandaId: comanda.id,
         newCantitateKg: parsedCopyKg,
         newDataLivrare: targetDay,
-        plata: { statusPlata: copyPlata.statusPlata, sumaPrimitaLei: copyPlata.avansLei, plataId },
+        plata: { statusPlata: copyPlata.statusPlata, sumaPrimitaLei: copyPlata.avansLei, plataId, metoda },
       })
       invalidateDupaComanda(queryClient)
       onNoAnswer(comanda.id, null)
