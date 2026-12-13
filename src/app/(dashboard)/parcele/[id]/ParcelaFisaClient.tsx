@@ -51,7 +51,8 @@ import { formatStadiuFenologicLabel, grupBiologicParcela } from '@/lib/parcele/s
 import { IntrebareStadiuParcela } from '@/components/plan/IntrebareStadiuParcela'
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { queryKeys } from '@/lib/query-keys'
-import { citesteProfitAn, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
+import { citesteProfitAni, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
+import { useSchemaFeatures } from '@/lib/schema-features'
 import { getSupabase } from '@/lib/supabase/client'
 import { desfiinteazaCultura, getCulturiForSolar, type Cultura } from '@/lib/supabase/queries/culturi'
 import { normalizeCohort, setModLastari } from '@/lib/supabase/queries/parcela-stadii'
@@ -124,13 +125,20 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   // Promptul 36, §A6: profitul estimat al parcelei, pe anul curent, cu același calcul ca în Bani. Doar pe desktop (în
   // panou) și doar la proprietar: la operator și pe telefon cererea nici nu pornește.
   const anProfit = Number((azi ?? '').slice(0, 4)) || new Date().getFullYear()
+  const schema = useSchemaFeatures()
   const profitQuery = useQuery({
-    queryKey: queryKeys.profitParcele(anProfit),
-    queryFn: () => citesteProfitAn(getSupabase() as unknown as ClientCitireProfit, anProfit),
-    enabled: inPanou && vedeProprietarul && Boolean(azi),
+    queryKey: queryKeys.profitAni,
+    queryFn: () =>
+      citesteProfitAni(getSupabase() as unknown as ClientCitireProfit, azi!, {
+        cheltuieliParcela: schema.cheltuieliParcela,
+        estimareParcela: schema.estimareParcela,
+      }),
+    enabled: inPanou && vedeProprietarul && Boolean(azi) && schema.ready,
     staleTime: 60_000,
+    refetchOnMount: 'always',
   })
-  const profitAles = profitQuery.data ? profitParcela(profitQuery.data, parcelaId) : null
+  const profitAn = profitQuery.data?.find((item) => item.an === anProfit)?.profit ?? null
+  const profitAles = profitAn ? profitParcela(profitAn, parcelaId) : null
 
   const stare = useParceleStare(azi)
   const parcela = stare.parcele.find((item) => item.id === parcelaId) ?? null
@@ -439,6 +447,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             venit: profitAles.rand.venit ?? null,
             cules: profitAles.rand.cules ?? 0,
             tratamente: profitAles.rand.tratamente ?? 0,
+            alte: profitAles.rand.alte,
             comune: profitAles.comune,
             an: anProfit,
           }

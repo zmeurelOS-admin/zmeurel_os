@@ -1,27 +1,31 @@
 import { describe, expect, it } from 'vitest'
 
-import { citesteMagazieSiIesiri, citesteProfitAn, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
+import { citesteMagazieSiIesiri, citesteProfitAni, profitParcela, type ClientCitireProfit } from '@/lib/rapoarte/date-profit'
 import { profitPeParcele } from '@/lib/rapoarte/profit-parcela'
 
-/** Client fals: întoarce rândurile tabelului, filtrate după `in` / `gte`–`lte` dacă sunt cerute. */
-function clientFals(tabele: Record<string, Array<Record<string, unknown>> | 'eroare'>): ClientCitireProfit {
+/** Client fals: rândurile tabelului, cu `in` și paginarea lui `toateRandurile` (`order` + `range`). */
+function clientFals(tabele: Record<string, Array<Record<string, unknown>> | 'eroare'>, cerute: string[] = []): ClientCitireProfit {
   return {
     from: (tabel: string) => ({
-      select: () => {
+      select: (coloane: string) => {
+        cerute.push(`${tabel}?${coloane}`)
         const randuri = tabele[tabel]
         const raspuns = (lista: Array<Record<string, unknown>> | 'eroare') =>
-          Promise.resolve(lista === 'eroare' ? { data: null, error: new Error('lipsă') } : { data: lista, error: null })
-        const toate = raspuns(randuri ?? [])
-        return Object.assign(toate, {
-          in: (coloana: string, valori: string[]) => raspuns(randuri === 'eroare' ? 'eroare' : (randuri ?? []).filter((rand) => valori.includes(String(rand[coloana])))),
-          gte: (coloana: string, de: string) => ({
-            lte: (_c: string, pana: string) =>
-              raspuns(randuri === 'eroare' ? 'eroare' : (randuri ?? []).filter((rand) => String(rand[coloana]) >= de && String(rand[coloana]) <= pana)),
-          }),
-        })
+          lista === 'eroare' ? { data: null, error: { message: 'lipsă' } } : { data: lista, error: null }
+        const interogare = (lista: Array<Record<string, unknown>> | 'eroare') => {
+          const q = {
+            then: <R,>(ok: (v: ReturnType<typeof raspuns>) => R) => Promise.resolve(raspuns(lista)).then(ok),
+            in: (coloana: string, valori: string[]) => interogare(lista === 'eroare' ? lista : lista.filter((rand) => valori.includes(String(rand[coloana])))),
+            order: () => q,
+            eq: () => q,
+            range: (de: number, pana: number) => interogare(lista === 'eroare' ? lista : lista.slice(de, pana + 1)),
+          }
+          return q
+        }
+        return interogare(randuri ?? [])
       },
     }),
-  }
+  } as unknown as ClientCitireProfit
 }
 
 const magazie = [
@@ -44,45 +48,40 @@ describe('datele profitului pe parcelă (promptul 36, §A6)', () => {
   })
 
   it('fără tabelul Magaziei (fără migrare sau operator): liste goale', async () => {
-    expect(await citesteMagazieSiIesiri(clientFals({ magazie_miscari: 'eroare' }))).toEqual({ magazieMiscari: [], iesiriParcele: [] })
+    expect(await citesteMagazieSiIesiri(clientFals({ magazie_miscari: 'eroare' }))).toEqual({ magazieMiscari: [], iesiriParcele: [], cheltuieliMagazie: [] })
   })
 
-  it('anul întreg: același rezultat ca profitPeParcele pe aceleași date; rândul parcelei și comunele', async () => {
-    const recoltari = [
-      { id: 'r1', data: '2026-06-10', parcela_id: 'p1', culegator_id: 'c1', kg_cal1: 100, kg_cal2: 0, valoare_munca_lei: 200 },
-      { id: 'r0', data: '2025-06-10', parcela_id: 'p1', culegator_id: 'c1', kg_cal1: 999, kg_cal2: 0, valoare_munca_lei: 999 },
-    ]
+  it('pe toți anii: aceleași cifre ca profitPeParcele, peste 1.000 de rânduri, cu coloanele noi doar când există', async () => {
+    const multe = Array.from({ length: 1005 }, (_, i) => ({ id: `r${i}`, data: '2026-06-10', parcela_id: 'p1', culegator_id: 'c1', kg_cal1: 1, kg_cal2: 0, valoare_munca_lei: 0 }))
+    const recoltari = [...multe, { id: 'vechi', data: '2025-06-10', parcela_id: 'p1', culegator_id: 'c1', kg_cal1: 500, kg_cal2: 0, valoare_munca_lei: 100 }]
     const vanzari = [{ id: 'v1', data: '2025-12-30', client_id: null, cantitate_kg: 50, pret_lei_kg: 20, status_plata: 'platit', data_incasare: '2026-01-05' }]
-    const cheltuieli = [{ id: 'ch1', data: '2026-04-01', categorie: 'Diverse', suma_lei: 1000 }]
+    const cheltuieli = [{ id: 'ch1', data: '2026-04-01', categorie: 'Diverse', suma_lei: 1000, parcela_id: 'p1' }]
     const parcele = [{ id: 'p1', nume_parcela: 'Maravilla', nr_plante: 100, rol: null }]
-    const profit = await citesteProfitAn(
-      clientFals({
-        recoltari,
-        vanzari,
-        cheltuieli_diverse: cheltuieli,
-        parcele,
-        magazie_miscari: magazie,
-        aplicari_tratament_produse: [{ id: 'ap1', aplicare_id: 'a1' }],
-        aplicari_tratament: [{ id: 'a1', parcela_id: 'p1' }],
-      }),
-      2026,
-    )
-    const asteptat = profitPeParcele({
-      recoltari: [recoltari[0]!],
-      parcele,
+    const tabele = {
+      recoltari,
       vanzari,
-      cheltuieli,
-      miscariMagazie: (await citesteMagazieSiIesiri(clientFals({ magazie_miscari: magazie }))).magazieMiscari,
-      iesiri: [{ produs_id: 'pr1', cantitate: -2, data: '2026-05-01', parcela_id: 'p1' }],
-      start: '2026-01-01',
-      end: '2026-12-31',
-    })
-    expect(profit).toEqual(asteptat)
-    // Vânzarea din decembrie 2025, încasată în 2026, intră la prețul mediu (ca în Rapoarte).
-    expect(profit.pretMediuKg).toBe(20)
-    const parcela = profitParcela(profit, 'p1')
-    expect(parcela.rand).toMatchObject({ id: 'p1', kg: 100, venit: 2000, cules: 200 })
-    expect(parcela.comune).toBe(asteptat.comune)
-    expect(profitParcela(profit, 'altă').rand).toBeNull()
+      cheltuieli_diverse: cheltuieli,
+      parcele,
+      investitii: [],
+      configurari_parcela_sezon: [{ parcela_id: 'p1', an: 2025, nr_plante_sezon: 50 }],
+      magazie_miscari: 'eroare' as const,
+    }
+
+    const cerute: string[] = []
+    const ani = await citesteProfitAni(clientFals(tabele, cerute), '2026-12-13', { cheltuieliParcela: true, estimareParcela: true })
+    expect(ani.map((item) => item.an)).toEqual([2026, 2025])
+    expect(ani[0]!.profit).toEqual(
+      profitPeParcele({ recoltari, parcele, vanzari, cheltuieli, miscariMagazie: [], iesiri: [], start: '2026-01-01', end: '2026-12-13' }),
+    )
+    const parcela = profitParcela(ani[0]!.profit, 'p1')
+    expect(parcela.rand).toMatchObject({ kg: 1005, venit: 20100, alte: 1000, directe: 1000 })
+    // 2025: plantele ținute minte, nu cele de azi.
+    expect(ani[1]!.profit.parcele[0]).toMatchObject({ kg: 500, kgPePlanta: 10, planteDeAzi: false })
+    expect(cerute.some((cerere) => cerere.startsWith('cheltuieli_diverse?') && cerere.includes('parcela_id'))).toBe(true)
+
+    const faraMigrare: string[] = []
+    await citesteProfitAni(clientFals(tabele, faraMigrare), '2026-12-13', { cheltuieliParcela: false, estimareParcela: false })
+    expect(faraMigrare.filter((cerere) => cerere.startsWith('cheltuieli_diverse?')).some((cerere) => cerere.includes('parcela_id'))).toBe(false)
+    expect(faraMigrare.some((cerere) => cerere.startsWith('configurari_parcela_sezon?'))).toBe(false)
   })
 })

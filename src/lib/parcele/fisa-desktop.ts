@@ -31,6 +31,8 @@ export interface ProfitFisa {
   venit: number | null
   cules: number
   tratamente: number
+  /** Cheltuielile cu parcela pusă (promptul 44). */
+  alte?: number
   comune: number
   an: number
 }
@@ -56,6 +58,7 @@ export function detaliuProfit(profit: ProfitFisa): string {
     `venit estimat ${profit.venit !== null ? formatLei(profit.venit) : 'nu se poate estima'}`,
     `plata culesului − ${formatLei(profit.cules)}`,
     `tratamente (Magazia) − ${formatLei(profit.tratamente)}`,
+    ...(profit.alte ? [`alte directe − ${formatLei(profit.alte)}`] : []),
     `cheltuielile comune (${formatLei(profit.comune)} în ${profit.an}) nu sunt împărțite pe parcele`,
   ].join(' · ')
 }

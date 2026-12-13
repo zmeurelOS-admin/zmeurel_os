@@ -10,6 +10,7 @@ export interface InvestitieRaport {
   data: string
   categorie: string | null
   suma_lei: number | string | null
+  parcela_id?: string | null
 }
 
 export interface InvestitiiPerioada {

@@ -40,6 +40,11 @@ export interface CheltuialaRaport {
   data: string
   categorie: string | null
   suma_lei: number | null
+  /** Parcela cheltuielii (promptul 44), când coloana există. */
+  parcela_id?: string | null
+  /** Pentru a recunoaște rândul automat de manoperă. */
+  descriere?: string | null
+  auto_cheie?: string | null
 }
 
 export interface ParcelaRaport {
@@ -47,6 +52,10 @@ export interface ParcelaRaport {
   nume_parcela: string | null
   nr_plante?: number | null
   rol?: string | null
+  suprafata_m2?: number | null
+  an_plantare?: number | null
+  status?: string | null
+  status_operational?: string | null
 }
 
 export interface DateRaport {
