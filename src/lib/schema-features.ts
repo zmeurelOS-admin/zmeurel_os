@@ -35,6 +35,7 @@ export type SchemaFeature =
   | 'pretObligatoriu'
   | 'manoperaAutomata'
   | 'cheltuieliRecurente'
+  | 'registruIncasari'
 
 export type SchemaFeatures = Record<SchemaFeature, boolean>
 
@@ -52,6 +53,7 @@ export const NO_SCHEMA_FEATURES: SchemaFeatures = {
   pretObligatoriu: false,
   manoperaAutomata: false,
   cheltuieliRecurente: false,
+  registruIncasari: false,
 }
 
 /** O coloană reprezentativă pe grup: coloanele unui grup se adaugă împreună, în aceeași migrare. */
@@ -76,6 +78,9 @@ const PROBES: Record<SchemaFeature, { table: string; column: string }> = {
   manoperaAutomata: { table: 'cheltuieli_diverse', column: 'auto_cheie' },
   // Cheltuielile recurente (20261212120000): tabelul `cheltuieli_recurente` și legătura lunilor generate.
   cheltuieliRecurente: { table: 'cheltuieli_diverse', column: 'regula_recurenta_id' },
+  // Registrul de încasări și plăți (20261214100000): documentul pe cheltuieli, investiții și încasări, metoda pe
+  // investiții, jurnalul `vanzari_incasari`, antetul din Actele fermei.
+  registruIncasari: { table: 'cheltuieli_diverse', column: 'document_tip' },
 }
 
 type ProbeClient = {

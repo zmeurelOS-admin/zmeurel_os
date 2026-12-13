@@ -1016,6 +1016,8 @@ export type Database = {
           auto_cheie: string | null
           is_auto_generated: boolean | null
           metoda_plata: string | null
+          document_tip: string | null
+          document_nr: string | null
           regula_recurenta_id: string | null
           suma_lei: number
           sync_status: string | null
@@ -1040,6 +1042,8 @@ export type Database = {
           auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          document_tip?: string | null
+          document_nr?: string | null
           regula_recurenta_id?: string | null
           suma_lei: number
           sync_status?: string | null
@@ -1064,6 +1068,8 @@ export type Database = {
           auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          document_tip?: string | null
+          document_nr?: string | null
           regula_recurenta_id?: string | null
           suma_lei?: number
           sync_status?: string | null
@@ -1986,6 +1992,8 @@ export type Database = {
           certificate_series: string | null
           created_at: string
           cui: string | null
+          registru_denumire: string | null
+          adresa_sediu: string | null
           full_name: string | null
           legal_accepted_at: string | null
           legal_docs_complete: boolean | null
@@ -2002,6 +2010,8 @@ export type Database = {
           certificate_series?: string | null
           created_at?: string
           cui?: string | null
+          registru_denumire?: string | null
+          adresa_sediu?: string | null
           full_name?: string | null
           legal_accepted_at?: string | null
           legal_docs_complete?: boolean | null
@@ -2018,6 +2028,8 @@ export type Database = {
           certificate_series?: string | null
           created_at?: string
           cui?: string | null
+          registru_denumire?: string | null
+          adresa_sediu?: string | null
           full_name?: string | null
           legal_accepted_at?: string | null
           legal_docs_complete?: boolean | null
@@ -2175,6 +2187,9 @@ export type Database = {
           demo_seed_id: string | null
           descriere: string | null
           document_url: string | null
+          document_tip: string | null
+          document_nr: string | null
+          metoda_plata: string | null
           furnizor: string | null
           id: string
           id_investitie: string
@@ -2191,6 +2206,9 @@ export type Database = {
           demo_seed_id?: string | null
           descriere?: string | null
           document_url?: string | null
+          document_tip?: string | null
+          document_nr?: string | null
+          metoda_plata?: string | null
           furnizor?: string | null
           id?: string
           id_investitie: string
@@ -2207,6 +2225,9 @@ export type Database = {
           demo_seed_id?: string | null
           descriere?: string | null
           document_url?: string | null
+          document_tip?: string | null
+          document_nr?: string | null
+          metoda_plata?: string | null
           furnizor?: string | null
           id?: string
           id_investitie?: string

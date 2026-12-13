@@ -60,6 +60,7 @@ describe('schema-features', () => {
         'tenant_settings.pret_prag_minim_lei_kg',
         'cheltuieli_diverse.auto_cheie',
         'cheltuieli_diverse.regula_recurenta_id',
+        'cheltuieli_diverse.document_tip',
       ]),
     )
     await expect(probeSchemaFeatures(client)).resolves.toEqual(NO_SCHEMA_FEATURES)
@@ -80,8 +81,9 @@ describe('schema-features', () => {
       pretObligatoriu: true,
       manoperaAutomata: true,
       cheltuieliRecurente: true,
+      registruIncasari: true,
     })
-    expect(calls).toHaveLength(12)
+    expect(calls).toHaveLength(13)
   })
 
   it('o altă eroare nu e luată drept „lipsește”: verificarea se reia', async () => {
