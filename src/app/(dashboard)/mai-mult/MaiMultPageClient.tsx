@@ -25,7 +25,7 @@ import { adaptiv, BottomSheet, Button, StatusPill, kitFocus, kitTextAdaptiv as k
 import { usePushSubscription } from '@/components/notifications/usePushSubscription'
 import { ActionRow, IconBadge, NavRow, RowGroup, ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { ICONITE_MENIU } from '@/components/app/navigatie-iconite'
-import { grupuriMeniu, meniuAdmin, meniuFinal, type IntrareMeniu } from '@/lib/navigatie/meniu'
+import { grupuriMeniu, meniuAdmin, meniuAsociatie, meniuFinal, type IntrareMeniu } from '@/lib/navigatie/meniu'
 import { FoaieInstalare } from '@/components/pwa/FoaieInstalare'
 import { useInstalare } from '@/components/pwa/useInstalare'
 import { cereInstalarea, esteIphone } from '@/lib/pwa/instalare'
@@ -157,7 +157,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
   const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, enabled: canSeeTratamente, staleTime: 60_000 })
   const rezumatMag = magazieQuery.data ? rezumatMagazie(magazieQuery.data) : null
   // Deschisă din bara asociației (`/mai-mult?spatiu=asociatie`): aceeași listă ca foaia de dinainte.
-  const inAssociationWorkspace = searchParams.get('spatiu') === 'asociatie' && Boolean(associationRole)
+  const inAssociationWorkspace = searchParams.get('spatiu') === 'asociatie' && meniuAsociatie(ctxMeniu).length > 0
 
   // Navigația comună cu bara laterală (promptul 34, §10): fără ce e deja în bara de jos.
   const groups = useMemo(
@@ -237,9 +237,11 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
               </Link>
             )}
 
-            {associationRole ? (
+            {meniuAsociatie(ctxMeniu).length > 0 ? (
               <RowGroup>
-                <NavRow href="/asociatie" label="Gustă din Bucovina" sub="Panoul asociației" icon={<Building2 />} iconTone="primary" />
+                {meniuAsociatie(ctxMeniu).map((row) => (
+                  <NavRow key={row.href} href={row.href} label={row.label} sub={row.sub} icon={<Building2 />} iconTone={row.ton} />
+                ))}
               </RowGroup>
             ) : null}
 

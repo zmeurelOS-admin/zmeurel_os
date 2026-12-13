@@ -4,11 +4,15 @@
  * Sursa unică pentru Actele fermei, Setări și cronul `farmer-legal-docs-check`.
  */
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+
 export const ATESTAT_LABEL = 'Atestat de producător'
 
 /** Ce apare public, spus exact în confirmarea din Actele fermei. */
-export const CONFIRMARE_ATESTAT_DETALIU =
-  'Când magazinul și asociația revin, public apar doar numele fermei, localitatea, seria și valabilitatea atestatului și telefonul de contact. Numărul și poza atestatului nu se afișează.'
+export function confirmareAtestatDetaliu(): string {
+  const cand = asociatiaActiva() ? 'Când magazinul și asociația revin' : 'Când magazinul revine'
+  return `${cand}, public apar doar numele fermei, localitatea, seria și valabilitatea atestatului și telefonul de contact. Numărul și poza atestatului nu se afișează.`
+}
 
 function dataLunga(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString('ro-RO', { dateStyle: 'long' })

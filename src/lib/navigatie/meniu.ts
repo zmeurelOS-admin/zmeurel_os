@@ -2,6 +2,7 @@
  * Navigația aplicației, într-un singur loc (promptul 34, §10): bara de jos și „Mai mult” pe telefon, bara laterală pe
  * desktop. Aceleași nume, aceeași ordine, aceleași reguli pentru operator și superadmin. Date pure, fără React.
  */
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { isPathAllowedForAccess, type FarmMemberModuleAccess } from '@/lib/farm-members/access'
 import { operatorTabs } from '@/lib/farm-members/nav'
 import { SUPPORT_WHATSAPP_URL } from '@/lib/support'
@@ -118,6 +119,11 @@ export const ADMIN: readonly IntrareMeniu[] = [
 
 export const ASOCIATIE: IntrareMeniu = { href: '/asociatie', label: 'Gustă din Bucovina', iconita: 'asociatie', ton: 'primary', sub: 'Panoul asociației' }
 
+/** Intrările Asociației: doar pentru membri și doar cu Asociația pornită (promptul 47: e pe pauză). */
+export function meniuAsociatie(ctx: ContextMeniu): IntrareMeniu[] {
+  return asociatiaActiva() && ctx.associationRole ? [ASOCIATIE] : []
+}
+
 const esteOperator = (ctx: ContextMeniu) => ctx.memberRole === 'operator'
 
 /** Tratamentele (și Magazia) au dreptul lor; parcelele la fel (regulile din „Mai mult”, promptul 25). */
@@ -228,7 +234,7 @@ export function meniuDesktop(ctx: ContextMeniu): MeniuDesktop {
     { titlu: 'Vânzări', intrari: vanzariFiltrate },
     { titlu: 'Ferma', intrari: ferma },
     { titlu: 'Bani', intrari: bani },
-    { titlu: 'Asociația', intrari: ctx.associationRole ? [ASOCIATIE] : [] },
+    { titlu: 'Asociația', intrari: meniuAsociatie(ctx) },
   ].filter((grup) => grup.intrari.length > 0)
 
   const jos = meniuFinal(ctx)

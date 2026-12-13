@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { APP_NAME } from '@/lib/brand'
 
 export default function MagazinLandingPage() {
@@ -24,14 +25,17 @@ export default function MagazinLandingPage() {
         <p className="mt-8 text-sm text-emerald-900/60 dark:text-zinc-500">
           Ești fermier? Găsești ID-ul fermei în aplicație (tenant) și poți partaja linkul către clienți.
         </p>
-        <p className="mt-8">
-          <Link
-            href="/magazin/asociatie"
-            className="inline-flex rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/20 transition hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-          >
-            Gustă din Bucovina — magazin asociație
-          </Link>
-        </p>
+        {/* Asociația pe pauză (promptul 47). */}
+        {asociatiaActiva() ? (
+          <p className="mt-8">
+            <Link
+              href="/magazin/asociatie"
+              className="inline-flex rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/20 transition hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            >
+              Gustă din Bucovina — magazin asociație
+            </Link>
+          </p>
+        ) : null}
         <p className="mt-6">
           <Link
             href="/login"

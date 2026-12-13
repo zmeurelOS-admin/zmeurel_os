@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   NOTIFICARI_CHEI,
   NOTIFICARI_PREFERINTE_IMPLICITE,
   cateSuntPornite,
+  cheiVizibile,
   cheiePentruTip,
   eLinisteNoaptea,
   isMissingTableError,
@@ -145,9 +146,19 @@ describe('normalizeazaPreferinte', () => {
     expect(normalizeazaPreferinte({ tipuri: [1, 2], liniste_noaptea: 'da' })).toEqual({ tipuri: {}, linisteNoaptea: true })
   })
 
-  it('cateSuntPornite numără cele 13 (cu „Planul de tratamente”)', () => {
+  it('cateSuntPornite numără cele 13 (cu „Planul de tratamente”) cu Asociația pornită', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '1')
     expect(cateSuntPornite(NOTIFICARI_PREFERINTE_IMPLICITE)).toBe(13)
     expect(cateSuntPornite({ tipuri: { noi: false, sapt: false }, linisteNoaptea: true })).toBe(11)
+    vi.unstubAllEnvs()
+  })
+
+  it('cu Asociația pe pauză, „Săptămâna ta” nu se mai arată și nu se numără', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    expect(cheiVizibile()).not.toContain('sapt')
+    expect(cateSuntPornite(NOTIFICARI_PREFERINTE_IMPLICITE)).toBe(12)
+    expect(cateSuntPornite({ tipuri: { noi: false, sapt: false }, linisteNoaptea: true })).toBe(11)
+    vi.unstubAllEnvs()
     expect(cheiePentruTip('plan_tratament')).toBe('plan')
   })
 

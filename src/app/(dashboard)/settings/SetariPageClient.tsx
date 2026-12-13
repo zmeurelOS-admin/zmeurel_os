@@ -16,8 +16,9 @@ import { useHydrated } from '@/components/setari/useHydrated'
 import { formatLeiKg } from '@/lib/format-ro'
 import { titluLipsuri } from '@/lib/acte/stare'
 import type { LegalDocsStatus } from '@/lib/legal-docs/shared'
-import { cateSuntPornite, NOTIFICARI_CHEI, NOTIFICARI_PREFERINTE_IMPLICITE } from '@/lib/notifications/preferinte'
+import { cateSuntPornite, cheiVizibile, NOTIFICARI_PREFERINTE_IMPLICITE } from '@/lib/notifications/preferinte'
 import { usePreferinteNotificari } from '@/lib/notifications/preferinte-client'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { useFarmSettings, type PerioadaPret } from '@/lib/farm-settings'
 import { PRET_SE_INCARCA, resolvePretStandard } from '@/lib/pret-standard'
 import type { FarmProfile } from '@/lib/setari/farm-profile-server'
@@ -36,7 +37,7 @@ function formatDayMonth(iso: string): string {
 
 /** Textul de sub „Actele fermei”: complete / ce lipsește / când expiră (aceleași lipsuri ca pe ecranul actelor). */
 function legalDocsSub(legal: LegalDocsSummary | null): { text: string; tone: 'muted' | 'warning' | 'danger' | 'success' } {
-  if (!legal) return { text: 'Formularul pentru vânzarea prin asociație', tone: 'muted' }
+  if (!legal) return { text: asociatiaActiva() ? 'Formularul pentru vânzarea prin asociație' : 'Forma juridică, atestatul și contactul', tone: 'muted' }
   if (legal.isExpired && legal.expiryDate) return { text: `Atestatul a expirat pe ${formatDayMonth(legal.expiryDate)}`, tone: 'danger' }
   if (legal.isExpiringSoon && legal.expiryDate) return { text: `Atestatul expiră pe ${formatDayMonth(legal.expiryDate)}`, tone: 'warning' }
   if (legal.complete) return { text: 'Complete', tone: 'success' }
@@ -110,7 +111,7 @@ export function SetariPageClient({ farm, legal }: { farm: FarmProfile | null; le
         : 'Automat: sezon sau extrasezon'
 
   const pornite = cateSuntPornite(preferinte ?? NOTIFICARI_PREFERINTE_IMPLICITE)
-  const notifSub = `${push.isSubscribed ? 'Pornite pe telefon' : 'Doar în aplicație'} · ${pornite} din ${NOTIFICARI_CHEI.length}`
+  const notifSub = `${push.isSubscribed ? 'Pornite pe telefon' : 'Doar în aplicație'} · ${pornite} din ${cheiVizibile().length}`
 
   const themeLabel = !mounted || !theme || theme === 'system' ? 'Automat zi/noapte' : theme === 'dark' ? 'Noapte' : 'Zi'
   const aspectSub = [themeLabel, mounted && density === 'large' ? 'text mare' : 'text normal', highContrast ? 'contrast ridicat' : null]

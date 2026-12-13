@@ -144,7 +144,7 @@ export function Sidebar() {
   const latimeLarga = esteDesktop ? EXPANDED_WIDTH_DESKTOP : EXPANDED_WIDTH
 
   const searchString = searchParams.toString()
-  const inAssociationWorkspace = pathname.startsWith('/asociatie')
+  const inAssociationWorkspace = pathname.startsWith('/asociatie') && Boolean(associationRole)
   const ctx = useMemo(() => ({ memberRole, memberAccess, isSuperAdmin, associationRole }), [associationRole, isSuperAdmin, memberAccess, memberRole])
   // Promptul 35, §1: grupată după treabă (Vânzări · Ferma · Bani · Asociația), din aceeași sursă ca telefonul.
   const meniu = useMemo(() => meniuDesktop(ctx), [ctx])

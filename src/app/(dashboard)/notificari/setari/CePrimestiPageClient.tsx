@@ -11,7 +11,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { PushToggle } from '@/components/setari/PushToggle'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
-  NOTIFICARI_CHEI,
+  cheiVizibile,
   NOTIFICARI_METEO_FARA_LOC,
   NOTIFICARI_PREFERINTE_IMPLICITE,
   NOTIFICARI_TEXTE,
@@ -87,7 +87,7 @@ export function CePrimestiPageClient({
 
           <div className="space-y-2" aria-busy={isLoading || saving}>
             {/* „Capturi peste prag” ajunge doar la proprietar: operatorul nu vede comutatorul. */}
-            {NOTIFICARI_CHEI.filter((cheie) => cheie !== 'analize' && (proprietar || cheie !== 'capcane_prag')).map((cheie) => (
+            {cheiVizibile().filter((cheie) => cheie !== 'analize' && (proprietar || cheie !== 'capcane_prag')).map((cheie) => (
               <ToggleRow
                 key={cheie}
                 title={NOTIFICARI_TEXTE[cheie].titlu}

@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
         'src/hooks/__tests__/*.test.tsx',
         'src/lib/pwa/__tests__/*.test.ts',
         'src/lib/storage/__tests__/*.test.ts',
-        'src/lib/asociatie/__tests__/*.test.ts',
+        'src/lib/asociatie/__tests__/*.test.{ts,tsx}',
         'scripts/__tests__/check-brand.test.ts',
         'src/lib/navigatie/__tests__/*.test.ts',
         'src/lib/export/__tests__/*.test.ts',

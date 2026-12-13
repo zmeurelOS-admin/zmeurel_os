@@ -7,7 +7,8 @@ import { Camera, Check, CircleAlert } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { ActeFoaie, TITLU_RAND } from '@/components/acte/ActeFoaie'
-import { CONFIRMARE_ATESTAT_DETALIU } from '@/lib/acte/atestat'
+import { confirmareAtestatDetaliu } from '@/lib/acte/atestat'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { Button, CheckRow, ListRow, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import {
@@ -227,7 +228,7 @@ export function ActeFermeiClient({ initialDocument, initialSignedPhotoUrl }: Act
     >
       <ScreenBody className="space-y-3 pb-28">
         <Notice tone={stare.complete ? 'success' : 'warning'} title={stare.titlu}>
-          {stare.complete ? 'Pot fi folosite la magazin și la asociație.' : stare.detaliu}
+          {stare.complete ? (asociatiaActiva() ? 'Pot fi folosite la magazin și la asociație.' : 'Pot fi folosite la magazin.') : stare.detaliu}
         </Notice>
 
         {expirare?.isExpired && expirare.expiryDate ? (
@@ -263,7 +264,7 @@ export function ActeFermeiClient({ initialDocument, initialSignedPhotoUrl }: Act
         <div className="space-y-2 pt-1">
           <CheckRow
             title="Confirm că datele sunt corecte"
-            detail={CONFIRMARE_ATESTAT_DETALIU}
+            detail={confirmareAtestatDetaliu()}
             checked={values.accepted}
             onCheckedChange={(checked) => schimba('accepted', checked)}
           />
@@ -285,7 +286,7 @@ export function ActeFermeiClient({ initialDocument, initialSignedPhotoUrl }: Act
           ) : null}
         </div>
 
-        <p className={cn('px-1 text-fg-muted', kitText.helper)}>Folosite la magazin și la asociație, când revin.</p>
+        <p className={cn('px-1 text-fg-muted', kitText.helper)}>{asociatiaActiva() ? 'Folosite la magazin și la asociație, când revin.' : 'Folosite la magazin, când revine.'}</p>
 
         {/* Pe desktop bara de jos nu există: butonul stă în pagină. */}
         {dirty ? <div className="hidden md:block">{salveazaButton}</div> : null}

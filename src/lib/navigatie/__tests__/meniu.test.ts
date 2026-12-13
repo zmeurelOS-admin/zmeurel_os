@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   comenziSiLivrari,
@@ -7,11 +7,13 @@ import {
   hrefActivDesktop,
   intrariMeniuDesktop,
   meniuAdmin,
+  meniuAsociatie,
   meniuDesktop,
   meniuFinal,
   meniuPrincipal,
   vedeBanii,
 } from '@/lib/navigatie/meniu'
+import { paginiCautare } from '@/lib/cautare/globala'
 
 const href = (lista: ReadonlyArray<{ href: string }>) => lista.map((intrare) => intrare.href)
 const toate = (grupuri: ReturnType<typeof grupuriMeniu>) => grupuri.flatMap((grup) => href(grup.intrari))
@@ -138,9 +140,22 @@ describe('bara laterală pe desktop, grupată (promptul 35, §1)', () => {
   })
 
   it('contul de asociație: grupul „Asociația”; altfel lipsește', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '1')
     expect(meniuDesktop({ associationRole: 'admin' }).grupuri.map((grup) => grup.titlu)).toEqual(['Vânzări', 'Ferma', 'Bani', 'Asociația'])
     expect(grupuri({ associationRole: 'admin' }).Asociația).toEqual(['Gustă din Bucovina'])
     expect(meniuDesktop({}).grupuri.some((grup) => grup.titlu === 'Asociația')).toBe(false)
+    vi.unstubAllEnvs()
+  })
+
+  it('Asociația pe pauză (promptul 47): nici administratorul nu o vede, în niciun meniu și în căutare', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    const ctx = { associationRole: 'admin', isSuperAdmin: true }
+    expect(meniuAsociatie(ctx)).toEqual([])
+    const toateIntrarile = [...intrariMeniuDesktop(meniuDesktop(ctx)), ...meniuPrincipal(ctx), ...toate(grupuriMeniu(ctx)).map((cale) => ({ href: cale })), ...meniuAdmin(ctx), ...meniuFinal(ctx)]
+    expect(toateIntrarile.filter((intrare) => intrare.href.includes('asociatie'))).toEqual([])
+    expect(meniuDesktop(ctx).grupuri.map((grup) => grup.titlu)).toEqual(['Vânzări', 'Ferma', 'Bani'])
+    expect(JSON.stringify(paginiCautare(ctx))).not.toMatch(/asociati|Bucovina/i)
+    vi.unstubAllEnvs()
   })
 
   it('intrarea activă: Livrări sub „Comenzi și livrări”, Magazia sub Tratamente', () => {

@@ -8,6 +8,8 @@
  * deci notificarea rămâne în listă.
  */
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+
 /** Cheile din `notificari_preferinte.tipuri`, în ordinea din ecran. */
 export const NOTIFICARI_CHEI = ['noi', 'maine', 'rest', 'meteo', 'pauza', 'tratamente', 'plan', 'magazie', 'capcane', 'capcane_prag', 'analize', 'sapt', 'acte'] as const
 
@@ -199,7 +201,15 @@ export function normalizeazaPreferinte(
 
 /** Câte comutatoare sunt pornite (pentru rândul din Setări: „8 din 8”). */
 export function cateSuntPornite(preferinte: NotificariPreferinte): number {
-  return NOTIFICARI_CHEI.filter((cheie) => isCheiePornita(preferinte, cheie)).length
+  return cheiVizibile().filter((cheie) => isCheiePornita(preferinte, cheie)).length
+}
+
+/**
+ * Comutatoarele care au ce opri. „Săptămâna ta” e rezumatul vânzărilor din magazinul asociației: cât Asociația e pe
+ * pauză (promptul 47), nu se arată. Preferința salvată rămâne.
+ */
+export function cheiVizibile(): NotificareCheie[] {
+  return NOTIFICARI_CHEI.filter((cheie) => cheie !== 'sapt' || asociatiaActiva())
 }
 
 /** Tabelul lipsește (migrarea încă nu e aplicată): Postgres 42P01, PostgREST PGRST205 / PGRST202. */

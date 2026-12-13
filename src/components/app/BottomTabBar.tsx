@@ -67,13 +67,15 @@ export function BottomTabBar() {
     router.prefetch('/comenzi')
     router.prefetch('/mai-mult')
     router.prefetch('/lucrari')
+    // Paginile asociației se încarcă în avans doar la membri (rolul e „niciunul” cât e pe pauză, promptul 47).
+    if (!associationRole) return
     router.prefetch('/asociatie')
     router.prefetch('/asociatie/produse')
     router.prefetch('/asociatie/comenzi')
     router.prefetch('/asociatie/livrari')
     router.prefetch('/asociatie/producatori')
     router.prefetch('/asociatie/setari')
-  }, [isOperator, router, tabs])
+  }, [associationRole, isOperator, router, tabs])
 
   const isTabActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
   // Tab-ul rămâne aprins pe Mai mult și pe paginile deschise de acolo care nu au tab propriu.

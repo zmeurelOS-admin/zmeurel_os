@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { CheckCircle2, Loader2, ShieldAlert } from 'lucide-react'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { toast } from '@/lib/ui/toast'
 
 import {
@@ -188,8 +189,8 @@ export function AdminTenantsPlanTable({ initialRows }: AdminTenantsPlanTableProp
       <CardHeader>
         <CardTitle className="text-lg">Tenanti</CardTitle>
         <CardDescription>
-          Superadmin poate vedea toate fermele, poate modifica planul de abonament și vizibilitatea în magazinul
-          asociației.
+          Superadmin poate vedea toate fermele și poate modifica planul de abonament
+          {asociatiaActiva() ? ' și vizibilitatea în magazinul asociației' : ''}.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -218,7 +219,7 @@ export function AdminTenantsPlanTable({ initialRows }: AdminTenantsPlanTableProp
                 <TableHead>Creat la</TableHead>
                 <TableHead className="text-right">Terenuri</TableHead>
                 <TableHead className="text-right">Utilizatori</TableHead>
-                <TableHead className="text-center">Magazin asociație</TableHead>
+                {asociatiaActiva() ? <TableHead className="text-center">Magazin asociație</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -269,27 +270,29 @@ export function AdminTenantsPlanTable({ initialRows }: AdminTenantsPlanTableProp
                     <TableCell>{createdAt}</TableCell>
                     <TableCell className="text-right font-semibold">{row.parcels_count}</TableCell>
                     <TableCell className="text-right font-semibold">{row.users_count}</TableCell>
-                    <TableCell className="text-center">
-                      <label className="inline-flex cursor-pointer items-center gap-2">
-                        <span className="sr-only">Apare în magazinul asociației</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 rounded border-[var(--agri-border)] text-[var(--agri-primary)] focus:ring-[var(--agri-primary)]"
-                          checked={row.is_association_approved}
-                          disabled={
-                            updateAssociationMutation.isPending &&
-                            updateAssociationMutation.variables?.tenantId === row.tenant_id
-                          }
-                          onChange={(e) => {
-                            updateAssociationMutation.mutate({
-                              tenantId: row.tenant_id,
-                              next: e.target.checked,
-                              tenantName: row.tenant_name,
-                            })
-                          }}
-                        />
-                      </label>
-                    </TableCell>
+                    {asociatiaActiva() ? (
+                      <TableCell className="text-center">
+                        <label className="inline-flex cursor-pointer items-center gap-2">
+                          <span className="sr-only">Apare în magazinul asociației</span>
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 rounded border-[var(--agri-border)] text-[var(--agri-primary)] focus:ring-[var(--agri-primary)]"
+                            checked={row.is_association_approved}
+                            disabled={
+                              updateAssociationMutation.isPending &&
+                              updateAssociationMutation.variables?.tenantId === row.tenant_id
+                            }
+                            onChange={(e) => {
+                              updateAssociationMutation.mutate({
+                                tenantId: row.tenant_id,
+                                next: e.target.checked,
+                                tenantName: row.tenant_name,
+                              })
+                            }}
+                          />
+                        </label>
+                      </TableCell>
+                    ) : null}
                   </TableRow>
                 )
               })}

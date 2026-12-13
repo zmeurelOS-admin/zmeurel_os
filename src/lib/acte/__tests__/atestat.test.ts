@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   ATESTAT_LABEL,
-  CONFIRMARE_ATESTAT_DETALIU,
+  confirmareAtestatDetaliu,
   notificareAsociatieAtestatExpirat,
   notificareAtestatExpirat,
   notificareAtestatExpiraCurand,
@@ -43,10 +43,13 @@ describe('„Atestat de producător” (nu „Certificat”)', () => {
     expect(mesaje.join(' ')).not.toMatch(/certificat|viz/i)
   })
 
-  it('confirmarea spune exact ce apare public', () => {
-    expect(CONFIRMARE_ATESTAT_DETALIU).toBe(
-      'Când magazinul și asociația revin, public apar doar numele fermei, localitatea, seria și valabilitatea atestatului și telefonul de contact. Numărul și poza atestatului nu se afișează.',
-    )
+  it('confirmarea spune exact ce apare public; asociația doar când e pornită', () => {
+    const rest = 'public apar doar numele fermei, localitatea, seria și valabilitatea atestatului și telefonul de contact. Numărul și poza atestatului nu se afișează.'
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    expect(confirmareAtestatDetaliu()).toBe(`Când magazinul revine, ${rest}`)
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '1')
+    expect(confirmareAtestatDetaliu()).toBe(`Când magazinul și asociația revin, ${rest}`)
+    vi.unstubAllEnvs()
   })
 
   it('notificările din cron spun „atestat” și „valabil până la”', () => {
