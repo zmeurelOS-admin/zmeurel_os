@@ -84,6 +84,13 @@ export interface ClientRegistru {
   nume_client: string | null
 }
 
+/** Ce se poate nota pe un rând: cum s-a plătit și documentul. */
+export interface NotaPlata {
+  metoda: MetodaPlata | null
+  documentTip: DocumentTip | null
+  documentNr: string
+}
+
 /** Antetul registrului, din Actele fermei. */
 export interface AntetRegistru {
   denumire: string

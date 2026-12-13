@@ -31,6 +31,8 @@ export const queryKeys = {
   /** Profitul estimat pe parcelă, pe un an (fișa parcelei pe desktop, promptul 36, §A6). */
   profitParcele: (an: number) => ['rapoarte', 'profit-parcele', an] as const,
   investitii: ['investitii'] as const,
+  /** Registrul de încasări și plăți (promptul 43, doar proprietarul): se recitește la fiecare deschidere. */
+  registru: ['rapoarte', 'registru'] as const,
   /** Lucrările (rândurile din `activitati_agricole`, cu planificatele, după migrarea `20261121180000`). */
   lucrari: ['lucrari'] as const,
   /** Stadiile și configurările de sezon ale tuturor parcelelor fermei, pe an (lista de parcele). */

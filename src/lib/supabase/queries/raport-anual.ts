@@ -5,41 +5,7 @@
  * automate de manoperă se recunosc și după marcajul din descriere.
  */
 import type { DateAnual } from '@/lib/rapoarte/anual'
-
-type Rezultat = { data: unknown[] | null; error: { message?: string; code?: string } | null }
-type Interogare = PromiseLike<Rezultat> & { range: (de: number, pana: number) => Interogare; order: (coloana: string, optiuni?: { ascending?: boolean }) => Interogare }
-type ClientCitire = { from: (tabel: string) => { select: (coloane: string) => Interogare } }
-
-const PAGINA = 1000
-/** Plasă de siguranță (500.000 de rânduri pe tabel): la atingere, raportul dă eroare, nu sume trunchiate. */
-const MAX_PAGINI = 500
-
-class EroareCitire extends Error {
-  constructor(
-    message: string,
-    readonly code?: string,
-  ) {
-    super(message)
-  }
-}
-
-async function toateRandurile<T>(client: ClientCitire, tabel: string, coloane: string): Promise<T[]> {
-  const randuri: T[] = []
-  for (let pagina = 0; ; pagina += 1) {
-    if (pagina >= MAX_PAGINI) {
-      throw new Error(`Prea multe rânduri în ${tabel} pentru raportul anual (peste ${MAX_PAGINI * PAGINA}).`)
-    }
-    const { data, error } = await client
-      .from(tabel)
-      .select(coloane)
-      .order('id', { ascending: true })
-      .range(pagina * PAGINA, pagina * PAGINA + PAGINA - 1)
-    if (error) throw new EroareCitire(error.message || `Nu s-a putut citi ${tabel}.`, error.code)
-    const bucata = (data ?? []) as T[]
-    randuri.push(...bucata)
-    if (bucata.length < PAGINA) return randuri
-  }
-}
+import { EroareCitire, toateRandurile, type ClientCitire } from '@/lib/supabase/toate-randurile'
 
 const COLOANA_PLATA_PARTIALA = 'suma_incasata_partial_lei'
 const COLOANE_VANZARI = 'id,data,cantitate_kg,pret_lei_kg,status_plata,client_id,comanda_id'

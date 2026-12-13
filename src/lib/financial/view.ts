@@ -17,6 +17,9 @@ export function monthOfIso(iso: string): MonthRef {
   return { year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)) }
 }
 
+/** Câte luni sunt de la prima la a doua (negativ = înapoi). */
+export const luniIntre = (de: MonthRef, la: MonthRef): number => (la.year - de.year) * 12 + (la.month - de.month)
+
 export function shiftMonthRef({ year, month }: MonthRef, delta: number): MonthRef {
   const index = year * 12 + (month - 1) + delta
   return { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 }

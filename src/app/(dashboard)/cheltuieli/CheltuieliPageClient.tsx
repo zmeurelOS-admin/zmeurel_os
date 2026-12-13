@@ -48,6 +48,7 @@ import {
   monthOfIso,
   rowsOfMonth,
   rowsOfYear,
+  luniIntre,
   shiftMonthRef,
   sortNewestFirst,
   sumLei,
@@ -64,6 +65,7 @@ import { isAutoManoperaCheltuiala } from '@/lib/supabase/queries/manopera-auto'
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { useDeschideDinUrl } from '@/lib/ui/useDeschideDinUrl'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { cn } from '@/lib/utils'
 
@@ -229,6 +231,22 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
     setDeleteError(null)
     setSheetOpen(true)
   }, [])
+
+  // `?deschide=<id>` (din Registrul de încasări și plăți): luna (sau anul) rândului, cu el deschis.
+  useDeschideDinUrl(Boolean(currentMonth), (id, peDesktop) => {
+    if (!currentMonth) return
+    const cheltuiala = cheltuieli.find((item) => item.id === id)
+    const investitie = cheltuiala ? undefined : investitii.find((item) => item.id === id)
+    if (cheltuiala) {
+      setTab('cheltuieli')
+      setMonthOffset(luniIntre(currentMonth, monthOfIso(cheltuiala.data)))
+      if (!peDesktop) openRow({ kind: 'cheltuiala', row: cheltuiala })
+    } else if (investitie) {
+      setTab('investitii')
+      setYearOffset(monthOfIso(investitie.data).year - currentMonth.year)
+      if (!peDesktop) openRow({ kind: 'investitie', row: investitie })
+    }
+  })
 
   const openEdit = (row: Row) => {
     // Foaia se închide înainte să se deschidă formularul.

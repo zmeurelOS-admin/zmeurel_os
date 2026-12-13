@@ -80,6 +80,8 @@ export const KIT_RULE_DIRS = [
   'src/app/(dashboard)/rapoarte',
   'src/components/rapoarte',
   'src/lib/rapoarte',
+  // Registrul de încasări și plăți (prompt 43): metoda și documentul din formulare, ecranul registrului.
+  'src/components/registru',
   // Parcele și Lucrări (prompt 20; fostele Activități agricole)
   'src/app/(dashboard)/parcele',
   'src/components/parcele',

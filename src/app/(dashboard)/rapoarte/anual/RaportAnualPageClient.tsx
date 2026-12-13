@@ -13,6 +13,7 @@ import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { APP_NAME } from '@/lib/brand'
+import { tipareste } from '@/lib/export/fisiere'
 import { vedeBanii } from '@/lib/navigatie/meniu'
 import { usePraguriPret } from '@/lib/pret-standard'
 import {
@@ -30,17 +31,6 @@ import {
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
-
-/** Deschide HTML-ul raportului în fereastra de tipărire a browserului („Salvează ca PDF”), ca exportul din Rapoarte. */
-function tipareste(html: string): boolean {
-  const fereastra = window.open('', '_blank', 'width=960,height=720')
-  if (!fereastra) return false
-  fereastra.document.write(html)
-  fereastra.document.close()
-  fereastra.focus()
-  fereastra.print()
-  return true
-}
 
 /** Sezonul implicit când se trece de la „An” la „Sezon”: 1 martie – 30 noiembrie din anul ales. */
 const sezonImplicit = (an: number) => perioadaSezon(`${an}-03-01`, `${an}-11-30`)

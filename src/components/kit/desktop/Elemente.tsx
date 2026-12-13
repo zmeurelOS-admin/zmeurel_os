@@ -176,6 +176,7 @@ export function TabelMic<T>({
   cheie,
   eticheta,
   faraCap = false,
+  capFix = false,
   gol,
   onDeschide,
 }: {
@@ -184,6 +185,8 @@ export function TabelMic<T>({
   cheie: (rand: T, index: number) => string
   eticheta: string
   faraCap?: boolean
+  /** Capul rămâne sus când tabelul derulează în panoul lui (tabelele lungi). */
+  capFix?: boolean
   gol?: ReactNode
   onDeschide?: (rand: T) => void
 }) {
@@ -192,7 +195,7 @@ export function TabelMic<T>({
   return (
     <table aria-label={eticheta} className={cn('w-full border-collapse text-fg', dText.baza)}>
       {faraCap ? null : (
-        <thead>
+        <thead className={capFix ? 'sticky top-0 z-10 bg-surface-muted' : undefined}>
           <tr>
             {coloane.map((coloana) => (
               <th

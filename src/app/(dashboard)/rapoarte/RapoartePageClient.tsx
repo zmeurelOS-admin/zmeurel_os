@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { Download, FileText } from 'lucide-react'
+import { BookOpen, Download, FileText } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 import { AppShell } from '@/components/app/AppShell'
@@ -196,6 +196,10 @@ export function RapoartePageClient({
                   <FileText aria-hidden />
                   Raport anual
                 </Button>
+                <Button type="button" variant="neutral" size="d" onClick={() => router.push('/rapoarte/registru')}>
+                  <BookOpen aria-hidden />
+                  Registru
+                </Button>
                 <Button type="button" variant="neutral" size="d" disabled={!perioada} onClick={() => setExportOpen(true)}>
                   <Download aria-hidden />
                   Exportă
@@ -260,6 +264,13 @@ export function RapoartePageClient({
               detail="Venituri, cheltuieli, din 100 lei, recomandări, PDF"
               chevron
               onClick={() => router.push('/rapoarte/anual')}
+            />
+            <ListRow
+              avatar={false}
+              title="Registrul de încasări și plăți"
+              detail="Pe luni și pe an, cu PDF și Excel pentru contabil"
+              chevron
+              onClick={() => router.push('/rapoarte/registru')}
             />
 
             <Segments

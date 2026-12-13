@@ -27,11 +27,12 @@ import { VanzareRapidaForm } from '@/components/vanzari/VanzareRapidaForm'
 import { useVanzareFisa } from '@/components/vanzari/useVanzareFisa'
 import { VanzariDesktop } from '@/components/vanzari/VanzariDesktop'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
+import { useDeschideDinUrl } from '@/lib/ui/useDeschideDinUrl'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { track } from '@/lib/analytics/track'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
-import { groupByDay, isSameMonth, monthOfIso, shiftMonthRef, type MonthRef } from '@/lib/financial/view'
+import { groupByDay, isSameMonth, luniIntre, monthOfIso, shiftMonthRef, type MonthRef } from '@/lib/financial/view'
 import {
   capitalizeRo,
   formatKg,
@@ -149,6 +150,14 @@ export function VanzariPageClient() {
     setOpenedId(row.id)
     setSheetOpen(true)
   }
+  // `?deschide=<id>` (din Registrul de încasări și plăți): luna vânzării, cu ea deschisă.
+  useDeschideDinUrl(Boolean(todayIso && vanzariQuery.data), (id, peDesktop) => {
+    const row = rows.find((item) => item.id === id)
+    if (!row || !currentMonth) return
+    setTab('toate')
+    setMonthOffset(luniIntre(currentMonth, monthOfIso(row.data)))
+    if (!peDesktop) openRow(row)
+  })
   // Conținutul foii (promptul 35, §8: același în fișa de desktop), în `useVanzareFisa`.
   const fisa = useVanzareFisa({ activ: sheetOpen, vanzare: opened, todayIso, canWrite, vanzariPlataPartiala, onClose: () => setSheetOpen(false) })
 

@@ -1,44 +1,23 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Download, FileSpreadsheet, Printer } from 'lucide-react'
+import { useMemo } from 'react'
+import Link from 'next/link'
+import { BookOpen, Download } from 'lucide-react'
 
-import { Button, CasetaFisa, CorpDesktop, GraficBare, GrilaDetalii, PlacaCifra, SelectDesktop, TabelMic, dText, todayIso } from '@/components/kit'
+import { Button, CasetaFisa, CorpDesktop, GraficBare, GrilaDetalii, PlacaCifra, TabelMic, dText, todayIso } from '@/components/kit'
+import { cateOperatiuni } from '@/components/registru/afisare'
+import { useRegistru } from '@/components/registru/useRegistru'
 import { useFarmSettings } from '@/lib/farm-settings'
 import { sumarSezonButasi } from '@/lib/vanzari-butasi/sezon'
-import { formatKg, formatLei, formatNumber, shortDateRo } from '@/lib/format-ro'
+import { formatKg, formatLei, formatNumber } from '@/lib/format-ro'
 import type { MiscareStoc } from '@/lib/magazie/stoc'
-import { documentHtml, documentRegistruCasa, numeFisier } from '@/lib/rapoarte/export'
 import { ETICHETA_COMUNE, profitPeParcele, REGULA_PROFIT_PARCELA, TITLU_PROFIT_PARCELA, type IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
 import { luniRaport, peClienti, peCulegatori, perioadaRaport, sumarRaport, type DateRaport, type TipPerioada } from '@/lib/rapoarte/raport'
-import { luniCuMiscari, registruCasa } from '@/lib/rapoarte/registru-casa'
+import { lunaDinRegistru, numeLuna, registru } from '@/lib/rapoarte/registru'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
-const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie']
-const numeLuna = (luna: string) => `${LUNI[Number(luna.slice(5, 7)) - 1]} ${luna.slice(0, 4)}`
 const lei = (valoare: number) => (valoare < 0 ? `− ${formatLei(Math.abs(valoare))}` : formatLei(valoare))
-
-function descarcaXls(nume: string, html: string) {
-  const blob = new Blob([html], { type: 'application/vnd.ms-excel' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = nume
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-function tipareste(html: string) {
-  const fereastra = window.open('', '_blank')
-  if (!fereastra) return
-  fereastra.document.write(html)
-  fereastra.document.close()
-  fereastra.focus()
-  fereastra.print()
-}
 
 export interface BaniDesktopProps {
   azi: string
@@ -53,10 +32,11 @@ export interface BaniDesktopProps {
 /**
  * Bani și rapoarte pe desktop (promptul 35, §8, varianta B; compact din 37, §3), doar proprietarul: plăcile joase ale
  * perioadei, venitul și cheltuielile pe luni, profitul ESTIMAT pe parcelă (cu regula scrisă și rândul „Comune,
- * neîmpărțite pe parcele”), registrul de încasări și plăți pe lună, sezonul de butași, pe culegători / clienți și
+ * neîmpărțite pe parcele”), totalurile registrului de încasări și plăți (ecranul lui e `/rapoarte/registru`), sezonul de butași, pe culegători / clienți și
  * „Registre și exporturi”. Un tablou: corpul derulează ca un singur panou (`CorpDesktop derulare`).
  */
 export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onExporturi }: BaniDesktopProps) {
+  const esteDesktop = useEsteDesktop()
   const perioada = useMemo(() => perioadaRaport(tip, azi, date.recoltari), [azi, date.recoltari, tip])
   const sumar = useMemo(() => sumarRaport(date, perioada), [date, perioada])
   // Graficul pe luni arată tot anul până azi, oricare ar fi perioada aleasă (pe o lună n-ar avea ce compara).
@@ -78,17 +58,13 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
   const culegatori = useMemo(() => peCulegatori(date, perioada).slice(0, 8), [date, perioada])
   const clienti = useMemo(() => peClienti(date, perioada).slice(0, 8), [date, perioada])
 
-  const luniRegistru = useMemo(
-    () => luniCuMiscari(azi, [...date.vanzari.map((vanzare) => vanzare.data_incasare ?? vanzare.data), ...date.cheltuieli.map((cheltuiala) => cheltuiala.data), ...date.investitii.map((investitie) => investitie.data)]),
-    [azi, date.cheltuieli, date.investitii, date.vanzari],
+  // Registrul (promptul 43): aceleași reguli ca ecranul și PDF-ul lui, pe luna de azi.
+  const lunaAzi = azi.slice(0, 7)
+  const registruQuery = useRegistru(esteDesktop)
+  const lunaRegistru = useMemo(
+    () => (registruQuery.data ? lunaDinRegistru(registru(registruQuery.data.date, Number(azi.slice(0, 4)), azi), lunaAzi) : null),
+    [azi, lunaAzi, registruQuery.data],
   )
-  const [luna, setLuna] = useState(azi.slice(0, 7))
-  const numeClienti = useMemo(() => new Map(date.clienti.map((client) => [client.id, client.nume_client?.trim() || 'Client'])), [date.clienti])
-  const registru = useMemo(
-    () => registruCasa({ luna, vanzari: date.vanzari, butasi: date.butasi, cheltuieli: date.cheltuieli, investitii: date.investitii, numeClient: (id) => (id ? (numeClienti.get(id) ?? 'Client') : 'Client fără nume') }),
-    [date.butasi, date.cheltuieli, date.investitii, date.vanzari, luna, numeClienti],
-  )
-  const docRegistru = () => documentRegistruCasa(registru)
   const { settings } = useFarmSettings()
   // Caseta sezonului de butași (promptul 37, §4): comenzile neanulate, cu `avans_suma` (citite de pagina Rapoarte).
   const sezonButasi = useMemo(
@@ -107,7 +83,6 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
       ),
     [date.butasi, settings.extrasezonInceputLa],
   )
-  const esteDesktop = useEsteDesktop()
   if (!esteDesktop) return null
 
   const gol = (text: string) => <p className={cn('text-fg-muted', dText.secundar)}>{text}</p>
@@ -171,46 +146,38 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
 
         <div className="grid gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <CasetaFisa
-            titlu={`Registrul de încasări și plăți · ${numeLuna(luna)}`}
+            titlu={`Registrul de încasări și plăți · ${numeLuna(lunaAzi).toLocaleLowerCase('ro-RO')}`}
             padding={false}
             dreapta={
-              <>
-                <label className={cn('flex items-center gap-2 text-fg-muted', dText.secundar)}>
-                  Luna
-                  <SelectDesktop value={luna} onChange={(event) => setLuna(event.target.value)} className="w-auto">
-                    {luniRegistru.map((item) => (
-                      <option key={item} value={item}>
-                        {numeLuna(item)}
-                      </option>
-                    ))}
-                  </SelectDesktop>
-                </label>
-                <Button type="button" variant="neutral" size="d" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
-                  <FileSpreadsheet aria-hidden />
-                  Excel
-                </Button>
-                <Button type="button" variant="neutral" size="d" onClick={() => tipareste(documentHtml(docRegistru(), true))}>
-                  <Printer aria-hidden />
-                  PDF
-                </Button>
-              </>
+              <Button asChild variant="neutral" size="d">
+                <Link href="/rapoarte/registru">
+                  <BookOpen aria-hidden />
+                  Deschide registrul
+                </Link>
+              </Button>
             }
           >
-            <TabelMic
-              eticheta={`Registrul de încasări și plăți, ${numeLuna(luna)}`}
-              randuri={registru.randuri}
-              cheie={(rand) => rand.id}
-              gol={`Nicio încasare și nicio plată în ${numeLuna(luna)}.`}
-              coloane={[
-                { id: 'data', titlu: 'Data', afisare: (rand) => <span className="whitespace-nowrap">{shortDateRo(rand.data)}</span> },
-                { id: 'explicatie', titlu: 'Explicație', afisare: (rand) => rand.explicatie, total: `Total · diferența ${lei(registru.diferenta)}` },
-                { id: 'bon', titlu: 'Bon', afisare: (rand) => <span className="text-fg-muted">{rand.document ? 'Da' : '—'}</span>, total: '' },
-                { id: 'incasari', titlu: 'Încasări', dreapta: true, afisare: (rand) => <span className="text-success-text">{rand.incasare > 0 ? formatLei(rand.incasare) : ''}</span>, total: formatLei(registru.totalIncasari) },
-                { id: 'plati', titlu: 'Plăți', dreapta: true, afisare: (rand) => (rand.plata > 0 ? formatLei(rand.plata) : ''), total: formatLei(registru.totalPlati) },
-              ]}
-            />
+            {lunaRegistru ? (
+              <TabelMic
+                eticheta="Totalurile registrului"
+                randuri={[
+                  { cheie: 'luna', text: `${cateOperatiuni(lunaRegistru.randuri.length)} luna asta`, sume: lunaRegistru.total },
+                  { cheie: 'an', text: 'Cumulat de la 1 ianuarie', sume: lunaRegistru.cumulat },
+                ]}
+                cheie={(rand) => rand.cheie}
+                coloane={[
+                  { id: 'ce', titlu: '', afisare: (rand) => rand.text },
+                  { id: 'in', titlu: 'Încasări numerar', dreapta: true, afisare: (rand) => formatLei(rand.sume.incasariNumerar) },
+                  { id: 'ib', titlu: 'Încasări bancă', dreapta: true, afisare: (rand) => formatLei(rand.sume.incasariBanca) },
+                  { id: 'pn', titlu: 'Plăți numerar', dreapta: true, afisare: (rand) => formatLei(rand.sume.platiNumerar) },
+                  { id: 'pb', titlu: 'Plăți bancă', dreapta: true, afisare: (rand) => formatLei(rand.sume.platiBanca) },
+                ]}
+              />
+            ) : (
+              <div className="p-3">{gol(registruQuery.isError ? 'Registrul nu s-a putut încărca.' : 'Se face registrul…')}</div>
+            )}
             <p className={cn('border-t border-border px-3 py-2 text-fg-subtle', dText.secundar)}>
-              Încasările intră la ziua încasării (ca în Rapoarte), plățile sunt cheltuielile și investițiile. Fără sold: caietul nu știe cât era în casă la început.
+              Pe modelul oficial (cod 14-1-1/b), cu PDF și Excel. Banii intră la ziua în care au venit, deci cifrele pot diferi de venitul de sus.
             </p>
           </CasetaFisa>
 
@@ -273,9 +240,11 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, onE
                 <Download aria-hidden />
                 Exportă raportul sau registrul de tratamente
               </Button>
-              <Button type="button" variant="neutral" size="d" onClick={() => descarcaXls(numeFisier(`registru-incasari-plati-${luna}`, azi, 'xls'), documentHtml(docRegistru()))}>
-                <FileSpreadsheet aria-hidden />
-                Registrul de încasări și plăți · {numeLuna(luna)}
+              <Button asChild variant="neutral" size="d">
+                <Link href="/rapoarte/registru">
+                  <BookOpen aria-hidden />
+                  Registrul de încasări și plăți
+                </Link>
               </Button>
             </div>
           </CasetaFisa>
