@@ -1016,6 +1016,7 @@ export type Database = {
           auto_cheie: string | null
           is_auto_generated: boolean | null
           metoda_plata: string | null
+          parcela_id: string | null
           document_tip: string | null
           document_nr: string | null
           regula_recurenta_id: string | null
@@ -1042,6 +1043,7 @@ export type Database = {
           auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          parcela_id?: string | null
           document_tip?: string | null
           document_nr?: string | null
           regula_recurenta_id?: string | null
@@ -1068,6 +1070,7 @@ export type Database = {
           auto_cheie?: string | null
           is_auto_generated?: boolean | null
           metoda_plata?: string | null
+          parcela_id?: string | null
           document_tip?: string | null
           document_nr?: string | null
           regula_recurenta_id?: string | null
@@ -1078,6 +1081,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "cheltuieli_diverse_parcela_id_fkey"
+            columns: ["parcela_id"]
+            isOneToOne: false
+            referencedRelation: "parcele"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "cheltuieli_diverse_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -1437,6 +1447,11 @@ export type Database = {
         Row: {
           an: number
           created_at: string
+          data_recolta_an1: string | null
+          estimare_kg: number | null
+          estimare_kg_an1: number | null
+          estimare_kg_an2: number | null
+          nr_plante_sezon: number | null
           id: string
           parcela_id: string
           sistem_conducere: string | null
@@ -1448,6 +1463,11 @@ export type Database = {
           an: number
           created_at?: string
           id?: string
+          data_recolta_an1?: string | null
+          estimare_kg?: number | null
+          estimare_kg_an1?: number | null
+          estimare_kg_an2?: number | null
+          nr_plante_sezon?: number | null
           parcela_id: string
           sistem_conducere?: string | null
           tenant_id: string
@@ -1458,6 +1478,11 @@ export type Database = {
           an?: number
           created_at?: string
           id?: string
+          data_recolta_an1?: string | null
+          estimare_kg?: number | null
+          estimare_kg_an1?: number | null
+          estimare_kg_an2?: number | null
+          nr_plante_sezon?: number | null
           parcela_id?: string
           sistem_conducere?: string | null
           tenant_id?: string

@@ -7,7 +7,11 @@ import { getCurrentSezon } from '@/lib/utils/sezon'
 import type { Tables, TablesInsert } from '@/types/supabase'
 
 export type ParcelaStadiuCanonic = Tables<'stadii_fenologice_parcela'>
-export type ConfigurareParcelaSezon = Tables<'configurari_parcela_sezon'>
+/** Fără coloanele estimării (promptul 44): ele se citesc separat (`estimari.ts`), doar când există în bază. */
+export type ConfigurareParcelaSezon = Omit<
+  Tables<'configurari_parcela_sezon'>,
+  'estimare_kg' | 'estimare_kg_an2' | 'estimare_kg_an1' | 'nr_plante_sezon' | 'data_recolta_an1'
+>
 
 type StadiuInsert = TablesInsert<'stadii_fenologice_parcela'>
 

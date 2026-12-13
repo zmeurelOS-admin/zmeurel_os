@@ -36,6 +36,8 @@ export type SchemaFeature =
   | 'manoperaAutomata'
   | 'cheltuieliRecurente'
   | 'registruIncasari'
+  | 'estimareParcela'
+  | 'cheltuieliParcela'
 
 export type SchemaFeatures = Record<SchemaFeature, boolean>
 
@@ -54,6 +56,8 @@ export const NO_SCHEMA_FEATURES: SchemaFeatures = {
   manoperaAutomata: false,
   cheltuieliRecurente: false,
   registruIncasari: false,
+  estimareParcela: false,
+  cheltuieliParcela: false,
 }
 
 /** O coloană reprezentativă pe grup: coloanele unui grup se adaugă împreună, în aceeași migrare. */
@@ -81,6 +85,9 @@ const PROBES: Record<SchemaFeature, { table: string; column: string }> = {
   // Registrul de încasări și plăți (20261214100000): documentul pe cheltuieli, investiții și încasări, metoda pe
   // investiții, jurnalul `vanzari_incasari`, antetul din Actele fermei.
   registruIncasari: { table: 'cheltuieli_diverse', column: 'document_tip' },
+  // Producția estimată pe parcelă și parcela pe cheltuieli (20261215100000), în aceeași migrare.
+  estimareParcela: { table: 'configurari_parcela_sezon', column: 'estimare_kg' },
+  cheltuieliParcela: { table: 'cheltuieli_diverse', column: 'parcela_id' },
 }
 
 type ProbeClient = {
