@@ -180,6 +180,8 @@ function getDuplicateKind(constraint: string | undefined): FinancialMutationErro
   return 'duplicate_record'
 }
 
+export const MESAJ_PARCELA_ALTA_FERMA = 'Parcela aleasă nu e din ferma ta. Alege alta sau „Toată ferma”.'
+
 function getUserMessage(kind: FinancialMutationErrorKind, module: FinancialModule, constraint?: string) {
   switch (kind) {
     case 'session_expired':
@@ -257,7 +259,8 @@ export function createFinancialMutationError(params: {
     tableOrRpc: params.tableOrRpc,
     kind,
     constraint,
-    userMessage: getUserMessage(kind, params.module, constraint),
+    // Triggerul `cheltuieli_verifica_parcela` (promptul 44): parcela e a altei ferme.
+    userMessage: rawMessage.includes('PARCELA_ALTA_FERMA') ? MESAJ_PARCELA_ALTA_FERMA : getUserMessage(kind, params.module, constraint),
   })
 }
 

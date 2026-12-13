@@ -93,8 +93,8 @@ export function CheltuieliDesktop({
     { id: 'categorie', titlu: 'Categorie', valoare: categorieRand },
     { id: 'descriere', titlu: 'Ce', valoare: titluRand },
     { id: 'furnizor', titlu: 'Furnizor', valoare: (item) => item.row.furnizor?.trim() || null },
-    ...(investitii
-      ? [{ id: 'parcela', titlu: 'Parcelă', valoare: (item: RandBani) => (item.kind === 'investitie' && item.row.parcela_id ? (parcelaNames.get(item.row.parcela_id) ?? null) : null) }]
+    ...(investitii || randuri.some((item) => item.row.parcela_id)
+      ? [{ id: 'parcela', titlu: 'Parcelă', valoare: (item: RandBani) => (item.row.parcela_id ? (parcelaNames.get(item.row.parcela_id) ?? null) : null) }]
       : []),
     { id: 'bon', titlu: 'Bon', valoare: (item) => (item.row.document_url ? 'da' : null), faraSortare: true },
     {
@@ -188,8 +188,8 @@ export function CheltuieliDesktop({
                   {
                     cheie: 'parcela',
                     eticheta: 'Parcelă',
-                    valoare: item.kind === 'investitie' && item.row.parcela_id ? (parcelaNames.get(item.row.parcela_id) ?? 'Parcelă necunoscută') : '—',
-                    ascuns: item.kind !== 'investitie',
+                    valoare: item.row.parcela_id ? (parcelaNames.get(item.row.parcela_id) ?? 'Parcelă necunoscută') : '—',
+                    ascuns: item.kind !== 'investitie' && !item.row.parcela_id,
                   },
                   { cheie: 'bon', eticheta: 'Bon', valoare: item.row.document_url ? 'Da' : '—' },
                   { cheie: 'descriere', eticheta: 'Detalii', valoare: descriere || '—', lat: 3 },

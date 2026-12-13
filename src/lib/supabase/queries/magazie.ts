@@ -377,3 +377,9 @@ export async function schimbaPrag(produsId: string, prag: number | null): Promis
     .eq('produs_id', produsId)
   if (error) throw eroare(error, 'Pragul nu s-a salvat.')
 }
+
+/** Cheltuiala a venit din „Am cumpărat” din Magazie (doar proprietarul poate citi legătura). */
+export async function esteCheltuialaDinMagazie(cheltuialaId: string): Promise<boolean> {
+  const { data, error } = (await table(getSupabase(), 'magazie_miscari').select('id').eq('cheltuiala_id', cheltuialaId)) as Result
+  return !error && Array.isArray(data) && data.length > 0
+}

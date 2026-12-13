@@ -23,6 +23,7 @@ export const queryKeys = {
   cheltuieliRecurente: ['cheltuieli', 'recurente'] as const,
   /** URL-ul semnat al unui bon (după valoarea din `document_url`). */
   bonUrl: (documentUrl: string) => ['bon-url', documentUrl] as const,
+  cheltuialaDinMagazie: (id: string) => ['tratamente', 'magazie', 'cheltuiala', id] as const,
   clienti: ['clienti'] as const,
   comenzi: ['comenzi'] as const,
   comenziStockSummaryAzi: ['comenzi', 'stock-summary-azi'] as const,

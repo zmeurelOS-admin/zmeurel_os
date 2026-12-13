@@ -14,15 +14,13 @@ export default async function CheltuieliPage({ searchParams }: { searchParams: P
   const [cheltuieliResult, investitiiResult, parceleResult] = await Promise.all([
     supabase
       .from('cheltuieli_diverse')
-      .select(
-        'id,id_cheltuiala,client_sync_id,data,categorie,descriere,suma_lei,furnizor,document_url,sync_status,conflict_flag,created_by,updated_by,created_at,updated_at,tenant_id',
-      )
+      .select('*')
       .order('data', { ascending: false }),
     supabase
       .from('investitii')
       .select('id,id_investitie,data,parcela_id,categorie,furnizor,descriere,document_url,suma_lei,created_at,updated_at,tenant_id')
       .order('data', { ascending: false }),
-    supabase.from('parcele').select('id, nume_parcela').order('created_at', { ascending: false }),
+    supabase.from('parcele').select('id, nume_parcela, rol').order('created_at', { ascending: false }),
   ])
 
   return (

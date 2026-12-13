@@ -23,6 +23,8 @@ export interface Cheltuiala {
   created_at: string;
   updated_at: string;
   tenant_id: string | null;
+  /** Parcela pe care e trecută cheltuiala (promptul 44); `null` / lipsă = comună. */
+  parcela_id?: string | null;
 }
 
 export interface CreateCheltuialaInput {
@@ -38,6 +40,8 @@ export interface CreateCheltuialaInput {
   metoda_plata?: string | null;
   document_tip?: string | null;
   document_nr?: string | null;
+  /** Se trimite doar când coloana există (promptul 44). */
+  parcela_id?: string | null;
 }
 
 export interface UpdateCheltuialaInput {
@@ -52,6 +56,8 @@ export interface UpdateCheltuialaInput {
   metoda_plata?: string | null;
   document_tip?: string | null;
   document_nr?: string | null;
+  /** `null` = „Toată ferma”; se trimite doar când coloana există (promptul 44). */
+  parcela_id?: string | null;
 }
 
 type SupabaseLikeError = {
@@ -141,6 +147,7 @@ function normalizeCheltuialaRow(row: Record<string, unknown>): Cheltuiala {
     created_at: String(row.created_at ?? ''),
     updated_at: String(row.updated_at ?? ''),
     tenant_id: (row.tenant_id as string | null) ?? null,
+    parcela_id: (row.parcela_id as string | null) ?? null,
   };
 }
 
@@ -149,7 +156,8 @@ export async function getCheltuieli(): Promise<Cheltuiala[]> {
 
   const { data, error } = await supabase
     .from('cheltuieli_diverse')
-    .select('id,id_cheltuiala,client_sync_id,data,categorie,descriere,suma_lei,furnizor,document_url,sync_status,conflict_flag,created_by,updated_by,created_at,updated_at,tenant_id')
+    // `*`: `parcela_id` vine când migrarea 20261215100000 e aplicată, fără o a doua cerere înainte.
+    .select('*')
     .order('data', { ascending: false });
 
   if (!error) {
@@ -239,6 +247,7 @@ export async function createCheltuiala(
         document_url: input.document_url || null,
         ...(input.metoda_plata !== undefined ? { metoda_plata: input.metoda_plata } : {}),
         ...(input.document_tip !== undefined ? { document_tip: input.document_tip, document_nr: input.document_nr ?? null } : {}),
+        ...(input.parcela_id !== undefined ? { parcela_id: input.parcela_id } : {}),
         sync_status: input.sync_status ?? 'synced',
         created_by: userId,
         updated_by: userId,

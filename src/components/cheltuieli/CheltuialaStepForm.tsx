@@ -44,6 +44,7 @@ import {
   resolveInvestitieCategorie,
 } from '@/lib/financial/categories'
 import { formatLei, relativeDayRo, round2 } from '@/lib/format-ro'
+import { normalizeParcelaRol } from '@/lib/parcele/dashboard-relevance'
 import { queryKeys } from '@/lib/query-keys'
 import { FARA_NOTA, textNota, type NotaPlata } from '@/lib/rapoarte/registru'
 import { useSchemaFeatures } from '@/lib/schema-features'
@@ -54,6 +55,7 @@ import {
   type Cheltuiala,
 } from '@/lib/supabase/queries/cheltuieli'
 import { createInvestitie, updateInvestitie, type Investitie } from '@/lib/supabase/queries/investitii'
+import { esteCheltuialaDinMagazie } from '@/lib/supabase/queries/magazie'
 import { citesteNota } from '@/lib/supabase/queries/registru'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
@@ -77,8 +79,8 @@ export interface CheltuialaStepFormProps {
   /** Referință stabilă (setter sau `useCallback`). */
   onOpenChange: (open: boolean) => void
   todayIso: string
-  /** Parcelele, pentru „+ Parcelă” la investiții. */
-  parcele: ReadonlyArray<{ id: string; nume_parcela: string | null }>
+  /** Parcelele, pentru „+ Parcelă”; cheltuielile le primesc doar pe cele de vânzare. */
+  parcele: ReadonlyArray<{ id: string; nume_parcela: string | null; rol?: string | null }>
   /** Se aplică o singură dată, la deschidere. */
   prefill?: FinancialPrefill | null
   /** Rândul editat. Formularul pornește pe sumă, cu valorile salvate. */
@@ -155,7 +157,7 @@ function errorMessage(cause: unknown, mode: 'create' | 'edit'): string {
 
 /**
  * Adaugă sau editează o cheltuială ori o investiție, în 2 pași: pe ce ai dat banii (plăci), apoi cât
- * (tastatura din aplicație), cu data, furnizorul și, la investiții, parcela. Salvează direct din pasul 2.
+ * (tastatura din aplicație), cu data, furnizorul și, opțional, parcela. Salvează direct din pasul 2.
  */
 export function CheltuialaStepForm({
   kind,
@@ -175,7 +177,18 @@ export function CheltuialaStepForm({
 
   // Plata și documentul, pentru Registrul de încasări și plăți (promptul 43): doar proprietarul, după migrare.
   const { userId, memberRole } = useDashboardAuth()
-  const { registruIncasari } = useSchemaFeatures()
+  const { registruIncasari, cheltuieliParcela } = useSchemaFeatures()
+  // Parcela (promptul 44): investițiile o au de mult, cheltuielile după migrarea 20261215100000.
+  const cuParcela = isInvestitie || cheltuieliParcela
+  const parcelaSalvata = editing?.parcela_id ?? null
+  // O cheltuială venită din Magazie intră pe parcelă la tratament; aici n-ar trebui pusă a doua oară.
+  const dinMagazieQuery = useQuery({
+    queryKey: queryKeys.cheltuialaDinMagazie(editing?.id ?? ''),
+    queryFn: () => esteCheltuialaDinMagazie(editing?.id ?? ''),
+    enabled: open && !isInvestitie && cheltuieliParcela && editing !== null && memberRole !== 'operator',
+    staleTime: 60_000,
+  })
+  const dinMagazie = !isInvestitie && dinMagazieQuery.data === true
   const cuNota = registruIncasari && memberRole !== 'operator'
   const tabelNota = isInvestitie ? 'investitii' : 'cheltuieli_diverse'
   const notaQuery = useQuery({
@@ -233,7 +246,7 @@ export function CheltuialaStepForm({
         date: dayOnly(editing.data) || null,
         furnizor: editing.furnizor ?? '',
         descriere: editing.descriere ?? '',
-        parcelaId: 'parcela_id' in editing ? editing.parcela_id : null,
+        parcelaId: editing.parcela_id ?? null,
         sumaFromChat: false,
       })
       fields.setValue('suma', Number(editing.suma_lei) > 0 ? Number(editing.suma_lei) : null)
@@ -304,7 +317,7 @@ export function CheltuialaStepForm({
       date !== dayOnly(editing.data) ||
       draft.furnizor.trim() !== (editing.furnizor ?? '').trim() ||
       draft.descriere.trim() !== (editing.descriere ?? '').trim() ||
-      (isInvestitie && draft.parcelaId !== ('parcela_id' in editing ? editing.parcela_id : null)) ||
+      (cuParcela && draft.parcelaId !== parcelaSalvata) ||
       notaScrisa !== null ||
       bonChanged
     : suma > 0 || draft.categorie !== null || bon.kind === 'new'
@@ -442,6 +455,7 @@ export function CheltuialaStepForm({
       } else {
         if (editing) {
           await updateCheltuiala(editing.id, {
+            ...(cheltuieliParcela && draft.parcelaId !== parcelaSalvata ? { parcela_id: draft.parcelaId } : {}),
             data: date,
             suma_lei: suma,
             furnizor,
@@ -454,6 +468,7 @@ export function CheltuialaStepForm({
         } else {
           // Cheia formularului pleacă spre server ca `client_sync_id`: o reîncercare nu dublează cheltuiala.
           await createCheltuiala({
+            ...(cheltuieliParcela && draft.parcelaId ? { parcela_id: draft.parcelaId } : {}),
             client_sync_id: key,
             data: date,
             categorie,
@@ -569,7 +584,7 @@ export function CheltuialaStepForm({
           <p className={cn('text-center font-semibold text-info-text', kitText.secondary)}>Din chat — verifică suma</p>
         ) : null}
 
-        <div className={cn('grid gap-2', isInvestitie ? 'grid-cols-2' : 'grid-cols-1')}>
+        <div className={cn('grid gap-2', !cuParcela || dinMagazie ? 'grid-cols-1' : isInvestitie ? 'grid-cols-2' : 'grid-cols-[minmax(0,1fr)_minmax(0,max-content)]')}>
           <Button
             type="button"
             variant="quiet"
@@ -581,20 +596,23 @@ export function CheltuialaStepForm({
             <NotebookPen aria-hidden />
             <span className="truncate">{detailsText || 'Furnizor / ce ai cumpărat'}</span>
           </Button>
-          {isInvestitie ? (
+          {cuParcela && !dinMagazie ? (
             <Button
               type="button"
               variant="quiet"
               size="touch"
-              className="min-w-0 px-2"
-              aria-label={parcela ? `Parcela: ${parcela.nume_parcela ?? 'fără nume'}. Schimbă` : 'Adaugă parcela'}
+              className={cn('min-w-0 px-2', !isInvestitie && 'max-w-40')}
+              aria-label={
+                parcela ? `Parcela: ${parcela.nume_parcela ?? 'fără nume'}. Schimbă` : isInvestitie ? 'Adaugă parcela' : 'Pe parcelă (opțional)'
+              }
               onClick={() => setChoice('parcela')}
             >
               <MapPin aria-hidden />
-              <span className="truncate">{parcela ? parcela.nume_parcela?.trim() || 'Parcelă fără nume' : 'Parcelă'}</span>
+              <span className="truncate">{parcela ? parcela.nume_parcela?.trim() || 'Parcelă fără nume' : isInvestitie ? 'Parcelă' : 'Pe parcelă'}</span>
             </Button>
           ) : null}
         </div>
+        {dinMagazie ? <p className={cn('text-center text-fg-muted', kitText.helper)}>Intră pe parcelă la tratament, din Magazie.</p> : null}
 
         {cuNota ? (
           <Button
@@ -713,7 +731,7 @@ export function CheltuialaStepForm({
               setChoice(null)
             }}
           />
-          {parcele.map((item) => (
+          {parcele.filter((item) => isInvestitie || item.id === draft.parcelaId || normalizeParcelaRol(item.rol) !== 'personal').map((item) => (
             <Tile
               key={item.id}
               value={item.id}

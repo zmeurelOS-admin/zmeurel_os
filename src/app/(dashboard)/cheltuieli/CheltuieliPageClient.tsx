@@ -74,7 +74,7 @@ type Tab = 'cheltuieli' | 'investitii'
 export interface CheltuieliPageClientProps {
   initialCheltuieli: Cheltuiala[]
   initialInvestitii: Investitie[]
-  parcele: Array<{ id: string; nume_parcela: string | null }>
+  parcele: Array<{ id: string; nume_parcela: string | null; rol?: string | null }>
   /** Fila cu care pornește pagina (`/investitii` duce la „Investiții”). */
   initialTab: Tab
 }
@@ -302,7 +302,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
     ? rows.filter((item) => {
         const categorie =
           item.kind === 'cheltuiala' ? resolveCheltuialaCategorie(item.row.categorie) : resolveInvestitieCategorie(item.row.categorie)
-        const parcela = item.kind === 'investitie' && item.row.parcela_id ? parcelaNames.get(item.row.parcela_id) : null
+        const parcela = item.row.parcela_id ? parcelaNames.get(item.row.parcela_id) : null
         return [categorie, item.row.descriere, item.row.furnizor, parcela].some((value) => searchKey(value).includes(searchText))
       })
     : rows
@@ -399,7 +399,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                   }
                 />
                 {opened.row.furnizor?.trim() ? <SummaryRow label="Furnizor" value={opened.row.furnizor.trim()} /> : null}
-                {opened.kind === 'investitie' && opened.row.parcela_id ? (
+                {opened.row.parcela_id ? (
                   <SummaryRow label="Parcelă" value={parcelaNames.get(opened.row.parcela_id) ?? 'Parcelă necunoscută'} />
                 ) : null}
               </SummaryList>
@@ -719,7 +719,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                 const categorie =
                   item.kind === 'cheltuiala' ? resolveCheltuialaCategorie(item.row.categorie) : resolveInvestitieCategorie(item.row.categorie)
                 const auto = item.kind === 'cheltuiala' && isAutoManoperaCheltuiala(item.row)
-                const parcelaId = item.kind === 'investitie' ? item.row.parcela_id : null
+                const parcelaId = item.row.parcela_id ?? null
                 const title = auto ? 'Manoperă cules' : item.row.descriere?.trim() || categorie
                 const recurenta = item.kind === 'cheltuiala' && regulaRandului.has(item.row.id)
                 const detail = [
