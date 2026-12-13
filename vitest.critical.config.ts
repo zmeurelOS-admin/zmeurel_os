@@ -115,6 +115,8 @@ export default defineConfig(({ mode }) => {
         'src/components/acasa/__tests__/AcasaDesktop.test.tsx',
         'src/lib/rapoarte/__tests__/*.test.ts',
         'src/lib/rapoarte/anual/__tests__/*.test.ts',
+        'src/lib/rapoarte/registru/__tests__/*.test.ts',
+        'src/components/registru/__tests__/*.test.tsx',
         'src/lib/stocuri/__tests__/*.test.ts',
         'src/components/stocuri/__tests__/*.test.tsx',
         'src/lib/produse/__tests__/*.test.ts',
