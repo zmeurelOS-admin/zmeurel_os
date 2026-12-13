@@ -104,7 +104,8 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
           <PlacaCifra valoare={formatNumber(sumar.recoltatKg)} unitate="kg" eticheta="Recoltat" />
         </section>
 
-        <div className="grid gap-3.5 xl:grid-cols-2">
+        {/* Tabelul pe parcele are mai multe coloane decât graficul are nevoie de lățime (promptul 44). */}
+        <div className="grid gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <CasetaFisa titlu="Venit și cheltuieli pe luni">
             {luni.every((item) => item.incasat === 0 && item.cheltuieli === 0) ? (
               gol('Nimic încasat sau cheltuit în perioada aleasă.')
@@ -140,28 +141,33 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
                 ]}
                 cheie={(rand) => rand.id}
                 coloane={[
-                  { id: 'parcela', titlu: 'Parcelă', afisare: (rand) => <span className={rand.comune ? 'text-fg-muted' : 'font-medium'}>{rand.nume}</span> },
+                  {
+                    id: 'parcela',
+                    titlu: 'Parcelă',
+                    // Progresul din estimare stă sub nume, ca sumele să rămână pe un rând.
+                    afisare: (rand) => {
+                      const total = rand.comune ? undefined : progres?.get(rand.id)
+                      return (
+                        <>
+                          <span className={rand.comune ? 'text-fg-muted' : 'font-medium'}>{rand.nume}</span>
+                          {total ? (
+                            <span title={textProgres(total)} className={cn('block text-fg-muted', dText.eticheta)}>{`${total.procent} % din ~${formatNumber(total.estimat, 0)} kg`}</span>
+                          ) : null}
+                        </>
+                      )
+                    },
+                  },
                   { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => (rand.kg === null ? '' : formatNumber(rand.kg)) },
-                  { id: 'venit', titlu: 'Venit estimat', dreapta: true, afisare: (rand) => (rand.comune ? '' : rand.venit === null ? '—' : formatLei(rand.venit)) },
-                  ...(progres && progres.size > 0
-                    ? [
-                        {
-                          id: 'estimare',
-                          titlu: 'Din estimare',
-                          dreapta: true,
-                          afisare: (rand: { id: string }) => {
-                            const total = progres.get(rand.id)
-                            return total ? <span title={textProgres(total)}>{`${total.procent} % din ~${formatNumber(total.estimat, 0)} kg`}</span> : ''
-                          },
-                        },
-                      ]
+                  { id: 'venit', titlu: 'Venit estimat', dreapta: true, className: 'whitespace-nowrap', afisare: (rand) => (rand.comune ? '' : rand.venit === null ? '—' : formatLei(rand.venit)) },
+                  { id: 'directe', titlu: 'Directe', dreapta: true, className: 'whitespace-nowrap', afisare: (rand) => formatLei(rand.directe) },
+                  ...(profit.parcele.some((rand) => rand.alte > 0)
+                    ? [{ id: 'alte', titlu: 'din care alte', dreapta: true, className: 'whitespace-nowrap', afisare: (rand: { comune: boolean; alte: number }) => (rand.comune ? '' : formatLei(rand.alte)) }]
                     : []),
-                  { id: 'directe', titlu: 'Directe', dreapta: true, afisare: (rand) => formatLei(rand.directe) },
-                  { id: 'alte', titlu: 'din care alte', dreapta: true, afisare: (rand) => (rand.comune ? '' : formatLei(rand.alte)) },
                   {
                     id: 'rezultat',
                     titlu: 'Rezultat',
                     dreapta: true,
+                    className: 'whitespace-nowrap',
                     afisare: (rand) => <span className={rand.comune ? 'text-fg-muted' : 'font-semibold'}>{rand.rezultat === null ? '—' : lei(rand.rezultat)}</span>,
                     total: profit.total === null ? '—' : lei(profit.total),
                   },

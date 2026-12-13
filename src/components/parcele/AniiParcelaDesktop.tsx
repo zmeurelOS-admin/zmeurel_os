@@ -24,7 +24,7 @@ export function AniiParcelaDesktop({ date }: { date: AniiParcelaData }) {
     { id: 'planta', titlu: 'kg/plantă', dreapta: true, afisare: (rand) => (rand.kgPePlanta === null ? '—' : formatNumber(rand.kgPePlanta)) },
     { id: 'tendinta', titlu: 'Față de anul dinainte', dreapta: true, afisare: (rand) => textTendinta(rand.tendinta) ?? '—' },
     ...(date.cuBani
-      ? [{ id: 'rezultat', titlu: 'Rezultat', dreapta: true, afisare: (rand) => (rand.rezultat === null ? '—' : leiCuSemn(rand.rezultat)) } satisfies ColoanaMica<AnParcela>]
+      ? [{ id: 'rezultat', titlu: 'Rezultat', dreapta: true, afisare: (rand) => (rand.rezultat === null ? '—' : <span className="whitespace-nowrap">{leiCuSemn(rand.rezultat)}</span>) } satisfies ColoanaMica<AnParcela>]
       : []),
   ]
 

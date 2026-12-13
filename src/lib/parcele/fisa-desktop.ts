@@ -116,6 +116,13 @@ export function grilaParcela(input: {
       ton: profit && profit.rezultat !== null ? (profit.rezultat < 0 ? 'pericol' : 'succes') : undefined,
     })
   }
+  // Cu estimarea și profitul, „Pe plantă” intră în celula recoltatului: grila rămâne pe trei rânduri și fișa încape.
+  if (input.estimare && input.profit !== undefined) {
+    const pePlanta = sezon && sezon.kgPePlanta !== null ? `${formatNumber(sezon.kgPePlanta)} kg/plantă` : null
+    return elemente
+      .filter((element) => element.cheie !== 'planta')
+      .map((element) => (element.cheie === 'kg' && pePlanta ? { ...element, valoare: `${element.valoare} · ${pePlanta}` } : element))
+  }
   return elemente
 }
 

@@ -28,6 +28,16 @@ describe('fișa parcelei pe desktop (promptul 39, §1)', () => {
     expect(grilaParcela({ ...baza, profit: { ...profit, rezultat: null, venit: null } }).find((e) => e.cheie === 'profit')?.valoare).toBe('nu se poate estima')
   })
 
+  it('cu estimarea și profitul, recolta pe plantă intră în celula recoltatului (grila rămâne pe trei rânduri)', () => {
+    const profit = { rezultat: 100, kg: 820, venit: 200, cules: 50, tratamente: 50, comune: 0, an: 2026 }
+    const estimare = { valoare: '~1.000 kg · cules 82 %' }
+    const grila = grilaParcela({ ...baza, profit, estimare })
+    expect(grila.some((e) => e.cheie === 'planta')).toBe(false)
+    expect(grila.find((e) => e.cheie === 'kg')?.valoare).toBe('820 kg · 1,64 kg/plantă')
+    // La operator (fără profit) celulele rămân separate.
+    expect(grilaParcela({ ...baza, estimare }).some((e) => e.cheie === 'planta')).toBe(true)
+  })
+
   it('stadiul pe lăstari doar la parcelele cu lăstari', () => {
     expect(randuriLastari([{ lastar: null, stadiu: 'inflorit', zi: '2026-06-01' }], 'Zmeură')).toEqual([])
     const randuri = randuriLastari(

@@ -584,7 +584,7 @@ export function CheltuialaStepForm({
           <p className={cn('text-center font-semibold text-info-text', kitText.secondary)}>Din chat — verifică suma</p>
         ) : null}
 
-        <div className={cn('grid gap-2', !cuParcela || dinMagazie ? 'grid-cols-1' : isInvestitie ? 'grid-cols-2' : 'grid-cols-[minmax(0,1fr)_minmax(0,max-content)]')}>
+        <div className={cn('grid gap-2', !cuParcela || dinMagazie ? 'grid-cols-1' : 'grid-cols-2')}>
           <Button
             type="button"
             variant="quiet"
@@ -594,21 +594,23 @@ export function CheltuialaStepForm({
             onClick={() => setChoice('detalii')}
           >
             <NotebookPen aria-hidden />
-            <span className="truncate">{detailsText || 'Furnizor / ce ai cumpărat'}</span>
+            {/* La cheltuială, lângă parcelă, eticheta scurtă încape și la 360 px. */}
+            <span className="truncate">{detailsText || (!isInvestitie && cuParcela && !dinMagazie ? 'Furnizor' : 'Furnizor / ce ai cumpărat')}</span>
           </Button>
           {cuParcela && !dinMagazie ? (
             <Button
               type="button"
               variant="quiet"
               size="touch"
-              className={cn('min-w-0 px-2', !isInvestitie && 'max-w-40')}
+              className="min-w-0 px-2"
               aria-label={
                 parcela ? `Parcela: ${parcela.nume_parcela ?? 'fără nume'}. Schimbă` : isInvestitie ? 'Adaugă parcela' : 'Pe parcelă (opțional)'
               }
               onClick={() => setChoice('parcela')}
             >
               <MapPin aria-hidden />
-              <span className="truncate">{parcela ? parcela.nume_parcela?.trim() || 'Parcelă fără nume' : isInvestitie ? 'Parcelă' : 'Pe parcelă'}</span>
+              {/* Numele parcelei trece pe al doilea rând la 360 px, nu se taie. */}
+              <span className="line-clamp-2 whitespace-normal text-left leading-tight">{parcela ? parcela.nume_parcela?.trim() || 'Parcelă fără nume' : isInvestitie ? 'Parcelă' : 'Pe parcelă'}</span>
             </Button>
           ) : null}
         </div>

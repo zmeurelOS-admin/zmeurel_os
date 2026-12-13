@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { Button, EmptyState, FileDesktop, FilterPills } from '@/components/kit'
+import { Button, EmptyState, FileDesktop, FilterPills, dText } from '@/components/kit'
 import { ProfitAniDesktop } from '@/components/rapoarte/ProfitAniDesktop'
 import { OPTIUNI_IMPARTIRE, ProfitAniTelefon } from '@/components/rapoarte/ProfitAniTelefon'
 import { useProfitAni } from '@/components/rapoarte/useProfitAni'
@@ -13,6 +13,7 @@ import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { vedeBanii } from '@/lib/navigatie/meniu'
 import type { ImpartireComune } from '@/lib/rapoarte/profit-parcela'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
+import { cn } from '@/lib/utils'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 
 export function ProfitParcelePageClient() {
@@ -87,7 +88,7 @@ export function ProfitParcelePageClient() {
           desktop={{
             comutatoare: proprietar ? (
               <div className="flex items-center gap-2">
-                <span className="text-fg-muted">Împarte comunele după</span>
+                <span className={cn('text-fg-muted', dText.secundar)}>Împarte comunele după</span>
                 <FileDesktop aria-label="Împarte comunele după" options={OPTIUNI_IMPARTIRE} value={impartire} onValueChange={setImpartire} />
               </div>
             ) : null,
