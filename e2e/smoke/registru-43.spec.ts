@@ -24,7 +24,8 @@ import { cautaTextIesit, descrieProbleme } from './text-in-chenar'
  *   4. ecranele de după migrare, cu răspunsuri simulate în browser (nicio scriere): metoda și documentul pleacă în
  *      cerere, densitatea și textul în chenar;
  *   5. SĂRITE până la aplicarea migrării `20261214100000`, pornesc cu `REGISTRU_MIGRAT=1`: metoda și documentul scrise
- *      în bază, „Încasează” la material săditor, livrarea fără antet sau cu antet greșit, operatorul fără jurnal.
+ *      în bază, „Încasează” la material săditor, livrarea fără antet sau cu antet greșit, documentul notat din registru,
+ *      operatorul fără jurnal.
  *
  * Scrie doar în demo, cu sesiunea lui (fără service role). Capturi doar la cerere: `CAPTURI_43=<dosar>`.
  */
@@ -338,32 +339,77 @@ test.describe('5. cu migrarea aplicată', () => {
     }
   })
 
+  let comandaButasiId = ''
+
   test('„Încasează” la material săditor: avansul rămâne la ziua lui, plata nouă are metoda', async () => {
     const comanda = await citeste<{ id: string }>(
       db
         .from('vanzari_butasi')
-        .insert({ tenant_id: ferma.tenantId, client_nume_manual: CLIENT, data_comanda: LUNA_TRECUTA, status: 'noua', total_lei: 500, avans_suma: 200, avans_data: LUNA_TRECUTA, soi_butasi: 'Maravilla', cantitate_butasi: 50, pret_unitar_lei: 10 })
+        .insert({ tenant_id: ferma.tenantId, id_vanzare_butasi: '', client_nume_manual: CLIENT, data: LUNA_TRECUTA, data_comanda: LUNA_TRECUTA, status: 'noua', total_lei: 500, avans_suma: 200, avans_data: LUNA_TRECUTA, soi_butasi: 'Maravilla', cantitate_butasi: 50, pret_unitar_lei: 10 })
         .select('id')
         .single(),
     )
+    comandaButasiId = comanda.id
     await page.setViewportSize(DESKTOP)
     await page.goto(`/vanzari-butasi?sezon=toate&id=${comanda.id}`, { waitUntil: 'load' })
     await page.getByRole('button', { name: 'Încasează', exact: true }).first().click()
     const foaie = page.getByRole('dialog')
     await foaie.getByRole('button', { name: /Plata și documentul|plătit și documentul/ }).click()
-    await foaie.getByRole('radio', { name: 'Card / transfer' }).click()
+    // Pornește de la ultima metodă folosită (cheltuiala din pasul 2); a doua apăsare pe ea ar scoate-o.
+    await expect(foaie.getByRole('radio', { name: 'Card / transfer' })).toBeChecked()
+    await foaie.getByRole('radio', { name: 'Cash' }).click()
     await foaie.getByRole('button', { name: 'Încasează tot' }).click()
     await expect(page.getByText('Încasat tot: 500 lei')).toBeVisible()
     expect((await jurnal('vanzari_butasi_plati', 'comanda_id', comanda.id)).map((rand) => [rand.data, Number(rand.suma_lei), rand.metoda])).toEqual([
       [LUNA_TRECUTA, 200, null],
-      [AZI, 300, 'transfer'],
+      [AZI, 300, 'cash'],
+    ])
+  })
+
+  test('documentul notat din registru se scrie pe rândul lui, la vânzare și la material săditor', async () => {
+    type Nota = { suma_lei: number; data: string; metoda: string | null; document_tip: string | null; document_nr: string | null }
+    const note = async (tabel: 'vanzari_incasari' | 'vanzari_butasi_plati', coloana: string, id: string) =>
+      (await citeste<Nota[]>(db.from(tabel).select('suma_lei,data,metoda,document_tip,document_nr').eq(coloana, id).order('data').order('created_at'))).map((rand) => [
+        rand.data,
+        Number(rand.suma_lei),
+        rand.metoda,
+        rand.document_tip,
+        rand.document_nr,
+      ])
+
+    await page.setViewportSize(DESKTOP)
+    for (const [suma, document, numar] of [
+      ['200,00', 'Chitanță', '77'],
+      ['300,00', 'Factură', '4400'],
+    ] as const) {
+      await deschideRegistrul(page, `luna=${AZI.slice(0, 7)}`)
+      const rand = page.getByRole('row').filter({ hasText: CLIENT }).filter({ hasText: suma })
+      await expect(rand).toHaveCount(1)
+      await rand.click()
+      const foaie = page.getByRole('dialog')
+      await foaie.getByRole('radio', { name: 'Card / transfer' }).click()
+      await foaie.getByRole('radio', { name: document }).click()
+      await foaie.getByLabel('Numărul').fill(numar)
+      await foaie.getByRole('button', { name: 'Salvează' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(rand).toContainText(`${document} nr. ${numar}`)
+    }
+    // Doar rândul atins se schimbă; suma și ziua rămân, iar încasarea din luna trecută nu primește documentul.
+    expect(await note('vanzari_incasari', 'vanzare_id', vanzareId)).toEqual([
+      [LUNA_TRECUTA, 100, null, null, null],
+      [AZI, 200, 'transfer', 'chitanta', '77'],
+    ])
+    expect(await note('vanzari_butasi_plati', 'comanda_id', comandaButasiId)).toEqual([
+      [LUNA_TRECUTA, 200, null, null, null],
+      [AZI, 300, 'transfer', 'factura', '4400'],
     ])
   })
 
   test('operatorul nu citește jurnalul și nu notează documentul', async ({ browser, baseURL }) => {
     const operator = await operatorNou(browser, baseURL!, ferma)
-    const { data } = await operator.client.from('vanzari_incasari').select('id')
-    expect(data ?? []).toEqual([])
+    const citire = await operator.client.from('vanzari_incasari').select('id')
+    expect(citire.error).toBeNull()
+    expect(citire.data).toEqual([])
     const { error } = await operator.client.rpc('noteaza_incasare', { p_sursa: 'vanzare', p_sursa_id: vanzareId, p_rand_id: null, p_data: AZI, p_metoda: 'cash', p_document_tip: null, p_document_nr: null })
     expect(error?.code).toBe('42501')
   })
