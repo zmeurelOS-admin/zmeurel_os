@@ -435,7 +435,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2.5">
                   <StatTile label={personala ? 'Recoltat (personal)' : 'Recoltat'} value={formatNumber(sezon.kg, 0)} unit="kg" />
-                  <StatTile label="Pe plantă" value={sezon.kgPePlanta !== null ? formatNumber(sezon.kgPePlanta, 1) : '—'} unit={sezon.kgPePlanta !== null ? 'kg' : undefined} />
+                  <StatTile label="Pe plantă" value={sezon.kgPePlanta !== null ? formatNumber(sezon.kgPePlanta) : '—'} unit={sezon.kgPePlanta !== null ? 'kg' : undefined} />
                   <StatTile label={`Tratamente în ${azi.slice(0, 4)}`} value={String(sezon.tratamente)} />
                   <StatTile label="Ultima fertirigare" value={sezon.ultimaFertirigare ? ziScurtaFisa(sezon.ultimaFertirigare, azi) : '—'} />
                 </div>

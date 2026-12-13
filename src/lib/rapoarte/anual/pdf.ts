@@ -1,5 +1,5 @@
 /**
- * PDF-ul raportului anual (promptul 38-financiar, §4): un document HTML A4 pe 4 pagini (indicatorii; structura
+ * PDF-ul raportului anual (promptul 38-financiar, §4): un document HTML A4 pe 4 pagini, plus „Pe parcele” (promptul 44) (indicatorii; structura
  * veniturilor „din 100 lei”; evoluția lunară și prețul pe kg; recomandările), cu graficele în SVG, deschis în
  * fereastra de tipărire a browserului („Salvează ca PDF”), pe aceeași cale ca exportul din Rapoarte. Fără bibliotecă
  * nouă. Culori cu nume (regula kitului: fără hex). Textul e scăpat. Funcție pură, testată.
@@ -133,7 +133,7 @@ function tabelParcele({ profit, impartire }: NonNullable<PdfRaportAnual['parcele
   const cu = cuComuneImpartite(profit, impartire)
   const total = totalParcele(cu.parcele)
   const n = (text: string) => `<td class="n">${e(text)}</td>`
-  const comune = cu.impartit ? `<th class="n">Comune (după ${e(ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO'))})</th>` : ''
+  const comune = cu.impartit ? `<th class="n">Comune împărțite (după ${e(ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO'))})</th>` : ''
   const randuri = cu.parcele
     .map(
       (rand) =>

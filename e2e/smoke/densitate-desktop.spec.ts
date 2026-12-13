@@ -74,9 +74,9 @@ const RUTE_VEDERI = [
   '/tratamente/magazie?vedere=tabel',
   '/vanzari-butasi?sezon=toate&vedere=lista',
   '/vanzari?fara-pret=1',
-  // Raportul anual (promptul 40): anul și sezonul.
   // Profitul pe parcele, pe ani (promptul 44).
   '/rapoarte/parcele',
+  // Raportul anual (promptul 40): anul și sezonul.
   '/rapoarte/anual',
   `/rapoarte/anual?de=${AN}-03-01&pana=${AN}-11-30`,
   // Registrul de încasări și plăți (promptul 43): luna de acum și anul.

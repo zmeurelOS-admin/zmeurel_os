@@ -332,7 +332,7 @@ describe('„Pe parcele” în PDF (promptul 44)', () => {
 
   it('cu împărțirea aleasă, comunele trec pe parcele și totalul rămâne', () => {
     const html = pdf('suprafata')
-    expect(html).toContain('Comune (după suprafață)')
+    expect(html).toContain('Comune împărțite (după suprafață)')
     expect(html).not.toContain('Comune, neîmpărțite pe parcele</td>')
     expect(html).toContain('500 lei')
     expect(html).toContain('Împărțirea comunelor: Suprafață.')

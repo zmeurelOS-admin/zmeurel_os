@@ -29,6 +29,7 @@ export interface RaportAnualProps {
   onPerioada: (perioada: PerioadaAnual) => void
   anCurent: number
   onPdf: () => void
+  pdfSeIncarca?: boolean
   /** Secțiunea „Pe parcele” (promptul 44), construită de pagină. */
   peParcele?: React.ReactNode
 }
@@ -95,7 +96,7 @@ export function AlegePerioadaTelefon({ perioada, onPerioada, anCurent }: Pick<Ra
 }
 
 /** Raportul anual pe telefon: o coloană cu secțiuni, aceleași ca în PDF. */
-export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioada, anCurent, onPdf, peParcele }: RaportAnualProps) {
+export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioada, anCurent, onPdf, pdfSeIncarca, peParcele }: RaportAnualProps) {
   const router = useRouter()
   const i = raport.indicatori
   const fv = raport.fixeVariabile
@@ -287,7 +288,7 @@ export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioad
         )}
       </Sectiune>
 
-      <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={onPdf}>
+      <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={pdfSeIncarca} onClick={onPdf}>
         <Printer aria-hidden />
         Descarcă PDF
       </Button>

@@ -160,9 +160,7 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
                   { id: 'kg', titlu: 'kg', dreapta: true, afisare: (rand) => (rand.kg === null ? '' : formatNumber(rand.kg)) },
                   { id: 'venit', titlu: 'Venit estimat', dreapta: true, className: 'whitespace-nowrap', afisare: (rand) => (rand.comune ? '' : rand.venit === null ? '—' : formatLei(rand.venit)) },
                   { id: 'directe', titlu: 'Directe', dreapta: true, className: 'whitespace-nowrap', afisare: (rand) => formatLei(rand.directe) },
-                  ...(profit.parcele.some((rand) => rand.alte > 0)
-                    ? [{ id: 'alte', titlu: 'din care alte', dreapta: true, className: 'whitespace-nowrap', afisare: (rand: { comune: boolean; alte: number }) => (rand.comune ? '' : formatLei(rand.alte)) }]
-                    : []),
+                  { id: 'alte', titlu: 'din care alte', dreapta: true, className: 'whitespace-nowrap', afisare: (rand) => (rand.comune ? '' : formatLei(rand.alte)) },
                   {
                     id: 'rezultat',
                     titlu: 'Rezultat',

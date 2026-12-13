@@ -96,7 +96,7 @@ export function grilaParcela(input: {
     },
     { cheie: 'stadiu', eticheta: 'Stadiul acum', valoare: `${input.stadiuText ?? 'Fără stadiu notat'} · ${input.stadiuNotat.toLocaleLowerCase('ro-RO')}`, lat: 2 },
     { cheie: 'kg', eticheta: input.personala ? 'Recoltat (personal)' : `Recoltat ${an}`, valoare: sezon ? `${formatNumber(sezon.kg, 0)} kg` : '—' },
-    { cheie: 'planta', eticheta: 'Pe plantă', valoare: sezon && sezon.kgPePlanta !== null ? `${formatNumber(sezon.kgPePlanta, 1)} kg` : '—' },
+    { cheie: 'planta', eticheta: 'Pe plantă', valoare: sezon && sezon.kgPePlanta !== null ? `${formatNumber(sezon.kgPePlanta)} kg` : '—' },
     {
       cheie: 'tratamente',
       eticheta: `Tratamente ${an}`,

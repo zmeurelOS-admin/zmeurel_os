@@ -11,7 +11,8 @@ import { profitPerioada, type ProfitPeParcele } from '@/lib/rapoarte/profit-parc
 import { useSchemaFeatures } from '@/lib/schema-features'
 import { getSupabase } from '@/lib/supabase/client'
 
-export function usePeParcele(perioada: PerioadaAnual | null, azi: string | null, activ: boolean): ProfitPeParcele | null {
+/** `seIncarca`: PDF-ul așteaptă, ca să nu iasă fără pagina parcelelor. O citire eșuată nu îl oprește. */
+export function usePeParcele(perioada: PerioadaAnual | null, azi: string | null, activ: boolean): { profit: ProfitPeParcele | null; seIncarca: boolean } {
   const schema = useSchemaFeatures()
   const query = useQuery({
     queryKey: queryKeys.dateProfit,
@@ -24,5 +25,6 @@ export function usePeParcele(perioada: PerioadaAnual | null, azi: string | null,
     staleTime: 60_000,
     refetchOnMount: 'always',
   })
-  return useMemo(() => (query.data && perioada && azi ? profitPerioada(query.data, perioada, azi) : null), [azi, perioada, query.data])
+  const profit = useMemo(() => (query.data && perioada && azi ? profitPerioada(query.data, perioada, azi) : null), [azi, perioada, query.data])
+  return { profit, seIncarca: activ && query.isPending }
 }

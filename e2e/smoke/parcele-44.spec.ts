@@ -144,6 +144,7 @@ test('estimarea: pe fișă, pe Recoltări, pe Acasă și în Rapoarte', async ()
   await mergi('/dashboard')
   if (await page.getByRole('heading', { name: 'De făcut azi' }).isVisible()) {
     await expect(page.locator('[data-estimare]')).toContainText('din ~500 kg')
+    await page.locator('[data-estimare]').scrollIntoViewIfNeeded()
     await captura('acasa-estimare')
   } else {
     console.log('[parcele-44] Acasă e în extrasezon în acest demo: rândul estimării nu se arată (cum cere planul).')

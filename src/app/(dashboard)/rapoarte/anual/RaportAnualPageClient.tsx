@@ -60,7 +60,7 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
   const recomandari = useMemo(() => (raport && calitate ? genereazaRecomandari(raport, calitate) : []), [raport, calitate])
 
   // „Pe parcele” (promptul 44): comutatorul comunelor pornește pe „Nu” și merge și în PDF.
-  const profitParcele = usePeParcele(perioada, azi, proprietar)
+  const { profit: profitParcele, seIncarca: parceleSeIncarca } = usePeParcele(perioada, azi, proprietar)
   const [impartire, setImpartire] = useState<ImpartireComune>('nu')
   const areParcele = Boolean(profitParcele && (profitParcele.parcele.length > 0 || profitParcele.comune > 0))
 
@@ -88,7 +88,7 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
     trackEvent({ eventName: 'export_raport', moduleName: 'rapoarte', status: 'success', metadata: { format: 'pdf', reportType: `raport_anual_${raport.perioada.tip}` } })
   }, [azi, calitate, farmName, impartire, profitParcele, raport, recomandari])
 
-  const gata = Boolean(raport && calitate && perioada)
+  const gata = Boolean(raport && calitate && perioada && !parceleSeIncarca)
 
   return (
     <AppShell
@@ -168,6 +168,7 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
               onPerioada={schimbaPerioada}
               anCurent={anCurent}
               onPdf={descarcaPdf}
+              pdfSeIncarca={parceleSeIncarca}
               peParcele={
                 areParcele && profitParcele ? (
                   <ProfitAniTelefon profit={profitParcele} an={perioada.eticheta} impartire={impartire} onImpartire={setImpartire} />

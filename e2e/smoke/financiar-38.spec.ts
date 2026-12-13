@@ -62,7 +62,8 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   await page.getByRole('button', { name: /Descarcă PDF/ }).click()
   const telefonPdf = await pdf(page)
   expect(telefonPdf.tipariri).toBe(1)
-  expect((telefonPdf.html.match(/class="pagina"/g) ?? []).length).toBe(4)
+  // Pagina a 5-a: „Pe parcele” (promptul 44).
+  expect((telefonPdf.html.match(/class="pagina"/g) ?? []).length).toBe(5)
 
   // Desktop.
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -80,7 +81,7 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   const desktopPdf = await pdf(page)
   expect(desktopPdf.tipariri).toBe(1)
   expect(desktopPdf.html).toContain('Raport financiar')
-  expect((desktopPdf.html.match(/class="pagina"/g) ?? []).length).toBe(4)
+  expect((desktopPdf.html.match(/class="pagina"/g) ?? []).length).toBe(5)
 
   // Celelalte ecrane atinse de prompt, ca dovadă vizuală.
   for (const [ruta, nume] of [

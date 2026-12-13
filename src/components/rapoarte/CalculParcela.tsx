@@ -37,7 +37,7 @@ export function CalculParcela({
           <SummaryRow label="Plata culesului" value={scade(rand.cules)} />
           <SummaryRow label="Tratamente din Magazie" value={scade(rand.tratamente)} />
           <SummaryRow label="Alte cheltuieli pe parcelă" value={scade(rand.alte)} />
-          {impartire !== 'nu' ? <SummaryRow label={`Comune (după ${ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO')})`} value={scade(rand.comunePartea)} /> : null}
+          {impartire !== 'nu' ? <SummaryRow label={`Comune împărțite (după ${ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO')})`} value={scade(rand.comunePartea)} /> : null}
           <SummaryRow label="Rezultat" value={rand.rezultat === null ? 'nu se poate estima' : leiCuSemn(rand.rezultat)} />
           {rand.investitii > 0 ? <SummaryRow label="Investiții (nu scad din rezultat)" value={formatLei(rand.investitii)} /> : null}
         </SummaryList>

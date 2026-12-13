@@ -64,7 +64,7 @@ export function TabelParceleDesktop({ profit, impartire, eticheta }: { profit: P
       ? [
           {
             id: 'comune',
-            titlu: `Comune (după ${ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO')})`,
+            titlu: `Comune împărțite (după ${ETICHETA_IMPARTIRE[impartire].toLocaleLowerCase('ro-RO')})`,
             dreapta: true,
             afisare: bani((rand) => rand.comunePartea),
             total: formatLei(total.comunePartea),
