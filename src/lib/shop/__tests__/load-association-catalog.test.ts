@@ -1,3 +1,5 @@
+import '@/test/asociatie-pornita'
+
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { loadAssociationCatalog } from '@/lib/shop/load-association-catalog'

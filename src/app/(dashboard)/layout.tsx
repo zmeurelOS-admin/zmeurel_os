@@ -14,6 +14,7 @@ import { bannerActeDinLayout } from '@/lib/acte/stare'
 import UnifiedMobileFab from '@/components/ui/UnifiedMobileFab'
 import { AiPanelProvider } from '@/contexts/AiPanelContext'
 import { isSuperAdmin } from '@/lib/auth/isSuperAdmin'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { getAssociationRole } from '@/lib/association/auth'
 import { parseFarmMemberAccessHeader } from '@/lib/farm-members/access'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
@@ -63,7 +64,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         .maybeSingle(),
       getTenantLegalDocs(supabase, tenantIdForAuth),
     ])
-    associationShopApproved = tenantRow?.is_association_approved === true
+    // Asociația pe pauză (promptul 47): ferma aprobată e tratată ca oricare alta („Magazinul tău” = pagina fermei).
+    associationShopApproved = asociatiaActiva() && tenantRow?.is_association_approved === true
     farmName = farmDisplayName(tenantRow?.nume_ferma)
     // Operatorul nu poate deschide Actele fermei (Setări sunt blocate pentru el), deci nu vede bannerul.
     legalDocsBannerText = bannerActeDinLayout({

@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 
+import { asociatiaActiva } from '@/lib/asociatie/activa'
+import { cereAsociatiaActiva } from '@/lib/asociatie/garda'
 import { createClient } from '@/lib/supabase/server'
 
 export type AssociationRole = 'admin' | 'moderator' | 'viewer'
@@ -12,6 +14,8 @@ function normalizeRole(role: string | null | undefined): AssociationRole | null 
 }
 
 export async function getAssociationRole(userId: string): Promise<AssociationRole | null> {
+  // Asociația pe pauză (promptul 47): nimeni nu are rol, deci meniul și ecranele o pierd de la sursă.
+  if (!asociatiaActiva()) return null
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('association_members')
@@ -51,6 +55,7 @@ export type AssociationAccessContext = {
 export async function requireAssociationAccess(
   minRole?: 'admin' | 'moderator'
 ): Promise<AssociationAccessContext> {
+  cereAsociatiaActiva()
   const supabase = await createClient()
   const {
     data: { user },

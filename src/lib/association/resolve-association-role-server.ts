@@ -1,4 +1,5 @@
 import type { AssociationRole } from '@/lib/association/auth'
+import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -6,6 +7,7 @@ type AnyAdmin = any
 
 /** Rol în `association_members` pentru un user (service role). */
 export async function getAssociationRoleForUserId(userId: string): Promise<AssociationRole | null> {
+  if (!asociatiaActiva()) return null
   try {
     const admin = getSupabaseAdmin() as AnyAdmin
     const { data, error } = await admin

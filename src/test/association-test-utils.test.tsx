@@ -1,3 +1,5 @@
+import '@/test/asociatie-pornita'
+
 import { describe, expect, it } from 'vitest'
 
 import {

@@ -1,3 +1,5 @@
+import '@/test/asociatie-pornita'
+
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { DELETE, PATCH, POST } from '@/app/api/association/members/route'
