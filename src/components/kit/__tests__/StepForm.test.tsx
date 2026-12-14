@@ -603,7 +603,7 @@ describe('cheia dată din afară (promptul 45: rândul din „Notează dintr-o f
 
   it('formularul pornește cu cheia rândului și anunță salvarea', () => {
     const onSalvat = vi.fn()
-    const { result } = renderHook(() => useStepForm({ open: true, formName: 'test', steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
+    const { result } = renderHook(() => useStepForm({ open: true, steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
     expect(result.current.clientSyncId).toBe('cheie-din-lista')
     act(() => result.current.markSuccess())
     expect(onSalvat).toHaveBeenCalledTimes(1)
@@ -611,7 +611,7 @@ describe('cheia dată din afară (promptul 45: rândul din „Notează dintr-o f
 
   it('„încă una” din același formular are cheie nouă și nu mai marchează rândul', () => {
     const onSalvat = vi.fn()
-    const { result } = renderHook(() => useStepForm({ open: true, formName: 'test', steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
+    const { result } = renderHook(() => useStepForm({ open: true, steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
     act(() => result.current.restart())
     expect(result.current.clientSyncId).not.toBe('cheie-din-lista')
     act(() => result.current.markSuccess())
