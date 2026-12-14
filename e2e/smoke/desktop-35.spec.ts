@@ -156,7 +156,8 @@ test('la 900 px se schimbă doar gruparea barei laterale; Comenzile rămân ca p
   const bara = page.getByRole('complementary', { name: 'Navigare desktop' })
   await expect(bara).toBeVisible()
   const nume = (await bara.getByRole('navigation', { name: 'Module' }).getByRole('link').evaluateAll((el) => el.map((a) => a.getAttribute('aria-label') ?? ''))).filter(Boolean)
-  expect(nume.slice(0, 3)).toEqual(['Acasă', 'Comenzi și livrări', 'Clienți'])
+  // Promptul 45: „Notează dintr-o frază” stă după Acasă.
+  expect(nume.slice(0, 4)).toEqual(['Acasă', 'Notează dintr-o frază', 'Comenzi și livrări', 'Clienți'])
   // Fără listă + fișă, fără căutare în antet, fără tabloul Acasă: pagina de telefon, ca în producție.
   await expect(page.getByRole('listbox', { name: 'Comenzile' })).toBeHidden()
   await expect(page.getByRole('tablist', { name: 'Ce zi arăt' })).toBeVisible()

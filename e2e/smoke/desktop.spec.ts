@@ -48,8 +48,10 @@ test('bara laterală: aceleași nume ca pe telefon și duce în fiecare modul', 
   const linkuri = bara.getByRole('navigation', { name: 'Module' }).getByRole('link')
   const nume = (await linkuri.evaluateAll((elemente) => elemente.map((el) => el.getAttribute('aria-label') ?? ''))).filter(Boolean)
   // Promptul 35, §1: grupată după treabă — Acasă, Vânzări, Ferma, Bani, apoi Setări jos.
-  expect(nume.slice(0, 13)).toEqual([
+  expect(nume.slice(0, 14)).toEqual([
     'Acasă',
+    // Promptul 45: pagina frazei stă sus, lângă Acasă.
+    'Notează dintr-o frază',
     'Comenzi și livrări',
     'Clienți',
     'Stocuri',
