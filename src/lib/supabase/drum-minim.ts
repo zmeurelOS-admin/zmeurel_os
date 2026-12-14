@@ -1,15 +1,15 @@
 /**
  * Citirea unui tabel de către un ecran al altui modul (promptul 46): Comenzile au nevoie de numele clienților, Recoltările
  * de culegători și parcele, Tratamentele de parcele. Din promptul 48, la fel pentru recoltări, tratamentele aplicate,
- * setările fermei și produse.
+ * setările fermei și produse; din promptul 49, pentru mesajul WhatsApp.
  *
  * Drumul se alege DUPĂ DREPTURI, niciodată după „lista a venit goală”: o citire filtrată poate fi goală pe bună dreptate,
  * iar funcția minimă întoarce lista întreagă. Proprietarul și operatorul cu dreptul pe modul citesc tabelul; operatorul
  * fără el cheamă funcția minimă, iar apelantul aplică pe rezultat același filtru ca pe tabel. `tenant_settings` e al
  * proprietarului: orice operator cheamă funcția.
  *
- * Cât migrarea cu funcția (`20261213200000_…` sau `20261217100000_…`) nu e aplicată, funcția lipsește și tabelul e încă
- * deschis: se citește el, ca înainte.
+ * Cât migrarea cu funcția (`20261213200000_…`, `20261217100000_…` sau `20261218100000_…`) nu e aplicată, funcția
+ * lipsește și se citește tabelul, ca înainte.
  */
 import type { FarmMemberModule } from '@/lib/farm-members/access'
 import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
@@ -25,7 +25,10 @@ type FunctiaMinima =
   | 'aplicari_pentru_module'
   | 'setari_pentru_module'
   | 'produse_pentru_comenzi'
-export type RandMinim<F extends FunctiaMinima> = Database['public']['Functions'][F]['Returns'][number]
+  | 'mesaj_whatsapp_pentru_clienti'
+type Raspuns<F extends FunctiaMinima> = Database['public']['Functions'][F]['Returns']
+/** Rândul listei; la o funcție care întoarce o singură valoare (textul mesajului), chiar valoarea. */
+export type RandMinim<F extends FunctiaMinima> = Raspuns<F> extends readonly (infer R)[] ? R : Raspuns<F>
 
 /** Cine citește tabelul din spatele fiecărei funcții: operatorul cu oricare dintre module; lista goală = doar proprietarul. */
 const CITESC_TABELUL: Record<FunctiaMinima, readonly FarmMemberModule[]> = {
@@ -37,6 +40,7 @@ const CITESC_TABELUL: Record<FunctiaMinima, readonly FarmMemberModule[]> = {
   aplicari_pentru_module: ['tratamente'],
   setari_pentru_module: [],
   produse_pentru_comenzi: ['produse'],
+  mesaj_whatsapp_pentru_clienti: [],
 }
 
 const functiaLipseste = (error: { code?: string }) => error.code === 'PGRST202' || error.code === '42883'
@@ -46,7 +50,7 @@ export async function citesteDupaDrepturi<F extends FunctiaMinima, T>(
   drumuri: {
     /** Citirea de până acum, cu filtrele ei. */
     tabel: () => Promise<T>
-    /** Același rezultat din lista minimă: aici se repetă filtrele. */
+    /** Același rezultat din lista minimă: aici se repetă filtrele. O singură valoare vine ca listă cu un element, `null` ca listă goală. */
     minim: (randuri: RandMinim<F>[]) => T
   },
 ): Promise<T> {
@@ -59,5 +63,6 @@ export async function citesteDupaDrepturi<F extends FunctiaMinima, T>(
     if (functiaLipseste(error)) return drumuri.tabel()
     throw error
   }
-  return drumuri.minim((data ?? []) as unknown as RandMinim<F>[])
+  const randuri: unknown[] = Array.isArray(data) ? data : data == null ? [] : [data]
+  return drumuri.minim(randuri as RandMinim<F>[])
 }

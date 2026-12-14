@@ -4313,6 +4313,7 @@ export type Database = {
           pret_standard_varf_lei_kg: number | null
           tenant_id: string
           updated_at: string | null
+          whatsapp_b2b_message: string | null
         }
         Insert: {
           acasa_extrasezon_afiseaza?: Json | null
@@ -4332,6 +4333,7 @@ export type Database = {
           pret_standard_varf_lei_kg?: number | null
           tenant_id: string
           updated_at?: string | null
+          whatsapp_b2b_message?: string | null
         }
         Update: {
           acasa_extrasezon_afiseaza?: Json | null
@@ -4351,6 +4353,7 @@ export type Database = {
           pret_standard_varf_lei_kg?: number | null
           tenant_id?: string
           updated_at?: string | null
+          whatsapp_b2b_message?: string | null
         }
         Relationships: [
           {
@@ -5211,6 +5214,10 @@ export type Database = {
           status: string
           tip_interventie: string | null
         }[]
+      }
+      mesaj_whatsapp_pentru_clienti: {
+        Args: never
+        Returns: string
       }
       produse_pentru_comenzi: {
         Args: never

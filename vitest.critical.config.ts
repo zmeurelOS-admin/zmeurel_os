@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
+      // Formularele lungi trec în 2-3 s singure, dar în suita întreagă depășesc limita implicită de 5 s pe o mașină ocupată.
+      testTimeout: 15_000,
       include: [
         'src/app/api/paste-to-cheltuieli/__tests__/*.test.ts',
         'src/app/api/paste-to-investitii/__tests__/*.test.ts',
@@ -67,6 +69,7 @@ export default defineConfig(({ mode }) => {
         'src/components/app/__tests__/CautareGlobala.test.tsx',
         'src/lib/ui/__tests__/useIdDinUrl.test.ts',
         // Parantezele din `(dashboard)` se scriu ca `[(]` și `[)]`: altfel modelul le ia drept grup și nu găsește nimic.
+        'src/app/[(]dashboard[)]/clienti/__tests__/*.test.tsx',
         'src/app/[(]dashboard[)]/comenzi/__tests__/*.test.tsx',
         'src/app/[(]dashboard[)]/mai-mult/__tests__/*.test.tsx',
         'src/app/[(]dashboard[)]/settings/ferma/__tests__/*.test.tsx',
@@ -76,6 +79,7 @@ export default defineConfig(({ mode }) => {
         // Navigarea operatorului (bara de jos, butonul „+”); restul testelor din folder nu sunt aici.
         'src/components/app/__tests__/BottomTabBar.operator.test.tsx',
         'src/components/app/__tests__/AppShell.test.tsx',
+        'src/lib/clienti/__tests__/*.test.ts',
         'src/lib/comenzi/__tests__/*.test.ts',
         'src/lib/livrari/__tests__/*.test.ts',
         'src/lib/vanzari/__tests__/*.test.ts',

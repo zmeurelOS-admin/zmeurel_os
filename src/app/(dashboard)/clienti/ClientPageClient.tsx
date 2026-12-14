@@ -56,7 +56,7 @@ import {
   adaptiv,
 } from '@/components/kit'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
-import { DEFAULT_WA_MESSAGE, getWhatsappMessage } from '@/lib/clienti/import'
+import { DEFAULT_WA_MESSAGE, WA_MESSAGE_QUERY_KEY, getWhatsappMessage } from '@/lib/clienti/import'
 import {
   CLIENT_TIP_LABEL,
   buildClientMetrics,
@@ -149,6 +149,9 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
   const [openClientId, setOpenClientId] = useState<string | null>(null)
   const esteDesktop = useEsteDesktop()
   const { memberRole } = useDashboardAuth()
+  // Mesajul WhatsApp îl schimbă doar proprietarul; operatorul îl folosește din fișa clientului.
+  const proprietar = memberRole !== 'operator'
+  const etichetaMeniu = `Mai multe: import, Google Contacts${proprietar ? ', mesajul WhatsApp' : ''}`
   const [idAles, alegeId] = useIdDinUrl('client')
   const [vedere, setVedere] = useVedereDinUrl()
 
@@ -159,7 +162,6 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
   const [menuOpen, setMenuOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [waOpen, setWaOpen] = useState(false)
-  const [waMessage, setWaMessage] = useState<string | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -192,13 +194,12 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
     staleTime: 30000,
     refetchOnWindowFocus: false,
   })
-  const { data: savedWaMessage } = useQuery({
-    queryKey: ['clienti', 'mesaj-whatsapp'] as const,
+  const { data: message = DEFAULT_WA_MESSAGE } = useQuery({
+    queryKey: WA_MESSAGE_QUERY_KEY,
     queryFn: getWhatsappMessage,
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   })
-  const message = waMessage ?? savedWaMessage ?? DEFAULT_WA_MESSAGE
 
   // Până se află ziua (prima randare), anul e 0: cifrele anului apar imediat după.
   const year = todayIso ? Number(todayIso.slice(0, 4)) : 0
@@ -626,7 +627,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
             variant="neutral"
             size="icon-touch"
             className="size-14 shrink-0"
-            aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp"
+            aria-label={etichetaMeniu}
             onClick={() => setMenuOpen(true)}
           >
             <Ellipsis aria-hidden />
@@ -712,7 +713,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
             { cheie: 'neincasat', valoare: counts.neincasat, eticheta: 'cu bani de încasat', ton: counts.neincasat > 0 ? 'avertizare' : undefined, ascuns: memberRole === 'operator' },
           ]}
           alteActiuni={
-            <Button type="button" variant="neutral" size={esteDesktop ? 'd-icon' : 'icon-touch'} aria-label="Mai multe: import, Google Contacts, mesajul WhatsApp" onClick={() => setMenuOpen(true)}>
+            <Button type="button" variant="neutral" size={esteDesktop ? 'd-icon' : 'icon-touch'} aria-label={etichetaMeniu} onClick={() => setMenuOpen(true)}>
               <Ellipsis aria-hidden />
             </Button>
           }
@@ -860,18 +861,20 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               )}
             </li>
           ) : null}
-          <li>
-            <ListRow
-              avatar={false}
-              leading={<MenuIcon><Megaphone aria-hidden /></MenuIcon>}
-              title="Mesajul WhatsApp implicit"
-              detail="Anunțul pentru patiserii și magazine"
-              onClick={() => {
-                setMenuOpen(false)
-                setWaOpen(true)
-              }}
-            />
-          </li>
+          {proprietar ? (
+            <li>
+              <ListRow
+                avatar={false}
+                leading={<MenuIcon><Megaphone aria-hidden /></MenuIcon>}
+                title="Mesajul WhatsApp implicit"
+                detail="Anunțul pentru patiserii și magazine"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setWaOpen(true)
+                }}
+              />
+            </li>
+          ) : null}
         </ul>
         <p className={cn('mt-4 px-1 text-fg-muted', kitText.helper)}>
           „Șterge toți clienții” s-a mutat în Setări › Date.
@@ -879,7 +882,15 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
       </BottomSheet>
 
       <ImportClientiSheet open={importOpen} onOpenChange={setImportOpen} />
-      <WhatsappMessageSheet open={waOpen} onOpenChange={setWaOpen} message={message} onSaved={setWaMessage} />
+      {proprietar ? (
+        <WhatsappMessageSheet
+          open={waOpen}
+          onOpenChange={setWaOpen}
+          message={message}
+          // Direct în memoria aplicației: și după ce pagina se redeschide, se vede mesajul nou.
+          onSaved={(saved) => queryClient.setQueryData(WA_MESSAGE_QUERY_KEY, saved)}
+        />
+      ) : null}
 
       <BottomSheet
         open={deleteOpen}

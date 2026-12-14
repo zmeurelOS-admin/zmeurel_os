@@ -2,7 +2,11 @@
  * Importul clienților din fișier (Excel sau CSV) și ștergerea tuturor clienților.
  * Logica e cea dinaintea refacerii paginii Clienți; a fost doar mutată aici din `ClientPageClient`.
  */
+import { saveTenantSettingsRow } from '@/lib/farm-settings'
+import { queryKeys } from '@/lib/query-keys'
 import { getSupabase } from '@/lib/supabase/client'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
+import { isMissingColumnError } from '@/lib/supabase/erori-schema'
 import { deleteClienți, type Client } from '@/lib/supabase/queries/clienti'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { normalizePhoneNumber } from '@/lib/utils/normalize-phone'
@@ -439,38 +443,39 @@ export async function deleteAllClients(
 // Fără cultură scrisă fix (promptul 31): ferma poate vinde orice cultură.
 export const DEFAULT_WA_MESSAGE = 'Bună ziua! Am început livrările. Vă așteptăm cu comanda!'
 
-type WaSettingsTable = {
-  select: (columns: string) => {
-    eq: (column: string, value: string) => {
-      maybeSingle: () => PromiseLike<{ data: { whatsapp_b2b_message?: string | null } | null; error: { message?: string } | null }>
-    }
-  }
-  upsert: (values: Record<string, unknown>, options: { onConflict: string }) => PromiseLike<{ error: { message?: string } | null }>
-}
-
-function waSettingsTable(): WaSettingsTable {
-  return (getSupabase() as unknown as { from: (table: string) => WaSettingsTable }).from('tenant_settings')
-}
+/** Cheia de query a mesajului; sub `clienti`, deci se reîncarcă odată cu ei. */
+export const WA_MESSAGE_QUERY_KEY = [...queryKeys.clienti, 'mesaj-whatsapp'] as const
 
 /**
- * Mesajul salvat pe fermă. Coloana `whatsapp_b2b_message` poate lipsi din baza de date: atunci
- * (și la orice altă eroare) rămâne mesajul implicit, ca până acum.
+ * Mesajul fermei (`tenant_settings.whatsapp_b2b_message`). Proprietarul îl citește din tabel, operatorul cu Clienți prin
+ * `mesaj_whatsapp_pentru_clienti()`. Fără mesaj salvat sau fără migrare (`20261218100000_…`) rămâne mesajul de bază.
  */
 export async function getWhatsappMessage(): Promise<string> {
-  try {
-    const tenantId = await getTenantId(getSupabase())
-    const { data, error } = await waSettingsTable().select('whatsapp_b2b_message').eq('tenant_id', tenantId).maybeSingle()
-    if (error) return DEFAULT_WA_MESSAGE
-    return data?.whatsapp_b2b_message?.trim() || DEFAULT_WA_MESSAGE
-  } catch {
-    return DEFAULT_WA_MESSAGE
-  }
+  const salvat = await citesteDupaDrepturi('mesaj_whatsapp_pentru_clienti', {
+    tabel: getMesajDinTabel,
+    minim: (valori) => valori[0] ?? null,
+  })
+  return salvat?.trim() || DEFAULT_WA_MESSAGE
 }
 
+async function getMesajDinTabel(): Promise<string | null> {
+  const supabase = getSupabase()
+  const tenantId = await getTenantId(supabase)
+  const { data, error } = await supabase
+    .from('tenant_settings')
+    .select('whatsapp_b2b_message')
+    .eq('tenant_id', tenantId)
+    .maybeSingle()
+  if (error) {
+    if (isMissingColumnError(error)) return null
+    throw error
+  }
+  return data?.whatsapp_b2b_message ?? null
+}
+
+/** Doar proprietarul (politicile `tenant_settings`). */
 export async function saveWhatsappMessage(message: string): Promise<string> {
   const text = message.trim() || DEFAULT_WA_MESSAGE
-  const tenantId = await getTenantId(getSupabase())
-  const { error } = await waSettingsTable().upsert({ tenant_id: tenantId, whatsapp_b2b_message: text }, { onConflict: 'tenant_id' })
-  if (error) throw new Error(error.message || 'Mesajul nu s-a salvat.')
+  await saveTenantSettingsRow({ whatsapp_b2b_message: text })
   return text
 }
