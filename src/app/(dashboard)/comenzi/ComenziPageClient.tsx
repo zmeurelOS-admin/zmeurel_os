@@ -178,9 +178,11 @@ function filtruDesktopDin(filter: string | null): FiltruComenziDesktop {
 export function ComenziPageClient() {
   useTrackModuleView('comenzi')
 
-  const { memberRole, accessLevel } = useDashboardAuth()
+  const { memberRole, accessLevel, areAI } = useDashboardAuth()
   const isOperator = memberRole === 'operator'
   const canWrite = !isOperator || accessLevel === 'write'
+  // „Din mesaj” citește cu AI: doar la fermele din listă (promptul 45).
+  const cuDinMesaj = canWrite && areAI === true
   const canDelete = !isOperator
 
   const features = useSchemaFeatures()
@@ -545,7 +547,7 @@ export function ComenziPageClient() {
         </div>
 
         <div className="flex gap-2.5">
-          {canWrite ? (
+          {cuDinMesaj ? (
             <Button type="button" variant="neutral" size="touch" className="min-w-0 flex-1" onClick={openDinMesaj}>
               <MessageSquareText aria-hidden />
               <span className="truncate">Din mesaj</span>
@@ -554,13 +556,13 @@ export function ComenziPageClient() {
           <Button
             type="button"
             variant="neutral"
-            size={canWrite ? 'icon-touch' : 'touch'}
-            className={canWrite ? 'shrink-0' : 'flex-1'}
+            size={cuDinMesaj ? 'icon-touch' : 'touch'}
+            className={cuDinMesaj ? 'shrink-0' : 'flex-1'}
             aria-label="Mai multe: căutare, livrate, neîncasate"
             onClick={() => setMenuOpen(true)}
           >
             <Ellipsis aria-hidden />
-            {canWrite ? null : 'Caută și vezi toate comenzile'}
+            {cuDinMesaj ? null : 'Caută și vezi toate comenzile'}
           </Button>
         </div>
 
@@ -618,7 +620,7 @@ export function ComenziPageClient() {
             <EmptyState
               icon={<ClipboardList />}
               title={emptyTitle(bucket, hasAny)}
-              description={canWrite ? emptyHint(bucket) : 'Comenzile apar aici după ce sunt notate.'}
+              description={canWrite ? emptyHint(bucket, cuDinMesaj) : 'Comenzile apar aici după ce sunt notate.'}
               action={canWrite && !hasAny ? <div className="w-64 max-w-full">{addButton}</div> : undefined}
             />
           ) : bucket === 'tarziu' ? (
@@ -653,7 +655,7 @@ export function ComenziPageClient() {
           contentVariant="workspace"
           actiune={canWrite ? { label: 'Comandă nouă', onClick: openCreate } : null}
           alteActiuni={
-            canWrite ? (
+            cuDinMesaj ? (
               <Button type="button" variant="neutral" size="d" onClick={openDinMesaj}>
                 <MessageSquareText aria-hidden />
                 Din mesaj
@@ -799,9 +801,9 @@ function emptyTitle(bucket: ComenziBucket, hasAny: boolean): string {
   return 'Nicio comandă fără dată'
 }
 
-function emptyHint(bucket: ComenziBucket): string {
+function emptyHint(bucket: ComenziBucket, cuDinMesaj: boolean): string {
   if (bucket === 'fara-data') return 'Aici stau comenzile pentru care nu s-a stabilit încă ziua.'
-  return 'Notează comanda când sună clientul sau lipește mesajul lui la „Din mesaj”.'
+  return cuDinMesaj ? 'Notează comanda când sună clientul sau lipește mesajul lui la „Din mesaj”.' : 'Notează comanda când sună clientul.'
 }
 
 function PageSkeleton() {

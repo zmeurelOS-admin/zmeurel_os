@@ -193,7 +193,7 @@ export function CheltuialaStepForm({
   const prefillCategorie = prefill?.categorie.trim() ? resolve(prefill.categorie) : null
 
   // Plata și documentul, pentru Registrul de încasări și plăți (promptul 43): doar proprietarul, după migrare.
-  const { userId, memberRole } = useDashboardAuth()
+  const { userId, memberRole, areAI } = useDashboardAuth()
   const { registruIncasari, cheltuieliParcela } = useSchemaFeatures()
   // Parcela (promptul 44): investițiile o au de mult, cheltuielile după migrarea 20261215100000.
   const cuParcela = isInvestitie || cheltuieliParcela
@@ -684,7 +684,7 @@ export function CheltuialaStepForm({
           </Button>
         ) : null}
         <BonRow bon={bon} savedUrl={savedBonUrl} preparing={bonPreparing} disabled={saving} onPick={pickBon} onRemove={dropBon} />
-        {bon.kind === 'new' && !editing && !isInvestitie && memberRole !== 'operator' && online ? (
+        {areAI && bon.kind === 'new' && !editing && !isInvestitie && memberRole !== 'operator' && online ? (
           citire.stare === 'gata' ? (
             <div className="space-y-2">
               <p role="status" className={cn('text-center font-semibold text-info-text', kitText.secondary)}>

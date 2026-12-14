@@ -7,6 +7,23 @@ Branch `redesign/45`, din `origin/main`. Fără merge în `main`. Migrarea **nu 
 - §1 (factura din poză) și §2 (fraza) sunt implementate, testate cu răspunsuri simulate și urcate.
 - Factura și fraza folosesc acum **Claude**, nu Gemini (`claude-haiku-5-5`, prin cheia și drumul „Din mesaj”).
 - **Cele 5 exemple cu apel real au răspuns toate din prima.** Tokenii, costul și ce a citit greșit sunt mai jos.
+- **AI-ul e permis doar fermelor din `FERME_AI`** (azi doar ferma `99485d6b-…`): restul nu văd butoanele, iar serverul le
+  refuză.
+
+## AI doar pentru fermele din listă
+
+`src/lib/ai/ferme-permise.ts`: `FERME_AI` și `fermaArePermisAI(tenantId)`. O fermă nouă se adaugă în listă (cod și deploy).
+
+- **Server**: `/api/factura-din-poza`, `/api/propuneri`, `/api/parse-order`, `/api/paste-to-*` și `/api/chat` răspund 403
+  `AI_NEPERMIS` înainte de limită și de model, deci fără apel și fără rând în `ai_usage_log`. Ferma e cea rezolvată ca până acum,
+  și pentru operator. La chat, verificarea e și înaintea trimiterii spre `/propuneri`.
+- **Aplicație**: layout-ul trimite doar `areAI`. Fără el nu apar „Din poză”, „Completează din poză”, „Notează dintr-o frază”
+  (meniu, bara laterală, Acasă, „Mai mult”, căutare), „Din mesaj” și „Notează-le pe toate”; panoul asistentului nu se montează,
+  textele de ecran gol nu mai pomenesc „Din mesaj”, iar `/propuneri` dă 404.
+- **De știut**: „Din mesaj” și chatul mergeau și la celelalte ferme; de acum nu mai merg. Nici **demo-ul** și conturile noi nu
+  mai văd nimic cu AI. Previzualizările Vercel au aceeași listă.
+- **Pentru smoke**: `AI_FERMA_SIMULATA=1` pe un server local tratează demo-ul ca fermă permisă (nu scrie nimic la ferma din
+  listă). Pe Vercel variabila e ignorată. `playwright.smoke.config.ts` o pune singur când pornește el serverul.
 
 ## Modelul
 
@@ -75,25 +92,28 @@ fișier scrie „NEAPLICATĂ la scriere”. Fără ea, pozele au limita de la te
 
 ## Verificări
 
-După trecerea pe Claude:
+După lista de ferme (starea finală):
 
 | Verificare | Rezultat |
 |---|---|
 | `check:critical` | trece |
-| `test:critical:unit` | 270 de fișiere, 2.175 de teste, toate trec |
+| `test:critical:unit` | 271 de fișiere, 2.208 teste, toate trec |
 | `typecheck` | curat |
 | `lint` | 0 erori, 4 avertismente care existau dinainte |
 | `check:kit` | 497 de fișiere, fără abateri |
 | `check:brand` | trece |
 | `build` | trece |
-| Cele 5 exemple reale (`scripts/ai-45-exemple.mjs`), 360 și 1440 px | toate cu răspuns 200 (5 apeluri; capturile de 1440 redau același răspuns) |
+| Smoke atins, server cu `AI_FERMA_SIMULATA=1` (`ai-45`, `pasi-principali`, `densitate-desktop`, `desktop`, `desktop-35`) | 40 trecute, 1 picat, 1 sărit; cel picat a trecut la rerulare |
+| Proba fermei nepermise, server fără variabilă (`AI_SMOKE_NEPERMIS=1`) | trece: fără butoane, `/propuneri` 404, 403 `AI_NEPERMIS` pe propuneri, parse-order, chat, factură |
 
-Setul smoke **nu** l-am rulat din nou: schimbarea e doar în apelul de pe server, iar smoke-ul simulează cele două rute în
-browser. Înainte de schimbare: rularea completă (53 de minute) a dat 73 trecute, 4 picate, 35 nerulate și 31 sărite; cele 4
-picări (intrarea nouă din bara laterală, un test 44 fără sens după migrare, două depășiri de timp) au fost reparate sau au
-trecut la rerulare, iar `ai-45.spec.ts` a trecut 3 din 3.
+Testele pe fiecare rută (`ferme-permise.test.ts`): proprietar și operator, fermă permisă și nepermisă; la cea nepermisă nu se
+cheamă nici limita, nici modelul. `paste-to-*` sunt probate doar aici, nu și în smoke. Meniul fără AI e în `meniu.test.ts`.
 
-Exemplele reale au fost într-un demo nou și nu au apăsat „Salvează”. Nu am scris nimic la ferma `99485d6b-…` și nu am șters
+Picarea din smoke: densitatea la 1440 px a prins pe `/rapoarte/parcele` scheletul de încărcare (`h-touch`, din promptul 44,
+`ProfitParcelePageClient.tsx`), măsurat înainte să vină datele. Nu l-am schimbat; se poate repeta pe o rețea lentă.
+
+Setul smoke întreg nu l-am rulat. Cele 5 exemple reale sunt de dinaintea listei de ferme, într-un demo; scriptul
+`ai-45-exemple.mjs` cere acum serverul pornit cu `AI_FERMA_SIMULATA=1`. Nu am scris nimic la ferma `99485d6b-…` și nu am șters
 sau modificat date existente.
 
 ## Capturi

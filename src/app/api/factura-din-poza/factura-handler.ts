@@ -6,6 +6,7 @@
  */
 import { NextResponse } from 'next/server'
 
+import { fermaArePermisAI, raspunsAiNepermis } from '@/lib/ai/ferme-permise'
 import { genereazaStructurat } from '@/lib/ai/structurat'
 import { checkPersistentAiLimit } from '@/lib/ai/paste-to-x-handler-factory'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
@@ -59,6 +60,7 @@ export function createFacturaHandler(depsOverride: Partial<FacturaDeps> = {}) {
       if (authError || !user?.id) return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii autentificat.')
 
       const actor = await deps.resolveActor(user)
+      if (actor && !fermaArePermisAI(actor.tenantId)) return raspunsAiNepermis()
       if (!actor || !actorCanWrite(actor, 'tratamente')) return apiError(403, 'FORBIDDEN', 'Nu ai drept de scriere pe tratamente.')
 
       const form = await request.formData().catch(() => null)

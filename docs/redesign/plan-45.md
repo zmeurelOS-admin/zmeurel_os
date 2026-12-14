@@ -306,6 +306,11 @@ Commit și push după fiecare secțiune, fără merge în `main`.
 7. **Aceeași factură** (același furnizor și număr): „Factura 123 e deja notată pe 3 decembrie”, cu „Salvează oricum”. Cere migrarea 43.
 8. **Mai multe pagini sau PDF**: nu acum. O poză, o pagină.
 9. **Schema goală din chat**: nu se repară aici.
+10. **AI doar pentru fermele din `FERME_AI`** (`src/lib/ai/ferme-permise.ts`, azi doar `99485d6b-…`), înainte de merge. Serverul
+    hotărăște: `/api/factura-din-poza`, `/api/propuneri`, `/api/parse-order`, `/api/paste-to-*` și `/api/chat` răspund 403
+    `AI_NEPERMIS` înainte de limită și de model (ferma e cea de acum, și pentru operator). Layout-ul trimite aplicației doar
+    `areAI`; fără el nu apar „Din poză”, „Completează din poză”, „Notează dintr-o frază”, „Din mesaj” și „Notează-le pe toate”,
+    iar `/propuneri` dă 404.
 
 ## Fișiere principale
 

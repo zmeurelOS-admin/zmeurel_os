@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { useAiPanel } from '@/contexts/AiPanelContext'
 
 const PushPermissionBanner = dynamic(
@@ -23,10 +24,11 @@ export function DashboardShellTopSlot() {
 
 export function DashboardShellFloatingOverlays() {
   const { isAiPanelOpen } = useAiPanel()
+  const { areAI } = useDashboardAuth()
 
   return (
     <>
-      {isAiPanelOpen ? <AiPanel /> : null}
+      {areAI && isAiPanelOpen ? <AiPanel /> : null}
     </>
   )
 }

@@ -9,6 +9,12 @@ import {
 } from '@/app/api/parse-order/parse-order-handler'
 import { createSameOriginRequest } from '@/test/helpers/api-origin-request'
 
+// Ferma din testele de aici are AI (refuzul e verificat în `src/lib/ai/__tests__/ferme-permise.test.ts`).
+vi.mock('@/lib/ai/ferme-permise', async (original) => ({
+  ...(await original<typeof import('@/lib/ai/ferme-permise')>()),
+  fermaArePermisAI: () => true,
+}))
+
 type QueryResult = {
   data?: unknown
   error?: unknown

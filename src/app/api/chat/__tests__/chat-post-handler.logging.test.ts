@@ -4,6 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createChatPostHandler } from '@/app/api/chat/chat-post-handler'
 
+// Ferma din testele de aici are AI (refuzul e verificat în `src/lib/ai/__tests__/ferme-permise.test.ts`).
+vi.mock('@/lib/ai/ferme-permise', async (original) => ({
+  ...(await original<typeof import('@/lib/ai/ferme-permise')>()),
+  fermaArePermisAI: () => true,
+}))
+
 type MockQueryResult = {
   data?: unknown
   error?: unknown

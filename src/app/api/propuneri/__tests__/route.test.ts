@@ -6,6 +6,12 @@ import type { Propunere } from '@/lib/propuneri/schema'
 
 import { createPropuneriHandler, type PropuneriDeps } from '../propuneri-handler'
 
+// Ferma din testele de aici are AI (refuzul e verificat în `src/lib/ai/__tests__/ferme-permise.test.ts`).
+vi.mock('@/lib/ai/ferme-permise', async (original) => ({
+  ...(await original<typeof import('@/lib/ai/ferme-permise')>()),
+  fermaArePermisAI: () => true,
+}))
+
 const propunere: Propunere = {
   fel: 'cheltuiala',
   text: 'am dat 200 lei pe motorină',

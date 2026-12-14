@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { fermaArePermisAI, raspunsAiNepermis } from '@/lib/ai/ferme-permise'
 import { genereazaStructurat } from '@/lib/ai/structurat'
 import { checkPersistentAiLimit } from '@/lib/ai/paste-to-x-handler-factory'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
@@ -57,6 +58,7 @@ export function createPropuneriHandler(depsOverride: Partial<PropuneriDeps> = {}
 
       const actor = await deps.resolveActor(user)
       if (!actor) return apiError(403, 'FORBIDDEN', 'Nu ai acces la nicio fermă.')
+      if (!fermaArePermisAI(actor.tenantId)) return raspunsAiNepermis()
 
       const limita = await checkPersistentAiLimit(supabase, { userId: user.id, tenantId: actor.tenantId, feature: 'propuneri' })
       if (limita.status === 'unavailable') return apiError(503, 'AI_LIMITA_INDISPONIBILA', 'Nu am putut citi acum.')

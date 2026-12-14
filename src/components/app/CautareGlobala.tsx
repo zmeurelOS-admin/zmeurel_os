@@ -70,8 +70,8 @@ export function CautareGlobala() {
 function FereastraCautare({ deschis, onDeschis }: { deschis: boolean; onDeschis: (deschis: boolean) => void }) {
   const router = useRouter()
   const baza = useId()
-  const { memberRole, memberAccess, isSuperAdmin, associationRole } = useDashboardAuth()
-  const ctx = useMemo(() => ({ memberRole, memberAccess, isSuperAdmin, associationRole }), [associationRole, isSuperAdmin, memberAccess, memberRole])
+  const { memberRole, memberAccess, isSuperAdmin, associationRole, areAI } = useDashboardAuth()
+  const ctx = useMemo(() => ({ memberRole, memberAccess, isSuperAdmin, associationRole, areAI }), [areAI, associationRole, isSuperAdmin, memberAccess, memberRole])
   const permise = useMemo(() => grupuriPermise(ctx), [ctx])
   const [intrebare, setIntrebare] = useState('')
   const [activ, setActiv] = useState(0)

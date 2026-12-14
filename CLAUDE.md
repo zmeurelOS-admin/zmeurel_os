@@ -231,6 +231,8 @@ Baza modulelor refăcute (Recoltări, apoi Comenzi + Livrări). Totul se import�
 
 ## AI Chat Widget
 
+**AI doar pentru fermele din FERME_AI** (`src/lib/ai/ferme-permise.ts`, `fermaArePermisAI`): toate rutele care cheamă un model (`/api/factura-din-poza`, `/api/propuneri`, `/api/parse-order`, `/api/paste-to-*`, `/api/chat`) verifică ferma utilizatorului (și a operatorului) **înainte de limită și de orice apel**, altfel 403 `AI_NEPERMIS`. În aplicație, `areAI` vine de la server (layout → `useDashboardAuth()`): fără el butoanele și intrările cu AI nu apar (`poateNota` cere `areAI`), iar `/propuneri` dă 404. O rută sau un buton nou cu AI trece prin același loc; nu hotărî în browser. Testele: `src/lib/ai/__tests__/ferme-permise.test.ts` (o rută nouă se adaugă acolo); testele vechi ale rutelor simulează funcția. Smoke: `AI_FERMA_SIMULATA=1` pe serverul local (ignorat pe Vercel) tratează demo-ul ca fermă permisă; `AI_SMOKE_NEPERMIS=1` probează starea nepermisă pe un server fără variabilă.
+
 - **Model**: `gemini-2.5-flash` (configurabil via `AI_GEMINI_MODEL` env var) prin `@ai-sdk/google`
 - **Files**: `src/app/api/chat/route.ts`, `src/components/ai/AiBottomSheet.tsx`
 - **New table**: `ai_conversations` — columns: `id uuid PK`, `tenant_id uuid`, `user_id uuid`, `mesaj_user text`, `raspuns_ai text`, `pathname text`, `created_at timestamptz`

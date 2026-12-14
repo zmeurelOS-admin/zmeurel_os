@@ -122,6 +122,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
     associationRole,
     memberRole,
     memberAccess,
+    areAI,
     farmName: contextFarmName,
     linkOnly,
     ownerName,
@@ -161,8 +162,8 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
 
   // Navigația comună cu bara laterală (promptul 34, §10): fără ce e deja în bara de jos.
   const groups = useMemo(
-    () => grupuriMeniu({ memberRole, memberAccess }, { faraPrincipale: true }),
-    [memberAccess, memberRole],
+    () => grupuriMeniu({ memberRole, memberAccess, areAI }, { faraPrincipale: true }),
+    [areAI, memberAccess, memberRole],
   )
 
   const name = farmName ?? contextFarmName ?? 'Ferma ta'

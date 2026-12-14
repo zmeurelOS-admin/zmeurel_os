@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ClipboardList, Flag, Truck } from 'lucide-react'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import {
   BaraUnelte,
   Button,
@@ -80,6 +81,7 @@ export function ComenziDesktop({
   filtruInitial = 'azi',
   comutatorVedere,
 }: ComenziDesktopProps) {
+  const { areAI } = useDashboardAuth()
   const actions = useComandaActions()
   const [filtru, setFiltru] = useState<FiltruComenziDesktop>(filtruInitial)
   const [text, setText] = useState('')
@@ -213,7 +215,7 @@ export function ComenziDesktop({
     <EmptyState
       icon={<ClipboardList />}
       title={comenzi.length === 0 ? 'Nicio comandă încă' : 'Nicio comandă aici'}
-      description={comenzi.length === 0 ? 'Notează comanda când sună clientul sau lipește mesajul lui la „Din mesaj”.' : 'Schimbă filtrul sau căutarea.'}
+      description={comenzi.length > 0 ? 'Schimbă filtrul sau căutarea.' : areAI ? 'Notează comanda când sună clientul sau lipește mesajul lui la „Din mesaj”.' : 'Notează comanda când sună clientul.'}
     />
   )
 

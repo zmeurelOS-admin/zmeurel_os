@@ -262,7 +262,7 @@ export function ComenziDinMesajSheet({
   onComandaCreata,
 }: ComenziDinMesajSheetProps) {
   const queryClient = useQueryClient()
-  const { memberRole, memberAccess } = useDashboardAuth()
+  const { memberRole, memberAccess, areAI } = useDashboardAuth()
   const scrieClienti = poateScrieClienti(memberRole, memberAccess)
   const router = useRouter()
   const pathname = usePathname()
@@ -637,7 +637,7 @@ export function ComenziDinMesajSheet({
           {isParsing ? 'Se extrag datele...' : 'Extrage datele'}
         </Button>
 
-        {pareMaiMulte(mesaj) ? (
+        {areAI && pareMaiMulte(mesaj) ? (
           <Notice tone="info" title="Par să fie mai multe lucruri de notat">
             <Button type="button" variant="neutral" size="touch" className="mt-1" onClick={noteazaPeToate}>
               Notează-le pe toate

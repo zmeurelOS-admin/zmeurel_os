@@ -12,6 +12,8 @@ export interface DashboardAuthValue {
   isSuperAdmin: boolean
   /** Din proxy (`x-caiet-tenant-id`); folosit la invoke edge (ex. meteo). */
   tenantId: string | null
+  /** Ferma are AI (`FERME_AI`, hotărât pe server). Lipsă = nu: butoanele cu AI nu apar. */
+  areAI?: boolean
   /** Tenant aprobat pentru magazin asociație (hub public). */
   associationShopApproved: boolean
   /** Rol în `association_members`, dacă există. */
@@ -39,6 +41,7 @@ const DashboardAuthContext = createContext<DashboardAuthValue>({
   email: null,
   isSuperAdmin: false,
   tenantId: null,
+  areAI: false,
   associationShopApproved: false,
   associationRole: null,
   farmName: null,

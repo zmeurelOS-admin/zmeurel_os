@@ -4,6 +4,7 @@ import type { z } from 'zod'
 
 import type { BucharestNowContext } from '@/app/api/chat/date-helpers'
 import { consumeFixedWindowRateLimit } from '@/lib/api/rate-limit'
+import { fermaArePermisAI, raspunsAiNepermis } from '@/lib/ai/ferme-permise'
 import { PASTE_TO_X_MODEL, type PasteToXModule } from '@/lib/ai/paste-to-x'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { resolveFarmMemberAccess } from '@/lib/farm-members/access'
@@ -348,6 +349,8 @@ export function createPasteToXHandler<TParsed>(
         user.id,
         config.requiredAccessModule,
       )
+      // Înainte de orice: AI-ul e doar al fermelor din listă (promptul 45).
+      if (access.tenantId && !fermaArePermisAI(access.tenantId)) return raspunsAiNepermis()
       if (!access.allowed) {
         return apiError(403, 'FORBIDDEN', `Nu ai acces de scriere în modulul ${moduleWriteLabel}.`)
       }

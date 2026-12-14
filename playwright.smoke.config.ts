@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test'
  *
  * Rulează pe serverul local cu build de producție: `npm run build`, apoi `npm run test:e2e:smoke`
  * (pornește singur `next start` dacă nu rulează deja nimic pe 3000). NU rulează în CI.
+ * AI-ul e doar al fermelor din `FERME_AI`: serverul smoke pornește cu `AI_FERMA_SIMULATA=1` (doar local), deci demo-ul
+ * e tratat ca fermă permisă. Un server pornit de mână (ori deja pe 3000) trebuie pornit cu aceeași variabilă.
  * Atenție: serverul local folosește baza de producție; de aceea testele ating doar demo-ul lor.
  */
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
@@ -39,6 +41,7 @@ export default defineConfig({
     : {
         command: 'npx next start -p 3000',
         url: baseURL,
+        env: { AI_FERMA_SIMULATA: '1' },
         reuseExistingServer: true,
         timeout: 120_000,
       },

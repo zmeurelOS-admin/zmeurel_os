@@ -63,6 +63,8 @@ export interface ContextMeniu {
   memberAccess?: FarmMemberModuleAccess[]
   isSuperAdmin?: boolean
   associationRole?: string | null
+  /** Ferma are AI (promptul 45). Lipsă = nu: „Notează dintr-o frază” nu apare. */
+  areAI?: boolean
 }
 
 /** Bara de jos a proprietarului (și începutul barei laterale). */
@@ -131,16 +133,17 @@ export function meniuAsociatie(ctx: ContextMeniu): IntrareMeniu[] {
 
 const esteOperator = (ctx: ContextMeniu) => ctx.memberRole === 'operator'
 
-/** Proprietarul, ori operatorul care poate scrie în cel puțin un modul din frază. */
+/** La fermele cu AI: proprietarul, ori operatorul care poate scrie în cel puțin un modul din frază. */
 export function poateNota(ctx: ContextMeniu): boolean {
+  if (!ctx.areAI) return false
   if (!esteOperator(ctx)) return true
   return (ctx.memberAccess ?? []).some((item) => item.level === 'write' && ['recoltari', 'comenzi', 'tratamente', 'activitati'].includes(item.module))
 }
 
 /** Tratamentele (și Magazia) au dreptul lor; parcelele la fel (regulile din „Mai mult”, promptul 25). */
 function vedeIntrarea(intrare: IntrareMeniu, ctx: ContextMeniu): boolean {
-  if (!esteOperator(ctx)) return true
   if (intrare.href === NOTEAZA.href) return poateNota(ctx)
+  if (!esteOperator(ctx)) return true
   const acces = ctx.memberAccess ?? []
   if (intrare.href.startsWith('/tratamente')) return acces.some((item) => item.module === 'tratamente')
   if (intrare.href === '/parcele') return acces.some((item) => item.module === 'parcele')

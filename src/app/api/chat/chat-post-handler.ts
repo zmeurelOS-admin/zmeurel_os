@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
 import type { Tables } from '@/types/supabase'
+import { fermaArePermisAI, raspunsAiNepermis } from '@/lib/ai/ferme-permise'
 import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 import { routeFinancialMessage } from '@/lib/financial/chat-router'
 import { pareMaiMulte } from '@/lib/propuneri/text'
@@ -760,6 +761,23 @@ export function createChatPostHandler(depsOverride: Partial<ChatPostRouteDeps> =
 
     const userId = user.id
 
+    // --- Tenant ---
+    let tenantId: string | null = null
+    try {
+      tenantId = await deps.getTenantIdOrNull(supabase)
+    } catch (err) {
+      console.warn(
+        '[chat] getTenantIdOrNull failed',
+        sanitizeForLog({
+          error: toSafeErrorContext(err),
+          stage: 'tenant_resolution',
+        }),
+      )
+    }
+
+    // AI-ul e doar al fermelor din listă (promptul 45): înainte de limită și de orice apel.
+    if (!fermaArePermisAI(tenantId)) return raspunsAiNepermis()
+
     // --- Parse & validate body ---
     let message: string
     let pathname: string
@@ -838,20 +856,6 @@ export function createChatPostHandler(depsOverride: Partial<ChatPostRouteDeps> =
 
     const today = getTodayInBucharest()
     const yesterday = getYesterdayInBucharest()
-
-    // --- Tenant ---
-    let tenantId: string | null = null
-    try {
-      tenantId = await deps.getTenantIdOrNull(supabase)
-    } catch (err) {
-      console.warn(
-        '[chat] getTenantIdOrNull failed',
-        sanitizeForLog({
-          error: toSafeErrorContext(err),
-          stage: 'tenant_resolution',
-        }),
-      )
-    }
 
     let isSuperadmin = false
     try {

@@ -1,3 +1,4 @@
+import { fermaArePermisAI } from '@/lib/ai/ferme-permise'
 import { ANTET } from '@/lib/auth/proxy-headers'
 import { BottomTabBar } from '@/components/app/BottomTabBar'
 import { CautareGlobala } from '@/components/app/CautareGlobala'
@@ -85,6 +86,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     email: user.email ?? null,
     isSuperAdmin: await isSuperAdmin(supabase, user.id),
     tenantId: tenantIdForAuth,
+    areAI: fermaArePermisAI(tenantIdForAuth),
     associationShopApproved,
     associationRole: await getAssociationRole(user.id),
     farmName,

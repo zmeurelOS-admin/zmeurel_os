@@ -6,6 +6,12 @@ import type { FacturaCitita } from '@/lib/factura/schema'
 
 import { createFacturaHandler, MAX_OCTETI_POZA, type FacturaDeps } from '../factura-handler'
 
+// Ferma din testele de aici are AI (refuzul e verificat în `src/lib/ai/__tests__/ferme-permise.test.ts`).
+vi.mock('@/lib/ai/ferme-permise', async (original) => ({
+  ...(await original<typeof import('@/lib/ai/ferme-permise')>()),
+  fermaArePermisAI: () => true,
+}))
+
 const factura: FacturaCitita = {
   fel: 'factura',
   furnizor: 'Agrosem',

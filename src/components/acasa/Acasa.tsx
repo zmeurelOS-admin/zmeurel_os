@@ -133,7 +133,7 @@ export function Acasa({
   doarDeFacut = false,
 }: AcasaProps) {
   const idTitlu = `${useId()}-de-facut`
-  const { memberRole, memberAccess } = useDashboardAuth()
+  const { memberRole, memberAccess, areAI } = useDashboardAuth()
   const router = useRouter()
   const queryClient = useQueryClient()
   const { settings } = useFarmSettings()
@@ -493,7 +493,7 @@ export function Acasa({
       {/* Vremea pe următoarele 3 zile, sub ziua de azi (promptul 33); fără loc, rândul spre Setări. */}
       {faraLoc ? <PuneLoculFermei /> : <PrognozaZile zile={zilePrognoza(meteo?.forecastZile, todayIso)} azi={todayIso} />}
 
-      {poateNota({ memberRole, memberAccess }) ? (
+      {poateNota({ memberRole, memberAccess, areAI }) ? (
         <ListRow
           avatar={false}
           leading={<RowIcon><Mic aria-hidden /></RowIcon>}

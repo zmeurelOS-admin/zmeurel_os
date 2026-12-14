@@ -135,7 +135,7 @@ function Grup({ titlu, separat = false, collapsed, children }: { titlu?: string;
 export function Sidebar() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { isSuperAdmin, associationRole, memberRole, memberAccess } = useDashboardAuth()
+  const { isSuperAdmin, associationRole, memberRole, memberAccess, areAI } = useDashboardAuth()
   const bannerVisible = useDemoBannerVisible()
   const [collapsed, setCollapsed] = useState(false)
   const [hash, setHash] = useState('')
@@ -145,7 +145,7 @@ export function Sidebar() {
 
   const searchString = searchParams.toString()
   const inAssociationWorkspace = pathname.startsWith('/asociatie') && Boolean(associationRole)
-  const ctx = useMemo(() => ({ memberRole, memberAccess, isSuperAdmin, associationRole }), [associationRole, isSuperAdmin, memberAccess, memberRole])
+  const ctx = useMemo(() => ({ memberRole, memberAccess, isSuperAdmin, associationRole, areAI }), [areAI, associationRole, isSuperAdmin, memberAccess, memberRole])
   // Promptul 35, §1: grupată după treabă (Vânzări · Ferma · Bani · Asociația), din aceeași sursă ca telefonul.
   const meniu = useMemo(() => meniuDesktop(ctx), [ctx])
   const toateHref = useMemo(() => intrariMeniuDesktop(meniu).map((intrare) => intrare.href), [meniu])

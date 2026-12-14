@@ -8,7 +8,12 @@ import { descrieIncalcari, masoaraDensitate } from './densitate'
  *
  * Modelul nu e chemat: rutele `/api/factura-din-poza` și `/api/propuneri` primesc răspunsuri simulate în browser. Restul
  * (potrivirea, verificarea, salvarea) e cel real și scrie doar în demo.
+ *
+ * AI-ul e doar al fermelor din `FERME_AI`; aici demo-ul e tratat ca fermă permisă de serverul pornit cu
+ * `AI_FERMA_SIMULATA=1`. Proba fermei nepermise: server fără variabilă și `AI_SMOKE_NEPERMIS=1` la rulare.
  */
+
+const NEPERMIS = process.env.AI_SMOKE_NEPERMIS === '1'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -90,6 +95,7 @@ test.afterAll(async ({ baseURL }) => {
 })
 
 test('poza facturii: 3 rânduri verificate, salvate, iar Magazia arată stocul', async () => {
+  test.skip(NEPERMIS)
   const page = await context.newPage()
   await simuleaza(page)
   const dialog = await deschideVerificarea(page)
@@ -118,6 +124,7 @@ test('poza facturii: 3 rânduri verificate, salvate, iar Magazia arată stocul',
 })
 
 test('fraza: 3 recoltări, o singură dată la apăsare dublă, iar rândul picat se reîncearcă', async () => {
+  test.skip(NEPERMIS)
   const page = await context.newPage()
   await simuleaza(page)
 
@@ -157,6 +164,7 @@ test('fraza: 3 recoltări, o singură dată la apăsare dublă, iar rândul pica
 })
 
 test('pe desktop, verificarea facturii și lista din frază au densitate de desktop', async ({ browser }) => {
+  test.skip(NEPERMIS)
   stare = await context.storageState()
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ro-RO', timezoneId: 'Europe/Bucharest', storageState: stare, serviceWorkers: 'block' })
   const page = await desktop.newPage()
@@ -181,4 +189,57 @@ test('pe desktop, verificarea facturii și lista din frază au densitate de desk
   const rand = await masoaraDensitate(page, 'fereastra')
   expect.soft(rand, descrieIncalcari('/tratamente/magazie', 'Factura din poză › rândul', rand)).toEqual([])
   await desktop.close()
+})
+
+test('fermă fără AI: fără butoane, /propuneri dă 404, rutele răspund 403 AI_NEPERMIS', async ({ browser, baseURL }) => {
+  test.skip(!NEPERMIS)
+  const page = await context.newPage()
+  const baza = baseURL ?? 'http://localhost:3000'
+
+  await page.goto('/dashboard', { waitUntil: 'load' })
+  await expect(page.getByRole('link', { name: 'Acasă' }).first()).toBeVisible()
+  await expect(page.getByText('Notează dintr-o frază')).toHaveCount(0)
+  await page.goto('/mai-mult', { waitUntil: 'load' })
+  await expect(page.getByText('Tratamente', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Notează dintr-o frază')).toHaveCount(0)
+
+  expect((await page.goto('/propuneri', { waitUntil: 'load' }))?.status()).toBe(404)
+
+  await page.goto('/comenzi', { waitUntil: 'load' })
+  await expect(page.getByRole('button', { name: /Mai multe: căutare/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Din mesaj' })).toHaveCount(0)
+
+  await page.goto('/tratamente/magazie', { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Am cumpărat' }).first().click()
+  await expect(page.getByRole('dialog').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /Din poză/ })).toHaveCount(0)
+
+  await page.goto('/cheltuieli', { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Adaugă cheltuială' }).click()
+  const foaie = page.getByRole('dialog', { name: 'Cheltuială nouă' })
+  await foaie.getByRole('radio', { name: 'Ambalaje' }).click()
+  await page.getByTestId('bon-input').setInputFiles({ name: 'bon.png', mimeType: 'image/png', buffer: POZA })
+  await expect(foaie.getByRole('group', { name: 'Poza bonului' })).toBeVisible()
+  await expect(foaie.getByRole('button', { name: 'Completează din poză' })).toHaveCount(0)
+
+  const antete = { origin: baza, referer: `${baza}/dashboard` }
+  const cereri: Array<[string, Parameters<Page['request']['post']>[1]]> = [
+    ['/api/propuneri', { data: { fraza: FRAZA } }],
+    ['/api/parse-order', { data: { text: 'Vreau 2 kg zmeură' } }],
+    ['/api/chat', { data: { message: 'Salut', pathname: '/dashboard' } }],
+    ['/api/factura-din-poza', { multipart: { poza: { name: 'f.png', mimeType: 'image/png', buffer: POZA } } }],
+  ]
+  for (const [ruta, optiuni] of cereri) {
+    const raspuns = await page.request.post(ruta, { ...optiuni, headers: antete })
+    expect.soft(raspuns.status(), ruta).toBe(403)
+    expect.soft(await raspuns.json(), ruta).toMatchObject({ error: { code: 'AI_NEPERMIS' } })
+  }
+
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ro-RO', timezoneId: 'Europe/Bucharest', storageState: await context.storageState(), serviceWorkers: 'block' })
+  const mare = await desktop.newPage()
+  await mare.goto('/dashboard', { waitUntil: 'load' })
+  await expect(mare.getByRole('link', { name: 'Comenzi și livrări' })).toBeVisible()
+  await expect(mare.getByRole('link', { name: 'Notează dintr-o frază' })).toHaveCount(0)
+  await desktop.close()
+  await page.close()
 })

@@ -11,6 +11,7 @@ import {
   meniuDesktop,
   meniuFinal,
   meniuPrincipal,
+  poateNota,
   vedeBanii,
 } from '@/lib/navigatie/meniu'
 import { paginiCautare } from '@/lib/cautare/globala'
@@ -21,7 +22,7 @@ const toate = (grupuri: ReturnType<typeof grupuriMeniu>) => grupuri.flatMap((gru
 describe('navigația comună (promptul 34, §10)', () => {
   it('proprietarul: Acasă · Livrări · Recoltări · Comenzi, apoi grupurile din „Mai mult”', () => {
     expect(meniuPrincipal({}).map((intrare) => intrare.label)).toEqual(['Acasă', 'Livrări', 'Recoltări', 'Comenzi'])
-    const grupuri = grupuriMeniu({})
+    const grupuri = grupuriMeniu({ areAI: true })
     expect(grupuri.map((grup) => grup.titlu)).toEqual(['Ferma', 'Bani și oameni'])
     expect(toate(grupuri)).toEqual([
       '/propuneri',
@@ -50,7 +51,7 @@ describe('navigația comună (promptul 34, §10)', () => {
   })
 
   it('operatorul doar cu Recoltări: Recoltări sus, nimic din bani, fără Setări și „Planul tău”', () => {
-    const ctx = { memberRole: 'operator' as const, memberAccess: [{ module: 'recoltari' as const, level: 'write' as const }] }
+    const ctx = { areAI: true, memberRole: 'operator' as const, memberAccess: [{ module: 'recoltari' as const, level: 'write' as const }] }
     expect(href(meniuPrincipal(ctx))).toEqual(['/recoltari'])
     expect(toate(grupuriMeniu(ctx))).toEqual(['/propuneri'])
     expect(meniuFinal(ctx).map((intrare) => intrare.label)).toEqual(['Scrie-mi o problemă sau o sugestie'])
@@ -88,7 +89,7 @@ describe('bara laterală pe desktop, grupată (promptul 35, §1)', () => {
     Object.fromEntries(meniuDesktop(ctx).grupuri.map((grup) => [grup.titlu, grup.intrari.map((intrare) => intrare.label)]))
 
   it('proprietarul: Acasă sus, apoi Vânzări · Ferma · Bani, Setări jos', () => {
-    const meniu = meniuDesktop({})
+    const meniu = meniuDesktop({ areAI: true })
     expect(meniu.sus.map((intrare) => intrare.label)).toEqual(['Acasă', 'Notează dintr-o frază'])
     expect(meniu.grupuri.map((grup) => grup.titlu)).toEqual(['Vânzări', 'Ferma', 'Bani'])
     expect(grupuri({})).toEqual({
@@ -165,5 +166,30 @@ describe('bara laterală pe desktop, grupată (promptul 35, §1)', () => {
     expect(hrefActivDesktop('/tratamente/magazie/1', hrefs)).toBe('/tratamente')
     expect(hrefActivDesktop('/cheltuieli', hrefs, 'fila=investitii')).toBe('/investitii')
     expect(hrefActivDesktop('/notificari', hrefs)).toBeNull()
+  })
+})
+
+describe('AI doar pentru fermele din FERME_AI (promptul 45)', () => {
+  const operator = { memberRole: 'operator' as const, memberAccess: [{ module: 'recoltari' as const, level: 'write' as const }] }
+
+  it('fără AI, niciun meniu și nici căutarea n-au „Notează dintr-o frază” (proprietar, operator, superadmin)', () => {
+    for (const ctx of [{}, { areAI: false }, operator, { isSuperAdmin: true, areAI: false }]) {
+      const toate_ = [
+        ...intrariMeniuDesktop(meniuDesktop(ctx)),
+        ...grupuriMeniu(ctx).flatMap((grup) => grup.intrari),
+        ...grupuriMeniu(ctx, { faraPrincipale: true }).flatMap((grup) => grup.intrari),
+        ...meniuPrincipal(ctx),
+      ]
+      expect(toate_.map((intrare) => intrare.href)).not.toContain('/propuneri')
+      expect(JSON.stringify(paginiCautare(ctx))).not.toMatch(/propuneri|dintr-o frază/i)
+      expect(poateNota(ctx)).toBe(false)
+    }
+  })
+
+  it('cu AI: proprietarul și operatorul care scrie o au', () => {
+    for (const ctx of [{ areAI: true }, { ...operator, areAI: true }]) {
+      expect(intrariMeniuDesktop(meniuDesktop(ctx)).map((intrare) => intrare.href)).toContain('/propuneri')
+      expect(grupuriMeniu(ctx).flatMap((grup) => grup.intrari).map((intrare) => intrare.href)).toContain('/propuneri')
+    }
   })
 })

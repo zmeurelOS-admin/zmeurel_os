@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { FacturaDinPozaForm } from '@/components/factura/FacturaDinPozaForm'
 
 import { AmCumparatStepForm, type AmCumparatStepFormProps } from './AmCumparatStepForm'
@@ -12,6 +13,7 @@ import { AmCumparatStepForm, type AmCumparatStepFormProps } from './AmCumparatSt
  */
 export function CumparaturaMagazie(props: AmCumparatStepFormProps) {
   const { open, onOpenChange, todayIso } = props
+  const { areAI } = useDashboardAuth()
   const [faza, setFaza] = useState<'manual' | 'poza'>('manual')
   const [bon, setBon] = useState<Blob | null>(null)
 
@@ -22,7 +24,7 @@ export function CumparaturaMagazie(props: AmCumparatStepFormProps) {
 
   return (
     <>
-      <AmCumparatStepForm {...props} open={open && faza === 'manual'} bonInitial={bon} onDinPoza={() => setFaza('poza')} />
+      <AmCumparatStepForm {...props} open={open && faza === 'manual'} bonInitial={bon} onDinPoza={areAI ? () => setFaza('poza') : undefined} />
       <FacturaDinPozaForm
         open={open && faza === 'poza'}
         onOpenChange={onOpenChange}
