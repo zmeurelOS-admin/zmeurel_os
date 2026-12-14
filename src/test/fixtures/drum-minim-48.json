@@ -1,0 +1,1797 @@
+{
+ "nota": "Generat de docs/redesign/rls/proba-48-local.mjs. Nu se scrie de mână.",
+ "md5_functii": "5c5237c964651e504891618e131c20fc",
+ "aplicari": {
+  "tabel": [
+   {
+    "id": "00000000-0000-4000-8000-000000000509",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "ciorna",
+    "data_planificata": null,
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-09T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Ciornă",
+    "produs": null,
+    "produse": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000508",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "reprogramata",
+    "data_planificata": "2026-09-05",
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-08T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Reprogramat",
+    "produs": null,
+    "produse": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000507",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "omisa",
+    "data_planificata": "2026-09-05",
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-07T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Omis",
+    "produs": null,
+    "produse": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000506",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "anulata",
+    "data_planificata": "2026-09-05",
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-06T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Anulat",
+    "produs": null,
+    "produse": [
+     {
+      "id": "a032c228-f35c-4432-974f-4a120db79b64",
+      "ordine": 1,
+      "tip_snapshot": "fungicid",
+      "cantitate_totala": null,
+      "phi_zile_snapshot": 30,
+      "produs_nume_snapshot": "Anulat"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000505",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "planificata",
+    "data_planificata": "2026-09-20",
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-05T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Planificat",
+    "produs": null,
+    "produse": [
+     {
+      "id": "cc85733e-eeab-43c6-845c-2d362e80ce1c",
+      "ordine": 1,
+      "tip_snapshot": "fungicid",
+      "cantitate_totala": null,
+      "phi_zile_snapshot": 3,
+      "produs_nume_snapshot": "Planificat"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000504",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-01T09:00:00.000Z",
+    "metoda_aplicare": "granulat_sol",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-04T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Gunoi",
+    "produs": null,
+    "produse": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000503",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-01T09:00:00.000Z",
+    "metoda_aplicare": null,
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-03T12:00:00.000Z",
+    "produs_id": "00000000-0000-4000-8000-000000000401",
+    "produs_nume_manual": null,
+    "produs": {
+     "id": "00000000-0000-4000-8000-000000000401",
+     "tip": "fungicid",
+     "phi_zile": 7,
+     "frac_irac": null,
+     "nume_comercial": "Global cu pauză",
+     "substanta_activa": null
+    },
+    "produse": []
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000502",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-08-20T09:00:00.000Z",
+    "metoda_aplicare": "fertirigare",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-02T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Îngrășământ",
+    "produs": null,
+    "produse": [
+     {
+      "id": "d7f28723-515a-4fef-bec5-2e0fb4336659",
+      "ordine": 1,
+      "tip_snapshot": "ingrasamant",
+      "cantitate_totala": 500,
+      "phi_zile_snapshot": null,
+      "produs_nume_snapshot": "Îngrășământ"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000501",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-02T22:30:00.000Z",
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-01T12:00:00.000Z",
+    "produs_id": null,
+    "produs_nume_manual": "Mai multe",
+    "produs": null,
+    "produse": [
+     {
+      "id": "716915eb-3602-4115-a5d0-2ba67e312a75",
+      "ordine": 1,
+      "tip_snapshot": "foliar",
+      "cantitate_totala": 100,
+      "phi_zile_snapshot": 0,
+      "produs_nume_snapshot": "Fără pauză"
+     },
+     {
+      "id": "ec730654-00b8-4795-bbd6-38c54578b98c",
+      "ordine": 2,
+      "tip_snapshot": "insecticid",
+      "cantitate_totala": 50,
+      "phi_zile_snapshot": 5,
+      "produs_nume_snapshot": "Cu pauză 5"
+     },
+     {
+      "id": "f172b479-1ee2-494e-8761-7acfc2779b03",
+      "ordine": 3,
+      "tip_snapshot": "fungicid",
+      "cantitate_totala": 20,
+      "phi_zile_snapshot": 14,
+      "produs_nume_snapshot": "Cu pauză 14"
+     }
+    ]
+   }
+  ],
+  "recoltari": [
+   {
+    "id": "00000000-0000-4000-8000-000000000503",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-01T09:00:00.000Z",
+    "metoda_aplicare": null,
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-03T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "fungicid",
+      "nume": "Global cu pauză",
+      "ordine": 1,
+      "pauza_zile": 7
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000501",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-02T22:30:00.000Z",
+    "metoda_aplicare": null,
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-01T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "insecticid",
+      "nume": "Cu pauză 5",
+      "ordine": 2,
+      "pauza_zile": 5
+     },
+     {
+      "tip": "fungicid",
+      "nume": "Cu pauză 14",
+      "ordine": 3,
+      "pauza_zile": 14
+     }
+    ]
+   }
+  ],
+  "parcele": [
+   {
+    "id": "00000000-0000-4000-8000-000000000505",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "planificata",
+    "data_planificata": "2026-09-20",
+    "data_aplicata": null,
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-05T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "fungicid",
+      "nume": "Planificat",
+      "ordine": 1,
+      "pauza_zile": 3
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000504",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-01T09:00:00.000Z",
+    "metoda_aplicare": "granulat_sol",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-04T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": null,
+      "nume": "Gunoi",
+      "ordine": 1,
+      "pauza_zile": null
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000503",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-01T09:00:00.000Z",
+    "metoda_aplicare": null,
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-03T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "fungicid",
+      "nume": "Global cu pauză",
+      "ordine": 1,
+      "pauza_zile": 7
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000502",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-08-20T09:00:00.000Z",
+    "metoda_aplicare": "fertirigare",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-02T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "ingrasamant",
+      "nume": "Îngrășământ",
+      "ordine": 1,
+      "pauza_zile": null
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000501",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "status": "aplicata",
+    "data_planificata": null,
+    "data_aplicata": "2026-09-02T22:30:00.000Z",
+    "metoda_aplicare": "foliar",
+    "tip_interventie": null,
+    "lot_id": null,
+    "created_at": "2026-09-01T12:00:00.000Z",
+    "produse": [
+     {
+      "tip": "foliar",
+      "nume": "Fără pauză",
+      "ordine": 1,
+      "pauza_zile": 0
+     },
+     {
+      "tip": "insecticid",
+      "nume": "Cu pauză 5",
+      "ordine": 2,
+      "pauza_zile": 5
+     },
+     {
+      "tip": "fungicid",
+      "nume": "Cu pauză 14",
+      "ordine": 3,
+      "pauza_zile": 14
+     }
+    ]
+   }
+  ]
+ },
+ "recoltari": {
+  "tabel": [
+   {
+    "id": "6df5d23c-381c-43c5-8572-49c364964760",
+    "data": "2026-09-03",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "culegator_id": "00000000-0000-4000-8000-000000000301",
+    "kg_cal1": 6,
+    "kg_cal2": 0.5,
+    "created_at": "2026-09-03T07:00:00.000Z"
+   },
+   {
+    "id": "1fa88c47-9e29-4bef-b584-69c4cd2b9ba7",
+    "data": "2026-09-02",
+    "parcela_id": null,
+    "culegator_id": "00000000-0000-4000-8000-000000000301",
+    "kg_cal1": 2,
+    "kg_cal2": 0,
+    "created_at": "2026-09-02T07:00:00.000Z"
+   },
+   {
+    "id": "0701a1ff-e2ca-4be6-9447-e20aabcdc675",
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "culegator_id": "00000000-0000-4000-8000-000000000301",
+    "kg_cal1": 12,
+    "kg_cal2": 1.5,
+    "created_at": "2026-09-01T08:00:00.000Z"
+   },
+   {
+    "id": "83f1245b-1e39-414c-bd40-a450d01ced97",
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "culegator_id": "00000000-0000-4000-8000-000000000302",
+    "kg_cal1": 8,
+    "kg_cal2": 0,
+    "created_at": "2026-09-01T09:00:00.000Z"
+   },
+   {
+    "id": "caae28a2-98a1-4de0-85bb-a6ad07c6da31",
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "culegator_id": "00000000-0000-4000-8000-000000000301",
+    "kg_cal1": 4,
+    "kg_cal2": 0,
+    "created_at": "2026-09-01T10:00:00.000Z"
+   },
+   {
+    "id": "f123d5a2-710b-4766-b1cd-0a4db5809998",
+    "data": "2025-07-12",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "culegator_id": "00000000-0000-4000-8000-000000000302",
+    "kg_cal1": 3,
+    "kg_cal2": 0,
+    "created_at": "2025-07-12T07:00:00.000Z"
+   }
+  ],
+  "parcele": [
+   {
+    "data": "2026-09-03",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": 6,
+    "kg_cal2": 0.5,
+    "nr_culegatori": 1,
+    "created_at": "2026-09-03T07:00:00.000Z"
+   },
+   {
+    "data": "2026-09-02",
+    "parcela_id": null,
+    "kg_cal1": 2,
+    "kg_cal2": 0,
+    "nr_culegatori": 1,
+    "created_at": "2026-09-02T07:00:00.000Z"
+   },
+   {
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": 20,
+    "kg_cal2": 1.5,
+    "nr_culegatori": 2,
+    "created_at": "2026-09-01T09:00:00.000Z"
+   },
+   {
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "kg_cal1": 4,
+    "kg_cal2": 0,
+    "nr_culegatori": 1,
+    "created_at": "2026-09-01T10:00:00.000Z"
+   },
+   {
+    "data": "2025-07-12",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": 3,
+    "kg_cal2": 0,
+    "nr_culegatori": 1,
+    "created_at": "2025-07-12T07:00:00.000Z"
+   }
+  ],
+  "tratamente": [
+   {
+    "data": "2026-09-03",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": null,
+    "kg_cal2": null,
+    "nr_culegatori": null,
+    "created_at": null
+   },
+   {
+    "data": "2026-09-02",
+    "parcela_id": null,
+    "kg_cal1": null,
+    "kg_cal2": null,
+    "nr_culegatori": null,
+    "created_at": null
+   },
+   {
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": null,
+    "kg_cal2": null,
+    "nr_culegatori": null,
+    "created_at": null
+   },
+   {
+    "data": "2026-09-01",
+    "parcela_id": "00000000-0000-4000-8000-000000000202",
+    "kg_cal1": null,
+    "kg_cal2": null,
+    "nr_culegatori": null,
+    "created_at": null
+   },
+   {
+    "data": "2025-07-12",
+    "parcela_id": "00000000-0000-4000-8000-000000000201",
+    "kg_cal1": null,
+    "kg_cal2": null,
+    "nr_culegatori": null,
+    "created_at": null
+   }
+  ]
+ },
+ "preturi": [
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": null,
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": null,
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "inceput",
+    "pret_standard_activ_lei_kg": 12.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "varf",
+    "pret_standard_activ_lei_kg": 13.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": null,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 0,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": null,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 0,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": null
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": null
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 0
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 0
+   }
+  },
+  {
+   "rand": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_inceput_lei_kg": 12.5,
+    "pret_standard_varf_lei_kg": 13.5,
+    "pret_standard_mediu_lei_kg": 14.5
+   },
+   "minim": {
+    "pret_standard_perioada": "mediu",
+    "pret_standard_activ_lei_kg": 14.5
+   }
+  }
+ ]
+}
