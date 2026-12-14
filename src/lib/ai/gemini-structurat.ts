@@ -75,7 +75,10 @@ function refuzaOptiunea(error: unknown): boolean {
 export async function genereazaStructurat<T>(cerere: CerereStructurata<T>): Promise<RezultatStructurat<T>> {
   const model = modelStructurat()
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
-  if (!apiKey) return { ok: false, motiv: 'fara_cheie', model }
+  if (!apiKey) {
+    console.error('[ai-structurat]', { eticheta: cerere.eticheta, model, motiv: 'fara_cheie' })
+    return { ok: false, motiv: 'fara_cheie', model }
+  }
 
   const google = createGoogleGenerativeAI({ apiKey, ...(cerere.fetch ? { fetch: cerere.fetch } : {}) })
   const inceput = Date.now()

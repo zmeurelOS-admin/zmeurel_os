@@ -274,3 +274,52 @@ describe('textul frazei', () => {
     expect(pareMaiMulte('cat am vandut si cat am cumparat luna asta')).toBe(false)
   })
 })
+
+describe('cele trei fraze din prompt, cu răspunsuri simulate', () => {
+  const evalueazaToate = (fraza: string, propuneri: Propunere[], peste: Partial<ContextPropuneri> = {}) => {
+    const ctx = context(fraza, peste)
+    return { randuri: propuneri.map((citit, poz) => rand(poz, citit)), ctx }
+  }
+
+  it('„azi Alex 40 kg, Paula 35 și Maria 28 la Maravilla”: trei recoltări; parcela se alege, cine e nou se spune', () => {
+    const fraza = 'azi Alex 40 kg, Paula 35 și Maria 28 la Maravilla'
+    const kg = (persoana: string, cantitate: number) => propunere({ fel: 'recoltare', text: fraza, persoana, cantitate, unitate: 'kg', parcele: ['Maravilla'] })
+    const { randuri, ctx } = evalueazaToate(fraza, [kg('Alex', 40), kg('Paula', 35), kg('Maria', 28)])
+    expect(randuri.map((r) => evalueaza(r, ctx).kg)).toEqual([40, 35, 28])
+    expect(randuri.map((r) => coduri(r, ctx))).toEqual([['parcela'], ['culegator', 'parcela'], ['culegator', 'parcela']].map((c) => expect.arrayContaining(c) as unknown))
+    const alese = randuri.map((r) => ({ ...r, alegeri: { parcele: { maravilla: 'm1' } } }))
+    expect(deSalvatToate(alese, ctx).map((item) => item.rand.poz)).toEqual([0])
+  })
+
+  it('„ieri am stropit parcela 2 cu Switch 1 kg/ha și am cumpărat 3 saci … cu 450 lei”: tratament și cheltuială', () => {
+    const fraza = 'ieri am stropit parcela 2 cu Switch 1 kg/ha și am cumpărat 3 saci de îngrășământ cu 450 lei'
+    const ieri = '2026-12-13'
+    const { randuri, ctx } = evalueazaToate(
+      fraza,
+      [
+        propunere({ fel: 'tratament', text: 'ieri am stropit parcela 2 cu Switch 1 kg/ha', data: ieri, parcele: ['parcela 2'], produse: [{ nume: 'Switch', doza: 1, doza_unitate: 'kg/ha' }] }),
+        propunere({ fel: 'cheltuiala', text: 'am cumpărat 3 saci de îngrășământ cu 450 lei', data: ieri, cantitate: 3, unitate: 'saci', suma: 450, suma_fel: 'neclar' }),
+      ],
+      { parcele: [parcela('p1', 'Parcela 1'), parcela('p2', 'Parcela 2')] },
+    )
+    expect(evalueaza(randuri[0], ctx)).toMatchObject({ fel: 'tratament', gata: true, data: ieri, parcelaIds: ['p2'] })
+    // „450 lei” pentru „3 saci”: suma se confirmă înainte de „Salvează toate”.
+    expect(evalueaza(randuri[1], ctx)).toMatchObject({ fel: 'cheltuiala', gata: false, suma: 450, categorie: 'Îngrășăminte' })
+    expect(deSalvatToate(randuri, ctx).map((item) => item.evaluare.fel)).toEqual(['tratament'])
+  })
+
+  it('„am vândut 20 kg lui Ion cu 30 lei, a plătit cash, și 10 kg la poartă”: două vânzări, niciuna fără confirmare', () => {
+    const fraza = 'am vândut 20 kg lui Ion cu 30 lei, a plătit cash, și 10 kg la poartă'
+    const { randuri, ctx } = evalueazaToate(
+      fraza,
+      [
+        propunere({ fel: 'vanzare', text: 'am vândut 20 kg lui Ion cu 30 lei, a plătit cash', persoana: 'Ion', cantitate: 20, unitate: 'kg', suma: 30, suma_fel: 'neclar', plata: 'cash' }),
+        propunere({ fel: 'vanzare', text: '10 kg la poartă', cantitate: 10, unitate: 'kg' }),
+      ],
+      { clienti: [{ id: 'ion', nume_client: 'Ion Vasile' }] },
+    )
+    expect(evalueaza(randuri[0], ctx)).toMatchObject({ pret: 30, total: 600, gata: false, confirmare: { confirmata: false } })
+    expect(coduri(randuri[1], ctx)).toEqual(expect.arrayContaining(['plata', 'confirma']))
+    expect(deSalvatToate(randuri, ctx)).toEqual([])
+  })
+})

@@ -74,6 +74,9 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
 
   const arataPlata = activ && (citit.fel === 'vanzare') && (coduri.has('plata') || Boolean(rand.alegeri.plata))
   const persoane = coduri.has('culegator') || coduri.has('client') ? evaluare.persoana.candidati : []
+  // Varianta deja propusă stă în confirmare; aici rămân doar celelalte.
+  const deConfirmat = Boolean(evaluare.confirmare && !evaluare.confirmare.confirmata)
+  const variante = activ ? evaluare.optiuniPret.filter((optiune) => !(deConfirmat && optiune.pret === evaluare.pret)) : []
 
   return (
     <article className="space-y-2.5 rounded-card border border-border bg-surface p-3 shadow-1" data-propunere={evaluare.fel}>
@@ -146,9 +149,18 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
         </div>
       ) : null}
 
-      {activ && evaluare.optiuniPret.length > 0 ? (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Prețul">
-          {evaluare.optiuniPret.map((optiune) => (
+      {activ && evaluare.confirmare && !evaluare.confirmare.confirmata ? (
+        <Notice tone="warning" title={evaluare.confirmare.text}>
+          <Button type="button" variant="neutral" size="touch" className="mt-1" onClick={() => onAlege({ confirmat: evaluare.confirmare!.semnatura })}>
+            {evaluare.confirmare.buton}
+          </Button>
+        </Notice>
+      ) : null}
+
+      {variante.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Prețul">
+          {deConfirmat ? <span className={cn('text-fg-muted', kitText.secondary)}>sau</span> : null}
+          {variante.map((optiune) => (
             <Alegere
               key={optiune.fel}
               activ={rand.alegeri.confirmat === optiune.semnatura && evaluare.pret === optiune.pret}
@@ -159,14 +171,6 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
             </Alegere>
           ))}
         </div>
-      ) : null}
-
-      {activ && evaluare.confirmare && !evaluare.confirmare.confirmata ? (
-        <Notice tone="warning" title={evaluare.confirmare.text}>
-          <Button type="button" variant="neutral" size="touch" className="mt-1" onClick={() => onAlege({ confirmat: evaluare.confirmare!.semnatura })}>
-            {evaluare.confirmare.buton}
-          </Button>
-        </Notice>
       ) : null}
 
       {rand.eroare && !rand.salvat ? (

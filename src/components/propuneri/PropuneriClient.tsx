@@ -10,7 +10,7 @@ import { Mic, Square } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
-import { BigTextarea, Button, Notice, kitTextAdaptiv as kitText } from '@/components/kit'
+import { BigTextarea, Button, Notice, adaptiv, kitTextAdaptiv as kitText } from '@/components/kit'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useDictare } from '@/lib/ai/useDictare'
 import { track } from '@/lib/analytics/track'
@@ -47,7 +47,7 @@ export function PropuneriClient() {
   const inBrowser = useSyncExternalStore(faraAbonare, () => true, () => false)
   return (
     <AppShell header={<ScreenHeader title="Notează dintr-o frază" backHref="/dashboard" />}>
-      <ScreenBody>{inBrowser ? <Continut /> : <Schelet />}</ScreenBody>
+      <ScreenBody className="lg:px-3">{inBrowser ? <Continut /> : <Schelet />}</ScreenBody>
     </AppShell>
   )
 }
@@ -213,11 +213,19 @@ function Continut() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <p className={cn('min-w-0 break-words text-fg-muted', kitText.secondary)}>„{lista.fraza}”</p>
-        <Button type="button" variant="quiet" size="touch" className="shrink-0" disabled={seSalveaza !== null} onClick={altaFraza}>
-          Altă frază
-        </Button>
+      {/* Pe desktop, bara de unelte: fraza, „Altă frază” și „Salvează toate” pe un rând. */}
+      <div className="space-y-3 lg:flex lg:items-center lg:gap-3 lg:space-y-0">
+        <div className="flex items-start justify-between gap-3 lg:min-w-0 lg:flex-1 lg:items-center">
+          <p className={cn('min-w-0 break-words text-fg-muted', kitText.secondary)}>„{lista.fraza}”</p>
+          <Button type="button" variant="quiet" size="touch" className="shrink-0" disabled={seSalveaza !== null} onClick={altaFraza}>
+            Altă frază
+          </Button>
+        </div>
+        {!date.incarca && ramase > 0 ? (
+          <Button type="button" variant="primary" size="touch-lg" className={cn('w-full', adaptiv.butonPrincipal)} loading={seSalveaza !== null} disabled={gata.length === 0 || seSalveaza !== null} onClick={() => void salveaza(gata)}>
+            Salvează toate ({gata.length})
+          </Button>
+        ) : null}
       </div>
       {taiate ? <Notice tone="warning" title="Am luat doar primele 12 înregistrări. Pune restul într-o frază nouă." /> : null}
       {date.eroare ? <Notice tone="danger" title="Parcelele nu s-au încărcat. Verifică internetul și deschide din nou pagina." /> : null}
@@ -226,13 +234,7 @@ function Continut() {
         <Schelet />
       ) : (
         <>
-          {ramase > 0 ? (
-            <Button type="button" variant="primary" size="touch-lg" className="w-full" loading={seSalveaza !== null} disabled={gata.length === 0 || seSalveaza !== null} onClick={() => void salveaza(gata)}>
-              Salvează toate ({gata.length})
-            </Button>
-          ) : (
-            <Notice tone="success" title={salvate === 1 ? 'Am salvat o înregistrare.' : `Am salvat ${salvate} înregistrări.`} />
-          )}
+          {ramase === 0 ? <Notice tone="success" title={salvate === 1 ? 'Am salvat o înregistrare.' : `Am salvat ${salvate} înregistrări.`} /> : null}
           <div className="space-y-2.5">
             {lista.randuri.map((rand) => {
               const evaluare = evaluari.get(rand.poz)!

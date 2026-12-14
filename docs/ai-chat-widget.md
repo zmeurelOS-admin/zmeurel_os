@@ -299,6 +299,10 @@ The response is always formatted as an AI data stream (`0:"<json>"\n e:...\n d:.
 
 ---
 
+## Mai multe înregistrări dintr-o frază (promptul 45)
+
+O frază cu mai multe lucruri de notat („azi Alex 40 kg, Paula 35 și Maria 28”, ori două acțiuni diferite) e recunoscută pe server de `pareMaiMulte` (`src/lib/propuneri/text.ts`), **înainte** de verificarea cheii și de limită: chatul întoarce `{ type: 'form', form: 'propuneri' }`, fără apel la model, iar widgetul duce fraza pe `/propuneri`. Întrebările („cât am vândut și cât am cumpărat”) nu se potrivesc. Restul chatului nu s-a schimbat. Widgetul nu are în prezent un buton în aplicație; pagina se deschide din meniu.
+
 ## Session Memory
 
 Loads last 3 user/AI exchanges from `ai_conversations` table before each request. Each exchange contributes ~250 chars to context. Gracefully skipped if the table doesn't exist yet (catch block).
@@ -427,6 +431,10 @@ NOTIFY pgrst, 'reload schema';
 > **Note**: After adding columns to `profiles`, regenerate `src/types/supabase.ts` with `npx supabase gen types typescript` if you have the Supabase CLI configured.
 
 ---
+
+## Modelul pentru factură și frază
+
+`AI_GEMINI_STRUCTURAT_MODEL` (implicit `gemini-3.5-flash-lite`) e folosit doar de `/api/factura-din-poza` și `/api/propuneri`, prin `src/lib/ai/gemini-structurat.ts`. Nu schimbă modelul chatului. Jurnalul `[ai-structurat]` scrie modelul, durata și tokenii, nu și conținutul.
 
 ## Environment Variable
 
