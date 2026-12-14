@@ -156,3 +156,30 @@ describe('migrările financiare față de promptul 39', () => {
     }
   })
 })
+
+/** Limita AI pentru pozele de facturi (promptul 45): corpul din producție, plus liniile marcate `-- 45:`. */
+describe('migrarea limitei AI (promptul 45)', () => {
+  const sql = citeste('20261216100000_limita_ai_factura_poza.sql')
+  const [functie] = functii(sql)
+  const corp45 = functie.corp
+    .split('\n')
+    .filter((linie) => !linie.includes('-- 45:'))
+    .join('\n')
+
+  it('fără liniile marcate e exact corpul din producție (14.12.2026)', () => {
+    expect(functie.nume).toBe('check_and_log_ai_usage')
+    expect(createHash('md5').update(corp45).digest('hex')).toBe('c9e41aa4d4f00e0052284e84aac7071d')
+  })
+
+  it('doar `factura_poza` are limita mică: 5 pe om în 10 minute, 20 pe fermă pe oră', () => {
+    expect(faraComentarii(functie.corp)).toMatch(/IF p_feature = 'factura_poza' THEN\s+v_user_limit\s+:= 5;\s+v_tenant_limit := 20;\s+END IF;/)
+  })
+
+  it('e doar adăugire, cu drepturile de dinainte', () => {
+    const curat = faraComentarii(sql)
+    expect(curat).toMatch(/revoke execute on function public\.check_and_log_ai_usage\(uuid, uuid, text\) from public, anon;/)
+    expect(curat).toMatch(/grant execute on function public\.check_and_log_ai_usage\(uuid, uuid, text\) to authenticated, service_role;/)
+    expect(curat).not.toMatch(/\b(drop|alter|truncate|delete from)\b/i)
+    expect(sql).toContain('NEAPLICATĂ la scriere')
+  })
+})
