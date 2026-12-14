@@ -20,6 +20,7 @@ import {
   StepFormTitle,
   SuccessScreen,
   ToggleRow,
+  adaptiv,
   longDayRo,
   useStepForm,
   kitTextAdaptiv as kitText,
@@ -496,7 +497,7 @@ export function FacturaDinPozaForm({ open, onOpenChange, todayIso, initial = nul
           Scrie sumele în lei: nu le convertesc.
         </Notice>
       ) : null}
-      <Button type="button" variant="neutral" size="touch" className="h-auto min-h-touch w-full min-w-0 justify-start whitespace-normal px-3 py-2 text-left" aria-label={`Documentul: ${rezumatAntet}. Schimbă`} onClick={() => setVedere('antet')}>
+      <Button type="button" variant="neutral" size="touch" className={cn('h-auto min-h-touch w-full min-w-0 justify-start whitespace-normal px-3 py-2 text-left', adaptiv.control)} aria-label={`Documentul: ${rezumatAntet}. Schimbă`} onClick={() => setVedere('antet')}>
         <NotebookPen aria-hidden />
         <span className="min-w-0 break-words">{rezumatAntet}</span>
       </Button>

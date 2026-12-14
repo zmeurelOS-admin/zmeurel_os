@@ -3,7 +3,7 @@
 /** Un rând din listă: ce s-a înțeles, ce lipsește, alegerile care se fac pe loc și starea lui. */
 import { Banknote, CircleHelp, Coins, Receipt, Shovel, ShoppingBag, SprayCan, Sprout, type LucideIcon } from 'lucide-react'
 
-import { Button, Notice, StatusPill, kitTextAdaptiv as kitText, type StatusTone } from '@/components/kit'
+import { Button, Notice, StatusPill, adaptiv, kitTextAdaptiv as kitText, type StatusTone } from '@/components/kit'
 import { formatLei, formatLeiKg } from '@/lib/format-ro'
 import { ETICHETA_FEL, rezumatRand, type Alegeri, type ContextPropuneri, type Evaluare, type RandPropunere } from '@/lib/propuneri/reguli'
 import { curat } from '@/lib/propuneri/text'
@@ -50,7 +50,7 @@ export interface CardPropunereProps {
 }
 
 function Alegere({ activ = false, ...props }: { activ?: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
-  return <Button type="button" variant={activ ? 'primary' : 'neutral'} size="touch" className="h-auto min-h-touch whitespace-normal py-1 leading-tight" aria-pressed={activ} {...props} />
+  return <Button type="button" variant={activ ? 'primary' : 'neutral'} size="touch" className={cn('h-auto min-h-touch whitespace-normal py-1 leading-tight', adaptiv.control)} aria-pressed={activ} {...props} />
 }
 
 export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate, onAlege, onPeToate, onDeschide, onScoate, onReincearca }: CardPropunereProps) {
@@ -63,12 +63,12 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
 
   if (rand.scos) {
     return (
-      <li className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-muted px-3 py-2">
+      <article className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-muted px-3 py-2">
         <p className={cn('min-w-0 truncate text-fg-muted line-through', kitText.secondary)}>{citit.text}</p>
         <Button type="button" variant="quiet" size="touch" onClick={() => onScoate(false)}>
           Pune la loc
         </Button>
-      </li>
+      </article>
     )
   }
 
@@ -76,7 +76,7 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
   const persoane = coduri.has('culegator') || coduri.has('client') ? evaluare.persoana.candidati : []
 
   return (
-    <li className="space-y-2.5 rounded-card border border-border bg-surface p-3 shadow-1" data-propunere={evaluare.fel}>
+    <article className="space-y-2.5 rounded-card border border-border bg-surface p-3 shadow-1" data-propunere={evaluare.fel}>
       <div className="flex items-start gap-3">
         <Iconita className="mt-0.5 size-5 shrink-0 text-fg-muted" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
 
       {activ
         ? peToate.map((alegere) => (
-            <Button key={alegere.spus} type="button" variant="quiet" size="touch" className="h-auto min-h-touch whitespace-normal" onClick={() => onPeToate(alegere)}>
+            <Button key={alegere.spus} type="button" variant="quiet" size="touch" className={cn('h-auto min-h-touch whitespace-normal', adaptiv.control)} onClick={() => onPeToate(alegere)}>
               Pune {alegere.nume} la toate {alegere.cate}
             </Button>
           ))
@@ -191,6 +191,6 @@ export function CardPropunere({ rand, evaluare, ctx, seSalveaza, blocat, peToate
           ) : null}
         </div>
       ) : null}
-    </li>
+    </article>
   )
 }

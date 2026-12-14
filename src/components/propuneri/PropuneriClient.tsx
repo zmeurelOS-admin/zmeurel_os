@@ -233,7 +233,7 @@ function Continut() {
           ) : (
             <Notice tone="success" title={salvate === 1 ? 'Am salvat o înregistrare.' : `Am salvat ${salvate} înregistrări.`} />
           )}
-          <ul className="space-y-2.5">
+          <div className="space-y-2.5">
             {lista.randuri.map((rand) => {
               const evaluare = evaluari.get(rand.poz)!
               return (
@@ -253,7 +253,7 @@ function Continut() {
                 />
               )
             })}
-          </ul>
+          </div>
         </>
       )}
 

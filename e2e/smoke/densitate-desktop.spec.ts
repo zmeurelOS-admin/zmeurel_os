@@ -72,6 +72,8 @@ const RUTE_VEDERI = [
   '/tratamente?tab=analize&vedere=tabel',
   '/tratamente/magazie',
   '/tratamente/magazie?vedere=tabel',
+  // „Notează dintr-o frază” (promptul 45); lista și verificarea facturii se măsoară în `ai-45.spec.ts`.
+  '/propuneri',
   '/vanzari-butasi?sezon=toate&vedere=lista',
   '/vanzari?fara-pret=1',
   // Profitul pe parcele, pe ani (promptul 44).
