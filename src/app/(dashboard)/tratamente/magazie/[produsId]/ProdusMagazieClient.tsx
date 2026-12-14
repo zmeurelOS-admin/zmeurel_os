@@ -8,7 +8,7 @@ import { ClipboardCheck, Minus, Plus, Equal, TriangleAlert } from 'lucide-react'
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { adaptiv, ActiuniFisa, AntetFisa, PastilaStare, BigInput, BottomSheet, Button, EmptyState, ListRow, Notice, StatHero, kitTextAdaptiv as kitText } from '@/components/kit'
-import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
+import { CumparaturaMagazie } from '@/components/magazie/CumparaturaMagazie'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila } from '@/components/magazie/RandMagazie'
 import { FisaProdusMagazieDesktop } from '@/components/magazie/FisaProdusMagazieDesktop'
@@ -255,7 +255,7 @@ export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: s
         />
       </BottomSheet>
 
-      <AmCumparatStepForm
+      <CumparaturaMagazie
         open={cumparatOpen}
         onOpenChange={setCumparatOpen}
         todayIso={azi}

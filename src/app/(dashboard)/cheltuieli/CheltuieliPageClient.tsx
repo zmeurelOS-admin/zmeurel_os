@@ -10,6 +10,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { PageHeader } from '@/components/app/PageHeader'
 import { CategorieIcon } from '@/components/cheltuieli/CategorieIcon'
 import { CheltuieliDesktop } from '@/components/cheltuieli/CheltuieliDesktop'
+import { FacturaDinPozaForm, type FacturaCititaDeja } from '@/components/factura/FacturaDinPozaForm'
 import { CheltuialaRecurentaForm } from '@/components/cheltuieli/CheltuialaRecurentaForm'
 import { RecurenteLista } from '@/components/cheltuieli/RecurenteLista'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
@@ -122,6 +123,8 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
   const [yearOffset, setYearOffset] = useState(0)
 
   const [formOpen, setFormOpen] = useState(false)
+  // Documentul citit în formularul de cheltuială, trimis la „Factura din poză” („Pune și în Magazie”).
+  const [dinPoza, setDinPoza] = useState<FacturaCititaDeja | null>(null)
   const [formKind, setFormKind] = useState<FinancialKind>(initialTab === 'investitii' ? 'investitie' : 'cheltuiala')
   const [prefill, setPrefill] = useState<FinancialPrefill | null>(null)
   const [editing, setEditing] = useState<Cheltuiala | Investitie | null>(null)
@@ -765,6 +768,22 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
           parcele={parcele}
           prefill={prefill}
           editing={editing}
+          onPuneInMagazie={(citit) => {
+            // Niciodată două ferestre una peste alta: cheltuiala se închide (nesalvată), factura o face ea.
+            setFormOpen(false)
+            setDinPoza(citit)
+          }}
+        />
+      ) : null}
+
+      {todayIso ? (
+        <FacturaDinPozaForm
+          open={dinPoza !== null}
+          onOpenChange={(deschis) => {
+            if (!deschis) setDinPoza(null)
+          }}
+          todayIso={todayIso}
+          initial={dinPoza}
         />
       ) : null}
 

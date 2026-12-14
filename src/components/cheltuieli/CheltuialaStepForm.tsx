@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Camera, MapPin, NotebookPen, ReceiptText, Tag } from 'lucide-react'
+import { CalendarDays, Camera, MapPin, NotebookPen, Package, ReceiptText, Tag } from 'lucide-react'
 
 import {
   BigInput,
@@ -23,6 +23,7 @@ import {
   adaptiv,
 } from '@/components/kit'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import type { FacturaCititaDeja } from '@/components/factura/FacturaDinPozaForm'
 import { CampuriDocument, PlatitCu } from '@/components/registru/CampuriPlata'
 import { retineMetoda, ultimaMetoda } from '@/components/registru/ultima-metoda'
 import { track } from '@/lib/analytics/track'
@@ -37,6 +38,9 @@ import {
   type BonTable,
   type FaraBon,
 } from '@/lib/bonuri'
+import { citesteFactura } from '@/lib/factura/citeste'
+import { cheltuialaDinPoza } from '@/lib/factura/randuri'
+import type { FacturaCitita } from '@/lib/factura/schema'
 import {
   CATEGORII_CHELTUIELI,
   CATEGORII_INVESTITII,
@@ -56,6 +60,7 @@ import {
 } from '@/lib/supabase/queries/cheltuieli'
 import { createInvestitie, updateInvestitie, type Investitie } from '@/lib/supabase/queries/investitii'
 import { esteCheltuialaDinMagazie } from '@/lib/supabase/queries/magazie'
+import { getProduseFitosanitare } from '@/lib/supabase/queries/tratamente'
 import { citesteNota } from '@/lib/supabase/queries/registru'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
@@ -85,7 +90,18 @@ export interface CheltuialaStepFormProps {
   prefill?: FinancialPrefill | null
   /** Rândul editat. Formularul pornește pe sumă, cu valorile salvate. */
   editing?: Cheltuiala | Investitie | null
+  /** „Pune și în Magazie” (promptul 45), cu documentul deja citit. Lipsă = butonul nu apare. */
+  onPuneInMagazie?: (citit: FacturaCititaDeja) => void
 }
+
+/** „Completează din poză”: ce s-a citit din bonul ales acum. */
+type Citire =
+  | { stare: 'inactiv' }
+  | { stare: 'citesc' }
+  | { stare: 'eroare'; mesaj: string }
+  | { stare: 'gata'; factura: FacturaCitita; produse: number; monedaStraina: string | null }
+
+const FARA_CITIRE: Citire = { stare: 'inactiv' }
 
 const STEPS = ['categorie', 'suma'] as const
 const FIELDS = ['suma'] as const
@@ -167,6 +183,7 @@ export function CheltuialaStepForm({
   parcele,
   prefill = null,
   editing = null,
+  onPuneInMagazie,
 }: CheltuialaStepFormProps) {
   const queryClient = useQueryClient()
   const isInvestitie = kind === 'investitie'
@@ -220,6 +237,7 @@ export function CheltuialaStepForm({
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<{ suma: number; categorie: string; faraBon: FaraBon } | null>(null)
   const [bon, setBon] = useState<BonDraft>(NO_BON)
+  const [citire, setCitire] = useState<Citire>(FARA_CITIRE)
   const [bonPreparing, setBonPreparing] = useState(false)
   const [bonReadError, setBonReadError] = useState(false)
   const [bonUploadFailed, setBonUploadFailed] = useState(false)
@@ -271,6 +289,7 @@ export function CheltuialaStepForm({
     setBonReadError(false)
     setBonUploadFailed(false)
     setNotaScrisa(null)
+    setCitire(FARA_CITIRE)
 
     setChoice(null)
     setConfirmingClose(false)
@@ -348,6 +367,7 @@ export function CheltuialaStepForm({
       const blob = await prepareBonImage(file)
       if (liveKeyRef.current !== key) return
       setBon({ kind: 'new', blob, previewUrl: URL.createObjectURL(blob) })
+      setCitire(FARA_CITIRE)
     } catch {
       if (liveKeyRef.current === key) setBonReadError(true)
     } finally {
@@ -355,7 +375,40 @@ export function CheltuialaStepForm({
     }
   }
 
+  // Poza bonului, citită de AI: completează câmpurile, nu salvează nimic.
+  const completeazaDinPoza = async () => {
+    if (bon.kind !== 'new' || citire.stare === 'citesc') return
+    const key = form.clientSyncId
+    const blob = bon.blob
+    setCitire({ stare: 'citesc' })
+    const [rezultat, catalog] = await Promise.all([
+      citesteFactura(blob),
+      queryClient.fetchQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000 }).catch(() => []),
+    ])
+    if (liveKeyRef.current !== key) return
+    if (!rezultat.ok) {
+      setCitire({ stare: 'eroare', mesaj: rezultat.mesaj })
+      return
+    }
+    const citit = cheltuialaDinPoza(
+      rezultat.factura,
+      catalog.map((produs) => ({ id: produs.id, nume: produs.nume_comercial, tip: produs.tip, inMagazie: false })),
+      todayIso,
+    )
+    setDraft((previous) => ({
+      ...previous,
+      categorie: citit.categorie,
+      date: citit.data ?? previous.date,
+      furnizor: citit.furnizor ?? previous.furnizor,
+      sumaFromChat: false,
+    }))
+    if (citit.suma !== null) fields.setValue('suma', citit.suma)
+    if (cuNota && (citit.documentTip || citit.numar)) setNotaScrisa({ ...nota, documentTip: citit.documentTip, documentNr: citit.numar ?? '' })
+    setCitire({ stare: 'gata', factura: rezultat.factura, produse: citit.produseMagazie, monedaStraina: citit.monedaStraina })
+  }
+
   const dropBon = () => {
+    setCitire(FARA_CITIRE)
     setBon(NO_BON)
     setBonReadError(false)
     setBonUploadFailed(false)
@@ -631,6 +684,28 @@ export function CheltuialaStepForm({
           </Button>
         ) : null}
         <BonRow bon={bon} savedUrl={savedBonUrl} preparing={bonPreparing} disabled={saving} onPick={pickBon} onRemove={dropBon} />
+        {bon.kind === 'new' && !editing && !isInvestitie && memberRole !== 'operator' && online ? (
+          citire.stare === 'gata' ? (
+            <div className="space-y-2">
+              <p role="status" className={cn('text-center font-semibold text-info-text', kitText.secondary)}>
+                {citire.monedaStraina ? `Documentul e în ${citire.monedaStraina}: scrie suma în lei.` : 'Completat din poză: verifică suma, data și categoria.'}
+              </p>
+              {citire.produse > 0 && onPuneInMagazie ? (
+                <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => onPuneInMagazie({ factura: citire.factura, poza: bon.blob })}>
+                  <Package aria-hidden />
+                  {citire.produse === 1 ? 'Pune și în Magazie (un produs)' : `Pune și în Magazie (${citire.produse} produse)`}
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              {citire.stare === 'eroare' ? <Notice tone="danger" title={citire.mesaj} /> : null}
+              <Button type="button" variant="neutral" size="touch" className="w-full" loading={citire.stare === 'citesc'} disabled={saving} onClick={() => void completeazaDinPoza()}>
+                {citire.stare === 'citesc' ? 'Se citește…' : citire.stare === 'eroare' ? 'Încearcă din nou' : 'Completează din poză'}
+              </Button>
+            </>
+          )
+        ) : null}
         {/*
           Problemele cu bonul stau aici, sub rândul bonului, nu deasupra sumei: la 390 px o bandă deasupra
           împingea suma sub tastatură. „Încearcă din nou” e butonul principal de jos.

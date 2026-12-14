@@ -241,3 +241,40 @@ export function dataDocument(data: string | null, azi: string): string | null {
   const zi = new Date(`${data}T12:00:00Z`)
   return Number.isNaN(zi.getTime()) || zi.toISOString().slice(0, 10) !== data ? null : data
 }
+
+// ─── „Completează din poză” (Cheltuieli) ─────────────────────────────────────────────────────────────────────────
+
+export interface CheltuialaDinPoza {
+  /** `null` = necitită sau în altă monedă: o scrie omul. */
+  suma: number | null
+  data: string | null
+  furnizor: string | null
+  categorie: CategorieCheltuiala
+  documentTip: (typeof DOCUMENT_DIN_FEL)[keyof typeof DOCUMENT_DIN_FEL]
+  numar: string | null
+  /** Câte rânduri par produse de Magazie. */
+  produseMagazie: number
+  monedaStraina: string | null
+}
+
+export const monedaStraina = (moneda: string | null): string | null => (moneda && !/^\s*(ron|lei)\.?\s*$/i.test(moneda) ? moneda.trim() : null)
+
+/** Ce se completează într-o singură cheltuială: totalul documentului și categoria cu cei mai mulți bani. */
+export function cheltuialaDinPoza(factura: FacturaCitita, produse: readonly ProdusFacturaDePotrivit[], azi: string): CheltuialaDinPoza {
+  const randuri = randuriDinFactura(factura, produse)
+  const peCategorie = new Map<CategorieCheltuiala, number>()
+  for (const rand of randuri) peCategorie.set(rand.categorie, bani((peCategorie.get(rand.categorie) ?? 0) + (rand.pret ?? 0)))
+  const categorie = [...peCategorie].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Altele'
+  const straina = monedaStraina(factura.moneda)
+  const total = factura.total ?? sumaRandurilor(randuri)
+  return {
+    suma: straina || !(total > 0) ? null : bani(total),
+    data: dataDocument(factura.data, azi),
+    furnizor: factura.furnizor?.trim() || null,
+    categorie,
+    documentTip: DOCUMENT_DIN_FEL[factura.fel],
+    numar: factura.numar?.trim() || null,
+    produseMagazie: randuri.filter((rand) => !rand.doarCheltuiala && (rand.potrivire.fel === 'ales' || tipProdusDinDenumire(rand.denumire) !== 'altul')).length,
+    monedaStraina: straina,
+  }
+}

@@ -6,6 +6,7 @@ import { cantitateInStoc, unitatePentruProdusNou } from '../cantitati'
 import {
   cantitateRand,
   cheieIntrare,
+  cheltuialaDinPoza,
   cheltuieliDinRanduri,
   cuProdus,
   dataDocument,
@@ -177,5 +178,29 @@ describe('rândurile de verificat', () => {
     expect(dataDocument('2027-01-01', '2026-12-14')).toBeNull()
     expect(dataDocument('2026-02-31', '2026-12-14')).toBeNull()
     expect(dataDocument('1 dec', '2026-12-14')).toBeNull()
+  })
+})
+
+describe('„Completează din poză”', () => {
+  const bon = factura(
+    [rand({ denumire: 'Motorină', valoare_cu_tva: 300 }), rand({ denumire: 'Switch 1 kg', valoare_cu_tva: 120 })],
+    { fel: 'bon', furnizor: ' Petrom ', numar: ' 55 ', total: 420 },
+  )
+
+  it('ia totalul, categoria cu cei mai mulți bani și numără produsele de magazie', () => {
+    expect(cheltuialaDinPoza(bon, PRODUSE, '2026-12-14')).toEqual({
+      suma: 420,
+      data: '2026-12-01',
+      furnizor: 'Petrom',
+      categorie: 'Combustibil',
+      documentTip: 'bon',
+      numar: '55',
+      produseMagazie: 1,
+      monedaStraina: null,
+    })
+  })
+
+  it('în altă monedă nu completează suma', () => {
+    expect(cheltuialaDinPoza({ ...bon, moneda: 'EUR' }, PRODUSE, '2026-12-14')).toMatchObject({ suma: null, monedaStraina: 'EUR' })
   })
 })

@@ -244,7 +244,7 @@ export async function getMiscariMagazie(): Promise<MiscareCuProdus[]> {
 // ─── Scrierea ────────────────────────────────────────────────────────────────────────────────────
 
 /** Produsul intră în magazie (prima dată): unitatea lui. Un rând existent nu se schimbă. */
-async function asiguraProdus(db: Db, tenantId: string, produsId: string, unitate: UnitateStoc): Promise<void> {
+export async function asiguraProdus(db: Db, tenantId: string, produsId: string, unitate: UnitateStoc): Promise<void> {
   const { error } = await table(db, 'magazie_produse').upsert(
     { tenant_id: tenantId, produs_id: produsId, unitate_stoc: unitate },
     { onConflict: 'tenant_id,produs_id', ignoreDuplicates: true },
@@ -253,7 +253,7 @@ async function asiguraProdus(db: Db, tenantId: string, produsId: string, unitate
 }
 
 /** Inserarea unei mișcări cu cheie de idempotență: `23505` pe cheie = rândul există deja (reîncercare). */
-async function insereazaMiscare(db: Db, row: Record<string, unknown>): Promise<void> {
+export async function insereazaMiscare(db: Db, row: Record<string, unknown>): Promise<void> {
   // Fără `select()`: operatorul nu are drept de citire pe tabel.
   const { error } = await table(db, 'magazie_miscari').insert(row)
   if (!error) return

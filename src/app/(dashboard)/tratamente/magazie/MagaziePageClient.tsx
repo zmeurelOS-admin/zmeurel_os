@@ -9,7 +9,7 @@ import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { BaraUnelte, Button, CorpDesktop, EmptyState, FileDesktop, FilterPills, Notice, PastilaStare, RandLista, StatTile, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ColoanaTabel } from '@/components/kit'
 import { ComutatorVedere } from '@/components/comenzi/ComutatoareComenzi'
-import { AmCumparatStepForm } from '@/components/magazie/AmCumparatStepForm'
+import { CumparaturaMagazie } from '@/components/magazie/CumparaturaMagazie'
 import { AmNumaratStepForm } from '@/components/magazie/AmNumaratStepForm'
 import { MagazieIndisponibila, RandMagazie } from '@/components/magazie/RandMagazie'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
@@ -327,7 +327,7 @@ export function MagaziePageClient() {
       </ScreenBody>
       )}
 
-      <AmCumparatStepForm open={cumparatOpen} onOpenChange={setCumparatOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} esteProprietar={esteProprietar} />
+      <CumparaturaMagazie open={cumparatOpen} onOpenChange={setCumparatOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} esteProprietar={esteProprietar} />
       <AmNumaratStepForm open={numaratOpen} onOpenChange={setNumaratOpen} todayIso={azi} catalog={catalogQuery.data ?? []} stoc={stoc} />
     </AppShell>
   )

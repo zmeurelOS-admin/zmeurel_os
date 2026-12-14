@@ -60,6 +60,9 @@ export const KIT_RULE_DIRS = [
   // Magazia (promptul 28): pagina stă sub src/app/(dashboard)/tratamente/magazie.
   'src/components/magazie',
   'src/lib/magazie',
+  // Factura din poză (promptul 45).
+  'src/components/factura',
+  'src/lib/factura',
   // Capcanele (promptul 29): tab-ul din Tratamente, fișa grupului (sub src/app/(dashboard)/tratamente/capcane), logica.
   'src/components/capcane',
   'src/lib/capcane',

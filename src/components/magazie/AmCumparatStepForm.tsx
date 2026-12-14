@@ -62,6 +62,10 @@ export interface AmCumparatStepFormProps {
   esteProprietar: boolean
   /** Din fișa produsului: formularul pornește direct la cantitate. */
   produsInitial?: string | null
+  /** „Din poză” (promptul 45): lipsă = butonul nu apare. */
+  onDinPoza?: () => void
+  /** Poza păstrată la „Completez de mână”: intră ca poză a bonului. */
+  bonInitial?: Blob | null
 }
 
 /**
@@ -69,7 +73,7 @@ export interface AmCumparatStepFormProps {
  * data, furnizorul, poza bonului și „Trece și la cheltuieli”. Operatorul nu vede prețul, bonul și comutatorul.
  * Cheia formularului e `client_sync_id` al mișcării; cheltuiala are cheia ei, aceeași cât e deschis formularul.
  */
-export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc, esteProprietar, produsInitial = null }: AmCumparatStepFormProps) {
+export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc, esteProprietar, produsInitial = null, onDinPoza, bonInitial = null }: AmCumparatStepFormProps) {
   const queryClient = useQueryClient()
   const form = useStepForm({ steps: STEPS, open, initialStep: produsInitial ? 'cantitate' : undefined, analytics: { moduleName: 'magazie' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 6 })
@@ -106,7 +110,7 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
     setData(null)
     setFurnizor('')
     setTreceLaCheltuieli(true)
-    setBon(null)
+    setBon(bonInitial && esteProprietar ? { blob: bonInitial, previewUrl: URL.createObjectURL(bonInitial) } : null)
     setBonPreparing(false)
     setBonReadError(false)
     setVedere(null)
@@ -249,6 +253,13 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
     }
     return false
   }
+
+  const butonDinPoza = onDinPoza ? (
+    <Button type="button" variant="neutral" size="touch" className="w-full" onClick={onDinPoza}>
+      <Camera aria-hidden />
+      Din poză (factură sau bon)
+    </Button>
+  ) : null
 
   const activ = fields.active
   const pasCantitate = (
@@ -416,6 +427,7 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
     content = (
       <div className="space-y-4">
         <StepFormTitle>Ce ai cumpărat?</StepFormTitle>
+        {butonDinPoza}
         <AlegeProdus catalog={catalog} recente={recente} doarZmeur={false} dejaAlese={new Set()} onAlege={alegeProdus} onProdusNou={() => setVedere('produs-nou')} />
       </div>
     )
@@ -454,17 +466,20 @@ export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc
                 </Button>
               </div>
             ) : (
-              <AlegeProdus
-                catalog={catalog}
-                recente={recente}
-                doarZmeur={false}
-                dejaAlese={new Set()}
-                onAlege={(ales) => {
-                  alegeProdus(ales)
-                  setAltProdus(false)
-                }}
-                onProdusNou={() => setVedere('produs-nou')}
-              />
+              <div className="space-y-4">
+                {butonDinPoza}
+                <AlegeProdus
+                  catalog={catalog}
+                  recente={recente}
+                  doarZmeur={false}
+                  dejaAlese={new Set()}
+                  onAlege={(ales) => {
+                    alegeProdus(ales)
+                    setAltProdus(false)
+                  }}
+                  onProdusNou={() => setVedere('produs-nou')}
+                />
+              </div>
             ),
         },
         {
