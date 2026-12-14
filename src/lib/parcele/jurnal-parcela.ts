@@ -34,6 +34,8 @@ type RecoltareJurnal = {
   kg_cal1: number | null
   kg_cal2: number | null
   culegator_id: string | null
+  /** Rândurile adunate pe zi (drumul minim) nu au culegător, doar numărul lor. */
+  nr_culegatori?: number
   created_at: string
 }
 
@@ -72,19 +74,20 @@ export function jurnalParcela(input: {
   const intrari: IntrareJurnal[] = []
 
   // Recoltări: una pe zi, cu kg adunate și câți culegători.
-  const recoltariPeZi = new Map<string, { kg: number; culegatori: Set<string>; moment: string }>()
+  const recoltariPeZi = new Map<string, { kg: number; culegatori: Set<string>; numarati: number; moment: string }>()
   for (const recoltare of input.recoltari) {
     if (recoltare.parcela_id !== parcelaId) continue
     const zi = String(recoltare.data ?? '').slice(0, 10)
     if (!zi) continue
-    const acc = recoltariPeZi.get(zi) ?? { kg: 0, culegatori: new Set<string>(), moment: recoltare.created_at }
+    const acc = recoltariPeZi.get(zi) ?? { kg: 0, culegatori: new Set<string>(), numarati: 0, moment: recoltare.created_at }
     acc.kg += kg(recoltare.kg_cal1) + kg(recoltare.kg_cal2)
     if (recoltare.culegator_id) acc.culegatori.add(recoltare.culegator_id)
+    acc.numarati += recoltare.nr_culegatori ?? 0
     if (recoltare.created_at > acc.moment) acc.moment = recoltare.created_at
     recoltariPeZi.set(zi, acc)
   }
   for (const [zi, acc] of recoltariPeZi) {
-    const n = acc.culegatori.size
+    const n = Math.max(acc.culegatori.size, acc.numarati)
     intrari.push({
       key: `recoltare:${zi}`,
       tip: 'recoltare',

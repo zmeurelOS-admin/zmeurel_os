@@ -1,6 +1,7 @@
 import { getSupabase } from '../client'
 import { upsertManoperaCheltuiala } from './manopera-auto'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
+import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
 const RECOLTARI_SELECT =
@@ -20,6 +21,8 @@ export interface Recoltare {
   created_at: string
   updated_at: string
   tenant_id: string | null
+  /** Doar pe rândurile din `recoltari_pentru_module()` (adunate pe zi și parcelă, fără nume): câți au cules. */
+  nr_culegatori?: number
 }
 
 export interface CreateRecoltareInput {
@@ -211,7 +214,38 @@ function toSchemaAwareError(error: RecoltareRpcError | null): Error {
   return new Error(error?.message || 'Operatiunea pe recoltari a esuat.')
 }
 
+/**
+ * Un rând din lista minimă (o zi pe o parcelă): fără culegător, tarif, bani și observații. Cine are doar Tratamente
+ * primește ziua și parcela; kilogramele lipsesc.
+ */
+export function recoltareDinMinim(rand: RandMinim<'recoltari_pentru_module'>): Recoltare {
+  const moment = rand.created_at ?? rand.data
+  return {
+    id: `zi:${rand.parcela_id ?? '-'}:${rand.data}`,
+    id_recoltare: '',
+    data: rand.data,
+    parcela_id: rand.parcela_id,
+    culegator_id: null,
+    nr_culegatori: Number(rand.nr_culegatori ?? 0),
+    kg_cal1: Number(rand.kg_cal1 ?? 0),
+    kg_cal2: Number(rand.kg_cal2 ?? 0),
+    pret_lei_pe_kg_snapshot: 0,
+    valoare_munca_lei: 0,
+    observatii: null,
+    created_at: moment,
+    updated_at: moment,
+    tenant_id: null,
+  }
+}
+
 export async function getRecoltari(): Promise<Recoltare[]> {
+  return citesteDupaDrepturi('recoltari_pentru_module', {
+    tabel: getRecoltariDinTabel,
+    minim: (randuri) => randuri.map(recoltareDinMinim),
+  })
+}
+
+async function getRecoltariDinTabel(): Promise<Recoltare[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 

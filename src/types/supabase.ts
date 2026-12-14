@@ -5197,6 +5197,53 @@ export type Database = {
       }
     }
     Functions: {
+      aplicari_pentru_module: {
+        Args: never
+        Returns: {
+          created_at: string
+          data_aplicata: string | null
+          data_planificata: string | null
+          id: string
+          lot_id: string | null
+          metoda_aplicare: string | null
+          parcela_id: string
+          produse: Json
+          status: string
+          tip_interventie: string | null
+        }[]
+      }
+      produse_pentru_comenzi: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          nume: string
+          status: string
+        }[]
+      }
+      recoltari_pentru_module: {
+        Args: never
+        Returns: {
+          created_at: string | null
+          data: string
+          kg_cal1: number | null
+          kg_cal2: number | null
+          nr_culegatori: number | null
+          parcela_id: string | null
+        }[]
+      }
+      setari_pentru_module: {
+        Args: never
+        Returns: {
+          analize_public_implicit: Json
+          are_loc: boolean
+          prag_capcane: Json
+          pret_prag_maxim_lei_kg: number | null
+          pret_prag_minim_lei_kg: number | null
+          pret_standard_activ_lei_kg: number | null
+          pret_standard_perioada: string | null
+        }[]
+      }
       clienti_pentru_comenzi: {
         Args: never
         Returns: {

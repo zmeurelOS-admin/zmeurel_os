@@ -8,7 +8,7 @@
  */
 import { getSupabase } from '@/lib/supabase/client'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
-import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
+import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { AplicareDeSalvat } from '@/lib/tratamente/formular'
 import type { AplicareRow, ProdusCatalog } from '@/lib/tratamente/model'
@@ -48,8 +48,60 @@ const toError = (error: { code?: string; message?: string }) =>
 
 const PAGE = 1000
 
+type ProdusMinim = { ordine: number; nume: string | null; tip: string | null; pauza_zile: number | null }
+
+/**
+ * Un rând din lista minimă (Recoltări: pauza; Parcele: jurnalul): fără doze, cantități, note, cine și vreme. Produsul din
+ * antet (aplicările vechi din plan) vine deja ca rând de produs, deci pauza iese la fel ca din tabel.
+ */
+export function aplicareDinMinim(rand: RandMinim<'aplicari_pentru_module'>): AplicareRow {
+  const produse = (Array.isArray(rand.produse) ? rand.produse : []) as unknown as ProdusMinim[]
+  return {
+    id: rand.id,
+    parcela_id: rand.parcela_id,
+    status: rand.status,
+    data_planificata: rand.data_planificata,
+    data_aplicata: rand.data_aplicata,
+    metoda_aplicare: rand.metoda_aplicare,
+    tip_interventie: rand.tip_interventie,
+    sursa: 'manuala',
+    observatii: null,
+    created_at: rand.created_at,
+    produs_id: null,
+    produs_nume_manual: null,
+    doza_ml_per_hl: null,
+    doza_l_per_ha: null,
+    meteo_snapshot: null,
+    lot_id: rand.lot_id,
+    produs: null,
+    produse: produse.map((produs) => ({
+      id: `${rand.id}:${produs.ordine}`,
+      ordine: produs.ordine,
+      produs_id: null,
+      produs_nume_manual: null,
+      produs_nume_snapshot: produs.nume ?? '',
+      substanta_activa_snapshot: null,
+      tip_snapshot: produs.tip,
+      frac_irac_snapshot: null,
+      phi_zile_snapshot: produs.pauza_zile,
+      doza_ml_per_hl: null,
+      doza_l_per_ha: null,
+      cantitate_totala: null,
+      unitate_cantitate: null,
+      cantitate_text: null,
+    })),
+  }
+}
+
 /** Aplicările fermei (toate statusurile), cu produsele lor. Cele mai noi întâi. */
 export async function getAplicariTratament(): Promise<AplicareRow[]> {
+  return citesteDupaDrepturi('aplicari_pentru_module', {
+    tabel: getAplicariDinTabel,
+    minim: (randuri) => randuri.map(aplicareDinMinim),
+  })
+}
+
+async function getAplicariDinTabel(): Promise<AplicareRow[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const { tratamenteLot } = await loadSchemaFeaturesSafe()

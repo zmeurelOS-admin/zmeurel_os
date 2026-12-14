@@ -49,7 +49,7 @@ describe.each(POLITICI)('%s', (fisier, nume, tabele) => {
 })
 
 describe('cine citește tabelul întreg', () => {
-  const module = migrare(POLITICI[0][0])
+  const peModule = migrare(POLITICI[0][0])
   const proprietar = migrare(POLITICI[1][0])
 
   it.each([
@@ -58,7 +58,7 @@ describe('cine citește tabelul întreg', () => {
     ['aplicari_tratament_produse', ['tratamente']],
     ['produse', ['produse']],
   ] as const)('%s: doar cu dreptul pe modulul lui', (nume, asteptate) => {
-    expect([...corpPolitica(module, nume).matchAll(/operator_can_(?:read|write)\('(\w+)'\)/g)].map((m) => m[1])).toEqual([...asteptate])
+    expect([...corpPolitica(peModule, nume).matchAll(/operator_can_(?:read|write)\('(\w+)'\)/g)].map((m) => m[1])).toEqual([...asteptate])
   })
 
   it('setările și stocul: doar proprietarul', () => {

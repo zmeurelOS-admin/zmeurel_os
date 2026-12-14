@@ -7,6 +7,7 @@
 import { accessLevelForModule } from '@/lib/farm-members/access'
 import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import type { EstimareSezon, RecoltareEstimare } from '@/lib/parcele/estimare'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
@@ -77,8 +78,16 @@ export async function getRecoltariParcelaAn(parcelaId: string, an: number): Prom
 
 /** Toate recoltările unei parcele (anii de pe fișă, la operator). */
 export async function getRecoltariParcela(parcelaId: string): Promise<RecoltareEstimare[]> {
-  const supabase = getSupabase()
-  const { data, error } = await supabase.from('recoltari').select('parcela_id,data,kg_cal1,kg_cal2').eq('parcela_id', parcelaId)
-  if (error) throw error
-  return (data ?? []) as unknown as RecoltareEstimare[]
+  return citesteDupaDrepturi('recoltari_pentru_module', {
+    tabel: async () => {
+      const supabase = getSupabase()
+      const { data, error } = await supabase.from('recoltari').select('parcela_id,data,kg_cal1,kg_cal2').eq('parcela_id', parcelaId)
+      if (error) throw error
+      return (data ?? []) as unknown as RecoltareEstimare[]
+    },
+    minim: (randuri) =>
+      randuri
+        .filter((rand) => rand.parcela_id === parcelaId)
+        .map((rand) => ({ parcela_id: rand.parcela_id, data: rand.data, kg_cal1: rand.kg_cal1, kg_cal2: rand.kg_cal2 })),
+  })
 }
