@@ -2,7 +2,7 @@
  * Cele 5 exemple ale raportului 45: 2 facturi inventate și cele 3 fraze din prompt, prin rutele aplicației, dintr-un
  * demo nou. Nu apasă „Salvează”: scrie în demo doar contorul de limită.
  *
- *   node scripts/ai-45-exemple.mjs [adresa]             apeluri reale (serverul are nevoie de cheia Gemini)
+ *   node scripts/ai-45-exemple.mjs [adresa]             apeluri reale (serverul are nevoie de cheia Anthropic)
  *   node scripts/ai-45-exemple.mjs [adresa] --simulat   fără apel la model, doar pentru capturi
  *
  * Capturile (360 și 1440 × 900) și răspunsurile reale ajung în `docs/redesign/capturi-45/`. Un răspuns real reușit nu

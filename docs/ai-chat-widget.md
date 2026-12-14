@@ -434,7 +434,7 @@ NOTIFY pgrst, 'reload schema';
 
 ## Modelul pentru factură și frază
 
-`AI_GEMINI_STRUCTURAT_MODEL` (implicit `gemini-3.5-flash-lite`) e folosit doar de `/api/factura-din-poza` și `/api/propuneri`, prin `src/lib/ai/gemini-structurat.ts`. Nu schimbă modelul chatului. Jurnalul `[ai-structurat]` scrie modelul, durata și tokenii, nu și conținutul.
+`/api/factura-din-poza` și `/api/propuneri` nu folosesc Gemini, ci Claude, prin `src/lib/ai/structurat.ts`: același drum ca „Din mesaj” (`fetch` la API-ul Anthropic, cheia `ANTHROPIC_API_KEY`). Modelul e `AI_STRUCTURAT_MODEL`, implicit `claude-haiku-5-5`. Nu schimbă modelul chatului. Jurnalul `[ai-structurat]` scrie modelul, durata și tokenii, nu și conținutul.
 
 ## Environment Variable
 

@@ -8,7 +8,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
-import { genereazaStructurat } from '@/lib/ai/gemini-structurat'
+import { genereazaStructurat } from '@/lib/ai/structurat'
 import { checkPersistentAiLimit } from '@/lib/ai/paste-to-x-handler-factory'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { ziuaRo } from '@/lib/tratamente/zile'

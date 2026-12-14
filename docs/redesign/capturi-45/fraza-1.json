@@ -1,0 +1,67 @@
+{
+  "status": 200,
+  "ms": 3944,
+  "corp": {
+    "ok": true,
+    "propuneri": [
+      {
+        "fel": "recoltare",
+        "text": "azi Alex 40 kg",
+        "data": "2026-12-14",
+        "persoana": "Alex",
+        "parcele": [
+          "Maravilla"
+        ],
+        "produse": [],
+        "cantitate": 40,
+        "unitate": "kg",
+        "calitate": null,
+        "suma": null,
+        "suma_fel": null,
+        "plata": null,
+        "lucrare": null,
+        "nota": null,
+        "neclare": []
+      },
+      {
+        "fel": "recoltare",
+        "text": "Paula 35",
+        "data": "2026-12-14",
+        "persoana": "Paula",
+        "parcele": [
+          "Maravilla"
+        ],
+        "produse": [],
+        "cantitate": 35,
+        "unitate": "kg",
+        "calitate": null,
+        "suma": null,
+        "suma_fel": null,
+        "plata": null,
+        "lucrare": null,
+        "nota": null,
+        "neclare": []
+      },
+      {
+        "fel": "recoltare",
+        "text": "Maria 28",
+        "data": "2026-12-14",
+        "persoana": "Maria",
+        "parcele": [
+          "Maravilla"
+        ],
+        "produse": [],
+        "cantitate": 28,
+        "unitate": "kg",
+        "calitate": null,
+        "suma": null,
+        "suma_fel": null,
+        "plata": null,
+        "lucrare": null,
+        "nota": null,
+        "neclare": []
+      }
+    ],
+    "taiate": false
+  }
+}

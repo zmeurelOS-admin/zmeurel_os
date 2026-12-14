@@ -1,0 +1,55 @@
+{
+  "status": 200,
+  "ms": 4505,
+  "corp": {
+    "ok": true,
+    "propuneri": [
+      {
+        "fel": "tratament",
+        "text": "ieri am stropit parcela 2 cu Switch 1 kg/ha",
+        "data": "2026-12-13",
+        "persoana": null,
+        "parcele": [
+          "parcela 2"
+        ],
+        "produse": [
+          {
+            "nume": "Switch",
+            "doza": 1,
+            "doza_unitate": "kg/ha"
+          }
+        ],
+        "cantitate": null,
+        "unitate": null,
+        "calitate": null,
+        "suma": null,
+        "suma_fel": null,
+        "plata": null,
+        "lucrare": null,
+        "nota": null,
+        "neclare": []
+      },
+      {
+        "fel": "cheltuiala",
+        "text": "am cumpărat 3 saci de îngrășământ cu 450 lei",
+        "data": "2026-12-13",
+        "persoana": null,
+        "parcele": [],
+        "produse": [],
+        "cantitate": 3,
+        "unitate": "saci",
+        "calitate": null,
+        "suma": 450,
+        "suma_fel": "total",
+        "plata": null,
+        "lucrare": null,
+        "nota": "îngrășământ",
+        "neclare": [
+          "persoana",
+          "plata"
+        ]
+      }
+    ],
+    "taiate": false
+  }
+}

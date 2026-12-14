@@ -4,6 +4,8 @@
 confirmare (§2.3), variabila nouă de model (§1.2), migrarea aplicată după raport (§4).
 Aplicarea migrării **nu** face parte din rularea de implementare.
 
+**Schimbat tot pe 14 decembrie:** factura și fraza merg la Claude, nu la Gemini (deciziile 2 și 4).
+
 ## Context
 
 Azi fiecare cumpărătură se scrie de mână, produs cu produs, iar o zi cu trei culegători înseamnă trei formulare. Vrem:
@@ -46,16 +48,16 @@ Branch: `redesign/45`, din `origin/main` (`12b14c2`, după 44, 46 și 47). Nimic
 ### 1.2 Ruta `/api/factura-din-poza`
 
 Pașii: aceeași origine → utilizator → drept („Scrie” pe Tratamente sau proprietar) → poza e JPEG / PNG / WebP de cel mult
-2 MB → limita → Gemini → verificarea cu Zod → răspuns. Poza e micșorată înainte cu `prepareBonImage` (1600 px).
+2 MB → limita → Claude → verificarea cu Zod → răspuns. Poza e micșorată înainte cu `prepareBonImage` (1600 px).
 
 - **La model pleacă doar poza și instrucțiunile noastre.** Niciun nume de fermă, produs, client sau preț din bază. Poza
   conține ce e tipărit pe factură, deci și numele tău. Nu se ține și nu apare în jurnale.
 - Pentru operator, ruta scoate prețurile și totalul din răspuns înainte să ajungă la telefon.
-- Timp maxim 30 de secunde. Răspuns de cel mult 3.000 de tokeni, fără „gândire”; dacă modelul nu acceptă opțiunea, cererea
+- Timp maxim 30 de secunde. Răspuns de cel mult 6.000 de tokeni, fără „gândire”; dacă modelul nu acceptă opțiunea, cererea
   se reia fără ea, ca în chat. Textul scris pe factură e tratat ca date, nu ca instrucțiuni.
-- **Modelul**: variabila nouă `AI_GEMINI_STRUCTURAT_MODEL`, implicit `gemini-3.5-flash-lite`, pentru factură și pentru frază.
-  Înainte de orice altceva probez implicitul cu un apel real, pe o factură inventată. Dacă nu răspunde, aleg alt model Gemini
-  disponibil și scriu în raport care și de ce. `AI_GEMINI_MODEL` și chatul nu se schimbă.
+- **Modelul**: variabila nouă `AI_STRUCTURAT_MODEL`, implicit `claude-haiku-5-5`, pentru factură și pentru frază. Apelul e
+  cel al „Din mesaj”: `fetch` la API-ul Anthropic, cu `ANTHROPIC_API_KEY`, fără pachet nou. `AI_GEMINI_MODEL` și chatul nu se
+  schimbă.
 
 Schema (Zod; tot ce nu se citește e `null`, nu ghicit):
 
@@ -186,7 +188,7 @@ const propunere = z.object({
 const raspuns = z.object({ propuneri: z.array(propunere) })
 ```
 
-O listă plată, nu câte o formă pe tip: Gemini urmează mai sigur schemele simple. Transformarea pe tipuri o face codul nostru.
+O listă plată, nu câte o formă pe tip: modelul urmează mai sigur schemele simple. Transformarea pe tipuri o face codul nostru.
 
 ### 2.3 Potrivirea și regulile
 
@@ -236,9 +238,8 @@ Modificări mici, opționale, în formularele existente: `useStepForm` primește
 | Poză (`factura_poza`) | 5 în 10 minute | 20 pe oră | ~2.000 de tokeni intrare, ~1.000 ieșire |
 | Frază (`propuneri`) | 20 în 10 minute | 100 pe oră | ~900 intrare, ~300 ieșire |
 
-Costul, după prețurile găsite azi: pe `gemini-3.5-flash-lite` intrarea e 0,30 dolari la un milion de tokeni; prețul de ieșire nu l-am
-găsit. Pe modelul cel mai scump, `gemini-3.8-flash` de la 1 ianuarie 2027 (1,50 / 7,50), o poză ar fi cam 0,011 dolari și o frază
-0,004; pe cel implicit, mai puțin. Sunt estimări; în raport pun tokenii măsurați și costul modelului ales.
+Costul: `claude-haiku-5-5` are 0,10 dolari la un milion de tokeni intrare și 0,50 la ieșire (cereri sub 100.000 de tokeni).
+Cifrele din tabel sunt estimările de dinainte; cele măsurate sunt în raport.
 
 ## §4 Migrarea
 
@@ -266,7 +267,7 @@ restul rămân la 20 / 100. Fără tabele, coloane sau politici noi.
   stocul; frază → 3 recoltări, o singură dată la dublu click; o eroare la al doilea rând, apoi „Încearcă din nou”.
 - `/propuneri` și panoul facturii intră în testul de densitate (țintă 0) și în `KIT_RULE_DIRS`.
 - La final: `test:critical:unit`, `lint`, `typecheck`, `check:kit`, `check:brand`, `build`, `test:e2e:smoke` complet.
-- **Apeluri reale la Gemini**: doar cele 5 exemple din raport, cu facturi inventate (primul e și proba modelului implicit).
+- **Apeluri reale la Claude**: doar cele 5 exemple din raport, cu facturi inventate (primul e și proba modelului implicit).
 
 Nu scriu nimic la ferma `99485d6b-…`; nu comit `public/sw.js`; fără `git commit -a`; fără merge în `main`.
 
@@ -274,15 +275,14 @@ Nu scriu nimic la ferma `99485d6b-…`; nu comit `public/sw.js`; fără `git com
 
 - **O cifră citită greșit** (1 în loc de 7): de aceea totalul față de suma rândurilor, rândurile marcate și confirmarea omului. O
   factură fără total nu are această verificare; scrie asta pe ecran.
-- **Cheia Gemini pe planul gratuit**: Google poate folosi ce trimitem ca să-și îmbunătățească produsele. Pe planul plătit, nu.
-  De verificat de Andrei în contul Google.
+- **Poza și fraza ies din aplicație** spre Anthropic, ca textul din „Din mesaj”.
 - **Aceeași factură pusă de două ori**, din două poze: cheile nu o prind; de aici avertismentul (decizia 7).
 - **Produs nou în kg sau litri**: unitatea nu se mai schimbă după prima intrare. Ecranul o arată înainte de salvare.
 - **Dictarea** scrie uneori numerele greșit; de aceea cantitatea se vede mare pe rând.
 
 ## Ordinea lucrului
 
-1. Proba modelului implicit; migrarea (neaplicată), apelul comun la Gemini cu schema corectă, testele lor.
+1. Proba modelului implicit; migrarea (neaplicată), apelul comun la model cu schema corectă, testele lor.
 2. §1: potrivirea și unitățile → ruta → ecranul → salvarea → Cheltuieli.
 3. §2: schema și regulile → ruta → lista → formularele → intrările.
 4. Smoke, densitate, raportul cu capturi (360 și 1440 × 900), `CLAUDE.md` și `docs/ai-chat-widget.md`.
@@ -295,11 +295,11 @@ Commit și push după fiecare secțiune, fără merge în `main`.
 
 1. **Unde se scrie fraza**: pagina „Notează dintr-o frază”, din Acasă, Mai mult și „Din mesaj”. Chatul doar trimite la ea și rămâne
    fără buton.
-2. **Modelul**: `AI_GEMINI_STRUCTURAT_MODEL`, implicit `gemini-3.5-flash-lite`, probat cu un apel real. Chatul și `AI_GEMINI_MODEL` nu
-   se schimbă.
+2. **Modelul**: `AI_STRUCTURAT_MODEL`, implicit `claude-haiku-5-5` (Claude Haiku), prin aceeași cheie și același drum ca „Din
+   mesaj”, probat cu apeluri reale. Chatul și `AI_GEMINI_MODEL` nu se schimbă. Înlocuiește prima alegere, un model Gemini.
 3. **Cheltuielile facturii**: una pe categorie, cu numărul facturii pe fiecare. În Registru, o factură amestecată are două rânduri cu
    același număr.
-4. **Fraza** merge la Gemini, prin același apel comun ca factura.
+4. **Fraza** merge la Claude, prin același apel comun ca factura (`src/lib/ai/structurat.ts`).
 5. **Vânzarea fără preț spus**: prețul clientului sau cel standard, doar ca propunere. Rămâne „De completat” până la „Prețul e
    corect”.
 6. **Vânzarea de ieri** nu se salvează cu data greșită: „A fost azi” sau „Scoate”. Vânzările în urmă nu intră aici.
@@ -309,7 +309,7 @@ Commit și push după fiecare secțiune, fără merge în `main`.
 
 ## Fișiere principale
 
-Noi: `src/lib/factura/`, `src/lib/propuneri/`, `src/lib/ai/gemini-structurat.ts`, `src/app/api/factura-din-poza/`,
+Noi: `src/lib/factura/`, `src/lib/propuneri/`, `src/lib/ai/structurat.ts`, `src/app/api/factura-din-poza/`,
 `src/app/api/propuneri/`, `src/components/factura/`, `src/components/propuneri/`, `src/app/(dashboard)/propuneri/`.
 Atinse: `AmCumparatStepForm`, `CheltuialaStepForm`, `TratamentStepForm`, `VanzareRapidaForm`, `kit/StepForm` (cheia din afară),
 `ComenziDinMesajSheet`, `chat-post-handler.ts` (doar recunoașterea), `AiBottomSheet` (doar microfonul și trimiterea),
@@ -317,6 +317,5 @@ Atinse: `AmCumparatStepForm`, `CheltuialaStepForm`, `TratamentStepForm`, `Vanzar
 
 ## Surse (modele și prețuri)
 
-[Modele Gemini retrase](https://ai.google.dev/gemini-api/docs/deprecations?hl=en) ·
-[Prețuri Gemini](https://ai.google.dev/gemini-api/docs/pricing) ·
-[Discuția despre 2.5 Flash](https://discuss.ai.google.dev/t/gemini-2-5-flash-deprecated-without-warning-earlier-than-shutdown-date/174217)
+[Modele Claude și prețuri](https://platform.claude.com/docs/en/about-claude/pricing) · despre Gemini (chatul):
+[Modele retrase](https://ai.google.dev/gemini-api/docs/deprecations?hl=en)

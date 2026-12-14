@@ -1,0 +1,59 @@
+{
+  "status": 200,
+  "ms": 3109,
+  "corp": {
+    "ok": true,
+    "factura": {
+      "fel": "bon",
+      "furnizor": "MAGAZIN EXEMPLU SRL",
+      "data": "2026-12-14",
+      "numar": "1287",
+      "moneda": "RON",
+      "randuri": [
+        {
+          "denumire": "TOPAS 100 EC 5x1L",
+          "cantitate": 2,
+          "unitate": "buc",
+          "pret_unitar": 520,
+          "valoare_fara_tva": null,
+          "valoare_tva": null,
+          "valoare_cu_tva": 1040,
+          "neclar": false
+        },
+        {
+          "denumire": "MERPAN 80 WDG 1KG",
+          "cantitate": 2,
+          "unitate": "buc",
+          "pret_unitar": 65,
+          "valoare_fara_tva": null,
+          "valoare_tva": null,
+          "valoare_cu_tva": 130,
+          "neclar": false
+        },
+        {
+          "denumire": "TRANSPORT",
+          "cantitate": 1,
+          "unitate": "buc",
+          "pret_unitar": 35,
+          "valoare_fara_tva": null,
+          "valoare_tva": null,
+          "valoare_cu_tva": 35,
+          "neclar": false
+        },
+        {
+          "denumire": "REDUCERE",
+          "cantitate": null,
+          "unitate": null,
+          "pret_unitar": null,
+          "valoare_fara_tva": null,
+          "valoare_tva": null,
+          "valoare_cu_tva": -25,
+          "neclar": false
+        }
+      ],
+      "total_fara_tva": null,
+      "total_tva": null,
+      "total": 1180
+    }
+  }
+}

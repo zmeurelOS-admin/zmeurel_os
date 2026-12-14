@@ -6,7 +6,7 @@
  */
 import { NextResponse } from 'next/server'
 
-import { genereazaStructurat } from '@/lib/ai/gemini-structurat'
+import { genereazaStructurat } from '@/lib/ai/structurat'
 import { checkPersistentAiLimit } from '@/lib/ai/paste-to-x-handler-factory'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { facturaCititaSchema, INSTRUCTIUNI_FACTURA, MAX_RANDURI_FACTURA, type FacturaCitita } from '@/lib/factura/schema'
@@ -16,7 +16,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 export const MAX_OCTETI_POZA = 2 * 1024 * 1024
-export const MAX_TOKENI_FACTURA = 3000
+export const MAX_TOKENI_FACTURA = 6000
 export const TIMP_MAXIM_FACTURA_MS = 30_000
 export const TIPURI_POZA = ['image/jpeg', 'image/png', 'image/webp'] as const
 

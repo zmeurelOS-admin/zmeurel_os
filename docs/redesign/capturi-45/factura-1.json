@@ -1,0 +1,49 @@
+{
+  "status": 200,
+  "ms": 4914,
+  "corp": {
+    "ok": true,
+    "factura": {
+      "fel": "factura",
+      "furnizor": "AGRO EXEMPLU SRL, Suceava",
+      "data": "2026-12-12",
+      "numar": "seria AGX nr. 0451",
+      "moneda": "RON",
+      "randuri": [
+        {
+          "denumire": "Fungicid Switch 62,5 WG 1 kg",
+          "cantitate": 1,
+          "unitate": "buc",
+          "pret_unitar": 400,
+          "valoare_fara_tva": 400,
+          "valoare_tva": 84,
+          "valoare_cu_tva": 484,
+          "neclar": false
+        },
+        {
+          "denumire": "Îngr. NPK 20-20-20 sac 25 kg",
+          "cantitate": 3,
+          "unitate": "sac",
+          "pret_unitar": 150,
+          "valoare_fara_tva": 450,
+          "valoare_tva": 94.5,
+          "valoare_cu_tva": 544.5,
+          "neclar": false
+        },
+        {
+          "denumire": "Insecticid Mospilan 20 SG 100 g",
+          "cantitate": 5,
+          "unitate": "buc",
+          "pret_unitar": 30,
+          "valoare_fara_tva": 150,
+          "valoare_tva": 31.5,
+          "valoare_cu_tva": 181.5,
+          "neclar": false
+        }
+      ],
+      "total_fara_tva": 1000,
+      "total_tva": 210,
+      "total": 1210
+    }
+  }
+}
