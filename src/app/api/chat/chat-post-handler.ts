@@ -7,6 +7,7 @@ import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
 import type { Tables } from '@/types/supabase'
 import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 import { routeFinancialMessage } from '@/lib/financial/chat-router'
+import { pareMaiMulte } from '@/lib/propuneri/text'
 import {
   detectCreationIntentRo,
   detectEditIntentRo,
@@ -816,6 +817,18 @@ export function createChatPostHandler(depsOverride: Partial<ChatPostRouteDeps> =
         { error: `Mesajul e prea lung (max ${MAX_MSG_CHARS} caractere).` },
         { status: 400 }
       )
+    }
+
+    // Mai multe lucruri de notat într-o frază: se verifică pe pagina lor, fără apel la model și fără să consume
+    // din mesajele zilei (promptul 45, §2.1).
+    if (pareMaiMulte(message)) {
+      return NextResponse.json({
+        type: 'form',
+        form: 'propuneri',
+        prefill_data: {},
+        prefill: {},
+        message: 'Am găsit mai multe lucruri de notat. Le verifici pe rând.',
+      })
     }
 
     if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {

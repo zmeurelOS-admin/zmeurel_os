@@ -41,6 +41,8 @@ export interface VanzareRapidaFormProps {
   clienti: readonly Client[]
   /** Pentru „Clienți recenți” din alegerea clientului. */
   comenzi: readonly Pick<Comanda, 'client_id' | 'created_at'>[]
+  /** Valorile de pornire ale unei vânzări spuse în frază (promptul 45). */
+  initial?: { client: Client | null; kg: number | null; pret: number | null } | null
 }
 
 const STEPS = ['vanzare'] as const
@@ -58,7 +60,7 @@ interface Saved {
  * Vânzare rapidă, fără comandă (la poartă, la piață): kilogramele pe tastatura din aplicație, prețul standard
  * (se poate schimba), clientul opțional. Se salvează încasată pe loc și scade din stocul cal. 1 ca o livrare.
  */
-export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comenzi }: VanzareRapidaFormProps) {
+export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comenzi, initial = null }: VanzareRapidaFormProps) {
   const queryClient = useQueryClient()
   const { standard, seIncarca: pretSeIncarca } = usePretStandardStare()
   const praguri = usePraguriPret()
@@ -86,8 +88,10 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
     // Poate rula de două ori pentru aceeași deschidere: dă același rezultat.
     setSessionKey(form.clientSyncId)
     fields.reset()
-    setClient(null)
-    setPretTouched(false)
+    if (initial?.kg) fields.setValue('kg', initial.kg)
+    if (initial?.pret) fields.setValue('pret', initial.pret)
+    setClient(initial?.client ?? null)
+    setPretTouched(Boolean(initial?.pret))
     setPretConfirmat(null)
     setChoosingClient(false)
     setConfirmingClose(false)

@@ -75,9 +75,9 @@ export const OPERATOR_HARD_BLOCKED_ROUTE_PREFIXES = [
 
 /**
  * Pagini ale oricărui operator, indiferent de drepturi: „Mai mult” (de acolo iese din cont pe telefon) și
- * notificările lui. Nu dau acces la date: fiecare modul din ele se verifică separat.
+ * notificările lui; plus „Notează dintr-o frază”, care verifică dreptul pe fiecare rând. Nu dau acces la date: fiecare modul din ele se verifică separat.
  */
-export const OPERATOR_ALWAYS_ALLOWED_ROUTE_PREFIXES = ['/mai-mult', '/notificari']
+export const OPERATOR_ALWAYS_ALLOWED_ROUTE_PREFIXES = ['/mai-mult', '/notificari', '/propuneri']
 
 const MODULE_SET = new Set<string>(FARM_MEMBER_MODULES)
 const LEVEL_SET = new Set<string>(FARM_MEMBER_ACCESS_LEVELS)

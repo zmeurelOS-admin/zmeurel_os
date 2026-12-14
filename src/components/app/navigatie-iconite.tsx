@@ -13,6 +13,7 @@ import {
   Leaf,
   Map,
   MessageCircle,
+  Mic,
   Package,
   Receipt,
   Scale,
@@ -31,6 +32,7 @@ import type { IconitaMeniu } from '@/lib/navigatie/meniu'
 /** Iconițele navigației (`src/lib/navigatie/meniu.ts`), aceleași în „Mai mult” și în bara laterală. */
 export const ICONITE_MENIU: Record<IconitaMeniu, ReactNode> = {
   acasa: <House />,
+  fraza: <Mic />,
   livrari: <Truck />,
   recoltari: <Scale />,
   comenzi: <ClipboardList />,

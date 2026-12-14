@@ -153,6 +153,9 @@ const pozitiv = (value: number | null | undefined): number | null => (typeof val
 
 export const cheiaRandului = (cheieLista: string, poz: number) => idDerivat(cheieLista, poz)
 
+/** Cheia lucrării pe o parcelă, din cheia rândului: aceeași din listă și din formular. */
+export const cheieParcela = (cheie: string, parcelaId: string) => idDerivat(cheie, parseInt(parcelaId.replace(/-/g, '').slice(-8), 16) || 0)
+
 function categorieDinText(text: string): CategorieCheltuiala {
   const t = curat(text)
   if (/motorin|benzin|combustibil|adblue/.test(t)) return 'Combustibil'

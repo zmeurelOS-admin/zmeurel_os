@@ -75,6 +75,8 @@ export interface TratamentStepFormProps {
   initial: CiornaTratament | null
   /** Din fișa parcelei („+ Tratament”): parcela vine aleasă, oricare ar fi metoda. */
   parcelaInitiala?: string | null
+  /** Ziua spusă în frază (promptul 45): trecută = „altă zi”, viitoare = „planifică”. */
+  ziInitiala?: string | null
   meteo: {
     spray?: { canSpray: boolean; reason?: string } | null
     current?: { temp: number | null; windSpeed: number | null } | null
@@ -132,7 +134,7 @@ function istoricDin(aplicari: readonly AplicareRow[]): AplicareIstoric[] {
  * Alegerea produsului și calendarul țin locul conținutului pasului (nimic nu se deschide peste formular).
  * Cheia formularului (`form.clientSyncId`) e lotul aplicărilor: aceeași la reîncercare, deci fără dublare.
  */
-export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplicari, todayIso, initial, parcelaInitiala = null, meteo, plan = null }: TratamentStepFormProps) {
+export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplicari, todayIso, initial, parcelaInitiala = null, ziInitiala = null, meteo, plan = null }: TratamentStepFormProps) {
   const queryClient = useQueryClient()
   const { memberRole } = useDashboardAuth()
   const esteProprietar = memberRole !== 'operator'
@@ -164,8 +166,9 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
     setVolumEditat(false)
     setVedere(null)
     setMotivSarit('')
-    setCand('acum')
-    setZi(null)
+    const altaZi = ziInitiala && ziInitiala !== todayIso ? ziInitiala : null
+    setCand(!altaZi ? 'acum' : altaZi < todayIso ? 'alta_zi' : 'planifica')
+    setZi(altaZi)
     setSaving(false)
     setSaveError(null)
     setSaved(null)

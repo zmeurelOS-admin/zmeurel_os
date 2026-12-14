@@ -27,7 +27,8 @@ const VERBE = /\b(a cules|am cules|au cules|a adus|am stropit|am dat cu|am ferti
  */
 export function pareMaiMulte(text: string): boolean {
   const t = curat(text)
-  if (/\?\s*$/.test(t)) return false
+  // O întrebare nu e ceva de notat.
+  if (/\?\s*$/.test(t) || /^(cat|cati|cate|ce|cum|cand|unde|care|de ce|arata|spune|poti|vreau sa (stiu|vad))\b/.test(t)) return false
   const verbe = t.match(VERBE)?.length ?? 0
   const kilograme = t.match(/\d+([.,]\d+)?\s*(de\s+)?(kg|kile|kilograme|kil)\b/g)?.length ?? 0
   const bucati = t.split(/,|;|\.\s|\bsi\b|\biar\b/).filter((bucata) => /\d/.test(bucata)).length

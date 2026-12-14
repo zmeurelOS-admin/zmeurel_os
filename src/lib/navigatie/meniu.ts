@@ -9,6 +9,7 @@ import { SUPPORT_WHATSAPP_URL } from '@/lib/support'
 
 export type IconitaMeniu =
   | 'acasa'
+  | 'fraza'
   | 'livrari'
   | 'recoltari'
   | 'comenzi'
@@ -72,6 +73,9 @@ export const PRINCIPALE: readonly IntrareMeniu[] = [
   { href: '/comenzi', label: 'Comenzi', iconita: 'comenzi', ton: 'primary' },
 ]
 
+/** „Notează dintr-o frază” (promptul 45): pentru cine are ce nota. */
+export const NOTEAZA: IntrareMeniu = { href: '/propuneri', label: 'Notează dintr-o frază', iconita: 'fraza', ton: 'primary', sub: 'Mai multe înregistrări odată', rand: true }
+
 const ICONITA_MODUL: Record<string, IconitaMeniu> = {
   '/livrari': 'livrari',
   '/recoltari': 'recoltari',
@@ -88,6 +92,7 @@ export const GRUPURI: readonly GrupMeniu[] = [
   {
     titlu: 'Ferma',
     intrari: [
+      NOTEAZA,
       { href: '/tratamente', label: 'Tratamente', iconita: 'tratamente', ton: 'primary', sub: 'Stropiri, fertirigare, pauză', rand: true },
       { href: '/tratamente/magazie', label: 'Magazia', iconita: 'magazia', ton: 'primary', sub: 'Produsele de tratament și cât mai ai', rand: true },
       { href: '/parcele', label: 'Parcele', iconita: 'parcele', ton: 'primary' },
@@ -126,9 +131,16 @@ export function meniuAsociatie(ctx: ContextMeniu): IntrareMeniu[] {
 
 const esteOperator = (ctx: ContextMeniu) => ctx.memberRole === 'operator'
 
+/** Proprietarul, ori operatorul care poate scrie în cel puțin un modul din frază. */
+export function poateNota(ctx: ContextMeniu): boolean {
+  if (!esteOperator(ctx)) return true
+  return (ctx.memberAccess ?? []).some((item) => item.level === 'write' && ['recoltari', 'comenzi', 'tratamente', 'activitati'].includes(item.module))
+}
+
 /** Tratamentele (și Magazia) au dreptul lor; parcelele la fel (regulile din „Mai mult”, promptul 25). */
 function vedeIntrarea(intrare: IntrareMeniu, ctx: ContextMeniu): boolean {
   if (!esteOperator(ctx)) return true
+  if (intrare.href === NOTEAZA.href) return poateNota(ctx)
   const acces = ctx.memberAccess ?? []
   if (intrare.href.startsWith('/tratamente')) return acces.some((item) => item.module === 'tratamente')
   if (intrare.href === '/parcele') return acces.some((item) => item.module === 'parcele')
@@ -239,7 +251,7 @@ export function meniuDesktop(ctx: ContextMeniu): MeniuDesktop {
 
   const jos = meniuFinal(ctx)
   return {
-    sus: [ACASA],
+    sus: poateNota(ctx) ? [ACASA, NOTEAZA] : [ACASA],
     grupuri,
     admin: meniuAdmin(ctx),
     // Operatorul nu are Setări; „Mai mult” îi dă notificările și ieșirea din cont, ca pe telefon.

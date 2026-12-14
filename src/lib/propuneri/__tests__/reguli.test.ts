@@ -271,5 +271,6 @@ describe('textul frazei', () => {
     expect(pareMaiMulte('Am vândut 10 kg și am cumpărat motorină de 200 lei')).toBe(true)
     expect(pareMaiMulte('Maria vrea 5 kg mâine')).toBe(false)
     expect(pareMaiMulte('Cât am vândut și cât am cumpărat luna asta?')).toBe(false)
+    expect(pareMaiMulte('cat am vandut si cat am cumparat luna asta')).toBe(false)
   })
 })

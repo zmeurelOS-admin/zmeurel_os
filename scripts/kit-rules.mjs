@@ -61,6 +61,9 @@ export const KIT_RULE_DIRS = [
   'src/components/magazie',
   'src/lib/magazie',
   // Factura din poză (promptul 45).
+  'src/components/propuneri',
+  'src/lib/propuneri',
+  'src/app/(dashboard)/propuneri',
   'src/components/factura',
   'src/lib/factura',
   // Capcanele (promptul 29): tab-ul din Tratamente, fișa grupului (sub src/app/(dashboard)/tratamente/capcane), logica.

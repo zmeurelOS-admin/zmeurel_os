@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { StepForm, useStepForm, type UseStepFormOptions } from '@/components/kit/StepForm'
+import { FormularExternProvider } from '@/components/kit/formular-extern'
 import {
   createFormLifecycle,
   initialNavState,
@@ -591,5 +592,29 @@ describe('StepForm — garda de închidere', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(CloseWatcherSimulat.active).toHaveLength(0)
     expect(window.history.length).toBe(lungime)
+  })
+})
+
+describe('cheia dată din afară (promptul 45: rândul din „Notează dintr-o frază”)', () => {
+  const invelis = (onSalvat: () => void) =>
+    function Invelis({ children }: { children: React.ReactNode }) {
+      return <FormularExternProvider value={{ cheie: 'cheie-din-lista', onSalvat }}>{children}</FormularExternProvider>
+    }
+
+  it('formularul pornește cu cheia rândului și anunță salvarea', () => {
+    const onSalvat = vi.fn()
+    const { result } = renderHook(() => useStepForm({ open: true, formName: 'test', steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
+    expect(result.current.clientSyncId).toBe('cheie-din-lista')
+    act(() => result.current.markSuccess())
+    expect(onSalvat).toHaveBeenCalledTimes(1)
+  })
+
+  it('„încă una” din același formular are cheie nouă și nu mai marchează rândul', () => {
+    const onSalvat = vi.fn()
+    const { result } = renderHook(() => useStepForm({ open: true, formName: 'test', steps: ['unu'], analytics: false }), { wrapper: invelis(onSalvat) })
+    act(() => result.current.restart())
+    expect(result.current.clientSyncId).not.toBe('cheie-din-lista')
+    act(() => result.current.markSuccess())
+    expect(onSalvat).not.toHaveBeenCalled()
   })
 })

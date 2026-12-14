@@ -15,8 +15,11 @@ import {
   Sprout,
   Truck,
   Gauge,
+  Mic,
 } from 'lucide-react'
 
+import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { NOTEAZA, poateNota } from '@/lib/navigatie/meniu'
 import { adaptiv, Button, ListRow, Notice, StatusPill, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'
 import { PauzeNotice } from '@/components/tratamente/PauzeNotice'
 import {
@@ -130,6 +133,7 @@ export function Acasa({
   doarDeFacut = false,
 }: AcasaProps) {
   const idTitlu = `${useId()}-de-facut`
+  const { memberRole, memberAccess } = useDashboardAuth()
   const router = useRouter()
   const queryClient = useQueryClient()
   const { settings } = useFarmSettings()
@@ -488,6 +492,16 @@ export function Acasa({
 
       {/* Vremea pe următoarele 3 zile, sub ziua de azi (promptul 33); fără loc, rândul spre Setări. */}
       {faraLoc ? <PuneLoculFermei /> : <PrognozaZile zile={zilePrognoza(meteo?.forecastZile, todayIso)} azi={todayIso} />}
+
+      {poateNota({ memberRole, memberAccess }) ? (
+        <ListRow
+          avatar={false}
+          leading={<RowIcon><Mic aria-hidden /></RowIcon>}
+          title={NOTEAZA.label}
+          detail="Recoltări, tratamente, cheltuieli — deodată"
+          onClick={go(NOTEAZA.href)}
+        />
+      ) : null}
 
       {intrebareExtrasezon}
 

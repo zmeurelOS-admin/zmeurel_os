@@ -25,6 +25,8 @@ import {
   type ClientPhoneMatchResult,
 } from '@/lib/comenzi/ai-order-client'
 import { generateClientId } from '@/lib/offline/generateClientId'
+import { punePreluare } from '@/lib/propuneri/preluare'
+import { pareMaiMulte } from '@/lib/propuneri/text'
 import { queryKeys } from '@/lib/query-keys'
 import { createClienți, type ClientTip } from '@/lib/supabase/queries/clienti'
 import { createComanda } from '@/lib/supabase/queries/comenzi'
@@ -567,6 +569,14 @@ export function ComenziDinMesajSheet({
     onOpenChange(nextOpen)
   }
 
+  // Mai multe lucruri într-un mesaj: se verifică unul câte unul pe „Notează dintr-o frază” (promptul 45).
+  const noteazaPeToate = () => {
+    punePreluare(mesaj.slice(0, 1500))
+    resetSheetState()
+    onOpenChange(false)
+    router.push('/propuneri')
+  }
+
   const existingTip = clientMatch?.status === 'existing' ? normalizeClientTip(clientMatch.client.tip) : null
 
   return (
@@ -626,6 +636,14 @@ export function ComenziDinMesajSheet({
           {isParsing ? null : <Search aria-hidden />}
           {isParsing ? 'Se extrag datele...' : 'Extrage datele'}
         </Button>
+
+        {pareMaiMulte(mesaj) ? (
+          <Notice tone="info" title="Par să fie mai multe lucruri de notat">
+            <Button type="button" variant="neutral" size="touch" className="mt-1" onClick={noteazaPeToate}>
+              Notează-le pe toate
+            </Button>
+          </Notice>
+        ) : null}
 
         {parseError ? <Notice tone="warning" title={parseError} /> : null}
 

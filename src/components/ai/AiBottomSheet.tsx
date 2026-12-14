@@ -18,42 +18,8 @@ import { invalidateDupaRecoltare } from '@/lib/recoltari/invalidate'
 import { toast } from '@/lib/ui/toast'
 import { hapticSuccess } from '@/lib/utils/haptic'
 import { APP_NAME_GENITIV } from '@/lib/brand'
-
-// ─── Speech Recognition type shims ───────────────────────────────────────────
-
-declare global {
-  interface Window {
-    SpeechRecognition?: new () => SpeechRecognitionInstance
-    webkitSpeechRecognition?: new () => SpeechRecognitionInstance
-  }
-}
-
-interface SpeechRecognitionResult {
-  readonly [index: number]: { transcript: string; confidence: number }
-}
-
-interface SpeechRecognitionResultList {
-  readonly [index: number]: SpeechRecognitionResult
-}
-
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList
-}
-
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string
-}
-
-interface SpeechRecognitionInstance extends EventTarget {
-  lang: string
-  continuous: boolean
-  interimResults: boolean
-  onresult: ((event: SpeechRecognitionEvent) => void) | null
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null
-  onend: (() => void) | null
-  start(): void
-  stop(): void
-}
+import { useDictare } from '@/lib/ai/useDictare'
+import { punePreluare } from '@/lib/propuneri/preluare'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -310,13 +276,20 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
   const [messagesUsed, setMessagesUsed] = useState<number | null>(null)
   const [messagesLimit, setMessagesLimit] = useState<number | null>(null)
   const [confirming, setConfirming] = useState(false)
-  const [speechSupported, setSpeechSupported] = useState(false)
   const conversationIdRef = useRef<string>(`ai-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`)
   const historyHintRef = useRef<HistoryHintPayload | null>(null)
 
   const inputRef = useRef<HTMLInputElement>(null)
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
-  const listeningTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const dictare = useDictare({
+    onPornit: () => setState('listening'),
+    onOprit: () => setState((current) => (current === 'listening' ? 'idle' : current)),
+    onText: (transcript) => {
+      setInputText(transcript)
+      setState('idle')
+      if (transcript.trim()) setTimeout(() => sendMessage(transcript), 100)
+    },
+  })
+  const { suportat: speechSupported, porneste: startListening, opreste: stopListening } = dictare
 
   // Load message count on open
   useEffect(() => {
@@ -339,11 +312,6 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
     historyHintRef.current = null
   }, [pathname])
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    setSpeechSupported(!!(window.SpeechRecognition || window.webkitSpeechRecognition))
-  }, [])
-
   // Reset state when closing
   useEffect(() => {
     if (!open) {
@@ -357,66 +325,6 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
-
-  const stopListening = useCallback(() => {
-    if (listeningTimeoutRef.current) {
-      clearTimeout(listeningTimeoutRef.current)
-      listeningTimeoutRef.current = null
-    }
-    if (recognitionRef.current) {
-      try { recognitionRef.current.stop() } catch { /* ignore */ }
-      recognitionRef.current = null
-    }
-    setState((current) => (current === 'listening' ? 'idle' : current))
-  }, [])
-
-  const startListening = useCallback(() => {
-    const SpeechRecognitionCtor =
-      typeof window !== 'undefined'
-        ? (window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null)
-        : null
-    if (!SpeechRecognitionCtor) return
-
-    setState('listening')
-
-    const recognition = new SpeechRecognitionCtor()
-    recognition.lang = 'ro-RO'
-    recognition.continuous = false
-    recognition.interimResults = false
-
-    recognition.onresult = (event) => {
-      const transcript = (event as SpeechRecognitionEvent).results[0]?.[0]?.transcript || ''
-      setInputText(transcript)
-      stopListening()
-      setState('idle')
-      if (transcript.trim()) {
-        setTimeout(() => sendMessage(transcript), 100)
-      }
-    }
-
-    recognition.onerror = (event) => {
-      stopListening()
-      if (event.error === 'not-allowed') {
-        toast.error('Accesul la microfon a fost blocat. Verifică permisiunile browserului.')
-      } else if (event.error === 'no-speech') {
-        // tăcere — nu afișa eroare
-      } else {
-        toast.error('Eroare la recunoașterea vocii. Încearcă din nou.')
-      }
-    }
-
-    recognition.onend = () => {
-      stopListening()
-    }
-
-    recognitionRef.current = recognition
-    listeningTimeoutRef.current = setTimeout(() => {
-      stopListening()
-      toast.error('Timeout — nu s-a detectat vorbire.')
-    }, 15_000)
-    recognition.start()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopListening])
 
   const counterLabel =
     messagesUsed != null && messagesLimit != null
@@ -469,6 +377,14 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
           return
         }
 
+        // O frază cu mai multe înregistrări se verifică pe pagina ei (promptul 45).
+        if (data.type === 'form' && data.form === 'propuneri') {
+          punePreluare(msg)
+          onClose()
+          router.push('/propuneri')
+          return
+        }
+
         if (data.type === 'form' && data.form) {
           const aiMessage = data.message ?? 'Am înțeles, îți pregătesc asta. Verifică și salvează.'
           historyHintRef.current = { previousUserMessage: msg, previousAiMessage: aiMessage }
@@ -490,7 +406,7 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
         setState('answer')
       }
     },
-    [inputText, pathname]
+    [inputText, pathname, onClose, router]
   )
 
   const handleNavigateToForm = useCallback((prefillOverride?: Record<string, unknown>) => {

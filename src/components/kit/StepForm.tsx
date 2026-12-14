@@ -24,6 +24,7 @@ import {
   type StepNavConfig,
 } from './lib/step-form'
 import { adaptiv, kitTextAdaptiv } from './desktop/adaptiv'
+import { useFormularExtern } from './formular-extern'
 
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
@@ -86,12 +87,16 @@ export function useStepForm({
 }: UseStepFormOptions): StepFormApi {
   const config: StepNavConfig = { steps, summaryKey }
 
-  const [session, setSession] = useState<StepFormSession>(() => createSession(open, generateClientId, config, initialStep))
+  // Cheia dată din afară (promptul 45) ține cât e deschis formularul; altfel una nouă la fiecare deschidere.
+  const extern = useFormularExtern()
+  const cheieDeschidere = extern ? () => extern.cheie : generateClientId
+
+  const [session, setSession] = useState<StepFormSession>(() => createSession(open, cheieDeschidere, config, initialStep))
 
   // La fiecare deschidere pornim de la zero (reset în timpul randării, fără effect).
   // La închidere păstrăm pasul, ca să nu sară conținutul cât se animă ieșirea.
   if (session.open !== open) {
-    setSession(open ? createSession(true, generateClientId, config, initialStep) : { ...session, open: false })
+    setSession(open ? createSession(true, cheieDeschidere, config, initialStep) : { ...session, open: false })
   }
 
   const [lifecycle] = useState(() => createFormLifecycle(trackEvent))
@@ -149,6 +154,7 @@ export function useStepForm({
       lifecycle.succeeded(metadata)
       // Prima salvare deschide invitația de instalare din Acasă (promptul 34, §4).
       semnaleazaSalvare()
+      if (extern && session.clientSyncId === extern.cheie) extern.onSalvat()
       setSession((prev) => ({ ...prev, done: true }))
     },
     markFailed: (metadata) => lifecycle.failed(metadata),

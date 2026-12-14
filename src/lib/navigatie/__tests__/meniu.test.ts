@@ -24,6 +24,7 @@ describe('navigația comună (promptul 34, §10)', () => {
     const grupuri = grupuriMeniu({})
     expect(grupuri.map((grup) => grup.titlu)).toEqual(['Ferma', 'Bani și oameni'])
     expect(toate(grupuri)).toEqual([
+      '/propuneri',
       '/tratamente',
       '/tratamente/magazie',
       '/parcele',
@@ -51,7 +52,7 @@ describe('navigația comună (promptul 34, §10)', () => {
   it('operatorul doar cu Recoltări: Recoltări sus, nimic din bani, fără Setări și „Planul tău”', () => {
     const ctx = { memberRole: 'operator' as const, memberAccess: [{ module: 'recoltari' as const, level: 'write' as const }] }
     expect(href(meniuPrincipal(ctx))).toEqual(['/recoltari'])
-    expect(toate(grupuriMeniu(ctx))).toEqual([])
+    expect(toate(grupuriMeniu(ctx))).toEqual(['/propuneri'])
     expect(meniuFinal(ctx).map((intrare) => intrare.label)).toEqual(['Scrie-mi o problemă sau o sugestie'])
   })
 
@@ -88,7 +89,7 @@ describe('bara laterală pe desktop, grupată (promptul 35, §1)', () => {
 
   it('proprietarul: Acasă sus, apoi Vânzări · Ferma · Bani, Setări jos', () => {
     const meniu = meniuDesktop({})
-    expect(meniu.sus.map((intrare) => intrare.label)).toEqual(['Acasă'])
+    expect(meniu.sus.map((intrare) => intrare.label)).toEqual(['Acasă', 'Notează dintr-o frază'])
     expect(meniu.grupuri.map((grup) => grup.titlu)).toEqual(['Vânzări', 'Ferma', 'Bani'])
     expect(grupuri({})).toEqual({
       Vânzări: ['Comenzi și livrări', 'Clienți', 'Stocuri', 'Vânzări', 'Produse', 'Material săditor'],

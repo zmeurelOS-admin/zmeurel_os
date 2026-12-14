@@ -22,6 +22,7 @@ import {
   kitTextAdaptiv as kitText,
   useStepForm,
   adaptiv,
+  useFormularExtern,
 } from '@/components/kit'
 import { ICON_LUCRARE } from '@/components/lucrari/TipLucrareIcon'
 import { useCineOptiuni } from '@/components/lucrari/useCineOptiuni'
@@ -37,6 +38,7 @@ import {
 import type { RandLucrare } from '@/lib/lucrari/jurnal'
 import { alegeriRapideAltele } from '@/lib/lucrari/altele'
 import { ETICHETA_LUCRARE, MAX_CE_AI_FACUT, TIPURI_LUCRARE, titluLucrare, valoareTipActivitate, type TipLucrare } from '@/lib/lucrari/tipuri'
+import { cheieParcela } from '@/lib/propuneri/reguli'
 import { queryKeys } from '@/lib/query-keys'
 import { useSchemaFeatures } from '@/lib/schema-features'
 import { creeazaLucrari, getLucrari, modificaLucrare } from '@/lib/supabase/queries/lucrari'
@@ -56,6 +58,9 @@ export interface PrecompletareLucrare {
   tip?: TipLucrare | null
   parcelaIds?: string[]
   nota?: string
+  /** La „Altele”: ce s-a făcut. */
+  ceAiFacut?: string
+  cine?: string
   /** Ziua (ISO). Trecut = „altă zi”, viitor = „planifică” (dacă se poate), azi = „azi”. */
   zi?: string | null
 }
@@ -108,6 +113,8 @@ function startFrom(editing: RandLucrare | null | undefined, precompletare: Preco
       tip: precompletare?.tip ?? null,
       parcelaIds: precompletare?.parcelaIds ?? [],
       nota: precompletare?.nota ?? '',
+      ceAiFacut: precompletare?.ceAiFacut ?? '',
+      cine: precompletare?.cine ?? '',
     } satisfies CiornaLucrare,
     cand,
     zi: cand === 'azi' ? null : zi,
@@ -145,6 +152,7 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<{ titlu: string; detaliu: string } | null>(null)
   const chei = useRef(new Map<string, string>())
+  const extern = useFormularExtern()
 
   // Reset la o cheie nouă (aceleași intrări → același rezultat, chiar dacă rulează de două ori).
   const [sessionKey, setSessionKey] = useState<string | null>(null)
@@ -172,7 +180,8 @@ export function LucrareStepForm({ open, onOpenChange, parcele, todayIso, editing
   const cheiePentru = (parcelaId: string) => {
     const existenta = chei.current.get(parcelaId)
     if (existenta) return existenta
-    const noua = generateClientId()
+    // Deschis dintr-un rând de propunere: cheile vin din a rândului, ca „Salvează toate” să nu dubleze.
+    const noua = extern && form.clientSyncId === extern.cheie ? cheieParcela(extern.cheie, parcelaId) : generateClientId()
     chei.current.set(parcelaId, noua)
     return noua
   }

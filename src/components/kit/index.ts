@@ -141,3 +141,4 @@ export {
 } from './desktop/Controale'
 export { BaraUnelte, CorpDesktop, MesajUnelte, TitluLista, elementePliate, useCorpDesktop, type BaraUnelteProps } from './desktop/BaraUnelte'
 export { PanouIncasare, type PanouIncasareProps } from './desktop/PanouIncasare'
+export { FormularExternProvider, useFormularExtern, type FormularExtern } from './formular-extern'
