@@ -5,6 +5,9 @@
  * cultura (de exemplu „Zmeură proaspătă” la ferma lui Andrei) e folosit ca atare.
  */
 import { getSupabase } from '../client'
+import { accessLevelForModule } from '@/lib/farm-members/access'
+import { getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import {
   categorieProdus,
   culturaProdusului,
@@ -45,8 +48,8 @@ export function culturaDinText(text: string | null | undefined): CulturaFerma | 
 }
 
 /**
- * Id-ul produsului culturii; îl creează dacă nu există. Nefatal: întoarce `null` la orice eroare (comanda merge
- * și fără produs, ca înainte). Un produs activ cere actele fermei (`produse_legal_docs_guard`): fără ele se
+ * Id-ul produsului culturii; îl creează dacă nu există. Operatorul fără „Scrie” pe Produse îl doar caută (promptul 48:
+ * baza îi refuză oricum crearea). Nefatal: întoarce `null` la orice eroare (comanda merge și fără produs, ca înainte). Un produs activ cere actele fermei (`produse_legal_docs_guard`): fără ele se
  * creează inactiv.
  */
 export async function asiguraProdusCultura(textCultura: string | null | undefined): Promise<string | null> {
@@ -55,10 +58,18 @@ export async function asiguraProdusCultura(textCultura: string | null | undefine
   try {
     const supabase = getSupabase()
     const tenantId = await getTenantId(supabase)
-    const { data, error } = await supabase.from('produse').select('id,nume,status,created_at').eq('tenant_id', tenantId)
-    if (error) return null
-    const existent = alegeProdusCultura((data ?? []) as ProdusScurt[], cultura)
+    const produse = await citesteDupaDrepturi('produse_pentru_comenzi', {
+      tabel: async () => {
+        const { data, error } = await supabase.from('produse').select('id,nume,status,created_at').eq('tenant_id', tenantId)
+        if (error) throw error
+        return (data ?? []) as ProdusScurt[]
+      },
+      minim: (randuri) => randuri as ProdusScurt[],
+    })
+    const existent = alegeProdusCultura(produse, cultura)
     if (existent) return existent.id
+    const drepturi = await getDrepturiSesiune(supabase)
+    if (drepturi.operator && accessLevelForModule(drepturi.access, 'produse') !== 'write') return null
 
     const rand = {
       tenant_id: tenantId,

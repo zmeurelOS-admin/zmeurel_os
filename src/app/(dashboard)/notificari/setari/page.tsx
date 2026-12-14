@@ -1,3 +1,6 @@
+import { headers } from 'next/headers'
+
+import { ANTET } from '@/lib/auth/proxy-headers'
 import { getFarmProfileOrNull } from '@/lib/setari/farm-profile-server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -8,6 +11,13 @@ async function areLocSalvat(tenantId: string | null): Promise<boolean> {
   if (!tenantId) return false
   try {
     const supabase = await createClient()
+    // Operatorul nu citește `tenant_settings` (promptul 48): primește doar „are loc”. Fără migrare, funcția lipsește și
+    // tabelul se citește ca înainte.
+    if ((await headers()).get(ANTET.memberRole) === 'operator') {
+      const minim = await supabase.rpc('setari_pentru_module')
+      if (!minim.error) return minim.data?.[0]?.are_loc === true
+      if (minim.error.code !== 'PGRST202' && minim.error.code !== '42883') return false
+    }
     const { data, error } = await supabase
       .from('tenant_settings')
       .select('latitudine_default, longitudine_default')

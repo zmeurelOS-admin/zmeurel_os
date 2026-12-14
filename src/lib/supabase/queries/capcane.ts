@@ -9,6 +9,7 @@
  */
 import { prepareBonImage } from '@/lib/bonuri'
 import { getSupabase } from '@/lib/supabase/client'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { isMissingTableError } from '@/lib/notifications/preferinte'
 import { isMissingColumnError } from '@/lib/schema-features'
@@ -146,6 +147,13 @@ export async function getCapcaneSauNimic(): Promise<DateCapcane | null> {
 
 /** Pragurile fermei (`tenant_settings.prag_capcane`); `disponibil: false` fără migrare (atunci implicitele). */
 export async function getPraguriCapcane(): Promise<{ praguri: PraguriCapcane; disponibil: boolean }> {
+  return citesteDupaDrepturi('setari_pentru_module', {
+    tabel: getPraguriDinTabel,
+    minim: (randuri) => ({ praguri: normalizeazaPraguri(randuri[0]?.prag_capcane ?? null), disponibil: true }),
+  })
+}
+
+async function getPraguriDinTabel(): Promise<{ praguri: PraguriCapcane; disponibil: boolean }> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const { data, error } = await table(supabase, 'tenant_settings').select('prag_capcane').eq('tenant_id', tenantId).maybeSingle()

@@ -9,6 +9,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
+import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
@@ -212,6 +213,22 @@ export async function saveTenantSettingsRow(values: Record<string, unknown>): Pr
   await writeTenantSettings(settingsTable(), tenantId, values)
 }
 
+/**
+ * Rândul din `setari_pentru_module()` (operatorul, promptul 48) în forma tabelului. Vine doar prețul perioadei active
+ * (fără perioadă = început de sezon, ca în `resolvePretStandard`) și pragurile; restul rămâne pe implicit.
+ */
+export function randDinSetariMinime(minim: RandMinim<'setari_pentru_module'> | null | undefined): SettingsRow | null {
+  if (!minim) return null
+  const perioada = minim.pret_standard_perioada
+  const activa: PerioadaPret = perioada === 'varf' || perioada === 'mediu' ? perioada : 'inceput'
+  return {
+    pret_standard_perioada: perioada,
+    [`pret_standard_${activa}_lei_kg`]: minim.pret_standard_activ_lei_kg,
+    pret_prag_minim_lei_kg: minim.pret_prag_minim_lei_kg,
+    pret_prag_maxim_lei_kg: minim.pret_prag_maxim_lei_kg,
+  }
+}
+
 export async function getFarmSettings(): Promise<FarmSettings> {
   const features = await loadSchemaFeaturesSafe()
   const has = {
@@ -226,10 +243,15 @@ export async function getFarmSettings(): Promise<FarmSettings> {
   ]
   if (columns.length === 0) return FARM_SETTINGS_REZERVA
 
-  const tenantId = await getTenantId(getSupabase())
-  const { data, error } = await settingsTable().select(columns.join(',')).eq('tenant_id', tenantId).maybeSingle()
-  if (error) throw new Error(error.message || 'Setările fermei nu s-au încărcat.')
-  return mapFarmSettings(data, has)
+  return citesteDupaDrepturi('setari_pentru_module', {
+    tabel: async () => {
+      const tenantId = await getTenantId(getSupabase())
+      const { data, error } = await settingsTable().select(columns.join(',')).eq('tenant_id', tenantId).maybeSingle()
+      if (error) throw new Error(error.message || 'Setările fermei nu s-au încărcat.')
+      return mapFarmSettings(data, has)
+    },
+    minim: (randuri) => mapFarmSettings(randDinSetariMinime(randuri[0]), has),
+  })
 }
 
 export interface FarmSettingsPatch {

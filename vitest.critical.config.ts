@@ -138,6 +138,7 @@ export default defineConfig(({ mode }) => {
         'src/app/api/factura-din-poza/__tests__/*.test.ts',
         'src/app/api/propuneri/__tests__/*.test.ts',
         'src/lib/supabase/queries/__tests__/drum-minim.test.ts',
+        'src/lib/supabase/queries/__tests__/drum-minim-48.test.ts',
         'src/lib/supabase/queries/__tests__/financial-saves.test.ts',
         'src/lib/supabase/queries/__tests__/livreaza-si-copiaza.test.ts',
         'src/lib/supabase/queries/__tests__/livreaza-cu-plata.test.ts',

@@ -11,6 +11,7 @@ import { normalizeazaOptiuni, type AnalizaRow, type OptiuniPublice, type Substan
 import { isMissingTableError } from '@/lib/notifications/preferinte'
 import { isMissingColumnError } from '@/lib/schema-features'
 import { getSupabase } from '@/lib/supabase/client'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
 export const ANALIZE_BUCKET = 'analize'
@@ -254,6 +255,14 @@ export async function salveazaOptiuniAnaliza(id: string, input: { public_activ?:
 
 /** Implicitele raportului, pe fermă (`tenant_settings.analize_public_implicit`). `null` = ale aplicației. */
 export async function getOptiuniFerma(): Promise<{ optiuni: Partial<OptiuniPublice>; disponibil: boolean }> {
+  // Fără ele, operatorul cu Tratamente ar vedea comutatoarele pe valorile aplicației și le-ar salva așa pe analiză.
+  return citesteDupaDrepturi('setari_pentru_module', {
+    tabel: getOptiuniDinTabel,
+    minim: (randuri) => ({ optiuni: normalizeazaOptiuni(randuri[0]?.analize_public_implicit ?? null), disponibil: true }),
+  })
+}
+
+async function getOptiuniDinTabel(): Promise<{ optiuni: Partial<OptiuniPublice>; disponibil: boolean }> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const { data, error } = await table(supabase, 'tenant_settings').select('analize_public_implicit').eq('tenant_id', tenantId).maybeSingle()
