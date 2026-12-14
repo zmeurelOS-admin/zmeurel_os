@@ -4,7 +4,7 @@ import { expect, type Browser, type BrowserContext } from '@playwright/test'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 import { esteEmailDemo, esteEmailOperator } from '../../src/lib/auth/domenii-ascunse'
-import type { FarmMemberModuleAccess } from '../../src/lib/farm-members/access'
+import { accessLevelForModule, type FarmMemberModule, type FarmMemberModuleAccess } from '../../src/lib/farm-members/access'
 import { aziRo, pornesteDemoNou, sesiuneDinContext } from './demo'
 
 /** Ajutoarele probelor de drepturi pe sesiuni reale: `rls-proba.spec.ts` (promptul 42) și `rls-proba-46.spec.ts`. */
@@ -46,6 +46,23 @@ const FARA_FERMA = `association_categories association_members association_publi
 const CU_UTILIZATOR = new Set(`ai_conversations ai_usage_log alert_dismissals analytics_events association_members farm_members
   feedback integrations_google_contacts notificari_preferinte notifications push_subscriptions`.split(/\s+/))
 const VEDERI = ['activitati_extended', 'activitati_extra_extended', 'parcele_extended', 'vanzari_butasi_extended', 'vanzari_extended']
+
+/** Promptul 48: tabelul → modulele cu care un operator îl mai citește. Lista goală = doar proprietarul. */
+export const CITIRE_48: Record<string, FarmMemberModule[]> = {
+  recoltari: ['recoltari', 'culegatori'],
+  aplicari_tratament: ['tratamente'],
+  aplicari_tratament_produse: ['tratamente'],
+  produse: ['produse'],
+  tenant_settings: [],
+  ajustari_stoc: [],
+  miscari_stoc: [],
+  stock_reservations: [],
+}
+/** Operatorul cu drepturile date își pierde citirea tabelului prin migrările 48. */
+export const pierdeCitirea48 = (tabel: string, drepturi: FarmMemberModuleAccess[]) =>
+  tabel in CITIRE_48 && !CITIRE_48[tabel].some((modul) => accessLevelForModule(drepturi, modul) !== null)
+/** Rândul din probă după închidere: ferma A nu se mai vede, deci nici nu se mai poate încerca modificarea. */
+export const fataDeInchidere = (vechi: string) => vechi.replace(/A: (tot|o parte)/, 'A: nimic').replace('modificare refuzat', 'modificare nu vede rândul')
 
 export type Eroare = { code?: string; message?: string } | null
 export type Sesiune = { client: SupabaseClient; userId: string | null }
@@ -145,10 +162,12 @@ export async function probaTabele(
   actori: Record<string, Sesiune>,
   /** Actorii care încearcă doar unele tabele (promptul 46); lipsă = toți, pe toate. */
   doar: (actor: string, tabel: string) => boolean = () => true,
+  /** Doar aceste tabele, fără vederi (promptul 48); lipsă = toate. */
+  numai?: readonly string[],
 ): Promise<{ drepturi: Drepturi; goale: string[] }> {
   const drepturi: Drepturi = {}
   const goale: string[] = []
-  for (const tabel of [...CU_FERMA, ...FARA_FERMA].sort()) {
+  for (const tabel of [...CU_FERMA, ...FARA_FERMA].sort().filter((t) => !numai || numai.includes(t))) {
     const areFerma = CU_FERMA.includes(tabel)
     const coloanaFerma = areFerma ? 'tenant_id' : tabel === 'tenants' ? 'id' : null
     const coloanaNula = COLOANA_FARA_ID[tabel] ?? 'id'
@@ -198,7 +217,7 @@ export async function probaTabele(
       drepturi[tabel][nume] = `citire ${citire} | inserare ${inserare} | modificare ${modificare}`
     }
   }
-  for (const vedere of VEDERI) {
+  for (const vedere of numai ? [] : VEDERI) {
     const totalA = await numara(a.client, vedere, 'tenant_id', a.tenantId)
     drepturi[vedere] = {}
     for (const [nume, actor] of Object.entries(actori)) {

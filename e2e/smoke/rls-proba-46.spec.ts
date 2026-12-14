@@ -11,8 +11,10 @@ import {
   DOSAR,
   POZA,
   clientPublic,
+  fataDeInchidere,
   fermaNoua,
   operatorNou,
+  pierdeCitirea48,
   probaFisiere,
   probaStergere,
   probaTabele,
@@ -30,8 +32,12 @@ import {
  *
  * Pe lângă actorii din proba lui 42, trei operatori cu un singur modul (Recoltări, Tratamente, Produse). Scrie doar în
  * cele două ferme demo pe care le creează. La „după”, se schimbă exact ce spune `asteptat`: nimic în plus, nimic uitat.
+ *
+ * După migrările promptului 48 (`20261217100000` … `20261217120000`), „după” se rulează cu `RLS_48_APLICAT=1`: cele opt
+ * tabele închise de 48 nu mai sunt „vecine rămase deschise”.
  */
 const MOD = process.env.RLS_PROBA
+const APLICAT_48 = process.env.RLS_48_APLICAT === '1'
 test.skip(MOD !== '46-inainte' && MOD !== '46-dupa', 'Pornește doar cu RLS_PROBA=46-inainte sau 46-dupa.')
 
 const OPERATORI: Record<string, FarmMemberModuleAccess[]> = {
@@ -93,9 +99,10 @@ function asteptat(parte: (typeof PARTI)[number], cheie: string, actor: string, v
   if (parte === 'drepturi') {
     // 42P17 (recursia) dispare: cine nu e admin al Asociației e refuzat, ca înainte, dar cu răspunsul corect.
     if (cheie === 'association_members') return new RegExp(`^${escape(vechi).replace('oprit \\(42P17\\)', '(refuzat|fără drept pe tabel)')}$`)
+    if (operator && APLICAT_48 && pierdeCitirea48(cheie, OPERATORI[actor])) return fataDeInchidere(vechi)
     if (!operator || !(cheie in CITIRE) || are(actor, ...CITIRE[cheie])) return vechi
     // Rândul nevăzut nu se mai poate nici încerca de modificat.
-    return vechi.replace(/A: (tot|o parte)/, 'A: nimic').replace('modificare refuzat', 'modificare nu vede rândul')
+    return fataDeInchidere(vechi)
   }
   if (parte === 'fisiere') {
     if (operator && ['bonuri', 'bonuri / magazie', 'legal-docs'].includes(cheie)) return TOT_REFUZAT
