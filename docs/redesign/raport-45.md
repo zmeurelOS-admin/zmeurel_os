@@ -18,8 +18,8 @@ linia `fara_cheie` în jurnal, ca data viitoare să se vadă direct.
 Ca să se termine:
 
 1. Pune `GOOGLE_GENERATIVE_AI_API_KEY` în `.env.local`.
-2. `npm run build`, apoi `npx next start -p 3000`.
-3. `node scripts/ai-45-exemple.mjs http://localhost:3000`
+2. `npm run build`, apoi `npx next start -p 3045` (pe 3000 rulează un server mai vechi).
+3. `node scripts/ai-45-exemple.mjs http://localhost:3045`
 
 Scriptul face un demo nou, trimite 2 facturi inventate și cele 3 fraze din prompt și salvează răspunsurile și capturile în
 `capturi-45/`. Nu apasă „Salvează”. Se oprește dacă prima probă nu răspunde. Tokenii și durata apar în jurnalul serverului,
