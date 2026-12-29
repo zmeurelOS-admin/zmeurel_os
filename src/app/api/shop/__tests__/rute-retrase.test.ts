@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 /**
- * Magazinul `comanda.zmeurel.ro` e retras (promptul 51, §2): rutele publice pe care le folosea doar el nu mai există,
+ * Magazinul lui Andrei e retras (promptul 51, §2): rutele publice pe care le folosea doar el nu mai există,
  * deci răspund 404. `/api/shop/order` (magazinul fermier) și rutele comenzilor din aplicație rămân.
  */
 

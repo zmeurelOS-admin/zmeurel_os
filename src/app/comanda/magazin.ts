@@ -30,7 +30,7 @@ export function hosturiExtrasezon(shopDomain: string | undefined = process.env.S
 
 /** `host` e antetul `Host`, cu sau fără port. */
 export function esteHostExtrasezon(host: string | null | undefined): boolean {
-  const nume = (host ?? '').split(':')[0]?.toLowerCase() ?? ''
+  const nume = (host ?? '').split(':')[0]?.toLowerCase().replace(/\.$/, '') ?? ''
   return hosturiExtrasezon().includes(nume)
 }
 

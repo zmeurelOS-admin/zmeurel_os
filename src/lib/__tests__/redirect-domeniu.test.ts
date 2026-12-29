@@ -32,9 +32,10 @@ describe('destinatieRedirect', () => {
     expect(destinatieRedirect(cerere('zmeurel.ro', '/livrator/tok123'))).toBe('https://caietulfermei.ro/livrator/tok123')
   })
 
-  it('/ de pe zmeurel.ro și www.zmeurel.ro merge la magazin; de pe app.zmeurel.ro, la platformă', () => {
-    expect(destinatieRedirect(cerere('zmeurel.ro', '/'))).toBe('https://comanda.zmeurel.ro/')
-    expect(destinatieRedirect(cerere('www.zmeurel.ro', '/?utm_source=fb'))).toBe('https://comanda.zmeurel.ro/?utm_source=fb')
+  it('/ de pe zmeurel.ro și www.zmeurel.ro rămâne pe loc (pagina afacerii); de pe app.zmeurel.ro, la platformă', () => {
+    expect(destinatieRedirect(cerere('zmeurel.ro', '/'))).toBeNull()
+    expect(destinatieRedirect(cerere('www.zmeurel.ro', '/?utm_source=fb'))).toBeNull()
+    expect(destinatieRedirect(cerere('ZMEUREL.RO.:443', '/'))).toBeNull()
     expect(destinatieRedirect(cerere('app.zmeurel.ro', '/'))).toBe('https://caietulfermei.ro/')
   })
 

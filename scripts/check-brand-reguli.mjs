@@ -25,7 +25,8 @@ export const EXCEPTII = [
   { re: /^src\/lib\/shop\/__tests__\/b2c-order-helpers\.test\.ts$/, motiv: 'testul comenzilor magazinului lui Andrei' },
   // Adresele vechi trebuie cunoscute ca să fie redirecționate.
   { re: /^src\/lib\/redirect-domeniu\.ts$/, motiv: 'redirecționarea de pe domeniile vechi pe caietulfermei.ro' },
-  { re: /^src\/lib\/__tests__\/(redirect-domeniu|brand-origine)\.test\.ts$/, motiv: 'testele redirecționării de pe domeniile vechi' },
+  { re: /^src\/lib\/__tests__\/(redirect-domeniu|proxy-domenii|brand-origine)\.test\.ts$/, motiv: 'testele redirecționării de pe domeniile vechi' },
+  { re: /^src\/lib\/pwa\/__tests__\/sw-retras\.test\.ts$/, motiv: 'testul worker-ului de pe domeniile paginii lui Andrei' },
   // Compatibilitatea cu ce există deja (conturi, browsere, date în bază).
   { re: /^src\/lib\/auth\/domenii-ascunse\.ts$/, motiv: 'domeniile vechi ale conturilor demo / operator, încă recunoscute (conturile nu se rescriu)' },
   { re: /^src\/lib\/auth\/__tests__\/domenii-ascunse\.test\.ts$/, motiv: 'testul domeniilor vechi' },

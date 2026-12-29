@@ -7,20 +7,16 @@
  * Merge doar cu `REDIRECT_OLD_DOMAIN=1`; fără el, nimic nu se schimbă.
  *
  * - `zmeurel.ro`, `www.zmeurel.ro`, `app.zmeurel.ro`: orice cale (cu tot cu query) → `APP_URL` + aceeași cale, `308`.
- *   Excepție: `/` de pe `zmeurel.ro` și `www.zmeurel.ro` → magazinul (`https://comanda.zmeurel.ro`):
- *   zmeurel.ro rămâne pagina afacerii lui Andrei.
+ *   Excepție: `/` de pe `zmeurel.ro` și `www.zmeurel.ro` rămâne pe loc: e pagina afacerii lui Andrei, arătată
+ *   direct de `src/proxy.ts` (promptul 51). Fișierele paginii nu trec pe aici (`matcher`-ul din proxy).
  * - `www.caietulfermei.ro` → `caietulfermei.ro`, aceeași cale.
- * - Nu se ating: magazinul (`comanda.zmeurel.ro`), preview-urile `*.vercel.app`, `localhost`, `caietulfermei.ro`,
+ * - Nu se ating: `comanda.zmeurel.ro`, preview-urile `*.vercel.app`, `localhost`, `caietulfermei.ro`,
  *   rutele de cron.
  */
+import { HOSTURI_AFACERE } from '@/app/comanda/magazin'
 import { originDinUrl } from '@/lib/brand'
 
-export const HOSTURI_VECHI_PLATFORMA = ['zmeurel.ro', 'www.zmeurel.ro', 'app.zmeurel.ro'] as const
-
-/** Hosturile vechi unde `/` e pagina afacerii (magazinul), nu platforma. */
-export const HOSTURI_AFACERE = ['zmeurel.ro', 'www.zmeurel.ro'] as const
-
-export const URL_MAGAZIN = 'https://comanda.zmeurel.ro'
+export const HOSTURI_VECHI_PLATFORMA: readonly string[] = [...HOSTURI_AFACERE, 'app.zmeurel.ro']
 
 export interface CerereRedirect {
   /** Antetul `Host` (cu sau fără port). */
@@ -32,8 +28,6 @@ export interface CerereRedirect {
   activ: boolean
   /** Adresa platformei (`APP_URL`), fără slash la final. */
   appUrl: string
-  /** Pagina afacerii pentru `/` de pe zmeurel.ro. */
-  magazinUrl?: string
 }
 
 export function normalizeazaHost(host: string | null | undefined): string {
@@ -42,14 +36,6 @@ export function normalizeazaHost(host: string | null | undefined): string {
 
 export function flagRedirectActiv(valoare: string | undefined = process.env.REDIRECT_OLD_DOMAIN): boolean {
   return valoare?.trim() === '1'
-}
-
-function esteHostVechi(host: string): boolean {
-  return (HOSTURI_VECHI_PLATFORMA as readonly string[]).includes(host)
-}
-
-function esteHostAfacere(host: string): boolean {
-  return (HOSTURI_AFACERE as readonly string[]).includes(host)
 }
 
 function esteRutaCron(pathname: string): boolean {
@@ -73,11 +59,9 @@ export function destinatieRedirect(cerere: CerereRedirect): string | null {
   const search = cerere.search && cerere.search !== '?' ? (cerere.search.startsWith('?') ? cerere.search : `?${cerere.search}`) : ''
 
   let destinatie: string | null = null
-  if (esteHostVechi(host)) {
-    destinatie =
-      pathname === '/' && esteHostAfacere(host)
-        ? `${(cerere.magazinUrl ?? URL_MAGAZIN).replace(/\/$/, '')}/${search}`
-        : `${tinta.origin}${pathname}${search}`
+  if (HOSTURI_VECHI_PLATFORMA.includes(host)) {
+    if (pathname === '/' && HOSTURI_AFACERE.includes(host)) return null
+    destinatie = `${tinta.origin}${pathname}${search}`
   } else if (host === `www.${hostPlatforma}`) {
     destinatie = `${tinta.origin}${pathname}${search}`
   }

@@ -18,7 +18,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { destinatieRedirect, flagRedirectActiv } from '@/lib/redirect-domeniu'
 import { getNonOperatorTenantIdOrNull, getTenantIdByUserIdOrNull } from '@/lib/tenant/get-tenant'
 import type { Database } from '@/types/supabase'
-import { DOMENIU_MAGAZIN_IMPLICIT } from '@/app/comanda/magazin'
+import { DOMENIU_MAGAZIN_IMPLICIT, esteHostExtrasezon } from '@/app/comanda/magazin'
 
 function clearStaleSupabaseAuthCookies(request: NextRequest, response: NextResponse) {
   const authCookieRegex = /^sb-.*-auth-token(?:\.\d+)?$/
@@ -95,13 +95,14 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   stripProxyOwnedHeaders(requestHeaders)
   const { pathname } = request.nextUrl
-  const publicShopHost = isPublicShopHost(request)
 
   const isAuthCallbackRoute =
     pathname === '/auth/callback' ||
     pathname === '/auth/callback/'
 
-  if (publicShopHost && pathname === '/') {
+  // Pagina afacerii (promptul 51): `/` de pe domeniile ei o arată direct, fără redirecționare și fără sesiune. Doar
+  // domeniul magazinului e public cu totul; pe celelalte restul adreselor se poartă ca pe platformă.
+  if (pathname === '/' && esteHostExtrasezon(request.headers.get('host'))) {
     const rewriteUrl = request.nextUrl.clone()
     rewriteUrl.pathname = '/comanda'
     return NextResponse.rewrite(rewriteUrl, {

@@ -224,6 +224,8 @@ const withPWA = require('next-pwa')({
 })
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { buildBaseSecurityHeaders } = require('./src/lib/security/http-headers')
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { rescrieriWorkerRetras } = require('./src/lib/pwa/rescrieri-sw')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -248,6 +250,10 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  async rewrites() {
+    // Worker-ul domeniilor retrase (promptul 51). `beforeFiles`: altfel fișierul `public/sw.js` ar câștiga.
+    return { beforeFiles: rescrieriWorkerRetras() }
   },
   async headers() {
     const isDevelopment = process.env.NODE_ENV === 'development'
