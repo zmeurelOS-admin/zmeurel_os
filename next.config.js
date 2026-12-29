@@ -236,6 +236,11 @@ const { buildBaseSecurityHeaders } = require('./src/lib/security/http-headers')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Din Next 16.3, `next dev` scrie singur blocuri pentru agenți în AGENTS.md, care e urmărit de git.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   turbopack: {},
   images: {
     qualities: [75, 80],
