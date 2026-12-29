@@ -22,9 +22,24 @@ export function modelStructurat(): string {
   return process.env.AI_STRUCTURAT_MODEL?.trim() || MODEL_STRUCTURAT_IMPLICIT
 }
 
+/**
+ * Zod scrie un câmp „sau null” fie `anyOf`, fie `type: [tip, 'null']` (din 4.6). La model pleacă mereu forma cu `anyOf`,
+ * cea cu care a fost probat.
+ */
+function cuAnyOf(nod: unknown): unknown {
+  if (Array.isArray(nod)) return nod.map(cuAnyOf)
+  if (nod === null || typeof nod !== 'object') return nod
+
+  const { type, ...rest } = Object.fromEntries(Object.entries(nod).map(([cheie, valoare]) => [cheie, cuAnyOf(valoare)]))
+  if (Array.isArray(type) && type.length === 2 && type[1] === 'null') {
+    return { anyOf: [{ type: type[0], ...rest }, { type: 'null' }] }
+  }
+  return type === undefined ? rest : { type, ...rest }
+}
+
 /** Schema așa cum pleacă la model. */
 export function schemaPentruModel(schema: z.ZodType): Record<string, unknown> {
-  const json = { ...(z.toJSONSchema(schema) as Record<string, unknown>) }
+  const json = { ...(cuAnyOf(z.toJSONSchema(schema)) as Record<string, unknown>) }
   delete json.$schema
   return json
 }
