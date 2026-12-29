@@ -1,7 +1,6 @@
 import { citesteCheie, scrieCheie } from '@/lib/storage/chei'
 /**
- * Invitația de instalare în platformă (promptul 34, §4). Logica e comună cu magazinul (`PWAInstallPrompt`), care
- * folosește doar `esteInstalata`; cheile și regulile magazinului rămân ale lui.
+ * Invitația de instalare în platformă (promptul 34, §4).
  *
  * Regula benzii din Acasă: doar cont real (proprietar sau operator, nu demo), aplicația neinstalată, de la a doua zi
  * de folosire sau după prima salvare, închisă = ascunsă 30 de zile. Totul se ține pe dispozitiv (`localStorage`).

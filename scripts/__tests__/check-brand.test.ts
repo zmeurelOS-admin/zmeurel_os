@@ -25,13 +25,13 @@ describe('check:brand', () => {
 
   it('nu pică în excepții și în fișierele generate; excepțiile apar la --lista cu motivul', () => {
     const { abateri, ramase } = verificaFisiere([
-      { cale: 'src/app/comanda/ShopClient.tsx', continut: "const domeniu = 'comanda.zmeurel.ro'\n" },
+      { cale: 'src/app/comanda/magazin.ts', continut: "const domeniu = 'comanda.zmeurel.ro'\n" },
       { cale: 'src/lib/auth/domenii-ascunse.ts', continut: "const vechi = 'demo.zmeurel.local'\n" },
       { cale: 'public/sw.js', continut: 'zmeurel\n' },
       { cale: 'src/lib/curat.ts', continut: "export const APP = 'Caietul Fermei'\n" },
     ])
     expect(abateri).toEqual([])
-    expect(ramase.map((item) => item.loc)).toEqual(['src/app/comanda/ShopClient.tsx:1', 'src/lib/auth/domenii-ascunse.ts:1'])
+    expect(ramase.map((item) => item.loc)).toEqual(['src/app/comanda/magazin.ts:1', 'src/lib/auth/domenii-ascunse.ts:1'])
     expect(ramase.every((item) => item.motiv.length > 10)).toBe(true)
   })
 

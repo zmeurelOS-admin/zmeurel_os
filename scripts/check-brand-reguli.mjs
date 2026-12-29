@@ -18,12 +18,11 @@ export const FISIERE_GENERATE = [
 
 /** Excepțiile: fișiere sau foldere în care numele vechi rămâne intenționat. */
 export const EXCEPTII = [
-  // Magazinul lui Andrei (`comanda.zmeurel.ro`): numele lui rămâne.
-  { re: /^src\/app\/comanda\//, motiv: 'magazinul lui Andrei (comanda.zmeurel.ro): numele, domeniul, cheile lui din browser' },
-  { re: /^public\/shop\//, motiv: 'iconițele magazinului lui Andrei' },
-  { re: /^src\/lib\/shop\/(campaign-mock|b2c-order-helpers|pricing|useNotificationPrompt)\.ts$/, motiv: 'magazinul lui Andrei: campania, semnătura mesajului, grila de preț, cheile lui din browser' },
-  { re: /^src\/lib\/shop\/__tests__\/(b2c-order-helpers|useNotificationPrompt)\.test\.ts$/, motiv: 'testele magazinului lui Andrei' },
-  { re: /^scripts\/kit-rules\.mjs$/, motiv: 'comentariul despre invitația de instalare a magazinului lui Andrei' },
+  // Pagina lui Andrei (`zmeurel.ro`, `comanda.zmeurel.ro`): numele lui rămâne.
+  { re: /^src\/app\/comanda\//, motiv: 'pagina lui Andrei (zmeurel.ro, comanda.zmeurel.ro): numele și domeniile' },
+  { re: /^public\/shop\//, motiv: 'imaginile și iconițele paginii lui Andrei' },
+  { re: /^src\/lib\/shop\/b2c-order-helpers\.ts$/, motiv: 'comenzile magazinului lui Andrei: semnătura mesajului' },
+  { re: /^src\/lib\/shop\/__tests__\/b2c-order-helpers\.test\.ts$/, motiv: 'testul comenzilor magazinului lui Andrei' },
   // Adresele vechi trebuie cunoscute ca să fie redirecționate.
   { re: /^src\/lib\/redirect-domeniu\.ts$/, motiv: 'redirecționarea de pe domeniile vechi pe caietulfermei.ro' },
   { re: /^src\/lib\/__tests__\/(redirect-domeniu|brand-origine)\.test\.ts$/, motiv: 'testele redirecționării de pe domeniile vechi' },
