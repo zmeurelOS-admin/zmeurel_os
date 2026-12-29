@@ -2,13 +2,7 @@ import type { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE } from '@/lib/brand'
-import { DOMENIU_MAGAZIN_IMPLICIT, NUME_MAGAZIN } from '@/app/comanda/magazin'
-
-const SHOP_DOMAIN = (process.env.SHOP_DOMAIN?.trim() || DOMENIU_MAGAZIN_IMPLICIT).toLowerCase()
-
-function normalizeHost(host: string | null): string {
-  return (host ?? '').split(':')[0]?.toLowerCase() ?? ''
-}
+import { esteHostExtrasezon, NUME_MAGAZIN } from '@/app/comanda/magazin'
 
 /** Iconițele platformei (Caietul Fermei), ca în `docs/redesign/brand/caietul-fermei-logo/manifest-exemplu.json`. */
 const osIcons: MetadataRoute.Manifest['icons'] = [
@@ -35,19 +29,18 @@ const shopIcons: MetadataRoute.Manifest['icons'] = [
 ]
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const host = normalizeHost((await headers()).get('host'))
-
-  if (host === SHOP_DOMAIN) {
+  // Pe domeniile afacerii rămân `id`, `start_url` și `standalone` ale magazinului vechi: iconița instalată deschide pagina.
+  if (esteHostExtrasezon((await headers()).get('host'))) {
     return {
       id: '/',
       name: NUME_MAGAZIN,
       short_name: NUME_MAGAZIN,
-      description: 'Produse proaspete din Văratec, Suceava',
+      description: 'Revenim în sezon. Zmeură din Văratec, Suceava.',
       start_url: '/',
       scope: '/',
       display: 'standalone',
       orientation: 'portrait',
-      background_color: '#fff5f5',
+      background_color: '#fff6f3',
       theme_color: '#e85d5d',
       icons: shopIcons,
     }

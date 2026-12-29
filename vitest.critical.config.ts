@@ -76,6 +76,8 @@ export default defineConfig(({ mode }) => {
         'src/components/comenzi/__tests__/*.test.tsx',
         'src/components/livrari/__tests__/*.test.tsx',
         'src/lib/__tests__/*.test.ts',
+        // Pagina de extrasezon și domeniile ei (promptul 51).
+        'src/app/comanda/__tests__/pagina.test.tsx',
         // Ce acceptă chatul de la model (promptul 51: zod 4.6 respingea câmpurile lipsă).
         'src/__tests__/ai-chat-contract.test.ts',
         // Navigarea operatorului (bara de jos, butonul „+”); restul testelor din folder nu sunt aici.
