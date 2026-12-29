@@ -27,6 +27,7 @@ export const EXCEPTII = [
   { re: /^src\/lib\/redirect-domeniu\.ts$/, motiv: 'redirecționarea de pe domeniile vechi pe caietulfermei.ro' },
   { re: /^src\/lib\/__tests__\/(redirect-domeniu|proxy-domenii|brand-origine)\.test\.ts$/, motiv: 'testele redirecționării de pe domeniile vechi' },
   { re: /^src\/lib\/pwa\/__tests__\/sw-retras\.test\.ts$/, motiv: 'testul worker-ului de pe domeniile paginii lui Andrei' },
+  { re: /^e2e\/smoke\/extrasezon-51\.spec\.ts$/, motiv: 'smoke-ul paginii lui Andrei: domeniile și titlul ei' },
   // Compatibilitatea cu ce există deja (conturi, browsere, date în bază).
   { re: /^src\/lib\/auth\/domenii-ascunse\.ts$/, motiv: 'domeniile vechi ale conturilor demo / operator, încă recunoscute (conturile nu se rescriu)' },
   { re: /^src\/lib\/auth\/__tests__\/domenii-ascunse\.test\.ts$/, motiv: 'testul domeniilor vechi' },
