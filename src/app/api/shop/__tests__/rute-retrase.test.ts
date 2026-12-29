@@ -33,6 +33,15 @@ describe('rutele magazinului după retragere', () => {
     expect(rute).not.toContain(ruta)
   })
 
+  it('nimic din src/ nu mai cheamă adresele retrase', () => {
+    const surse = import.meta.glob<string>('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+    // `b2c/orders/...` și `b2c/notify/<id>` rămân; adresa retrasă `b2c/notify` e cea fără nimic după ea.
+    const retrasa = /\/api\/shop\/(campaign\/|b2c\/(order(?!s)|check-recent-order|customer|interest|notify(?=['"`?])))/
+    const fisiere = Object.entries(surse).filter(([cale]) => !cale.includes('__tests__'))
+    expect(fisiere.length).toBeGreaterThan(300)
+    expect(fisiere.filter(([, continut]) => retrasa.test(continut)).map(([cale]) => cale)).toEqual([])
+  })
+
   it('/api/shop/order are în continuare POST', async () => {
     const modul = await import('@/app/api/shop/order/route')
     expect(typeof modul.POST).toBe('function')
