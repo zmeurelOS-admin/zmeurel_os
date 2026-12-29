@@ -152,6 +152,26 @@ describe('AI chat contract - structured targeted extraction', () => {
     })
     expect(parsed.success).toBe(true)
   })
+
+  it('un câmp lipsă din răspunsul modelului devine null, nu eroare', () => {
+    for (const flow_key of ['recoltare', 'activitate', 'comanda']) {
+      const parsed = StructuredTargetedFlowExtractionSchema.safeParse({ flow_key })
+      expect(parsed.success).toBe(true)
+    }
+
+    const parsed = StructuredTargetedFlowExtractionSchema.safeParse({ flow_key: 'recoltare', cantitate_kg: 12 })
+    expect(parsed.data).toEqual({
+      flow_key: 'recoltare',
+      intent: 'unsure',
+      missing_fields: [],
+      needs_clarification: false,
+      confidence: null,
+      parcela_id: null,
+      cantitate_kg: 12,
+      data: null,
+      observatii: null,
+    })
+  })
 })
 
 describe('AI chat contract - prefill_data valid', () => {

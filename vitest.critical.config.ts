@@ -76,6 +76,8 @@ export default defineConfig(({ mode }) => {
         'src/components/comenzi/__tests__/*.test.tsx',
         'src/components/livrari/__tests__/*.test.tsx',
         'src/lib/__tests__/*.test.ts',
+        // Ce acceptă chatul de la model (promptul 51: zod 4.6 respingea câmpurile lipsă).
+        'src/__tests__/ai-chat-contract.test.ts',
         // Navigarea operatorului (bara de jos, butonul „+”); restul testelor din folder nu sunt aici.
         'src/components/app/__tests__/BottomTabBar.operator.test.tsx',
         'src/components/app/__tests__/AppShell.test.tsx',

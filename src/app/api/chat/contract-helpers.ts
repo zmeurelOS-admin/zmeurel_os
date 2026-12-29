@@ -6,24 +6,34 @@ const FORM_MESSAGE_FALLBACK = 'Am înțeles, îți pregătesc asta. Verifică ș
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const trimmedString = (max: number) => z.string().trim().min(1).max(max)
 const optionalTrimmedString = (max: number) => trimmedString(max).optional()
+// `.nullish()`, nu `z.union([…, z.undefined()])`: din zod 4.6 uniunea respinge o cheie care lipsește din răspunsul
+// modelului.
 const nullableTrimmedString = (max: number) =>
-  z
-    .union([trimmedString(max), z.null(), z.undefined()])
-    .transform((value) => (typeof value === 'string' ? value : null))
+  trimmedString(max)
+    .nullish()
+    .transform((value) => value ?? null)
 const nullablePositiveNumber = (max: number) =>
   z
-    .union([z.number().positive().max(max), z.null(), z.undefined()])
-    .transform((value) => (typeof value === 'number' ? value : null))
+    .number()
+    .positive()
+    .max(max)
+    .nullish()
+    .transform((value) => value ?? null)
 const nullableIsoDate = z
-  .union([z.string().regex(ISO_DATE_RE), z.null(), z.undefined()])
-  .transform((value) => (typeof value === 'string' ? value : null))
+  .string()
+  .regex(ISO_DATE_RE)
+  .nullish()
+  .transform((value) => value ?? null)
 const StructuredExtractionBaseSchema = z.object({
   intent: z.enum(['new_flow', 'continue_flow', 'unsure']).default('unsure'),
   missing_fields: z.array(trimmedString(40)).max(6).default([]),
   needs_clarification: z.boolean().default(false),
   confidence: z
-    .union([z.number().min(0).max(1), z.null(), z.undefined()])
-    .transform((value) => (typeof value === 'number' ? value : null)),
+    .number()
+    .min(0)
+    .max(1)
+    .nullish()
+    .transform((value) => value ?? null),
 }).strict()
 
 export const StructuredRecoltareExtractionSchema = StructuredExtractionBaseSchema.extend({
