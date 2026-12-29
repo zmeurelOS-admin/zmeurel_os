@@ -44,6 +44,9 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   await page.setViewportSize({ width: 360, height: 780 })
   await pornesteDemoNou(page)
 
+  // Acasă își termină cererile înainte de prima plecare: una întreruptă (sesiunea Supabase) ar apărea ca eroare.
+  await page.waitForLoadState('networkidle').catch(() => undefined)
+
   // Telefon: intrarea din Rapoarte.
   await page.goto('/rapoarte', { waitUntil: 'load' })
   await page.getByRole('button', { name: /Raport anual/ }).click()

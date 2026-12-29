@@ -157,7 +157,8 @@ test('2. cheltuiala nouă e în registru și se deschide din el', async () => {
   const tastatura = page.getByRole('group', { name: 'Tastatură pentru sumă' })
   for (const cifra of '123') await tastatura.getByRole('button', { name: cifra, exact: true }).click()
   await page.getByRole('button', { name: /Adaugă furnizorul/ }).click()
-  await page.getByLabel('Furnizor').first().fill(FURNIZOR)
+  // Eticheta exactă: la peste 5 cheltuieli în lună, și căutarea din spatele foii conține „furnizor”.
+  await page.getByLabel('Furnizor (opțional)').fill(FURNIZOR)
   await page.getByRole('button', { name: /^Gata$/ }).click()
   if (CU_MIGRARE) {
     await page.getByRole('button', { name: /plătit și documentul/ }).click()
