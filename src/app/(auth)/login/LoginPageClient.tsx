@@ -217,7 +217,7 @@ export default function LoginPageClient() {
         required
       />
       {register ? (
-        <p className={cn(kitText.helper, 'text-fg-muted')}>Fără email de confirmare cât e beta.</p>
+        <p className={cn(kitText.helper, 'text-fg-muted')}>Intri direct, fără să confirmi emailul.</p>
       ) : (
         <Link href="/reset-password-request" className={cn(kitText.secondary, linkClass, 'self-start')}>
           Ai uitat parola?

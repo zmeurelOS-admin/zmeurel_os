@@ -11,8 +11,14 @@ export function ServiceWorkerRegister() {
     const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost'
     if (!isSecure) return
 
+    // La prima vizită nu există încă un service worker care controlează pagina: `clientsClaim` (next.config) o preia
+    // imediat și declanșează `controllerchange`. Reîncărcăm doar la o versiune nouă (exista deja un controller),
+    // nu la prima preluare: altfel pagina se reîncărca în mijlocul pornirii demo-ului (promptul 31).
+    // Din același motiv, „Versiune nouă disponibilă” apare doar dacă exista deja o versiune.
+    const aveaController = Boolean(navigator.serviceWorker.controller)
+
     const promptUpdate = (registration: ServiceWorkerRegistration) => {
-      if (!registration.waiting) return
+      if (!aveaController || !registration.waiting) return
 
       toast('Versiune nouă disponibilă. Reîmprospătează.', {
         duration: Infinity,
@@ -25,10 +31,6 @@ export function ServiceWorkerRegister() {
       })
     }
 
-    // La prima vizită nu există încă un service worker care controlează pagina: `clientsClaim` (next.config) o preia
-    // imediat și declanșează `controllerchange`. Reîncărcăm doar la o versiune nouă (exista deja un controller),
-    // nu la prima preluare: altfel pagina se reîncărca în mijlocul pornirii demo-ului (promptul 31).
-    const aveaController = Boolean(navigator.serviceWorker.controller)
     let seReincarca = false
 
     const register = async () => {

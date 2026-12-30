@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('sonner', () => ({ toast: vi.fn() }))
 
+import { toast } from 'sonner'
+
 import { ServiceWorkerRegister } from '@/components/app/ServiceWorkerRegister'
 
 /**
@@ -59,5 +61,20 @@ describe('ServiceWorkerRegister', () => {
     const container = cuWorker({ scriptURL: '/sw.js' })
     await afiseaza(container)
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['la prima vizită nu apare', null, 0],
+    ['cu o versiune deja instalată apare', { scriptURL: '/sw.js' }, 1],
+  ])('„Versiune nouă disponibilă”: %s', async (_nume, controller, deCateOri) => {
+    const container = cuWorker(controller)
+    const instalat = Object.assign(new EventTarget(), { state: 'installed' })
+    const inregistrare = Object.assign(new EventTarget(), { waiting: null as object | null, installing: instalat })
+    container.register.mockResolvedValue(inregistrare as never)
+    await afiseaza(container)
+    inregistrare.dispatchEvent(new Event('updatefound'))
+    inregistrare.waiting = instalat
+    instalat.dispatchEvent(new Event('statechange'))
+    expect(toast).toHaveBeenCalledTimes(deCateOri)
   })
 })
