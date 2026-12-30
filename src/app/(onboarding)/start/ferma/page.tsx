@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 
-import { numePropus } from '@/lib/auth/cont-nou'
+import { localitatePusaDeOm, numePropus } from '@/lib/auth/cont-nou'
 import { createClient } from '@/lib/supabase/server'
 import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 
@@ -26,5 +26,5 @@ export default async function FermaNouaPage() {
   // Operatorii și cei fără fermă proprie nu au ce completa aici.
   if (!data || data.owner_user_id !== user.id) redirect('/dashboard')
 
-  return <FermaNouaClient numeInitial={numePropus(data.nume_ferma)} localitateInitiala={data.localitate?.trim() ?? ''} tenantId={tenantId} />
+  return <FermaNouaClient numeInitial={numePropus(data.nume_ferma)} localitateInitiala={localitatePusaDeOm(data.localitate)} tenantId={tenantId} />
 }

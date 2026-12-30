@@ -9,6 +9,7 @@ import { AcasaDesktop } from '@/components/acasa/AcasaDesktop'
 import { NeincasatePeste30Acasa } from '@/components/acasa/NeincasatePeste30Acasa'
 import { VanzariFaraPretAcasa } from '@/components/acasa/VanzariFaraPretAcasa'
 import { PrimiiPasi } from '@/components/acasa/PrimiiPasi'
+import { RandContDemo } from '@/components/acasa/RandContDemo'
 import { MementoAcasa } from '@/components/analize/MementoAcasa'
 import { AppShell } from '@/components/app/AppShell'
 import { cn } from '@/lib/utils'
@@ -282,6 +283,9 @@ export default function DashboardPage() {
                 deFacut={
                   <>
                     <div className="empty:hidden">
+                      <RandContDemo />
+                    </div>
+                    <div className="empty:hidden">
                       <PrimiiPasi />
                     </div>
                     <div className="space-y-3 empty:hidden">
@@ -315,6 +319,11 @@ export default function DashboardPage() {
               />
             ) : (
             <>
+            {/* Doar în demo: drumul spre contul propriu (promptul 50). */}
+            <div className="empty:hidden">
+              <RandContDemo />
+            </div>
+
             {/* „Primii pași” (promptul 31): doar fermă reală, proprietar. */}
             <div className="empty:hidden">
               <PrimiiPasi />

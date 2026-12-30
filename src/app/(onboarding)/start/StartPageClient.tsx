@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { AuthFrame, AuthSeparator } from '@/components/auth/AuthFrame'
+import { GoogleInAplicatie } from '@/components/auth/GoogleInAplicatie'
 import { GoogleMark } from '@/components/auth/GoogleMark'
 import { Button, Notice, ProgressBar, Tile, TileGroup, buttonVariants, kitFocus, kitText } from '@/components/kit'
 import { track } from '@/lib/analytics/track'
 import { buildAuthCallbackUrl, buildLoginUrl } from '@/lib/auth/redirects'
+import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
 import {
   PASI_DEMO,
   asteaptaDemoGata,
@@ -130,6 +132,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
   const [google, setGoogle] = useState(false)
   const [eroareGoogle, setEroareGoogle] = useState<string | null>(null)
   const inDemo = useRef(false)
+  const inAplicatie = useBrowserDinAplicatie()
 
   const bifeaza = (pas: PasDemo) => setFacute((curent) => new Set(curent).add(pas))
 
@@ -318,13 +321,17 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
         className="border-primary"
       />
       <AuthSeparator />
-      <Button type="button" variant="neutral" size="touch" className="w-full" loading={google} onClick={() => void pornesteGoogle()}>
-        {google ? null : <GoogleMark />}
-        Îmi fac cont cu Google
-      </Button>
+      {/* În browserul din Facebook / Instagram, Google nu merge: emailul e primul (promptul 50). */}
+      {inAplicatie ? null : (
+        <Button type="button" variant="neutral" size="touch" className="w-full" loading={google} onClick={() => void pornesteGoogle()}>
+          {google ? null : <GoogleMark />}
+          Îmi fac cont cu Google
+        </Button>
+      )}
       <Link href={buildLoginUrl({ mode: 'register', next: '/dashboard' })} className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'w-full')}>
         Îmi fac cont cu email
       </Link>
+      {inAplicatie ? <GoogleInAplicatie /> : null}
       {eroareGoogle ? <Notice tone="danger" title={eroareGoogle} /> : null}
       <p className={cn(kitText.secondary, 'text-fg-muted')}>
         Am deja cont ·{' '}

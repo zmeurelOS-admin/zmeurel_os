@@ -5,12 +5,17 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { AuthFrame, AuthSeparator } from '@/components/auth/AuthFrame'
+import { GoogleInAplicatie } from '@/components/auth/GoogleInAplicatie'
 import { GoogleMark } from '@/components/auth/GoogleMark'
 import { BigInput, Button, Notice, kitFocus, kitText } from '@/components/kit'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { buildAuthCallbackUrl, sanitizeNextPath } from '@/lib/auth/redirects'
+import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
+import { disableDemoMode } from '@/lib/demo/onboarding-storage'
 import { track } from '@/lib/analytics/track'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { getSupabase } from '@/lib/supabase/client'
+import { resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,6 +50,29 @@ export default function LoginPageClient() {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [eroare, setEroare] = useState<string | null>(null)
+  const inAplicatie = useBrowserDinAplicatie()
+  const [dinDemo, setDinDemo] = useState(false)
+
+  // Venit din demo („Fă-ți contul tău”): sesiunea demo e încă deschisă până la crearea contului (promptul 50).
+  useEffect(() => {
+    let activ = true
+    void supabase.auth.getSession().then(({ data }) => {
+      if (activ) setDinDemo(esteEmailDemo(data.session?.user.email))
+    })
+    return () => {
+      activ = false
+    }
+  }, [supabase])
+
+  /** Închide sesiunea demo din acest browser (nu atinge datele ei) și golește ce ținea minte despre ferma demo. */
+  const inchideDemo = async () => {
+    const { data } = await supabase.auth.getSession()
+    if (!esteEmailDemo(data.session?.user.email)) return
+    await supabase.auth.signOut({ scope: 'local' })
+    resetTenantIdCache()
+    disableDemoMode()
+    setDinDemo(false)
+  }
 
   useEffect(() => {
     const errorCode = searchParams.get('error')
@@ -100,6 +128,7 @@ export default function LoginPageClient() {
       if (!response.ok || payload.ok === false) {
         throw new Error(typeof payload.error === 'string' ? payload.error : payload.error?.message || 'Nu am putut face contul.')
       }
+      await inchideDemo()
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: parola })
       if (error) throw new Error('Contul s-a făcut, dar intrarea nu a mers. Intră cu emailul și parola.')
       trackEvent('register_success', 'auth', { source: 'login_page' })
@@ -131,53 +160,85 @@ export default function LoginPageClient() {
   }
 
   const register = mod === 'register'
+  const emailScris = email.trim().toLowerCase()
+
+  const butonGoogle = inAplicatie ? (
+    <GoogleInAplicatie />
+  ) : (
+    <Button type="button" variant="neutral" size="touch" className="w-full" loading={googleLoading} onClick={() => void cuGoogle()}>
+      {googleLoading ? null : <GoogleMark />}
+      {register ? 'Îmi fac cont cu Google' : 'Continuă cu Google'}
+    </Button>
+  )
+
+  const formular = (
+    <form onSubmit={register ? faContul : intra} className="flex flex-col gap-3" noValidate>
+      <BigInput
+        id={register ? 'register-email' : 'login-email'}
+        label="Email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        placeholder="nume@exemplu.ro"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        required
+      />
+      {register && EMAIL_REGEX.test(emailScris) ? (
+        // Contul nu se confirmă prin email: omul își vede adresa scrisă întreagă, ca să prindă o greșeală.
+        <p className={cn(kitText.secondary, 'break-all text-fg-muted')} data-testid="email-scris">
+          Contul se face pe <span className="font-bold text-fg">{emailScris}</span>. Verifică să fie scris corect: aici primești
+          linkul dacă uiți parola.
+        </p>
+      ) : null}
+      <BigInput
+        id={register ? 'register-password' : 'login-password'}
+        label="Parolă"
+        type="password"
+        autoComplete={register ? 'new-password' : 'current-password'}
+        placeholder={register ? 'cel puțin 8 caractere' : undefined}
+        value={parola}
+        onChange={(event) => setParola(event.target.value)}
+        required
+      />
+      {register ? (
+        <p className={cn(kitText.helper, 'text-fg-muted')}>Fără email de confirmare cât e beta.</p>
+      ) : (
+        <Link href="/reset-password-request" className={cn(kitText.secondary, linkClass, 'self-start')}>
+          Ai uitat parola?
+        </Link>
+      )}
+      {eroare ? <Notice tone="danger" title={eroare} /> : null}
+      <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={loading} data-testid={register ? 'login-register-submit' : 'login-submit'}>
+        {register ? 'Fă contul' : 'Intră'}
+      </Button>
+    </form>
+  )
 
   return (
     <AuthFrame title={register ? 'Cont nou' : 'Intră în cont'} backHref={register ? '/start' : '/'}>
-      <Button type="button" variant="neutral" size="touch" className="w-full" loading={googleLoading} onClick={() => void cuGoogle()}>
-        {googleLoading ? null : <GoogleMark />}
-        {register ? 'Îmi fac cont cu Google' : 'Continuă cu Google'}
-      </Button>
+      {inAplicatie ? formular : butonGoogle}
       <AuthSeparator />
-      <form onSubmit={register ? faContul : intra} className="flex flex-col gap-3" noValidate>
-        <BigInput
-          id={register ? 'register-email' : 'login-email'}
-          label="Email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder="nume@exemplu.ro"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-        <BigInput
-          id={register ? 'register-password' : 'login-password'}
-          label="Parolă"
-          type="password"
-          autoComplete={register ? 'new-password' : 'current-password'}
-          placeholder={register ? 'cel puțin 8 caractere' : undefined}
-          value={parola}
-          onChange={(event) => setParola(event.target.value)}
-          required
-        />
-        {register ? (
-          <p className={cn(kitText.helper, 'text-fg-muted')}>Fără email de confirmare cât e beta.</p>
-        ) : (
-          <Link href="/reset-password-request" className={cn(kitText.secondary, linkClass, 'self-start')}>
-            Ai uitat parola?
-          </Link>
-        )}
-        {eroare ? <Notice tone="danger" title={eroare} /> : null}
-        <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={loading} data-testid={register ? 'login-register-submit' : 'login-submit'}>
-          {register ? 'Fă contul' : 'Intră'}
-        </Button>
-      </form>
+      {inAplicatie ? butonGoogle : formular}
 
       {register ? (
         <p className={cn(kitText.secondary, 'text-fg-muted')}>
           Ai deja cont?{' '}
-          <Link href="/login" className={linkClass}>
+          <Link
+            href="/login"
+            className={linkClass}
+            onClick={(event) => {
+              if (!dinDemo) return
+              // Cu sesiunea demo, /login ar trimite înapoi în demo: întâi o închidem.
+              event.preventDefault()
+              // Pagină nouă, intenționat: proxy-ul trebuie să vadă cererea fără cookie-urile demo.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              void inchideDemo().then(() => window.location.assign('/login'))
+            }}
+          >
             Intră
           </Link>
         </p>

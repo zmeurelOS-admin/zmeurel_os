@@ -187,7 +187,7 @@ const UTM = await cont(2, 'utm@x.ro', { varsta: '20 hours', nume: 'Ferma Sub Dea
 const GOOGLE = await cont(3, 'google@x.ro', { varsta: '9 days' })
 await db.query(`update public.tenants set nume_ferma = 'Ion Pop''s Farm' where owner_user_id = $1`, [GOOGLE])
 const DEMO = await cont(4, 'z@demo.caietulfermei.local')
-const TEST = await cont(5, 't@example.test')
+await cont(5, 't@example.test') // cont de test: nu apare fără p_cu_test
 const OPERATOR = await cont(6, 'operator-google@x.ro')
 const ANDREI = await cont(7, 'andrei@x.ro')
 await db.query('delete from public.tenants where owner_user_id = $1', [ANDREI])

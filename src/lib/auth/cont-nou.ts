@@ -10,6 +10,15 @@ export const RUTA_FERMA_NOUA = '/start/ferma'
 /** Cât timp după crearea fermei mai arătăm întrebarea, dacă nu are localitate (Google: prima intrare). */
 export const FEREASTRA_FERMA_NOUA_MS = 15 * 60_000
 
+/** Valoarea implicită a coloanei `tenants.localitate` de dinainte de promptul 50: nu e scrisă de om. */
+const LOCALITATE_IMPLICITA = 'Suceava'
+
+/** Localitatea, doar dacă a pus-o cineva; altfel text gol. */
+export function localitatePusaDeOm(localitate: string | null | undefined): string {
+  const curata = localitate?.trim() ?? ''
+  return curata === LOCALITATE_IMPLICITA ? '' : curata
+}
+
 /** Numele puse automat la înscriere, care nu spun nimic despre fermă. */
 export function esteNumeImplicit(nume: string | null | undefined): boolean {
   const text = String(nume ?? '').trim()
@@ -24,7 +33,7 @@ export function esteFermaNoua(
   ferma: { created_at: string | null; localitate: string | null },
   acum: number = Date.now(),
 ): boolean {
-  if (ferma.localitate?.trim()) return false
+  if (localitatePusaDeOm(ferma.localitate)) return false
   const creata = ferma.created_at ? Date.parse(ferma.created_at) : Number.NaN
   if (!Number.isFinite(creata)) return false
   return acum - creata >= 0 && acum - creata <= FEREASTRA_FERMA_NOUA_MS

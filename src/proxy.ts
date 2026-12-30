@@ -17,6 +17,7 @@ import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { destinatieRedirect, flagRedirectActiv } from '@/lib/redirect-domeniu'
 import { getNonOperatorTenantIdOrNull, getTenantIdByUserIdOrNull } from '@/lib/tenant/get-tenant'
+import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import type { Database } from '@/types/supabase'
 import { DOMENIU_MAGAZIN_IMPLICIT, esteHostExtrasezon } from '@/app/comanda/magazin'
 
@@ -359,6 +360,13 @@ export async function proxy(request: NextRequest) {
   } else {
     requestHeaders.delete(ANTET.tenantId)
   }
+
+  // Din demo la cont (promptul 50): cu sesiunea demo, formularul de cont nou se deschide, nu trimite înapoi în demo.
+  const demoSpreContNou =
+    !operatorMember &&
+    esteEmailDemo(user.email) &&
+    (pathname === '/register' || (pathname === '/login' && request.nextUrl.searchParams.get('mode') === 'register'))
+  if (demoSpreContNou) return continueRequest()
 
   if (pathname === '/login' || pathname === '/register' || pathname === '/reset-password-request') {
     return redirectTo(request, operatorMember ? operatorFirstRoute : tenantId ? '/dashboard' : '/start', supabaseResponse)

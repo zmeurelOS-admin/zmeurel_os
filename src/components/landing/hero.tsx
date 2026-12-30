@@ -1,11 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { buttonVariants, kitText } from '@/components/kit'
+import { kitFocus, kitText } from '@/components/kit'
+import { ButoaneIncepe } from '@/components/landing/butoane-incepe'
 import { CAPTURI } from '@/components/landing/capturi-date'
 import { cn } from '@/lib/utils'
 
-/** Titlul, cele două butoane și prima captură (singura imagine încărcată imediat). */
+/** Titlul, contul nou, demo-ul, „Am deja cont” și prima captură (singura imagine încărcată imediat). */
 export function Hero() {
   const prima = CAPTURI[0]
   return (
@@ -18,14 +19,12 @@ export function Hero() {
           <p className={cn(kitText.base, 'text-fg-muted')}>
             Notezi recoltele, comenzile, livrările și tratamentele în câteva secunde. Vezi cât produci, cât vinzi și cât câștigi.
           </p>
-          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
-            <Link href="/start?demo=1" className={cn(buttonVariants({ variant: 'primary', size: 'touch-lg' }), 'w-full sm:w-auto sm:px-8')}>
-              Încearcă fără cont
-            </Link>
-            <Link href="/login" className={cn(buttonVariants({ variant: 'neutral', size: 'touch-lg' }), 'w-full sm:w-auto sm:px-8')}>
+          <ButoaneIncepe className="pt-1" />
+          <p className={cn(kitText.secondary, 'text-fg-muted')}>
+            <Link href="/login" className={cn('inline-flex min-h-touch items-center rounded-control font-bold text-primary underline', kitFocus)}>
               Am deja cont
             </Link>
-          </div>
+          </p>
           <p className={cn(kitText.helper, 'text-fg-muted')}>Gratuit cât e în beta · făcut de un fermier din Văratec, Suceava</p>
         </div>
         <figure className="mx-auto w-full max-w-[280px]">

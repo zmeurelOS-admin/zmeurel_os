@@ -5,6 +5,7 @@ import { Beta } from '@/components/landing/beta'
 import { Capturi } from '@/components/landing/capturi'
 import { CeTii } from '@/components/landing/ce-tii'
 import { Contact } from '@/components/landing/contact'
+import { CtaFinal } from '@/components/landing/cta-final'
 import { Faq } from '@/components/landing/faq'
 import { Hero } from '@/components/landing/hero'
 import { LandingFooter } from '@/components/landing/landing-footer'
@@ -43,8 +44,8 @@ export const metadata: Metadata = {
 }
 
 /**
- * Prima pagină (promptul 31): titlul cu „Încearcă fără cont” / „Am deja cont”, capturi reale, ce ții în aplicație,
- * povestea, „Gratuit cât e în beta”, întrebări, contact. Fără testimoniale și fără „locuri limitate”.
+ * Prima pagină (promptul 31): titlul cu „Fă-ți cont gratuit” / „Încearcă fără cont” (promptul 50), capturi reale,
+ * ce ții în aplicație, povestea, „Gratuit cât e în beta”, întrebări, contact. Fără testimoniale și fără „locuri limitate”.
  */
 export default function LandingPage() {
   return (
@@ -64,6 +65,7 @@ export default function LandingPage() {
         <Beta />
         <Faq />
         <Contact />
+        <CtaFinal />
       </main>
       <LandingFooter />
     </div>
