@@ -187,10 +187,13 @@ test('5. operatorul doar cu Recoltări vede pauza de tratament și salvează o r
 
 test('6. operatorul doar cu Tratamente vede culesul estimat din recolta de anul trecut', async ({ browser, baseURL }) => {
   test.setTimeout(240_000)
-  // O parcelă fără dată pusă de mână, cu o recoltare de acum un an, peste două zile: culesul vine doar din ea.
+  // O parcelă fără dată pusă de mână, cu o recoltare de acum un an, peste cel mult două zile: culesul vine doar din ea.
   const azi = aziRo()
   const anTrecut = new Date(`${azi}T12:00:00Z`)
-  anTrecut.setUTCDate(anTrecut.getUTCDate() + 2)
+  // Pe 30–31 decembrie „peste două zile” ar trece în anul următor, iar recoltarea „de acum un an” ar cădea în anul
+  // curent, unde aplicația nu o caută. Se oprește la 31 decembrie; culesul „azi” dă și el avertizarea.
+  const panaLaRevelion = Math.round((Date.parse(`${azi.slice(0, 4)}-12-31T12:00:00Z`) - anTrecut.getTime()) / 86_400_000)
+  anTrecut.setUTCDate(anTrecut.getUTCDate() + Math.min(2, panaLaRevelion))
   anTrecut.setUTCFullYear(anTrecut.getUTCFullYear() - 1)
   const marcaj = `PROBA48-${Date.now()}`
   const parcela = await ferma.client

@@ -11,9 +11,8 @@ import { cautaTextIesit, descrieProbleme } from './text-in-chenar'
 /**
  * Promptul 44: producția estimată și profitul pe parcelă, pe ani, într-un demo nou.
  *
- * Fără variabile: ce se vede înainte de migrarea `20261215100000` (estimarea și „Pe parcelă” lipsesc; tabelul pe ani
- * merge). `PARCELE_SIMULAT=1`: coloanele noi simulate în browser (`simulare-parcele.ts`). `PARCELE_MIGRAT=1`: după
- * migrare, aceleași scenarii cu scrieri reale, doar în demo. `CAPTURI_44=<dosar>` face capturile.
+ * Scrie cu adevărat, doar în demo (migrarea `20261215100000` e aplicată). `PARCELE_SIMULAT=1`: coloanele din migrare
+ * simulate în browser (`simulare-parcele.ts`), pentru o bază fără ea. `CAPTURI_44=<dosar>` face capturile.
  */
 test.describe.configure({ mode: 'serial' })
 test.use({ trace: 'off' })
@@ -21,7 +20,6 @@ test.use({ trace: 'off' })
 /** Ferma lui Andrei: nu se atinge niciodată. */
 const FERMA_PROTEJATA = '99485d6b-f186-49db-a379-bb9a12d34968'
 const SIMULAT = process.env.PARCELE_SIMULAT === '1'
-const CU_COLOANE = SIMULAT || process.env.PARCELE_MIGRAT === '1'
 const DIR = process.env.CAPTURI_44 || null
 
 const AN = Number(aziRo().slice(0, 4))
@@ -100,27 +98,7 @@ test('o recoltare de anul trecut, notată din aplicație', async () => {
   await foaie.getByRole('button', { name: 'Gata' }).click()
 })
 
-test('fără migrare: estimarea și „Pe parcelă” lipsesc', async () => {
-  test.skip(CU_COLOANE, 'Coloanele migrării sunt prezente sau simulate.')
-  erori.length = 0
-  await mergi(`/parcele/${parcela.id}`)
-  await expect(page.getByText(parcela.nume).first()).toBeVisible()
-  await expect(page.getByText(/Cât estimezi/)).toHaveCount(0)
-  await expect(page.locator('[data-estimare]')).toHaveCount(0)
-  await captura('fisa-fara-migrare')
-  for (const cale of ['/dashboard', '/recoltari']) {
-    await mergi(cale)
-    await expect(page.locator('[data-estimare]')).toHaveCount(0)
-  }
-  await mergi(`/cheltuieli?openForm=1&suma=120&data=${aziRo()}&categorie=Electricitate`)
-  const foaie = page.getByRole('dialog').first()
-  await expect(foaie.getByRole('button', { name: /furnizorul/ })).toBeVisible()
-  await expect(foaie.getByRole('button', { name: 'Pe parcelă (opțional)' })).toHaveCount(0)
-  expect(erori, erori.join('\n')).toEqual([])
-})
-
 test('estimarea: pe fișă, pe Recoltări, pe Acasă și în Rapoarte', async () => {
-  test.skip(!CU_COLOANE, 'Cere PARCELE_SIMULAT=1 sau PARCELE_MIGRAT=1.')
   erori.length = 0
   await page.setViewportSize(TELEFON_MIC)
   await mergi(`/parcele/${parcela.id}`)
@@ -157,7 +135,6 @@ test('estimarea: pe fișă, pe Recoltări, pe Acasă și în Rapoarte', async ()
 })
 
 test('parcela pe cheltuială', async () => {
-  test.skip(!CU_COLOANE, 'Cere PARCELE_SIMULAT=1 sau PARCELE_MIGRAT=1.')
   erori.length = 0
   await page.setViewportSize(TELEFON_MIC)
   await mergi(`/cheltuieli?openForm=1&suma=120&data=${aziRo()}&categorie=Electricitate`)
@@ -194,13 +171,11 @@ test('profit pe parcele, pe ani: comutatorul nu schimbă totalul', async () => {
   await captura('rapoarte-parcele-impartite')
   await comutator.getByRole('tab', { name: 'Nu' }).click()
 
-  if (CU_COLOANE) {
-    await page.getByRole('button', { name: new RegExp(`^${literal(parcela.nume)}: rezultat`) }).click()
-    const calcul = page.getByRole('dialog')
-    await expect(calcul.getByText('Alte cheltuieli pe parcelă').locator('xpath=..')).toContainText('120')
-    await captura('calcul-parcela')
-    await page.keyboard.press('Escape')
-  }
+  await page.getByRole('button', { name: new RegExp(`^${literal(parcela.nume)}: rezultat`) }).click()
+  const calcul = page.getByRole('dialog')
+  await expect(calcul.getByText('Alte cheltuieli pe parcelă').locator('xpath=..')).toContainText('120')
+  await captura('calcul-parcela')
+  await page.keyboard.press('Escape')
 
   await ani.getByRole('button', { name: String(AN - 1) }).click()
   const rand = page.getByRole('button', { name: new RegExp(`^${literal(parcela.nume)}: rezultat`) })
