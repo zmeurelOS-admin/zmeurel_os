@@ -1,9 +1,9 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import { kitFocus, kitText } from '@/components/kit'
 import { ButoaneIncepe } from '@/components/landing/butoane-incepe'
 import { CAPTURI } from '@/components/landing/capturi-date'
+import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import { cn } from '@/lib/utils'
 
 /** Titlul, contul nou, demo-ul, „Am deja cont” și prima captură (singura imagine încărcată imediat). */
@@ -21,9 +21,9 @@ export function Hero() {
           </p>
           <ButoaneIncepe className="pt-1" />
           <p className={cn(kitText.secondary, 'text-fg-muted')}>
-            <Link href="/login" className={cn('inline-flex min-h-touch items-center rounded-control font-bold text-primary underline', kitFocus)}>
+            <LinkCuSursa href="/login" className={cn('inline-flex min-h-touch items-center rounded-control font-bold text-primary underline', kitFocus)}>
               Am deja cont
-            </Link>
+            </LinkCuSursa>
           </p>
           <p className={cn(kitText.helper, 'text-fg-muted')}>Gratuit cât e în beta · făcut de un fermier din Văratec, Suceava</p>
         </div>

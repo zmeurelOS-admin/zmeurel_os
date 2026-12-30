@@ -15,6 +15,7 @@ import { bannerActeDinLayout } from '@/lib/acte/stare'
 import UnifiedMobileFab from '@/components/ui/UnifiedMobileFab'
 import { AiPanelProvider } from '@/contexts/AiPanelContext'
 import { isSuperAdmin } from '@/lib/auth/isSuperAdmin'
+import { NuNumara } from '@/components/masurare/NuNumara'
 import { asociatiaActiva } from '@/lib/asociatie/activa'
 import { getAssociationRole } from '@/lib/association/auth'
 import { parseFarmMemberAccessHeader } from '@/lib/farm-members/access'
@@ -104,6 +105,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <AiPanelProvider>
         <DashboardContextSync />
         <AscultaInstalarea />
+        {initialAuth.isSuperAdmin ? <NuNumara /> : null}
         <div className="min-h-screen bg-[var(--agri-bg)]">
           <DemoBanner />
           {legalDocsBannerText ? <LegalDocsPersistentBanner mesaj={legalDocsBannerText} /> : null}

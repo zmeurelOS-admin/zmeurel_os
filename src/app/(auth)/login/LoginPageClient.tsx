@@ -12,6 +12,9 @@ import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { buildAuthCallbackUrl, sanitizeNextPath } from '@/lib/auth/redirects'
 import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
 import { disableDemoMode } from '@/lib/demo/onboarding-storage'
+import { cuSursa } from '@/lib/masurare/intrare'
+import { noteazaEveniment } from '@/lib/masurare/trimite'
+import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import { track } from '@/lib/analytics/track'
 import { trackEvent } from '@/lib/analytics/trackEvent'
 import { getSupabase } from '@/lib/supabase/client'
@@ -82,6 +85,7 @@ export default function LoginPageClient() {
 
   useEffect(() => {
     setEroare(null)
+    if (mod === 'register') noteazaEveniment('inregistrare_inceputa')
   }, [mod])
 
   const intra = async (event: FormEvent<HTMLFormElement>) => {
@@ -133,7 +137,7 @@ export default function LoginPageClient() {
       if (error) throw new Error('Contul s-a făcut, dar intrarea nu a mers. Intră cu emailul și parola.')
       trackEvent('register_success', 'auth', { source: 'login_page' })
       track('user_signup')
-      router.replace(DUPA_CONT_NOU)
+      router.replace(cuSursa(DUPA_CONT_NOU))
       router.refresh()
     } catch (cause) {
       setLoading(false)
@@ -148,7 +152,7 @@ export default function LoginPageClient() {
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: buildAuthCallbackUrl(nextPath, window.location.origin), skipBrowserRedirect: true },
+        options: { redirectTo: cuSursa(buildAuthCallbackUrl(nextPath, window.location.origin)), skipBrowserRedirect: true },
       })
       if (error) throw error
       if (!data?.url) throw new Error('Nu am putut porni intrarea cu Google.')
@@ -227,7 +231,7 @@ export default function LoginPageClient() {
       {register ? (
         <p className={cn(kitText.secondary, 'text-fg-muted')}>
           Ai deja cont?{' '}
-          <Link
+          <LinkCuSursa
             href="/login"
             className={linkClass}
             onClick={(event) => {
@@ -236,20 +240,20 @@ export default function LoginPageClient() {
               event.preventDefault()
               // Pagină nouă, intenționat: proxy-ul trebuie să vadă cererea fără cookie-urile demo.
               // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-              void inchideDemo().then(() => window.location.assign('/login'))
+              void inchideDemo().then(() => window.location.assign(cuSursa('/login')))
             }}
           >
             Intră
-          </Link>
+          </LinkCuSursa>
         </p>
       ) : (
         <>
           <Notice tone="info" title="Ești operator? Intră din linkul primit pe WhatsApp." />
           <p className={cn(kitText.secondary, 'text-fg-muted')}>
             Nu ai cont?{' '}
-            <Link href="/start" className={linkClass}>
+            <LinkCuSursa href="/start" className={linkClass}>
               Încearcă demo-ul
-            </Link>
+            </LinkCuSursa>
           </p>
         </>
       )}

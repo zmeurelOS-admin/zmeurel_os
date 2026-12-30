@@ -6,6 +6,8 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { HighVisibilityInit } from '@/components/app/HighVisibilityInit'
 import { ServiceWorkerRegister } from '@/components/app/ServiceWorkerRegister'
 import { ThemeProvider } from '@/components/app/ThemeProvider'
+import { BannerAcord } from '@/components/masurare/BannerAcord'
+import { SursaVizitei } from '@/components/masurare/SursaVizitei'
 import { Toaster } from '@/components/Toaster'
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE, APP_URL } from '@/lib/brand'
 import './globals.css'
@@ -61,6 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <HighVisibilityInit />
           <ServiceWorkerRegister />
           {children}
+          <SursaVizitei />
+          <BannerAcord />
           <Toaster />
         </ThemeProvider>
         <Analytics />

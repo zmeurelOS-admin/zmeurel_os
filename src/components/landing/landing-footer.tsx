@@ -1,6 +1,6 @@
-import Link from 'next/link'
 
 import { kitFocus, kitText } from '@/components/kit'
+import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import { APP_NAME } from '@/lib/brand'
 import { SUPPORT_WHATSAPP_URL } from '@/lib/support'
 import { cn } from '@/lib/utils'
@@ -27,9 +27,9 @@ export function LandingFooter() {
                 {link.label}
               </a>
             ) : (
-              <Link key={link.href} href={link.href} className={clasa}>
+              <LinkCuSursa key={link.href} href={link.href} className={clasa}>
                 {link.label}
-              </Link>
+              </LinkCuSursa>
             )
           })}
         </nav>

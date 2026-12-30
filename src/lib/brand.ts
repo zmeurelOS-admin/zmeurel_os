@@ -16,6 +16,9 @@ export const APP_NAME_GENITIV = 'Caietului Fermei'
 
 export const APP_TAGLINE = 'Ferma ta, pe telefon. Fără hârtii.'
 
+/** Versiunea textelor din Termeni și Confidențialitate (ziua lor); se notează la contul nou. */
+export const VERSIUNE_TERMENI = '2026-12-30'
+
 export const DEFAULT_APP_URL = 'https://caietulfermei.ro'
 
 /** Hosturile locale, acceptate doar în afara producției. */

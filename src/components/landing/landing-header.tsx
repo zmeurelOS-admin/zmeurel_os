@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { LogoCuNume } from '@/components/brand/LogoCuNume'
+import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 
 import { buttonVariants, kitFocus, kitText } from '@/components/kit'
 import { cn } from '@/lib/utils'
@@ -14,7 +15,7 @@ export function LandingHeader() {
           <LogoCuNume className="h-9 sm:h-10" />
         </Link>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Link
+          <LinkCuSursa
             href="/login"
             className={cn(
               kitText.secondary,
@@ -23,12 +24,12 @@ export function LandingHeader() {
             )}
           >
             Intră
-          </Link>
-          <Link href="/login?mode=register" className={cn(buttonVariants({ variant: 'primary', size: 'touch' }), kitText.secondary, 'px-3 sm:px-4')}>
+          </LinkCuSursa>
+          <LinkCuSursa href="/login?mode=register" className={cn(buttonVariants({ variant: 'primary', size: 'touch' }), kitText.secondary, 'px-3 sm:px-4')}>
             {/* Pe telefon îngust încape doar forma scurtă, lângă siglă și „Intră”. */}
             <span className="sm:hidden">Cont gratuit</span>
             <span className="hidden sm:inline">Fă-ți cont gratuit</span>
-          </Link>
+          </LinkCuSursa>
         </div>
       </div>
     </header>

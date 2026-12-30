@@ -12,6 +12,9 @@ import { Button, Notice, ProgressBar, Tile, TileGroup, buttonVariants, kitFocus,
 import { track } from '@/lib/analytics/track'
 import { buildAuthCallbackUrl, buildLoginUrl } from '@/lib/auth/redirects'
 import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
+import { cuSursa } from '@/lib/masurare/intrare'
+import { noteazaEveniment } from '@/lib/masurare/trimite'
+import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import {
   PASI_DEMO,
   asteaptaDemoGata,
@@ -160,12 +163,17 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
     disableFarmSetupMode()
     markDemoSeedAttempted()
     track('demo_started', { demo_type: tipDemo })
+    noteazaEveniment('demo_pornit')
     stergeDemoInLucru()
     // Intrare cu pagină nouă: memoria aplicației (React Query, tenantul ținut minte) pornește goală,
     // deci nicio pagină nu rămâne cu ce citise înainte de date.
     resetTenantIdCache()
-    window.location.assign('/dashboard')
+    window.location.assign(cuSursa('/dashboard'))
   }
+
+  useEffect(() => {
+    if (step === 'tip') noteazaEveniment('demo_deschis')
+  }, [step])
 
   // Un utilizator deja intrat merge în aplicație. Excepție: demo-ul pornit chiar acum, dacă pagina s-a reîncărcat
   // în timpul pregătirii (seed-ul continuă pe server): reluăm așteptarea, nu intrăm pe pagini goale.
@@ -219,10 +227,11 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
     if (google) return
     setGoogle(true)
     setEroareGoogle(null)
+    noteazaEveniment('inregistrare_inceputa')
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: buildAuthCallbackUrl('/dashboard', window.location.origin), skipBrowserRedirect: true },
+        options: { redirectTo: cuSursa(buildAuthCallbackUrl('/dashboard', window.location.origin)), skipBrowserRedirect: true },
       })
       if (error) throw error
       if (!data?.url) throw new Error('Nu am putut porni contul cu Google.')
@@ -328,16 +337,16 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
           Îmi fac cont cu Google
         </Button>
       )}
-      <Link href={buildLoginUrl({ mode: 'register', next: '/dashboard' })} className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'w-full')}>
+      <LinkCuSursa href={buildLoginUrl({ mode: 'register', next: '/dashboard' })} className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'w-full')}>
         Îmi fac cont cu email
-      </Link>
+      </LinkCuSursa>
       {inAplicatie ? <GoogleInAplicatie /> : null}
       {eroareGoogle ? <Notice tone="danger" title={eroareGoogle} /> : null}
       <p className={cn(kitText.secondary, 'text-fg-muted')}>
         Am deja cont ·{' '}
-        <Link href="/login" className={cn('inline-flex min-h-touch items-center rounded-control font-bold text-primary underline', kitFocus)}>
+        <LinkCuSursa href="/login" className={cn('inline-flex min-h-touch items-center rounded-control font-bold text-primary underline', kitFocus)}>
           Intră
-        </Link>
+        </LinkCuSursa>
       </p>
     </AuthFrame>
   )

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { validateSameOriginMutation } from '@/lib/api/route-security'
+import { adaugaUtm, utmDin } from '@/lib/masurare/sursa'
 import { createClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
@@ -16,5 +17,7 @@ export async function POST(request: Request) {
   const supabase = await createClient()
   await supabase.auth.signOut()
 
-  return NextResponse.redirect(new URL('/start', request.url), 303)
+  // Campania din adresa formularului merge mai departe (promptul 50).
+  const tinta = adaugaUtm('/start', utmDin(new URL(request.url).searchParams), new URL(request.url).origin)
+  return NextResponse.redirect(new URL(tinta, request.url), 303)
 }

@@ -8,6 +8,7 @@ import { adaptiv } from '@/components/kit/desktop/adaptiv'
 import { Button } from '@/components/ui/button'
 import { dispatchDemoBannerDismissed, useDemoBannerVisible } from '@/hooks/useDemoBannerVisible'
 import { prepareClientBeforeServerSignOut } from '@/lib/auth/server-sign-out-form'
+import { cuSursa } from '@/lib/masurare/intrare'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 
@@ -34,6 +35,7 @@ export function DemoBanner() {
               event.preventDefault()
               const form = event.currentTarget
               await prepareClientBeforeServerSignOut(queryClient, { unsubscribePush })
+              form.action = cuSursa('/api/auth/leave-demo')
               form.submit()
             }}
           >

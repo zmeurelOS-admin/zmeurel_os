@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => {
       include: [
         // Promptul 50 (pregătirea lansării).
         'src/app/api/cron/admin-metrics-daily/__tests__/*.test.ts',
+        'src/app/api/masurare/__tests__/*.test.ts',
+        'src/lib/masurare/__tests__/*.test.ts',
+        'src/components/masurare/__tests__/*.test.tsx',
         'src/app/api/paste-to-cheltuieli/__tests__/*.test.ts',
         'src/app/api/paste-to-investitii/__tests__/*.test.ts',
         'src/app/api/paste-to-recoltari/__tests__/*.test.ts',

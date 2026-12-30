@@ -7,6 +7,7 @@ import { RUTA_FERMA_NOUA, esteFermaNoua } from '@/lib/auth/cont-nou'
 import { DEFAULT_APP_URL, originValida, primaOrigineValida } from '@/lib/brand'
 import { ensureTenantForUser, normalizeFarmName } from '@/lib/auth/ensure-tenant'
 import { acceptFarmInviteForUser } from '@/lib/farm-members/invite-accept'
+import { utmDin } from '@/lib/masurare/sursa'
 import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
 import { getTenantIdByUserIdOrNull } from '@/lib/tenant/get-tenant'
 import type { Database } from '@/types/supabase'
@@ -220,6 +221,8 @@ export async function GET(request: NextRequest) {
   const oauthErrorCode = searchParams.get('error_code')
   const oauthErrorDescription = searchParams.get('error_description')
   const safeNext = safeNextPath(nextParam)
+  // Campania reclamei merge mai departe prin adresă, până la contul nou (promptul 50).
+  const utm = utmDin(searchParams)
   const { baseUrl, source: baseUrlSource } = resolveBaseUrl(requestUrl.origin)
 
   const requestSummary = {
@@ -314,7 +317,7 @@ export async function GET(request: NextRequest) {
       const otpPath = user
         ? await resolvePostLoginPath(supabase, user.id, safeNext, resolvedTenantId)
         : safeNext ?? '/dashboard'
-      const otpTarget = buildRedirect(baseUrl, otpPath)
+      const otpTarget = buildRedirect(baseUrl, otpPath, utm)
       logInfo('redirect.final', {
         target: otpTarget,
         reason: 'verify_otp',
@@ -381,7 +384,7 @@ export async function GET(request: NextRequest) {
 
       const resolvedTenantId = await getTenantIdByUserIdOrNull(asDbClient(supabase), user.id)
       const oauthPath = await resolvePostLoginPath(supabase, user.id, safeNext, resolvedTenantId)
-      const oauthTarget = buildRedirect(baseUrl, oauthPath)
+      const oauthTarget = buildRedirect(baseUrl, oauthPath, utm)
       logInfo('redirect.final', {
         target: oauthTarget,
         reason: 'oauth_code_flow',
