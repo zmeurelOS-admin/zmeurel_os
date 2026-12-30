@@ -58,13 +58,18 @@ test.describe('§2 Contul nou de pe prima pagină', () => {
       await page.goto('/login?mode=register', { waitUntil: 'load' })
       await expect(page.getByText('Ca să intri cu Google, deschide pagina în Chrome sau Safari.')).toBeVisible()
       await expect(page.getByRole('button', { name: /Google/ })).toHaveCount(0)
-      const camp = await page.locator('#register-email').boundingBox()
+      const buton = await page.getByTestId('login-register-submit').boundingBox()
       const nota = await page.getByText('Ca să intri cu Google').boundingBox()
-      expect(camp!.y).toBeLessThan(nota!.y)
+      expect(nota!.y).toBeGreaterThan(buton!.y + buton!.height)
+      // Fără „sau”: nu mai e a doua variantă de ales.
+      await expect(page.getByText('sau', { exact: true })).toHaveCount(0)
 
       await page.goto('/start', { waitUntil: 'load' })
       await expect(page.getByRole('link', { name: 'Îmi fac cont cu email' })).toBeVisible()
       await expect(page.getByRole('button', { name: /Google/ })).toHaveCount(0)
+      const email = await page.getByRole('link', { name: 'Îmi fac cont cu email' }).boundingBox()
+      const sub = await page.getByText('Ca să intri cu Google').boundingBox()
+      expect(sub!.y).toBeGreaterThan(email!.y + email!.height)
     })
   })
 

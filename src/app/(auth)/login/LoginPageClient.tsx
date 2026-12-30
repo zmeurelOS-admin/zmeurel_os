@@ -171,9 +171,7 @@ export default function LoginPageClient() {
   const emailScris = email.trim().toLowerCase()
 
   // „Continuă cu Google” poate crea și el un cont, deci mențiunea stă lângă Google în ambele moduri.
-  const butonGoogle = inAplicatie ? (
-    <GoogleInAplicatie />
-  ) : (
+  const butonGoogle = (
     <div className="flex flex-col gap-1">
       <Button type="button" variant="neutral" size="touch" className="w-full" loading={googleLoading} onClick={() => void cuGoogle()}>
         {googleLoading ? null : <GoogleMark />}
@@ -233,9 +231,19 @@ export default function LoginPageClient() {
 
   return (
     <AuthFrame title={register ? 'Cont nou' : 'Intră în cont'} backHref={register ? '/start' : '/'}>
-      {inAplicatie ? formular : butonGoogle}
-      <AuthSeparator />
-      {inAplicatie ? butonGoogle : formular}
+      {inAplicatie ? (
+        // În browserul din Facebook / Instagram, Google nu merge: doar emailul, cu nota sub buton.
+        <>
+          {formular}
+          <GoogleInAplicatie />
+        </>
+      ) : (
+        <>
+          {butonGoogle}
+          <AuthSeparator />
+          {formular}
+        </>
+      )}
 
       {register ? (
         <p className={cn(kitText.secondary, 'text-fg-muted')}>
