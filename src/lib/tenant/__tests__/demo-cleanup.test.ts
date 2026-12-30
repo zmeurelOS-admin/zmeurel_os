@@ -140,15 +140,16 @@ describe('selecteazaDemoDeSters', () => {
 })
 
 describe('demoCleanupMode', () => {
-  it('doar „sterge” șterge; orice altceva e probă', () => {
-    expect(demoCleanupMode('sterge')).toBe('sterge')
-    expect(demoCleanupMode(undefined)).toBe('proba')
-    expect(demoCleanupMode(null)).toBe('proba')
-    expect(demoCleanupMode('')).toBe('proba')
-    expect(demoCleanupMode('STERGE')).toBe('proba')
-    expect(demoCleanupMode('șterge')).toBe('proba')
-    expect(demoCleanupMode('true')).toBe('proba')
-    expect(demoCleanupMode('proba')).toBe('proba')
+  it('în producție șterge; doar „oprit” o trece pe probă', () => {
+    for (const valoare of [undefined, null, '', 'proba', 'sterge']) expect(demoCleanupMode(valoare, true)).toBe('sterge')
+    expect(demoCleanupMode('oprit', true)).toBe('proba')
+  })
+
+  it('în afara producției doar „sterge” șterge', () => {
+    for (const valoare of [undefined, null, '', 'STERGE', 'șterge', 'true', 'proba', 'oprit']) {
+      expect(demoCleanupMode(valoare, false)).toBe('proba')
+    }
+    expect(demoCleanupMode('sterge', false)).toBe('sterge')
   })
 })
 

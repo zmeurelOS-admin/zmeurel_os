@@ -9,6 +9,7 @@
  * Partea care citește și șterge e în `demo-cleanup-server.ts`.
  */
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
+import { esteProductie } from '@/lib/brand'
 
 export const DEMO_CLEANUP_MIN_AGE_MS = 24 * 60 * 60 * 1000
 export const DEMO_CLEANUP_MAX_PER_RUN = 50
@@ -16,9 +17,16 @@ export const DEMO_CLEANUP_SAMPLE_EMAILS = 20
 
 export type DemoCleanupMode = 'proba' | 'sterge'
 
-/** `DEMO_CLEANUP_MODE=sterge` șterge; lipsă sau orice altă valoare = probă (doar numără). */
-export function demoCleanupMode(raw: string | null | undefined = process.env.DEMO_CLEANUP_MODE): DemoCleanupMode {
-  return raw === 'sterge' ? 'sterge' : 'proba'
+/**
+ * În producție șterge (hotărârea lui Andrei, 30.12.2026). `DEMO_CLEANUP_MODE=oprit` o oprește: doar numără.
+ * În afara producției (local, preview: aceeași bază) doar numără, în afară de `DEMO_CLEANUP_MODE=sterge`.
+ */
+export function demoCleanupMode(
+  raw: string | null | undefined = process.env.DEMO_CLEANUP_MODE,
+  productie: boolean = esteProductie(),
+): DemoCleanupMode {
+  if (raw === 'oprit') return 'proba'
+  return productie || raw === 'sterge' ? 'sterge' : 'proba'
 }
 
 export type TenantPentruCuratare = {

@@ -22,6 +22,8 @@ import {
 } from '@/lib/tenant/demo-cleanup-server'
 
 export const runtime = 'nodejs'
+/** Până la 50 de ferme pe rulare, una câte una. O rulare întreruptă se reia noaptea următoare. */
+export const maxDuration = 300
 
 const ROUTE = '/api/cron/demo-tenant-cleanup'
 
@@ -58,7 +60,7 @@ async function reverifica(
 
 /**
  * Curățarea nocturnă a demo-urilor (04:00 UTC).
- * Implicit doar numără (`mod: "proba"`); șterge efectiv numai cu `DEMO_CLEANUP_MODE=sterge`.
+ * În producție șterge; cu `DEMO_CLEANUP_MODE=oprit` și în afara producției doar numără (`mod: "proba"`).
  * O fermă cu semn de fermă reală nu se atinge: e sărită și apare în `sariteFermaReala` (și în Sentry); celelalte
  * din lot se șterg. În probă, aceleași ferme apar la `semneFermaReala`.
  */
