@@ -6,7 +6,6 @@ type Functii = Database['public']['Functions']
 export type RandPalnie = Functii['lansare_palnie']['Returns'][number]
 export type ContNou = Functii['lansare_conturi']['Returns'][number]
 export type RandFormular = Functii['lansare_formulare']['Returns'][number]
-export type RandFeedback = Functii['lansare_feedback']['Returns'][number]
 export type RandEroare = Functii['lansare_erori']['Returns'][number]
 
 /** Valoarea din listă pentru „fără campanie” (în bază e text gol, iar în adresă gol înseamnă „toate”). */
@@ -89,11 +88,7 @@ export interface PasPalnie {
   dinCe?: string
 }
 
-/**
- * Cât numărarea cere acord, vizitatorii sunt doar cei care au acceptat, iar conturile sunt toate: un procent între ele
- * ar minți, deci „Cont creat” rămâne fără.
- */
-export function pasiPalnie(t: TotalPalnie, cereAcord: boolean): PasPalnie[] {
+export function pasiPalnie(t: TotalPalnie): PasPalnie[] {
   const dinVizitatori = (cheie: keyof TotalPalnie, eticheta: string): PasPalnie => ({
     cheie,
     eticheta,
@@ -113,9 +108,7 @@ export function pasiPalnie(t: TotalPalnie, cereAcord: boolean): PasPalnie[] {
     dinVizitatori('demo_deschis', 'Au deschis demo-ul'),
     dinVizitatori('demo_pornit', 'Au pornit demo-ul'),
     dinVizitatori('inregistrare_inceputa', 'Au început înregistrarea'),
-    cereAcord
-      ? { cheie: 'conturi', eticheta: 'Cont creat', n: t.conturi, din: null }
-      : { cheie: 'conturi', eticheta: 'Cont creat', n: t.conturi, din: t.vizitatori, dinCe: 'din vizitatori' },
+    dinVizitatori('conturi', 'Cont creat'),
     dinConturi('ferma_numita', 'Au dat un nume fermei'),
     dinConturi('prima_inregistrare', 'Au notat ceva real'),
     { cheie: 'revenit_2_7', eticheta: 'Au revenit în zilele 2–7', n: t.revenit_2_7, din: t.pot_2_7, dinCe: 'care au avut timp' },

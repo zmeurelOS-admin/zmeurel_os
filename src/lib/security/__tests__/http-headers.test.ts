@@ -40,15 +40,6 @@ describe('security headers config', () => {
     expect(csp).not.toContain('upgrade-insecure-requests')
   })
 
-  it('deschide domeniile Meta doar cu un pixel configurat', () => {
-    const csp = (id?: string) => buildContentSecurityPolicy({ isDevelopment: false, env: { NEXT_PUBLIC_META_PIXEL_ID: id } })
-
-    expect(csp('nu-e-un-id')).toBe(csp(undefined))
-    expect(csp(undefined)).not.toContain('facebook')
-    expect(csp('123456789012345')).toContain("script-src 'self' 'unsafe-inline' https://connect.facebook.net;")
-    expect(csp('123456789012345')).toContain('https://www.facebook.com')
-  })
-
   it('include headerele cheie și HSTS doar în production', () => {
     const prodHeaders = buildBaseSecurityHeaders({ isDevelopment: false, env: {} })
     const devHeaders = buildBaseSecurityHeaders({ isDevelopment: true, env: {} })

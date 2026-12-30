@@ -39,6 +39,14 @@ describe('textele', () => {
     expect(text).not.toMatch(/90 de zile[^.]*(conversa|demo)|(conversa|demo)[^.]*(90 de zile|după o zi|24 de ore)/i)
   })
 
+  it('numărarea vizitelor: interes legitim, un singur buton, nimic despre acord', () => {
+    const { container } = render(<TextConfidentialitate operator={null} />)
+    const text = container.textContent ?? ''
+    expect(text).toContain('interesul nostru legitim. Te poți opune cu un buton')
+    expect(text).not.toMatch(/acord|accept|facebook|\bMeta\b/i)
+    expect(screen.getAllByRole('button').map((buton) => buton.textContent)).toEqual(['Nu mă număra'])
+  })
+
   it('mențiunea de la contul nou duce la ambele pagini', () => {
     render(<MentiuneTermeni />)
     expect(screen.getByRole('link', { name: 'Termenii' }).getAttribute('href')).toBe('/termeni')

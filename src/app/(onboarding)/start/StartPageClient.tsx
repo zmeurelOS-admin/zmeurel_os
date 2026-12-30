@@ -15,7 +15,6 @@ import { buildAuthCallbackUrl, buildLoginUrl } from '@/lib/auth/redirects'
 import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
 import { cuSursa } from '@/lib/masurare/intrare'
 import { noteazaEveniment } from '@/lib/masurare/trimite'
-import { trimitePixel } from '@/lib/marketing/pixel'
 import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import {
   PASI_DEMO,
@@ -230,7 +229,6 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
     setGoogle(true)
     setEroareGoogle(null)
     noteazaEveniment('inregistrare_inceputa')
-    trimitePixel('Lead')
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

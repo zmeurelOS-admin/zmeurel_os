@@ -17,7 +17,6 @@ import {
   type ContNou,
   type Filtre,
   type RandEroare,
-  type RandFeedback,
   type RandFormular,
   type RandPalnie,
 } from '@/lib/lansare/raport'
@@ -27,7 +26,6 @@ export interface DateLansare {
   palnie: RandPalnie[]
   conturi: ContNou[]
   formulare: RandFormular[]
-  feedback: RandFeedback[]
   erori: RandEroare[]
 }
 
@@ -88,8 +86,8 @@ function Cifra({ eticheta, valoare }: { eticheta: string; valoare: ReactNode }) 
   )
 }
 
-/** Pagina de lansare, doar din datele primite (promptul 50): pâlnia, campaniile, conturile, abandonul, feedbackul, erorile. */
-export function LansareVizualizare({ filtre, date, stare, cereAcord }: { filtre: Filtre; date: DateLansare; stare: StareLansare; cereAcord: boolean }) {
+/** Pagina de lansare, doar din datele primite (promptul 50): pâlnia, campaniile, conturile, abandonul, erorile. */
+export function LansareVizualizare({ filtre, date, stare }: { filtre: Filtre; date: DateLansare; stare: StareLansare }) {
   const palnie = filtreaza(date.palnie, filtre)
   const conturi = filtreaza(date.conturi, filtre)
   const total = totalPalnie(palnie)
@@ -123,10 +121,10 @@ export function LansareVizualizare({ filtre, date, stare, cereAcord }: { filtre:
 
       <Sectiune
         titlu="Pâlnia"
-        nota={`${cereAcord ? 'Vizitatorii sunt doar cei care au apăsat „Accept” pe banda de numărare, deci sunt mai puțini decât în realitate; conturile sunt toate. ' : ''}Vizitatorii se numără în ziua vizitei, conturile în ziua creării.`}
+        nota="Vizitatorii sunt cei care n-au apăsat „Nu mă număra” din Confidențialitate; conturile sunt toate. Vizitatorii se numără în ziua vizitei, conturile în ziua creării."
       >
         <ol className={cn(CARD, 'flex flex-col gap-2.5')}>
-          {pasiPalnie(total, cereAcord).map((pas) => {
+          {pasiPalnie(total).map((pas) => {
             const cat = pas.din === null ? null : procent(pas.n, pas.din)
             return (
               <li key={pas.cheie} data-pas={pas.cheie} className="flex flex-col gap-1">
@@ -222,39 +220,6 @@ export function LansareVizualizare({ filtre, date, stare, cereAcord }: { filtre:
             </p>
           </article>
         ))}
-      </Sectiune>
-
-      <Sectiune titlu="Ce ne-au scris">
-        {date.feedback.filter((rand) => rand.stare === 'raspuns').length === 0 ? <Gol>Niciun răspuns încă.</Gol> : null}
-        {date.feedback
-          .filter((rand) => rand.stare === 'raspuns')
-          .map((rand) => (
-            <article key={rand.user_id} className={CARD}>
-              <p className={AJUTOR()}>
-                {ziSiOra(rand.creat)} · {rand.ferma}
-              </p>
-              <p className={cn(kitText.secondary, 'whitespace-pre-wrap break-words py-1 text-fg')}>{rand.mesaj || '(fără text)'}</p>
-              <p className={cn(kitText.secondary, 'break-all')}>
-                {rand.pot_suna ? (
-                  <>
-                    Poți suna:{' '}
-                    {rand.telefon ? (
-                      <a href={`tel:${rand.telefon.replace(/[^+\d]/g, '')}`} className={LINK}>
-                        {rand.telefon}
-                      </a>
-                    ) : (
-                      'fără număr'
-                    )}
-                  </>
-                ) : rand.pot_suna === false ? (
-                  'Nu vrea telefon'
-                ) : null}{' '}
-                <a href={`mailto:${rand.email}`} className={LINK}>
-                  {rand.email}
-                </a>
-              </p>
-            </article>
-          ))}
       </Sectiune>
 
       <Sectiune titlu="Erori" nota="„De câte ori” = în câte sesiuni a apărut. Se păstrează cel mult 90 de zile.">

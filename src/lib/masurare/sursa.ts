@@ -58,7 +58,7 @@ export function referrerDeBaza(referrer: string | null | undefined, hostulNostru
   }
 }
 
-/** Prima vizită ținută în browser, cu acord. */
+/** Prima vizită ținută în browser. */
 export interface SursaPastrata extends Utm {
   vizitator_id: string
   prima_vizita: string

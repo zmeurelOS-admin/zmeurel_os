@@ -2225,36 +2225,6 @@ export type Database = {
           },
         ]
       }
-      feedback_utilizatori: {
-        Row: {
-          created_at: string
-          mesaj: string | null
-          pot_suna: boolean | null
-          stare: string
-          telefon: string | null
-          tenant_id: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          mesaj?: string | null
-          pot_suna?: boolean | null
-          stare: string
-          telefon?: string | null
-          tenant_id?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          mesaj?: string | null
-          pot_suna?: boolean | null
-          stare?: string
-          telefon?: string | null
-          tenant_id?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       integrations_google_contacts: {
         Row: {
           access_token: string | null
@@ -5378,10 +5348,6 @@ export type Database = {
         Args: never
         Returns: Json
       }
-      intreaba_feedback: {
-        Args: never
-        Returns: boolean
-      }
       lansare_conturi: {
         Args: { p_cu_test?: boolean; p_de: string; p_pana: string }
         Returns: {
@@ -5415,19 +5381,6 @@ export type Database = {
           browsere: string[]
           prima: string
           ultima: string
-        }[]
-      }
-      lansare_feedback: {
-        Args: { p_cu_test?: boolean }
-        Returns: {
-          user_id: string
-          creat: string
-          ferma: string
-          stare: string
-          mesaj: string | null
-          pot_suna: boolean | null
-          telefon: string | null
-          email: string
         }[]
       }
       lansare_formulare: {

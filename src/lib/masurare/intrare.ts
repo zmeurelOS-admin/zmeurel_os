@@ -1,6 +1,6 @@
 /**
- * Cum a intrat omul pe pagina deschisă acum, ținut doar în memorie (nimic în browser). Fără acord, `utm_*` merg mai
- * departe doar prin adresă, în linkurile interne și la trecerile cu pagină nouă (`cuSursa`), până la contul nou.
+ * Cum a intrat omul pe pagina deschisă acum, ținut în memorie. `utm_*` merg mai departe și prin adresă, în linkurile
+ * interne și la trecerile cu pagină nouă (`cuSursa`), ca sursa să ajungă la contul nou și cu stocarea blocată.
  */
 import { adaugaUtm, areUtm, referrerDeBaza, utmDin, type Utm } from './sursa'
 

@@ -15,7 +15,6 @@ import { useBrowserDinAplicatie } from '@/lib/auth/useBrowserDinAplicatie'
 import { disableDemoMode } from '@/lib/demo/onboarding-storage'
 import { cuSursa } from '@/lib/masurare/intrare'
 import { noteazaEveniment } from '@/lib/masurare/trimite'
-import { trimitePixel } from '@/lib/marketing/pixel'
 import { LinkCuSursa } from '@/components/masurare/LinkCuSursa'
 import { track } from '@/lib/analytics/track'
 import { trackEvent } from '@/lib/analytics/trackEvent'
@@ -89,11 +88,6 @@ export default function LoginPageClient() {
     setEroare(null)
   }, [mod])
 
-  /** Pasul din pâlnie și `Lead` la pixel: omul chiar încearcă să-și facă cont, nu doar deschide formularul. */
-  const noteazaInceputul = () => {
-    noteazaEveniment('inregistrare_inceputa')
-    trimitePixel('Lead')
-  }
 
   const intra = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -129,7 +123,8 @@ export default function LoginPageClient() {
     }
     setLoading(true)
     setEroare(null)
-    noteazaInceputul()
+    // Pasul din pâlnie: omul chiar încearcă să-și facă cont, nu doar deschide formularul.
+    noteazaEveniment('inregistrare_inceputa')
     try {
       const response = await fetch('/api/auth/beta-signup', {
         method: 'POST',
@@ -157,7 +152,7 @@ export default function LoginPageClient() {
     if (googleLoading) return
     setGoogleLoading(true)
     setEroare(null)
-    if (mod === 'register') noteazaInceputul()
+    if (mod === 'register') noteazaEveniment('inregistrare_inceputa')
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

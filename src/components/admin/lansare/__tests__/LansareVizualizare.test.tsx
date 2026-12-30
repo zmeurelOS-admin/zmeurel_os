@@ -23,38 +23,33 @@ const DATE: DateLansare = {
     { formular: 'recoltari', ecran: 'telefon', deschise: 41, salvate: 29, nesalvate: 12, opriri: { kg: 8, culegator: 3, verificare: 1 } },
     { formular: 'comenzi', ecran: 'desktop', deschise: 7, salvate: 3, nesalvate: 4, opriri: { client: 4 } },
   ],
-  feedback: [
-    { user_id: '1', creat: '2027-01-29T17:45:00Z', ferma: 'Ferma Popescu', stare: 'raspuns', mesaj: 'Nu am înțeles unde pun prețul la zmeură și de ce stocul rămâne la zero după ce am notat recoltarea de ieri.', pot_suna: true, telefon: '0740 000 000', email: 'fermier@example.test' },
-    { user_id: '2', creat: '2027-01-29T17:45:00Z', ferma: 'Alta', stare: 'nu_acum', mesaj: null, pot_suna: null, telefon: null, email: 'altul@example.test' },
-  ],
   erori: [
     { amprenta: 'a1', mesaj: "TypeError: Cannot read properties of undefined (reading 'map')", stack: 'TypeError: Cannot read properties of undefined\n    at ListaComenzi (https://caietulfermei.ro/_next/static/chunks/app/(dashboard)/comenzi/page-0123456789abcdef.js:1:2345)', pagini: ['/comenzi'], ori: 7, utilizatori: 3, build: '0ad26e2', browsere: ['Android · Chrome 131 · Facebook'], prima: '2027-01-25T10:00:00Z', ultima: '2027-01-29T12:00:00Z' },
   ],
 }
 
-const gol: DateLansare = { palnie: [], conturi: [], formulare: [], feedback: [], erori: [] }
+const gol: DateLansare = { palnie: [], conturi: [], formulare: [], erori: [] }
 
 describe('pagina de lansare (promptul 50)', () => {
-  it('arată pâlnia, conturile, abandonul, răspunsurile și erorile', () => {
-    render(<LansareVizualizare filtre={filtre} date={DATE} stare="gata" cereAcord />)
-    expect(screen.getByText(/Vizitatorii sunt doar cei care au apăsat „Accept”/)).toBeTruthy()
+  it('arată pâlnia, conturile, abandonul și erorile', () => {
+    render(<LansareVizualizare filtre={filtre} date={DATE} stare="gata" />)
+    expect(screen.getByText(/Vizitatorii sunt cei care n-au apăsat „Nu mă număra”/)).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Conturi noi (2)' }).textContent).toContain('Vatra Dornei')
     expect(screen.getByRole('region', { name: /Unde se opresc/ }).textContent).toContain('29%')
-    expect(screen.getByRole('region', { name: 'Ce ne-au scris' }).textContent).not.toContain('Alta')
+    expect(screen.queryByRole('region', { name: 'Ce ne-au scris' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Erori' }).textContent).toContain('7 ori · 3 oameni')
 
     const html = process.env.LANSARE_HTML
-    if (html) writeFileSync(html, renderToStaticMarkup(<LansareVizualizare filtre={filtre} date={DATE} stare="gata" cereAcord />))
+    if (html) writeFileSync(html, renderToStaticMarkup(<LansareVizualizare filtre={filtre} date={DATE} stare="gata" />))
   })
 
   it('cu filtru de campanie rămân doar conturile ei', () => {
-    render(<LansareVizualizare filtre={{ ...filtre, campanie: '(fara)' }} date={DATE} stare="gata" cereAcord />)
+    render(<LansareVizualizare filtre={{ ...filtre, campanie: '(fara)' }} date={DATE} stare="gata" />)
     expect(screen.getByRole('region', { name: 'Conturi noi (1)' }).textContent).toContain('Ferma mea')
   })
 
   it('fără migrare spune asta, fără să inventeze cifre', () => {
-    render(<LansareVizualizare filtre={filtre} date={gol} stare="fara_baza" cereAcord={false} />)
+    render(<LansareVizualizare filtre={filtre} date={gol} stare="fara_baza" />)
     expect(screen.getByText('După actualizarea bazei de date')).toBeTruthy()
-    expect(screen.queryByText(/apăsat „Accept”/)).toBeNull()
   })
 })

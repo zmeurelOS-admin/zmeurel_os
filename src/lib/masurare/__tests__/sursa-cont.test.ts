@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { __uitaAcordulPentruTeste, scrieAcord } from '@/lib/masurare/acord'
 import { __uitaIntrareaPentruTeste } from '@/lib/masurare/intrare'
 import { __uitaContulNotatPentruTeste, noteazaSursaCont } from '@/lib/masurare/sursa-cont'
-import { __reseteazaMasurareaPentruTeste } from '@/lib/masurare/trimite'
+import { __reseteazaMasurareaPentruTeste, nuMaNumara } from '@/lib/masurare/trimite'
 
 const rpc = vi.fn(async () => ({ data: true, error: null as unknown }))
 vi.mock('@/lib/supabase/client', () => ({ getSupabase: () => ({ rpc }) }))
@@ -15,7 +14,6 @@ const trimis = () => (rpc.mock.calls[0] as unknown as [string, { p_sursa: Record
 beforeEach(() => {
   window.localStorage.clear()
   rpc.mockClear()
-  __uitaAcordulPentruTeste()
   __uitaIntrareaPentruTeste()
   __reseteazaMasurareaPentruTeste()
   __uitaContulNotatPentruTeste()
@@ -23,17 +21,22 @@ beforeEach(() => {
 })
 
 describe('sursa contului nou (promptul 50)', () => {
-  it('fără acord: doar campania din adresă și versiunea termenilor, fără id de vizitator', async () => {
+  it('prima vizită întreagă, cu id și versiunea termenilor', async () => {
     await noteazaSursaCont(cont, ACUM)
     expect(rpc).toHaveBeenCalledWith('noteaza_sursa_inscriere', expect.anything())
-    expect(trimis()).toEqual({ utm_source: 'facebook', utm_campaign: 'test-unu', termeni_versiune: expect.any(String) })
-    expect(window.localStorage.length).toBe(0)
+    expect(trimis()).toMatchObject({
+      utm_campaign: 'test-unu',
+      vizitator_id: expect.any(String),
+      prima_vizita: expect.any(String),
+      pagina_intrare: '/start/ferma',
+      termeni_versiune: expect.any(String),
+    })
   })
 
-  it('cu acord: prima vizită întreagă, cu id', async () => {
-    scrieAcord('masurare', 'da')
+  it('după „Nu mă număra”: doar versiunea termenilor, fără sursă', async () => {
+    nuMaNumara()
     await noteazaSursaCont(cont, ACUM)
-    expect(trimis()).toMatchObject({ utm_campaign: 'test-unu', vizitator_id: expect.any(String), prima_vizita: expect.any(String) })
+    expect(trimis()).toEqual({ termeni_versiune: expect.any(String) })
   })
 
   it('o singură dată pe cont', async () => {

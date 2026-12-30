@@ -88,15 +88,6 @@ test.describe('§2 Contul nou de pe prima pagină', () => {
     const email = `lansare50-${Date.now()}@example.test`
     const parola = randomUUID()
 
-    // Întrebarea de feedback apare abia din a 3-a zi și cere migrarea: aici răspunsurile bazei sunt simulate, ca să se
-    // vadă cardul; răspunsul nu se scrie nicăieri.
-    let raspunsFeedback: Record<string, unknown> | null = null
-    await page.route('**/rest/v1/rpc/intreaba_feedback', (route) => route.fulfill({ json: true }))
-    await page.route('**/rest/v1/feedback_utilizatori*', async (route) => {
-      raspunsFeedback = route.request().postDataJSON()
-      await route.fulfill({ status: 201, body: '' })
-    })
-
     await pornesteDemoNou(page)
     await page.getByRole('button', { name: /Îți place\? Fă-ți contul tău/ }).click()
     await page.locator('#register-email').fill(email)
@@ -116,21 +107,6 @@ test.describe('§2 Contul nou de pe prima pagină', () => {
     await expect(page.getByTestId('demo-banner-create-farm')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: /Primii pași/i })).toBeVisible()
 
-    const card = page.getByTestId('intrebare-feedback')
-    for (const [latime, inaltime] of [
-      [360, 780],
-      [1440, 900],
-    ]) {
-      await page.setViewportSize({ width: latime, height: inaltime })
-      await expect(card).toBeVisible()
-      await card.getByRole('button', { name: 'Da' }).click()
-      await card.scrollIntoViewIfNeeded()
-      expect(await card.evaluate((nod) => nod.scrollWidth - nod.clientWidth)).toBeLessThanOrEqual(0)
-      await page.screenshot({ path: `docs/redesign/lansare/capturi/acasa-feedback-${latime}.png` })
-    }
-    await card.getByRole('button', { name: 'Nu acum' }).click()
-    await expect(card).toHaveCount(0)
-    expect(raspunsFeedback).toMatchObject({ stare: 'nu_acum' })
     await iesiDinCont(page, baseURL!)
   })
 })
@@ -149,54 +125,71 @@ const stocat = (page: Page) => page.evaluate(() => Object.keys(window.localStora
 
 const CAMPANIE = 'utm_source=facebook&utm_campaign=test-lansare&fbclid=abc'
 
-test.describe('§3 Sursa vizitei și acordul', () => {
-  test('fără alegere și după „Refuz”: nimic scris, nimic trimis; campania merge prin adresă', async ({ page }) => {
+test.describe('§3 Sursa vizitei', () => {
+  test('pagina publică deschisă prima dată: nicio bandă, o singură „vizita”', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 })
-    const trimise = await prindeMasurarea(page)
-    await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
-    const banda = page.getByTestId('banner-acord')
-    await expect(banda).toBeVisible()
-    expect(await stocat(page)).toEqual([])
-    await banda.getByRole('button', { name: 'Refuz' }).click()
-    await expect(banda).toHaveCount(0)
-    expect(await stocat(page)).toEqual(['caiet_acord'])
-
-    await page.getByRole('link', { name: 'Fă-ți cont gratuit' }).first().click()
-    await expect(page).toHaveURL(/\/login\?mode=register&utm_source=facebook&utm_campaign=test-lansare$/)
-    await page.getByRole('link', { name: 'Intră', exact: true }).click()
-    await expect(page).toHaveURL(/\/login\?utm_source=facebook&utm_campaign=test-lansare$/)
-    expect(await stocat(page)).toEqual(['caiet_acord'])
-    expect(trimise).toEqual([])
-  })
-
-  test('după „Accept”: vizita și începutul înregistrării pleacă, cu prima campanie; fără pixel, nimic spre Meta', async ({ page }) => {
     const trimise = await prindeMasurarea(page)
     const spreMeta: string[] = []
     page.on('request', (cerere) => {
       if (/facebook\.(com|net)/.test(new URL(cerere.url()).hostname)) spreMeta.push(cerere.url())
     })
-    // Nu se face niciun cont: ruta răspunde cu refuz.
-    await page.route('**/api/auth/beta-signup', (route) => route.fulfill({ status: 429, json: { ok: false, error: 'Probă.' } }))
     await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
-    await page.getByTestId('banner-acord').getByRole('button', { name: 'Accept' }).click()
-    await expect.poll(() => trimise.map((item) => item.eveniment)).toEqual(['vizita'])
-    await page.getByRole('link', { name: 'Fă-ți cont gratuit' }).first().click()
-    await page.locator('#register-email').fill('proba@example.test')
+    await expect.poll(() => trimise.length).toBe(1)
+    await page.waitForTimeout(1500)
     expect(trimise.map((item) => item.eveniment)).toEqual(['vizita'])
-    await page.locator('#register-password').fill('parola-de-proba')
-    await page.getByTestId('login-register-submit').click()
-    await expect.poll(() => trimise.map((item) => item.eveniment)).toContain('inregistrare_inceputa')
-    expect(spreMeta).toEqual([])
-    await expect(page.getByTestId('acord-marketing')).toHaveCount(0)
     expect(trimise[0].date.utm_campaign).toBe('test-lansare')
     expect(JSON.stringify(trimise)).not.toContain('fbclid')
-    expect(await stocat(page)).toEqual(expect.arrayContaining(['caiet_acord', 'caiet_sursa']))
+    await expect(page.getByTestId('banner-acord')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /accept|refuz/i })).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await stocat(page)).toContain('caiet_sursa')
+    expect(spreMeta).toEqual([])
+  })
+
+  test('după „Nu mă număra” nu mai pleacă nimic, nici la reîncărcare', async ({ page }) => {
+    const trimise = await prindeMasurarea(page)
+    // Nu se face niciun cont: ruta răspunde cu refuz.
+    await page.route('**/api/auth/beta-signup', (route) => route.fulfill({ status: 429, json: { ok: false, error: 'Probă.' } }))
+    await page.goto(`/confidentialitate?${CAMPANIE}`, { waitUntil: 'load' })
+    await expect.poll(() => trimise.length).toBe(1)
+    await page.getByRole('button', { name: 'Nu mă număra' }).click()
+    await expect(page.getByText('Nu mai numărăm vizitele din browserul ăsta.')).toBeVisible()
+    expect(await stocat(page)).toContain('caiet_nu_numara')
+    expect(await stocat(page)).not.toContain('caiet_sursa')
+    trimise.length = 0
+
+    await page.reload({ waitUntil: 'load' })
+    await expect(page.getByText('Nu mai numărăm vizitele din browserul ăsta.')).toBeVisible()
+    await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
+    await page.getByRole('link', { name: 'Fă-ți cont gratuit' }).first().click()
+    await page.locator('#register-email').fill('proba@example.test')
+    await page.locator('#register-password').fill('parola-de-proba')
+    const raspuns = page.waitForResponse('**/api/auth/beta-signup')
+    await page.getByTestId('login-register-submit').click()
+    await raspuns
+    await page.waitForTimeout(1000)
+    expect(trimise).toEqual([])
+    expect(await stocat(page)).not.toContain('caiet_sursa')
+  })
+
+  test('înregistrarea începută se numără la trimitere, cu prima campanie', async ({ page }) => {
+    const trimise = await prindeMasurarea(page)
+    await page.route('**/api/auth/beta-signup', (route) => route.fulfill({ status: 429, json: { ok: false, error: 'Probă.' } }))
+    await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
+    await expect.poll(() => trimise.map((item) => item.eveniment)).toEqual(['vizita'])
+    await page.getByRole('link', { name: 'Fă-ți cont gratuit' }).first().click()
+    await expect(page).toHaveURL(/\/login\?mode=register&utm_source=facebook&utm_campaign=test-lansare$/)
+    await page.locator('#register-email').fill('proba@example.test')
+    await page.locator('#register-password').fill('parola-de-proba')
+    expect(trimise.map((item) => item.eveniment)).not.toContain('inregistrare_inceputa')
+    await page.getByTestId('login-register-submit').click()
+    await expect.poll(() => trimise.map((item) => item.eveniment)).toContain('inregistrare_inceputa')
+    expect(trimise.at(-1)!.date.utm_campaign).toBe('test-lansare')
   })
 
   test('campania ajunge din reclamă, prin demo, până la formularul de cont', async ({ page }) => {
     test.setTimeout(180_000)
     await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
-    await page.getByTestId('banner-acord').getByRole('button', { name: 'Refuz' }).click()
     await page.getByRole('link', { name: 'Încearcă fără cont' }).first().click()
     await page.getByRole('button', { name: 'Pornește demo-ul' }).click()
     await page.waitForURL(/\/dashboard\?utm_source=facebook&utm_campaign=test-lansare/, { timeout: 90_000 })
@@ -214,7 +207,7 @@ test.describe('§1 Termeni și Confidențialitate', () => {
       await expect(page.getByText('în construcție')).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     }
-    await expect(page.getByTestId('acord-masurare')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nu mă număra' })).toBeVisible()
   })
 
   test('mențiunea de la contul nou e la email și lângă Google', async ({ page }) => {
@@ -234,9 +227,10 @@ test.describe('§5 Erorile din browser', () => {
       trimise.push(route.request().postDataJSON())
       await route.fulfill({ status: 204 })
     })
+    const vizite = await prindeMasurarea(page)
     await page.goto('/login', { waitUntil: 'load' })
-    // Ascultătorii se pun la hidratare; banda de acord apare din același moment.
-    await expect(page.getByTestId('banner-acord')).toBeVisible()
+    // Ascultătorii se pun la hidratare, odată cu numărarea vizitei.
+    await expect.poll(() => vizite.length).toBeGreaterThan(0)
     const provoaca = () =>
       page.evaluate(() => {
         setTimeout(() => {

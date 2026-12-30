@@ -5,24 +5,37 @@ comis. La ferma `99485d6b…` nu s-a scris nimic; în bază nu s-a șters și nu
 
 ## Ce e gata
 
-Toate secțiunile, în ordinea aprobată.
+Toate secțiunile rămase, în ordinea aprobată.
 
 | § | Ce face | Commit |
 |---|---|---|
 | — | planul; migrările, proba SQL, curățarea în cron separat de metrici | `a6818ae`, `cf81f35` |
 | 2 | contul nou de pe prima pagină și din demo; emailul scris vizibil; fără Google în browserul Facebook | `eb900d8` |
-| 3 | sursa vizitei, cu acord (`MASURARE_CERE_ACORD = true`) | `5dc7bd9` |
+| 3 | sursa vizitei, numărată din prima | `5dc7bd9` + ultimul commit |
 | 1 | Termeni și Confidențialitate, mențiunea la cont, adrese fără tokenuri spre Vercel Analytics | `b043d64` |
 | 6 | unde se opresc oamenii în formulare | `6f033b1` |
 | 5 | erorile din browser, curățate de date personale | `c0ee3ab` |
-| 7 | „Ce te-a încurcat până acum?” (rândul „Scrie-mi o problemă” era deja în Mai mult) | `0ad26e2` |
 | 4 | `/admin/lansare` | `16edc7f` |
-| 8 | pixelul Meta, implicit oprit | `8f9b691` |
 
 Commitul `5dc7bd9` luat singur pică `check:brand` (un domeniu scris de mână într-un test); `b043d64` îl repară.
 
-O abatere găsită și îndreptată la §8: „Au început înregistrarea” se număra la deschiderea formularului. Acum se numără
-la trimiterea emailului sau la apăsarea Google, cum scria planul.
+## Schimbat după prima predare: nimeni nu mai e întrebat nimic
+
+Cerut de Andrei; ultimul commit de pe branch.
+
+- **Banda de acord e scoasă**, cu `MASURARE_CERE_ACORD`. Măsurarea pornește de la prima pagină publică, pe temei de
+  interes legitim.
+- **Confidențialitatea** spune ce se strânge, de ce și cât se păstrează și are un singur buton, „Nu mă număra”: oprește
+  măsurarea în browserul acela, și la reîncărcare, și șterge `caiet_sursa`. În plus față de cerere, oprește și
+  statistica Vercel din același browser, ca butonul să însemne ce spune. Superadminul îl primește automat.
+- **Pixelul Meta (§8) e scos de tot**: cod, teste, text. Fișierele de securitate sunt identice cu cele de pe `main`.
+- **Întrebarea de feedback (§7) e scoasă de tot**: componenta, interogarea, secțiunea din admin, tabelul
+  `feedback_utilizatori`, funcțiile `intreaba_feedback` și `lansare_feedback`, politicile și tipurile. În
+  `lansare_conturi` telefonul vine doar din fermă, apoi din profil. Migrările nu erau aplicate, deci sunt modificate pe
+  loc; `20261230110000_lansare_erori_feedback.sql` și-a păstrat numele. Rândul „Scrie-mi o problemă sau o sugestie” din
+  Mai mult a rămas.
+- **`/admin/lansare`**: nota spune că vizitatorii sunt cei care n-au apăsat „Nu mă număra”, iar „Cont creat” are iar
+  procent din vizitatori.
 
 ## Migrările (le aplic după publicare, nu Andrei)
 
@@ -32,31 +45,29 @@ la trimiterea emailului sau la apăsarea Google, cum scria planul.
 2. `20261230110000_lansare_erori_feedback.sql`
 3. `20261230120000_lansare_admin.sql`
 
-Numai adaugă: patru tabele (`evenimente_vizitatori`, `surse_inscriere`, `erori_client`, `feedback_utilizatori`) și
-funcțiile lor. Fără ele aplicația merge; `/admin/lansare` spune „După actualizarea bazei de date”, iar cardul de
-feedback nu apare. Anularea: `docs/redesign/lansare/anulare-50.sql`.
+Numai adaugă: trei tabele (`evenimente_vizitatori`, `surse_inscriere`, `erori_client`) și funcțiile lor. Fără ele
+aplicația merge, iar `/admin/lansare` spune „După actualizarea bazei de date”. Anularea: `docs/redesign/lansare/anulare-50.sql`.
 
 ## Verificări
 
+Pe codul final.
+
 | Ce | Rezultat |
 |---|---|
-| Proba SQL pe PGlite, cu tipurile din producție (`proba-50-local.mjs`) | 80 din 80 |
-| `test:critical:unit` / `check:critical` | 298 de fișiere, 2489 de teste; lint fără erori, 7 avertismente |
-| `check:kit` | 519 fișiere, fără abateri |
+| Proba SQL pe PGlite, cu tipurile din producție (`proba-50-local.mjs`) | 65 din 65 |
+| `test:critical:unit` / `check:critical` | 295 de fișiere, 2470 de teste; lint fără erori, 7 avertismente |
+| `check:kit` | 514 fișiere, fără abateri |
 | `build` | trece |
-| `test:e2e:smoke` | 164 de teste: 112 trecute, 34 sărite, 3 picate, 15 neajunse din cauza lor; vezi dedesubt |
-| `lansare-50.spec.ts`, cu `LANSARE_CONT_NOU=1` | demo → cont nou → fermă → Acasă → card de feedback (răspunsurile bazei simulate) |
-| Pixel, într-un build de probă cu un id inventat și cererile spre Meta blocate | banda are ambele întrebări; scriptul se cere doar după „Accept”; CSP nu se plânge |
+| `lansare-50.spec.ts` + `pasi-principali` | 32 trecute, 1 sărit (contul nou, fără `LANSARE_CONT_NOU=1`) |
+| aceleași, cu `LANSARE_CONT_NOU=1`, înainte de ultima frază din Confidențialitate | 33 din 33 |
 
-### Cele 3 teste picate
+Testele noi: pagina publică deschisă prima dată nu arată nicio bandă și trimite o singură „vizita”; după „Nu mă număra”
+nu mai pleacă nimic, nici la reîncărcare.
 
-| Test | De ce | Ce am făcut |
-|---|---|---|
-| `pasi-principali` 11, prima pagină | din promptul 50: „Încearcă fără cont” apare acum și sus, și jos | testul îndreptat |
-| `operator-partial` 6, culesul estimat | data din test: „azi + 2 zile, minus un an” cade pe 30–31 decembrie în anul curent, deci nu mai e „anul trecut” | nimic; nu e din promptul 50 |
-| `parcele-44`, „fără migrare” | coloanele migrării `20261215100000` există deja în producție, deci testul e depășit | rulat cu `PARCELE_MIGRAT=1` |
-
-Apoi, cele trei fișiere din nou, fără testul 6 al operatorului: 31 trecute, 1 sărit (cel „fără migrare”).
+Setul smoke întreg n-a mai fost rulat după scoateri. La prima predare: 164 de teste, 112 trecute, 34 sărite, 3 picate,
+15 neajunse din cauza lor. Din cele 3, unul era din promptul 50 (două linkuri „Încearcă fără cont”, îndreptat);
+`parcele-44` „fără migrare” e depășit (rulat cu `PARCELE_MIGRAT=1`); `operator-partial` 6 are o eroare de dată în test,
+care apare pe 30–31 decembrie, și a rămas neschimbat.
 
 ## Ce n-am putut proba
 
@@ -72,7 +83,7 @@ Apoi, cele trei fișiere din nou, fără testul 6 al operatorului: 31 trecute, 1
 ## De văzut în producție, după migrări
 
 1. O intrare de pe telefon din `https://caietulfermei.ro/?utm_source=facebook&utm_medium=cpc&utm_campaign=test-1`,
-   „Accept”, cont nou, fermă, o parcelă.
+   cont nou, fermă, o parcelă.
 2. `/admin/lansare`, cu „Arată conturile de test” dacă emailul e `@example.test`: rândul campaniei, contul, numele
    fermei, „Au notat ceva real”. Campaniile `test-…` apar doar cu bifa.
 3. Un formular deschis și închis fără salvare apare la „Unde se opresc”.
@@ -83,11 +94,7 @@ Apoi, cele trei fișiere din nou, fără testul 6 al operatorului: 31 trecute, 1
 
 - **Datele operatorului** (`OPERATOR` în `src/lib/brand.ts`) și adresa de contact (`NEXT_PUBLIC_CONTACT_EMAIL`):
   lipsesc; paginile spun că se completează.
-- **Un jurist** pe Termeni, Confidențialitate și întrebarea dacă numărarea poate merge fără acord. Atât timp cât cere
-  acord, vizitatorii numărați sunt mai puțini decât cei reali.
-- **Pixelul** (opțional): `NEXT_PUBLIC_META_PIXEL_ID` în Vercel și un deploy nou. În Events Manager, „Automatic
-  advanced matching” oprit. Cu ambele întrebări, banda ocupă cam 40% din ecran la 360 × 780; butoanele de cont și demo
-  rămân deasupra.
+- **Un jurist** pe Termeni și Confidențialitate, inclusiv pe temeiul numărării.
 - **Curățarea demo-urilor**: o pornește Andrei. `/start` spune „Se șterg după o zi”, iar banda din demo „Datele vor fi
   șterse”; cât cronul e pe „probă”, nu se șterg. Textele existau și nu le-am schimbat. Confidențialitatea nu promite
   un termen pentru demo sau pentru conversațiile AI.
@@ -112,18 +119,18 @@ Apoi, cele trei fișiere din nou, fără testul 6 al operatorului: 31 trecute, 1
 - O eroare apărută înainte de hidratarea paginii nu se prinde.
 - Ștergerea contului nu șterge fișierele urcate (poze, acte) din stocare; Confidențialitatea spune să ne scrie.
 - Termenele de 12 luni (vizite) și 90 de zile (erori) se țin doar cu migrările aplicate și cronul pornit.
-- Evenimentele din aplicație (cele de dinainte) scriu un id de sesiune în browser și fără acord; Vercel Analytics nu
-  folosește cookie-uri.
+- „Nu mă număra” privește vizitele. Evenimentele din aplicație (cele de dinainte), din conturile intrate, se scriu în
+  continuare.
 - După ce începe curățarea demo-urilor, „Unde se opresc” din demo mai are doar ultima zi.
 - Pe telefon, antetul primei pagini scrie „Cont gratuit”.
 
 ## Rămase în producție din probe
 
-Două conturi de test, cu fermele „Ferma de test a lansării” (localitate „Test”):
-`lansare50-1798621907674@example.test` și `lansare50-1798624711666@example.test`. Plus fermele demo pornite de teste,
+Trei conturi de test, cu fermele „Ferma de test a lansării” (localitate „Test”):
+`lansare50-1798621907674@example.test`, `lansare50-1798624711666@example.test` și
+`lansare50-1798634436968@example.test`. Plus fermele demo pornite de teste,
 pe care le ia curățarea demo-urilor. Nu le-am șters.
 
 ## Capturi (`docs/redesign/lansare/capturi/`, la 360 și 1440 px)
 
-`acasa-feedback-*`, `admin-lansare-*` (date simulate), `banner-acord-*` (cu pixel de probă), `prima-pagina-*`,
-`cont-nou-*`, `confidentialitate-*`.
+`prima-pagina-*`, `confidentialitate-*` (pagina întreagă), `cont-nou-*`, `admin-lansare-*` (date simulate).

@@ -1,10 +1,30 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CHEIE_ACORD, CHEIE_SURSA, __uitaAcordulPentruTeste, citesteAcord, masurareaPermisa, scrieAcord } from '@/lib/masurare/acord'
-import { __uitaIntrareaPentruTeste, cuSursa } from '@/lib/masurare/intrare'
-import { CHEIE_NU_NUMARA, __reseteazaMasurareaPentruTeste, noteazaEveniment, opresteMasurarea } from '@/lib/masurare/trimite'
+import { MasurariVercel } from '@/components/analytics/MasurariVercel'
+
+import { __uitaIntrareaPentruTeste } from '@/lib/masurare/intrare'
+import {
+  CHEIE_NU_NUMARA,
+  CHEIE_SURSA,
+  __reseteazaMasurareaPentruTeste,
+  esteRefuzata,
+  noteazaEveniment,
+  nuMaNumara,
+  opresteMasurarea,
+} from '@/lib/masurare/trimite'
 
 const fetchSpy = vi.fn(async () => new Response(null, { status: 204 }))
+
+type Filtru = (eveniment: { url: string }) => { url: string } | null
+const vercel = vi.hoisted(() => ({ filtre: [] as unknown[] }))
+const prinde = ({ beforeSend }: { beforeSend: unknown }) => {
+  vercel.filtre.push(beforeSend)
+  return null
+}
+vi.mock('@vercel/analytics/next', () => ({ Analytics: (props: { beforeSend: unknown }) => prinde(props) }))
+vi.mock('@vercel/speed-insights/next', () => ({ SpeedInsights: (props: { beforeSend: unknown }) => prinde(props) }))
 
 function deschide(cale: string) {
   window.history.pushState({}, '', cale)
@@ -14,7 +34,6 @@ function deschide(cale: string) {
 function reincarca(cale: string) {
   __uitaIntrareaPentruTeste()
   __reseteazaMasurareaPentruTeste()
-  __uitaAcordulPentruTeste()
   deschide(cale)
 }
 
@@ -32,40 +51,30 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('fără acord (comutatorul pornit)', () => {
-  it('nu scrie nimic în browser și nu trimite nimic', () => {
+describe('măsurarea (promptul 50)', () => {
+  it('prima pagină publică trimite din prima o singură „vizita”', () => {
     noteazaEveniment('vizita')
-    expect(window.localStorage.length).toBe(0)
-    expect(fetchSpy).not.toHaveBeenCalled()
-  })
-
-  it('după „Refuz”: doar alegerea rămâne; campania merge mai departe doar prin adresă', () => {
     noteazaEveniment('vizita')
-    scrieAcord('masurare', 'nu')
-    expect(Object.keys(window.localStorage)).toEqual([CHEIE_ACORD])
-    expect(fetchSpy).not.toHaveBeenCalled()
-    expect(cuSursa('/start')).toBe('/start?utm_source=facebook&utm_campaign=test-unu')
-  })
-
-  it('„Accept” pe aceeași pagină trimite vizita care aștepta', () => {
-    noteazaEveniment('vizita')
-    scrieAcord('masurare', 'da')
     expect(corpuri()).toMatchObject([
       { eveniment: 'vizita', date: { pagina: '/', utm_source: 'facebook', utm_campaign: 'test-unu' } },
     ])
     expect(corpuri()[0].vizitator).toMatch(/^[0-9a-f-]{36}$/)
     expect(JSON.stringify(corpuri())).not.toContain('abc')
+    expect(window.localStorage.getItem(CHEIE_SURSA)).not.toBeNull()
   })
 
-  it('pe „false”, numără din prima și „Nu mă număra” oprește', () => {
-    expect(masurareaPermisa({}, false)).toBe(true)
-    expect(masurareaPermisa({ masurare: 'nu' }, false)).toBe(false)
-    expect(masurareaPermisa({}, true)).toBe(false)
+  it('după „Nu mă număra” nu mai pleacă nimic, nici la reîncărcare, și prima vizită e ștearsă', () => {
+    noteazaEveniment('vizita')
+    fetchSpy.mockClear()
+    nuMaNumara()
+    expect(window.localStorage.getItem(CHEIE_SURSA)).toBeNull()
+    noteazaEveniment('demo_deschis')
+    reincarca('/?utm_campaign=test-doi')
+    noteazaEveniment('vizita')
+    noteazaEveniment('inregistrare_inceputa')
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(Object.keys(window.localStorage)).toEqual([CHEIE_NU_NUMARA])
   })
-})
-
-describe('cu acord', () => {
-  beforeEach(() => scrieAcord('masurare', 'da'))
 
   it('prima campanie rămâne, a doua nu o suprascrie; același vizitator', () => {
     noteazaEveniment('vizita')
@@ -89,36 +98,33 @@ describe('cu acord', () => {
     expect(aDoua.date.utm_campaign).toBe('test-doi')
   })
 
-  it('același eveniment pleacă o dată pe pagină', () => {
-    noteazaEveniment('vizita')
-    noteazaEveniment('vizita')
-    expect(fetchSpy).toHaveBeenCalledTimes(1)
-  })
-
-  it('„Refuz” mai târziu șterge prima vizită', () => {
-    noteazaEveniment('vizita')
-    expect(window.localStorage.getItem(CHEIE_SURSA)).not.toBeNull()
-    scrieAcord('masurare', 'nu')
-    expect(window.localStorage.getItem(CHEIE_SURSA)).toBeNull()
-  })
-
-  it('nu numără raportul public, invitația, livratorul, browserul superadminului și contul real', () => {
+  it('nu numără raportul public, invitația, livratorul, pagina afacerii și contul real', () => {
     for (const cale of ['/a/token', '/invite/token', '/livrator/token', '/comanda']) {
       reincarca(cale)
       noteazaEveniment('vizita')
     }
     reincarca('/')
-    window.localStorage.setItem(CHEIE_NU_NUMARA, '1')
-    noteazaEveniment('vizita')
-    window.localStorage.removeItem(CHEIE_NU_NUMARA)
     opresteMasurarea()
     noteazaEveniment('vizita')
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
 
+describe('statistica Vercel', () => {
+  it('după „Nu mă număra” nu mai trimite nimic', () => {
+    vercel.filtre.length = 0
+    renderToStaticMarkup(createElement(MasurariVercel))
+    const filtre = vercel.filtre as Filtru[]
+    const eveniment = { url: 'https://caietulfermei.ro/' }
+    expect(filtre).toHaveLength(2)
+    expect(filtre.map((filtru) => filtru(eveniment))).toEqual([eveniment, eveniment])
+    nuMaNumara()
+    expect(filtre.map((filtru) => filtru(eveniment))).toEqual([null, null])
+  })
+})
+
 describe('stocarea blocată', () => {
-  it('nu aruncă; alegerea și id-ul țin cât e pagina deschisă', () => {
+  it('nu aruncă; id-ul și „Nu mă număra” țin cât e pagina deschisă', () => {
     const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError')
     })
@@ -126,12 +132,14 @@ describe('stocarea blocată', () => {
       throw new Error('SecurityError')
     })
     try {
-      expect(() => scrieAcord('masurare', 'da')).not.toThrow()
-      expect(citesteAcord().masurare).toBe('da')
       noteazaEveniment('vizita')
       noteazaEveniment('demo_deschis')
       const [prima, aDoua] = corpuri()
       expect(aDoua.vizitator).toBe(prima.vizitator)
+      expect(() => nuMaNumara()).not.toThrow()
+      expect(esteRefuzata()).toBe(true)
+      noteazaEveniment('demo_pornit')
+      expect(fetchSpy).toHaveBeenCalledTimes(2)
     } finally {
       set.mockRestore()
       get.mockRestore()

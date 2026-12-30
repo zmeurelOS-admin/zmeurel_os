@@ -1,4 +1,4 @@
--- Promptul 50, §5 + §7: erorile din browser și întrebarea de feedback.
+-- Promptul 50, §5: erorile din browser. („feedback” din numele fișierului e de la întrebarea scoasă înainte de aplicare.)
 -- NEAPLICATĂ la scriere. Doar aditivă, se poate rula de mai multe ori. Se aplică după 20261230100000.
 -- Anulare: docs/redesign/lansare/anulare-50.sql.
 
@@ -26,40 +26,13 @@ create index if not exists erori_client_tenant_idx on public.erori_client (tenan
 comment on table public.erori_client is
   'Erorile din browser, curățate de date personale înainte de scriere. O dată pe sesiune pentru aceeași eroare și pagină.';
 
-create table if not exists public.feedback_utilizatori (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  tenant_id uuid references public.tenants (id) on delete set null,
-  stare text not null constraint feedback_utilizatori_stare_check check (stare in ('raspuns', 'nu_acum')),
-  mesaj text constraint feedback_utilizatori_mesaj_check check (char_length(mesaj) <= 1000),
-  pot_suna boolean,
-  telefon text constraint feedback_utilizatori_telefon_check check (char_length(telefon) <= 30),
-  created_at timestamptz not null default now(),
-  constraint feedback_utilizatori_nu_acum_gol
-    check (stare = 'raspuns' or (mesaj is null and pot_suna is null and telefon is null)),
-  constraint feedback_utilizatori_telefon_doar_cu_acord check (telefon is null or pot_suna is true)
-);
-create index if not exists feedback_utilizatori_tenant_idx on public.feedback_utilizatori (tenant_id);
-comment on table public.feedback_utilizatori is
-  'Răspunsul la „Ce te-a încurcat până acum?”: un rând pe cont, o singură dată. `nu_acum` = nu mai întrebăm.';
-
 alter table public.erori_client enable row level security;
-alter table public.feedback_utilizatori enable row level security;
-revoke all on public.erori_client, public.feedback_utilizatori from anon, authenticated;
+revoke all on public.erori_client from anon, authenticated;
 grant select on public.erori_client to authenticated;
-grant select, insert on public.feedback_utilizatori to authenticated;
 
 drop policy if exists erori_client_select_superadmin on public.erori_client;
 create policy erori_client_select_superadmin on public.erori_client
   for select to authenticated using ((select public.is_superadmin()));
-
-drop policy if exists feedback_utilizatori_select_superadmin on public.feedback_utilizatori;
-create policy feedback_utilizatori_select_superadmin on public.feedback_utilizatori
-  for select to authenticated using ((select public.is_superadmin()));
-
-drop policy if exists feedback_utilizatori_insert_propriu on public.feedback_utilizatori;
-create policy feedback_utilizatori_insert_propriu on public.feedback_utilizatori
-  for insert to authenticated
-  with check (user_id = (select auth.uid()) and public.is_tenant_owner(tenant_id));
 
 -- Chemată doar de ruta /api/erori-client, cu service role.
 create or replace function public.noteaza_eroare_client(p_eroare jsonb, p_user uuid default null, p_tenant uuid default null)
@@ -93,33 +66,6 @@ end;
 $f$;
 revoke execute on function public.noteaza_eroare_client(jsonb, uuid, uuid) from public, anon, authenticated;
 grant execute on function public.noteaza_eroare_client(jsonb, uuid, uuid) to service_role;
-
--- Întrebăm? Doar proprietarul unei ferme reale, fără răspuns dat, din a 3-a zi distinctă de folosire (ora României).
-create or replace function public.intreaba_feedback()
-returns boolean
-language plpgsql stable security definer set search_path = ''
-as $f$
-declare
-  v_uid uuid := (select auth.uid());
-begin
-  if v_uid is null or public.is_superadmin() then
-    return false;
-  end if;
-  if exists (select 1 from public.feedback_utilizatori f where f.user_id = v_uid)
-     or exists (select 1 from public.farm_members m where m.user_id = v_uid and m.role = 'operator' and m.is_active)
-     or not exists (select 1 from public.tenants t where t.owner_user_id = v_uid and not t.is_demo)
-     or exists (select 1 from auth.users u where u.id = v_uid and public.email_cont_ascuns(u.email)) then
-    return false;
-  end if;
-  return (
-    select count(distinct (e.created_at at time zone 'Europe/Bucharest')::date) >= 3
-    from public.analytics_events e
-    where e.user_id = v_uid
-  );
-end;
-$f$;
-revoke execute on function public.intreaba_feedback() from public, anon;
-grant execute on function public.intreaba_feedback() to authenticated, service_role;
 
 notify pgrst, 'reload schema';
 commit;

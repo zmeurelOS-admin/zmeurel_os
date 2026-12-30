@@ -1,4 +1,4 @@
--- Promptul 50, §4 + §5 + §6 + §7: ce citește /admin/lansare. Numai funcții, nicio tabelă nouă.
+-- Promptul 50, §4 + §5 + §6: ce citește /admin/lansare. Numai funcții, nicio tabelă nouă.
 -- NEAPLICATĂ la scriere. Se poate rula de mai multe ori. Se aplică după 20261230110000.
 -- Funcțiile lansare_* chemate de pagină verifică singure superadminul. Cele două ajutătoare (`lansare_conturi_baza`,
 -- `lansare_fapte`) nu verifică nimic, deci nu le poate chema niciun utilizator.
@@ -138,14 +138,13 @@ begin
   end if;
   return query
   select f.user_id, f.creat, t.nume_ferma::text, t.localitate, f.email,
-    coalesce(nullif(btrim(q.telefon), ''), nullif(btrim(t.contact_phone), ''), nullif(btrim(p.phone), '')),
+    coalesce(nullif(btrim(t.contact_phone), ''), nullif(btrim(p.phone), '')),
     f.sursa, f.campanie, f.continut, f.recoltari, f.comenzi, f.cheltuieli, f.tratamente, f.parcele,
     greatest(f.ultima_folosire, u.last_sign_in_at)
   from public.lansare_fapte(p_de, p_pana, p_cu_test) f
   join auth.users u on u.id = f.user_id
   join public.tenants t on t.id = f.tenant_id
   left join public.profiles p on p.id = f.user_id
-  left join public.feedback_utilizatori q on q.user_id = f.user_id
   order by f.creat desc;
 end;
 $f$;
@@ -226,34 +225,13 @@ begin
 end;
 $f$;
 
-create or replace function public.lansare_feedback(p_cu_test boolean default false)
-returns table (
-  user_id uuid, creat timestamptz, ferma text, stare text, mesaj text, pot_suna boolean, telefon text, email text
-)
-language plpgsql stable security definer set search_path = ''
-as $f$
-#variable_conflict use_column
-begin
-  if not public.is_superadmin() then
-    raise exception 'DOAR_SUPERADMIN' using errcode = '42501';
-  end if;
-  return query
-  select q.user_id, q.created_at, t.nume_ferma::text, q.stare, q.mesaj, q.pot_suna, q.telefon, b.email
-  from public.feedback_utilizatori q
-  join public.lansare_conturi_baza(p_cu_test) b on b.user_id = q.user_id
-  join public.tenants t on t.id = b.tenant_id
-  order by q.created_at desc;
-end;
-$f$;
-
 revoke execute on function
   public.lansare_palnie(date, date, boolean), public.lansare_conturi(date, date, boolean),
-  public.lansare_erori(date, date), public.lansare_formulare(date, date, boolean, boolean),
-  public.lansare_feedback(boolean) from public, anon;
+  public.lansare_erori(date, date), public.lansare_formulare(date, date, boolean, boolean) from public, anon;
 grant execute on function
   public.lansare_palnie(date, date, boolean), public.lansare_conturi(date, date, boolean),
-  public.lansare_erori(date, date), public.lansare_formulare(date, date, boolean, boolean),
-  public.lansare_feedback(boolean) to authenticated, service_role;
+  public.lansare_erori(date, date), public.lansare_formulare(date, date, boolean, boolean)
+  to authenticated, service_role;
 
 -- Curățarea tabelelor tehnice (întrebarea 9): chemată din cronul zilnic al metricilor, doar cu service role.
 -- Nu atinge nicio dată a fermelor și niciun cont.

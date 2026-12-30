@@ -60,12 +60,10 @@ describe('raportul de lansare (promptul 50)', () => {
     expect(procent(1, 3)).toBe(33)
   })
 
-  it('cu acord, „Cont creat” n-are procent din vizitatori', () => {
-    const total = totalPalnie([rand({})])
-    const pas = (cereAcord: boolean) => pasiPalnie(total, cereAcord).find((item) => item.cheie === 'conturi')
-    expect(pas(true)?.din).toBeNull()
-    expect(pas(false)?.din).toBe(10)
-    expect(pasiPalnie(total, true).find((item) => item.cheie === 'revenit_2_7')).toMatchObject({ n: 1, din: 2 })
+  it('„Cont creat” se măsoară din vizitatori, revenirea din cine a avut timp', () => {
+    const pasi = pasiPalnie(totalPalnie([rand({})]))
+    expect(pasi.find((item) => item.cheie === 'conturi')?.din).toBe(10)
+    expect(pasi.find((item) => item.cheie === 'revenit_2_7')).toMatchObject({ n: 1, din: 2 })
   })
 
   it('opririle, de la cea mai deasă; ora e a României', () => {

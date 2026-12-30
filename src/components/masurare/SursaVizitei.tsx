@@ -15,8 +15,8 @@ function areCookieDeSesiune(): boolean {
 }
 
 /**
- * În toată aplicația (promptul 50): ține minte cum a intrat omul (în memorie), numără vizita paginilor publice (doar cu
- * acord) și, la un cont tocmai făcut, îi scrie o dată sursa.
+ * În toată aplicația (promptul 50): ține minte cum a intrat omul (în memorie), numără vizita paginilor publice
+ * și, la un cont tocmai făcut, îi scrie o dată sursa.
  */
 export function SursaVizitei() {
   const pathname = usePathname()
@@ -40,7 +40,7 @@ export function SursaVizitei() {
         return
       }
       if (user) {
-        // În demo, adresa ține campania și după o reîncărcare a paginii (fără să scriem nimic în browser).
+        // În demo, adresa ține campania și după o reîncărcare a paginii (și cu stocarea blocată).
         const acum = `${window.location.pathname}${window.location.search}`
         const cu = cuSursa(acum)
         if (cu !== acum) window.history.replaceState(window.history.state, '', cu)

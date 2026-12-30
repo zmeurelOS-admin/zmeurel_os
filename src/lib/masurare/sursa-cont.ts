@@ -1,12 +1,11 @@
 /**
- * La contul nou, sursa se scrie o singură dată (`noteaza_sursa_inscriere`, promptul 50). Cu acord: prima vizită
- * întreagă. Fără: doar `utm_*` din adresă, fără id de vizitator. Fără migrare, apelul nu face nimic.
+ * La contul nou, sursa se scrie o singură dată (`noteaza_sursa_inscriere`, promptul 50): prima vizită. După „Nu mă
+ * număra” pleacă doar versiunea termenilor, iar contul apare cu sursă necunoscută. Fără migrare, apelul nu face nimic.
  */
 import { esteEmailDemo, esteEmailOperator } from '@/lib/auth/domenii-ascunse'
 import { VERSIUNE_TERMENI } from '@/lib/brand'
 import { getSupabase } from '@/lib/supabase/client'
 
-import { utmCurente } from './intrare'
 import { pastreazaSursa } from './trimite'
 import type { Json } from '@/types/supabase'
 
@@ -24,9 +23,8 @@ export async function noteazaSursaCont(
     const creat = Date.parse(user.created_at ?? '')
     if (!Number.isFinite(creat) || acum - creat > FEREASTRA_MS || notatPentru === user.id) return
     notatPentru = user.id
-    // Cu acord, prima vizită păstrată; fără, doar campania din adresă.
     const sursa: Record<string, string> = {
-      ...(pastreazaSursa() ?? utmCurente()),
+      ...pastreazaSursa(),
       termeni_versiune: VERSIUNE_TERMENI,
     }
     const { error } = await getSupabase().rpc('noteaza_sursa_inscriere', { p_sursa: sursa as Json })

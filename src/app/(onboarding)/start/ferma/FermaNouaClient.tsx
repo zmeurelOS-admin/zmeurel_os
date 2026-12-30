@@ -1,25 +1,12 @@
 'use client'
 
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useState } from 'react'
 
 import { AuthFrame } from '@/components/auth/AuthFrame'
 import { BigInput, Button, Notice, kitText } from '@/components/kit'
-import { trimitePixel } from '@/lib/marketing/pixel'
 import { getSupabase } from '@/lib/supabase/client'
 import { resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
-
-const CHEIE_CONT_ANUNTAT = 'caiet_meta_cont'
-
-/** Aici ajunge doar un cont nou: `CompleteRegistration`, o singură dată (și doar cu acordul pentru reclamă). */
-function anuntaContulNou() {
-  try {
-    if (sessionStorage.getItem(CHEIE_CONT_ANUNTAT)) return
-    if (trimitePixel('CompleteRegistration')) sessionStorage.setItem(CHEIE_CONT_ANUNTAT, '1')
-  } catch {
-    // stocare blocată: evenimentul nu e important cât pagina
-  }
-}
 
 /** Numele merge unde stă deja (`tenants.nume_ferma`, prin `/api/gdpr/farm`), localitatea în `tenants.localitate`. */
 async function salveazaFerma(tenantId: string, nume: string, localitate: string): Promise<void> {
@@ -51,7 +38,6 @@ export function FermaNouaClient({
   const [localitate, setLocalitate] = useState(localitateInitiala)
   const [incercat, setIncercat] = useState(false)
   const [saving, setSaving] = useState(false)
-  useEffect(anuntaContulNou, [])
   const [eroare, setEroare] = useState<string | null>(null)
 
   const numeCurat = nume.trim()

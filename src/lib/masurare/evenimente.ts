@@ -7,7 +7,7 @@ export function esteEvenimentVizitator(valoare: unknown): valoare is EvenimentVi
   return (EVENIMENTE_VIZITATOR as readonly unknown[]).includes(valoare)
 }
 
-/** Paginile publice pe care se numără vizita și se arată întrebarea de acord. */
+/** Paginile publice pe care se numără vizita. */
 const PAGINI_PUBLICE = ['/', '/start', '/login', '/register', '/termeni', '/confidentialitate', '/ajutor']
 
 export function estePaginaPublica(pathname: string): boolean {

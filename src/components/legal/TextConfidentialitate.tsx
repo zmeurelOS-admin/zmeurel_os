@@ -1,6 +1,5 @@
-import { AlegerileTale } from '@/components/masurare/AlegerileTale'
+import { ButonNuMaNumara } from '@/components/masurare/ButonNuMaNumara'
 import { APP_NAME, type Operator } from '@/lib/brand'
-import { pixelConfigurat } from '@/lib/marketing/pixel'
 
 import { EmailContact, Lista, PaginaLegala, Sectiune } from './PaginaLegala'
 
@@ -27,12 +26,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
           </li>
           <li><b>Folosirea aplicației:</b> ce ecrane deschizi și ce salvezi, ca să vedem unde se încurcă lumea.</li>
           <li><b>Erori tehnice:</b> mesajul erorii, pagina, versiunea și browserul. Nu ce ai scris în câmpuri.</li>
-          <li><b>De unde ai venit:</b> numele campaniei din linkul reclamei (utm), la crearea contului.</li>
-          <li>
-            <b>Doar cu „Accept”:</b> un număr la întâmplare pus în browser, paginile publice pe care le deschizi, campania,
-            site-ul de unde ai venit și data. Fără nume, email sau adresă IP.
-          </li>
-          <li><b>Ce ne scrii:</b> răspunsul la întrebarea din aplicație; telefonul doar dacă vrei să te sunăm.</li>
+          <li><b>Vizitele pe paginile publice:</b> vezi „Numărarea vizitelor”, mai jos.</li>
         </Lista>
         <p>Noi (echipa {APP_NAME}) putem vedea datele contului tău, ca să te ajutăm și ca să reparăm probleme.</p>
       </Sectiune>
@@ -41,10 +35,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
         <Lista>
           <li>Ca să-ți dăm aplicația (cont, ferma, vreme, notificări): contractul cu tine, adică Termenii.</li>
           <li>Ca s-o reparăm și s-o facem mai bună, și ca să o ferim de abuz: interesul nostru legitim.</li>
-          <li>
-            Numărarea vizitelor{pixelConfigurat() ? ' și cookie-ul de la Meta' : ''}: acordul tău. Îl poți retrage oricând, mai
-            jos.
-          </li>
+          <li>Ca să numărăm vizitele: interesul nostru legitim. Te poți opune cu un buton, mai jos.</li>
         </Lista>
       </Sectiune>
 
@@ -56,7 +47,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
             încărcate nu dispar singure odată cu contul: scrie-ne și le ștergem.
           </li>
           <li>Dacă ești operator în ferma altcuiva, ce ai notat rămâne în fermă și după ce îți ștergi contul.</li>
-          <li>Vizitele numărate: cel mult 12 luni.</li>
+          <li>Vizitele numărate: cel mult 12 luni. Ce ține de contul tău, cât ai contul.</li>
           <li>Erorile tehnice: cel mult 90 de zile.</li>
           <li>Demo-ul e cu date de probă. Nu pune în el date adevărate.</li>
         </Lista>
@@ -75,7 +66,6 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
             <b>Anthropic și Google Gemini</b>: funcțiile cu inteligență artificială, doar la fermele care le au pornite
             (azi nu și la conturile noi).
           </li>
-          {pixelConfigurat() ? <li><b>Meta</b>: măsurarea reclamei de pe Facebook, doar cu acordul tău.</li> : null}
         </Lista>
         <p>
           Unii furnizori sunt firme din afara Uniunii Europene (de exemplu din SUA). Scrie-ne și îți spunem pe ce temei
@@ -86,20 +76,32 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
       <Sectiune titlu="Ce ține browserul">
         <Lista>
           <li>Intrarea în cont (cookie), setările tale și ce ai ascuns din ecrane.</li>
-          <li>Alegerea ta de mai jos.</li>
-          <li>Doar cu „Accept”: prima vizită (numărul la întâmplare și campania), cel mult 90 de zile.</li>
+          <li>
+            Prima vizită (numărul la întâmplare, campania și site-ul de unde ai venit), folosită cel mult 90 de zile.
+          </li>
+          <li>Dacă apeși „Nu mă număra”, un semn că nu vrei să fii numărat.</li>
           <li>Dacă instalezi aplicația pe telefon, fișierele ei, ca să se deschidă repede.</li>
         </Lista>
       </Sectiune>
 
-      <Sectiune titlu="Alegerile tale" id="alegeri">
-        <AlegerileTale />
+      <Sectiune titlu="Numărarea vizitelor" id="numarare">
+        <Lista>
+          <li>
+            <b>Ce strângem:</b> un număr la întâmplare pus în browser, paginile publice pe care le deschizi, dacă ai pornit
+            demo-ul sau ai început să-ți faci cont, campania din linkul reclamei (utm), site-ul de unde ai venit și data.
+            Fără nume, email sau adresă IP. Dacă îți faci cont, prima vizită se leagă de el.
+          </li>
+          <li><b>De ce:</b> ca să știm ce reclamă aduce fermieri și unde se opresc oamenii.</li>
+          <li><b>Cât păstrăm:</b> vizitele cel mult 12 luni; ce s-a legat de cont, cât ai contul.</li>
+        </Lista>
+        <p>Dacă nu vrei, apasă butonul. Se șterge prima vizită din browser și nu mai numărăm vizitele din el.</p>
+        <ButonNuMaNumara />
       </Sectiune>
 
       <Sectiune titlu="Drepturile tale">
         <p>
           Poți cere să vezi datele, să le corectezi, să le ștergi, să le primești într-un fișier, să oprești sau să te opui
-          unei folosiri și să îți retragi acordul. Scrie la <EmailContact />.
+          unei folosiri. Scrie la <EmailContact />.
         </p>
         <p>
           Dacă nu ești mulțumit de răspuns, te poți plânge la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu

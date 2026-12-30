@@ -167,12 +167,10 @@ for (const r of await randuri(
 egal(drepturi, {
   curata_masurarea: '--S',
   email_cont_ascuns: '-US',
-  intreaba_feedback: '-US',
   lansare_conturi: '-US',
   lansare_conturi_baza: '--S',
   lansare_erori: '-US',
   lansare_fapte: '--S',
-  lansare_feedback: '-US',
   lansare_formulare: '-US',
   lansare_palnie: '-US',
   noteaza_eroare_client: '--S',
@@ -231,7 +229,7 @@ for (let i = 1; i <= 15; i += 1) await eroare({ amprenta: `k${i}`, sesiune: 's3'
 egal((await rand("select count(*)::int as n from public.erori_client where sesiune = 's3'")).n, 10, 'cel mult 10 erori pe sesiune')
 
 // ─── 7. Cine citește și cine scrie ───────────────────────────────────────────────────────────────
-for (const tabel of ['evenimente_vizitatori', 'surse_inscriere', 'erori_client', 'feedback_utilizatori']) {
+for (const tabel of ['evenimente_vizitatori', 'surse_inscriere', 'erori_client']) {
   await refuzat(ca(null, `select 1 from public.${tabel}`, [], 'anon'), `${tabel}: anonimul nu citește`)
   egal((await ca(UTM, `select 1 from public.${tabel}`)).length, 0, `${tabel}: contul obișnuit nu citește nimic`)
 }
@@ -248,7 +246,6 @@ for (const [nume, sql] of [
   ['lansare_conturi', 'select * from public.lansare_conturi(current_date, current_date)'],
   ['lansare_erori', 'select * from public.lansare_erori(current_date, current_date)'],
   ['lansare_formulare', 'select * from public.lansare_formulare(current_date, current_date)'],
-  ['lansare_feedback', 'select * from public.lansare_feedback()'],
   ['lansare_fapte', 'select * from public.lansare_fapte(current_date, current_date, true)'],
   ['lansare_conturi_baza', 'select * from public.lansare_conturi_baza(true)'],
   ['curata_masurarea', 'select public.curata_masurarea()'],
@@ -256,38 +253,18 @@ for (const [nume, sql] of [
   await refuzat(ca(UTM, sql), `${nume}: un cont obișnuit e refuzat`)
 }
 
-// ─── 8. Feedbackul ───────────────────────────────────────────────────────────────────────────────
+// ─── 8. Folosirea aplicației ─────────────────────────────────────────────────────────────────────
 const evenimentApp = async (uid, cand, nume = 'page_view', modul = 'general', date = '{}') =>
   db.query(`insert into public.analytics_events (tenant_id, user_id, event_name, module, event_data, created_at) values ($1, $2, $3, $4, $5::jsonb, ${cand})`, [
     await ferma(uid), uid, nume, modul, date,
   ])
-const intreaba = async (uid) => (await ca(uid, 'select public.intreaba_feedback() as r'))[0].r
 // Contul Google: ziua contului (acum 9 zile), a 3-a zi a lui (acum 7 zile) și azi.
-await evenimentApp(GOOGLE, "now() - interval '9 days'")
-await evenimentApp(GOOGLE, "now() - interval '9 days' + interval '1 minute'")
-await evenimentApp(GOOGLE, "now() - interval '7 days'")
-ok(!(await intreaba(GOOGLE)), 'două zile distincte: nu întreabă')
-await evenimentApp(GOOGLE, 'now()')
-ok(await intreaba(GOOGLE), 'a treia zi distinctă: întreabă')
-// Ziua e a României: 22:30 UTC e deja ziua următoare.
-for (const cand of ["timestamptz '2026-12-01 10:00+00'", "timestamptz '2026-12-01 22:30+00'", "timestamptz '2026-12-03 10:00+00'"]) await evenimentApp(UTM, cand)
-ok(await intreaba(UTM), 'zilele se numără în ora României')
-await db.query("delete from public.analytics_events where user_id = $1", [UTM])
-for (const uid of [ADMIN, DEMO, OPERATOR]) {
-  for (const zile of [0, 1, 2]) await evenimentApp(uid, `now() - interval '${zile} days'`)
-}
-ok(!(await intreaba(ADMIN)), 'superadminul: nu')
-ok(!(await intreaba(DEMO)), 'demo: nu')
-ok(!(await intreaba(OPERATOR)), 'operatorul: nu')
-const raspunde = async (uid, tenant, extra = "'raspuns', 'greu', true, '0700'") =>
-  ca(uid, `insert into public.feedback_utilizatori (user_id, tenant_id, stare, mesaj, pot_suna, telefon) values ($1, $2, ${extra})`, [uid, tenant])
-await refuzat(raspunde(GOOGLE, await ferma(UTM)), 'răspunsul pe ferma altuia: refuzat')
-await refuzat(ca(UTM, "insert into public.feedback_utilizatori (user_id, tenant_id, stare) values ($1, $2, 'nu_acum')", [GOOGLE, await ferma(GOOGLE)]), 'răspunsul în numele altuia: refuzat')
-await refuzat(raspunde(GOOGLE, await ferma(GOOGLE), "'nu_acum', 'text', null, null"), '„Nu acum” nu poartă text', /feedback_utilizatori_nu_acum_gol/)
-await refuzat(raspunde(GOOGLE, await ferma(GOOGLE), "'raspuns', 'text', false, '0700'"), 'telefon doar cu „Pot să te sun”', /telefon_doar_cu_acord/)
-await raspunde(GOOGLE, await ferma(GOOGLE))
-ok(!(await intreaba(GOOGLE)), 'după răspuns: nu mai întreabă')
-await refuzat(raspunde(GOOGLE, await ferma(GOOGLE)), 'al doilea răspuns: refuzat', /feedback_utilizatori_pkey/)
+for (const cand of ["now() - interval '9 days'", "now() - interval '7 days'", 'now()']) await evenimentApp(GOOGLE, cand)
+ok(
+  !(await rand("select 1 as x from pg_class where relnamespace = 'public'::regnamespace and relname = 'feedback_utilizatori'")) &&
+    !(await functii()).some((f) => /^(intreaba_feedback|lansare_feedback)$/.test(f)),
+  'întrebarea de feedback nu mai există: nici tabel, nici funcții',
+)
 
 // ─── 9. Pâlnia ───────────────────────────────────────────────────────────────────────────────────
 const parcela = (await rand(
@@ -319,10 +296,15 @@ egal(
 ok(!p.some((r) => r.campanie === 'test-e2e'), 'campaniile „test-…” nu apar')
 ok((await palnie(true)).some((r) => r.campanie === 'test-e2e'), '… decât cu conturile de test')
 
+// Telefonul vine doar din fermă și din profil: ferma are prioritate.
+await db.query("update public.profiles set phone = '0711' where id = $1", [GOOGLE])
+await db.query("update public.profiles set phone = '0722' where id = $1", [UTM])
+await db.query("update public.tenants set contact_phone = '0700' where owner_user_id = $1", [GOOGLE])
 const conturi = await ca(ADMIN, `select * from public.lansare_conturi(${PERIOADA})`)
 egal(conturi.length, 2, 'lista conturilor noi')
 const g = conturi.find((r) => r.email === 'google@x.ro')
-egal({ telefon: g.telefon, recoltari: g.recoltari, parcele: g.parcele }, { telefon: '0700', recoltari: 1, parcele: 1 }, 'telefonul din feedback și înregistrările')
+egal({ telefon: g.telefon, recoltari: g.recoltari, parcele: g.parcele }, { telefon: '0700', recoltari: 1, parcele: 1 }, 'telefonul din fermă și înregistrările')
+egal(conturi.find((r) => r.email === 'utm@x.ro').telefon, '0722', 'fără telefon pe fermă: cel din profil')
 
 const formular = (uid, nume, d, extra = {}) =>
   evenimentApp(uid, 'now()', nume, 'recoltari', JSON.stringify({ deschidere: d, formular: 'recoltare', ecran: 'telefon', ...extra }))
@@ -343,7 +325,6 @@ egal((await ca(ADMIN, `select deschise from public.lansare_formulare(${PERIOADA}
 const erori = await ca(ADMIN, `select * from public.lansare_erori(${PERIOADA})`)
 const x = erori.find((r) => r.amprenta === 'x')
 egal({ ori: x.ori, utilizatori: x.utilizatori, pagini: x.pagini }, { ori: 2, utilizatori: 1, pagini: ['/a'] }, 'eroarea grupată: 2 sesiuni, 1 utilizator')
-egal((await ca(ADMIN, 'select telefon, mesaj, stare from public.lansare_feedback()'))[0], { telefon: '0700', mesaj: 'greu', stare: 'raspuns' }, 'feedbackul în admin')
 
 // ─── 10. Curățarea ───────────────────────────────────────────────────────────────────────────────
 await db.query("update public.evenimente_vizitatori set created_at = now() - interval '13 months' where vizitator_id = $1", [id(901)])
@@ -363,9 +344,8 @@ ok(!(await eroare({ amprenta: 'z', sesiune: 'nou', sursa: 'ecran' })), 'peste 30
 // Ca ruta GDPR: întâi datele fermei, apoi ferma, apoi utilizatorul.
 await db.query('delete from public.recoltari where tenant_id = $1', [await ferma(GOOGLE)])
 await db.query('delete from public.tenants where owner_user_id = $1', [GOOGLE])
-egal((await rand('select tenant_id from public.feedback_utilizatori where user_id = $1', [GOOGLE])).tenant_id, null, 'ștergerea fermei nu se blochează de tabelele noi')
+ok(true, 'ștergerea fermei nu se blochează de tabelele noi')
 await db.query('delete from auth.users where id = $1', [GOOGLE])
-egal((await rand('select count(*)::int as n from public.feedback_utilizatori')).n, 0, 'ștergerea contului ia și feedbackul')
 await db.query('delete from auth.users where id = $1', [UTM])
 egal(
   await rand('select (select count(*) from public.surse_inscriere)::int as surse, (select count(*) from public.erori_client where user_id is not null)::int as erori'),

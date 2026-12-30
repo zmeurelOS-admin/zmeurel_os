@@ -47,15 +47,6 @@ function buildContentSecurityPolicy(options = {}) {
     supabaseWsOrigin,
   ]
 
-  const imgSrc = ["'self'", 'data:', 'blob:', 'https://images.unsplash.com', 'https://*.supabase.co']
-
-  // Pixelul Meta (promptul 50): domeniile lui intră doar dacă e configurat. Aceeași regulă ca `pixelConfigurat`.
-  if (/^\d{5,20}$/.test(String(env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim())) {
-    scriptSrc.push('https://connect.facebook.net')
-    imgSrc.push('https://www.facebook.com')
-    connectSrc.push('https://www.facebook.com', 'https://connect.facebook.net')
-  }
-
   if (isDevelopment) {
     connectSrc.push('http://localhost:*', 'ws://localhost:*', 'http://127.0.0.1:*', 'ws://127.0.0.1:*')
   }
@@ -68,7 +59,13 @@ function buildContentSecurityPolicy(options = {}) {
     `form-action ${joinSources(["'self'"])}`,
     `script-src ${joinSources(scriptSrc)}`,
     `style-src ${joinSources(["'self'", "'unsafe-inline'"])}`,
-    `img-src ${joinSources(imgSrc)}`,
+    `img-src ${joinSources([
+      "'self'",
+      'data:',
+      'blob:',
+      'https://images.unsplash.com',
+      'https://*.supabase.co',
+    ])}`,
     `font-src ${joinSources(["'self'", 'data:'])}`,
     `connect-src ${joinSources(connectSrc)}`,
     `worker-src ${joinSources(["'self'", 'blob:'])}`,
