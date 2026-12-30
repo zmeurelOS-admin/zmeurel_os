@@ -7,6 +7,7 @@ import { AscultaErori } from '@/components/monitoring/AscultaErori'
 import { MasurariVercel } from '@/components/analytics/MasurariVercel'
 import { ThemeProvider } from '@/components/app/ThemeProvider'
 import { BannerAcord } from '@/components/masurare/BannerAcord'
+import { PixelMeta } from '@/components/marketing/PixelMeta'
 import { SursaVizitei } from '@/components/masurare/SursaVizitei'
 import { Toaster } from '@/components/Toaster'
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE, APP_URL } from '@/lib/brand'
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SursaVizitei />
           <AscultaErori />
           <BannerAcord />
+          <PixelMeta />
           <Toaster />
         </ThemeProvider>
         <MasurariVercel />

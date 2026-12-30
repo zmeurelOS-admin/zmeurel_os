@@ -169,13 +169,25 @@ test.describe('§3 Sursa vizitei și acordul', () => {
     expect(trimise).toEqual([])
   })
 
-  test('după „Accept”: vizita și începutul înregistrării pleacă, cu prima campanie', async ({ page }) => {
+  test('după „Accept”: vizita și începutul înregistrării pleacă, cu prima campanie; fără pixel, nimic spre Meta', async ({ page }) => {
     const trimise = await prindeMasurarea(page)
+    const spreMeta: string[] = []
+    page.on('request', (cerere) => {
+      if (/facebook\.(com|net)/.test(new URL(cerere.url()).hostname)) spreMeta.push(cerere.url())
+    })
+    // Nu se face niciun cont: ruta răspunde cu refuz.
+    await page.route('**/api/auth/beta-signup', (route) => route.fulfill({ status: 429, json: { ok: false, error: 'Probă.' } }))
     await page.goto(`/?${CAMPANIE}`, { waitUntil: 'load' })
     await page.getByTestId('banner-acord').getByRole('button', { name: 'Accept' }).click()
     await expect.poll(() => trimise.map((item) => item.eveniment)).toEqual(['vizita'])
     await page.getByRole('link', { name: 'Fă-ți cont gratuit' }).first().click()
+    await page.locator('#register-email').fill('proba@example.test')
+    expect(trimise.map((item) => item.eveniment)).toEqual(['vizita'])
+    await page.locator('#register-password').fill('parola-de-proba')
+    await page.getByTestId('login-register-submit').click()
     await expect.poll(() => trimise.map((item) => item.eveniment)).toContain('inregistrare_inceputa')
+    expect(spreMeta).toEqual([])
+    await expect(page.getByTestId('acord-marketing')).toHaveCount(0)
     expect(trimise[0].date.utm_campaign).toBe('test-lansare')
     expect(JSON.stringify(trimise)).not.toContain('fbclid')
     expect(await stocat(page)).toEqual(expect.arrayContaining(['caiet_acord', 'caiet_sursa']))

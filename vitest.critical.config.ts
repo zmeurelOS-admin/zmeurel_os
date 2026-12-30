@@ -34,6 +34,7 @@ export default defineConfig(({ mode }) => {
         'src/lib/analytics/__tests__/*.test.ts',
         'src/lib/monitoring/__tests__/*.test.ts',
         'src/lib/lansare/__tests__/*.test.ts',
+        'src/lib/marketing/__tests__/*.test.ts',
         'src/components/admin/lansare/__tests__/*.test.tsx',
         'src/app/api/erori-client/__tests__/*.test.ts',
         'src/app/api/paste-to-cheltuieli/__tests__/*.test.ts',

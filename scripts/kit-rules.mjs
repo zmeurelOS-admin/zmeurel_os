@@ -117,6 +117,8 @@ export const KIT_RULE_DIRS = [
   'src/components/admin/lansare',
   'src/lib/lansare',
   'src/components/monitoring',
+  'src/components/marketing',
+  'src/lib/marketing',
   'src/app/(onboarding)/start',
   'src/app/(auth)',
   'src/app/(dashboard)/planuri',
