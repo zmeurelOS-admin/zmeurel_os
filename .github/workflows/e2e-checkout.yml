@@ -16,6 +16,8 @@ jobs:
     env:
       # Asociația e pe pauză (promptul 47); testul cumpără din magazinul ei, deci aici e pornită (și la build).
       NEXT_PUBLIC_ASOCIATIE_ACTIVA: '1'
+      # Cerută de `scripts/check-env.js` înainte de build.
+      SITE_URL: http://localhost:3000
 
     steps:
       - uses: actions/checkout@v6
