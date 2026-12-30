@@ -2,8 +2,21 @@ import { NextResponse } from 'next/server'
 
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { adaugaZile } from '@/lib/tratamente/zile'
+import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 
 export const runtime = 'nodejs'
+
+const RUTA = '/api/cron/admin-metrics-daily'
+
+/**
+ * Ștergerea conversațiilor AI mai vechi de 90 de zile e **oprită** (promptul 52). N-a rulat niciodată, fiindcă
+ * metricile picau înaintea ei, iar rândurile șterse nu se mai pot recupera: o pornește doar un „da” explicit al
+ * lui Andrei. Până atunci nu se șterge nimic.
+ */
+const STERGE_CONVERSATIILE_AI: boolean = false
+
+type Supabase = ReturnType<typeof getSupabaseAdmin>
 
 function hasValidCronSecret(request: Request): boolean {
   const expected = process.env.CRON_SECRET
@@ -16,22 +29,51 @@ function hasValidCronSecret(request: Request): boolean {
   return headerSecret === expected || bearerSecret === expected
 }
 
-/**
- * Curățarea tabelelor de măsurare (promptul 50): vizite peste 12 luni, erori din browser peste 90 de zile.
- * Rulează separat de restul cronului, cu eroarea ei: metricile de mai jos pică azi (`refresh_tenant_metrics_daily`
- * cere `auth.uid()`, promptul 52), iar ce e după ele nu mai ajunge să ruleze.
- */
-async function curataMasurarea(supabase: ReturnType<typeof getSupabaseAdmin>) {
+function raporteaza(error: unknown, pas: string) {
+  captureApiError(error, { route: RUTA, tags: { pas } })
+  return { ok: false as const, motiv: 'eroare' as const }
+}
+
+/** Tabelele de măsurare (promptul 50): vizite peste 12 luni, erori din browser peste 90 de zile. */
+async function curataMasurarea(supabase: Supabase) {
   try {
     const { data, error } = await supabase.rpc('curata_masurarea')
-    if (!error) return { ok: true, sterse: data }
+    if (!error) return { ok: true as const, sterse: data }
     // Fără migrare nu e nimic de curățat și nimic de raportat.
-    if (error.code === 'PGRST202' || error.code === '42883') return { ok: false, motiv: 'lipseste_migrarea' }
-    captureApiError(error, { route: '/api/cron/admin-metrics-daily', tags: { pas: 'curata_masurarea' } })
+    if (error.code === 'PGRST202' || error.code === '42883') {
+      return { ok: false as const, motiv: 'lipseste_migrarea' as const }
+    }
+    return raporteaza(error, 'curata_masurarea')
   } catch (error) {
-    captureApiError(error, { route: '/api/cron/admin-metrics-daily', tags: { pas: 'curata_masurarea' } })
+    return raporteaza(error, 'curata_masurarea')
   }
-  return { ok: false, motiv: 'eroare' }
+}
+
+/**
+ * Metricile pe ziua de ieri, după ora României: cronul rulează dimineața devreme, iar ziua curentă abia a
+ * început. Zilele rămase fără rând nu se completează de aici.
+ */
+async function scrieMetricile(supabase: Supabase) {
+  try {
+    const zi = adaugaZile(ziuaInRomania(), -1)
+    const { data, error } = await supabase.rpc('refresh_tenant_metrics_daily', { p_date: zi })
+    if (error) return raporteaza(error, 'metrici')
+    return { ok: true as const, zi, rand: data }
+  } catch (error) {
+    return raporteaza(error, 'metrici')
+  }
+}
+
+async function stergeConversatiileVechi(supabase: Supabase) {
+  if (!STERGE_CONVERSATIILE_AI) return { ok: true as const, motiv: 'oprit' as const }
+  try {
+    const limita = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
+    const { error } = await supabase.from('ai_conversations').delete().lt('created_at', limita)
+    if (error) return raporteaza(error, 'conversatii_ai')
+    return { ok: true as const }
+  } catch (error) {
+    return raporteaza(error, 'conversatii_ai')
+  }
 }
 
 export async function GET(request: Request) {
@@ -39,33 +81,12 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const curatare = await curataMasurarea(getSupabaseAdmin())
+  const supabase = getSupabaseAdmin()
+  // Pașii sunt independenți: fiecare își prinde și își raportează eroarea, deci unul picat nu îi oprește pe ceilalți.
+  const curatare = await curataMasurarea(supabase)
+  const metrici = await scrieMetricile(supabase)
+  const conversatiiAi = await stergeConversatiileVechi(supabase)
 
-  try {
-    const supabase = getSupabaseAdmin()
-    const today = new Date().toISOString().slice(0, 10)
-    const { data, error } = await supabase.rpc('refresh_tenant_metrics_daily', { p_date: today })
-
-    if (error) {
-      throw error
-    }
-
-    const aiConversationRetentionCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
-    const { error: cleanupError } = await supabase
-      .from('ai_conversations')
-      .delete()
-      .lt('created_at', aiConversationRetentionCutoff)
-
-    if (cleanupError) {
-      throw cleanupError
-    }
-
-    return NextResponse.json({ ok: true, metrics: data, curatare })
-  } catch (error) {
-    captureApiError(error, { route: '/api/cron/admin-metrics-daily' })
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to refresh metrics', curatare },
-      { status: 500 }
-    )
-  }
+  const picat = [curatare, metrici, conversatiiAi].some((pas) => 'motiv' in pas && pas.motiv === 'eroare')
+  return NextResponse.json({ ok: !picat, curatare, metrici, conversatiiAi }, { status: picat ? 500 : 200 })
 }

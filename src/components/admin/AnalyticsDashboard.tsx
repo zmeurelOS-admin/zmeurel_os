@@ -1,16 +1,12 @@
 import { AdminAnalyticsDashboardView } from '@/components/admin/analytics/AdminAnalyticsDashboardView'
 import { loadAnalyticsDashboardData } from '@/lib/admin/analytics-dashboard-data'
 import type { AnalyticsDashboardParams } from '@/lib/admin/analytics-dashboard-data'
-import { createClient } from '@/lib/supabase/server'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
 export type { AnalyticsDashboardParams }
 
 export async function AnalyticsDashboard({ filters }: { filters: AnalyticsDashboardParams }) {
-  const supabase = await createClient()
-  const admin = getSupabaseAdmin()
-  const today = new Date().toISOString().slice(0, 10)
-  await supabase.rpc('refresh_tenant_metrics_daily', { p_date: today })
-  const data = await loadAnalyticsDashboardData(admin, filters)
+  // Doar citește: metricile zilnice le scrie cronul de noapte (promptul 52), nu deschiderea paginii.
+  const data = await loadAnalyticsDashboardData(getSupabaseAdmin(), filters)
   return <AdminAnalyticsDashboardView data={data} params={filters} />
 }

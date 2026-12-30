@@ -480,7 +480,7 @@ export function AdminAnalyticsDashboardView({
           ) : data.operational.latestDaily ? (
             <div className="grid gap-4 lg:grid-cols-5">
               <OperationalMiniStat
-                title="Tenanți activi (zi curentă)"
+                title="Tenanți activi (ultima zi scrisă)"
                 value={formatNumber(data.operational.latestDaily.total_tenants)}
                 subtitle="distinct cu activitate în ziua respectivă"
               />
@@ -494,7 +494,7 @@ export function AdminAnalyticsDashboardView({
               <OperationalMiniStat title="Venit (zi)" value={formatLei(data.operational.latestDaily.total_revenue_lei)} />
             </div>
           ) : (
-            <EmptyState title="Nu există date agregate" description="Rulează refresh_tenant_metrics_daily." />
+            <EmptyState title="Nu există date agregate" description="Le scrie cronul de noapte, pentru ziua încheiată." />
           )}
 
           {data.tenantMetricsRows.length > 0 && (
