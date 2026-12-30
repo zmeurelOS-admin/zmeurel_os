@@ -1,4 +1,5 @@
 import { sanitizeForLog, toSafeErrorContext } from '@/lib/logging/redaction'
+import { trimiteEroare } from '@/lib/monitoring/trimite-eroare'
 
 type ErrorContext = {
   route?: string
@@ -41,4 +42,6 @@ export function captureApiError(error: unknown, context: ErrorContext = {}) {
 
 export function captureReactError(error: unknown, context: ErrorContext = {}) {
   logCapturedError('react', error, context)
+  // Din browser ajunge și în bază (promptul 50), ca să se vadă fără consola omului.
+  trimiteEroare(error, 'ecran')
 }

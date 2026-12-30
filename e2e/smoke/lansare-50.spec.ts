@@ -189,3 +189,30 @@ test.describe('§1 Termeni și Confidențialitate', () => {
     await expect(page.getByTestId('mentiune-termeni')).toHaveCount(1)
   })
 })
+
+test.describe('§5 Erorile din browser', () => {
+  test('o eroare provocată pleacă o singură dată, curățată de date personale', async ({ page }) => {
+    const trimise: Array<{ sursa: string; mesaj: string; pagina: string }> = []
+    await page.route('**/api/erori-client', async (route) => {
+      trimise.push(route.request().postDataJSON())
+      await route.fulfill({ status: 204 })
+    })
+    await page.goto('/login', { waitUntil: 'load' })
+    // Ascultătorii se pun la hidratare; banda de acord apare din același moment.
+    await expect(page.getByTestId('banner-acord')).toBeVisible()
+    const provoaca = () =>
+      page.evaluate(() => {
+        setTimeout(() => {
+          throw new Error('proba lansare "Ion Popescu" ion@example.test')
+        })
+        void Promise.reject(new Error('promisiune picată 0740123456'))
+      })
+    await provoaca()
+    await expect.poll(() => trimise.length).toBe(2)
+    await provoaca()
+    await page.waitForTimeout(500)
+    expect(trimise).toHaveLength(2)
+    expect(trimise.map((item) => item.sursa).sort()).toEqual(['fereastra', 'promisiune'])
+    expect(JSON.stringify(trimise)).not.toMatch(/Popescu|ion@|0740123456/)
+  })
+})

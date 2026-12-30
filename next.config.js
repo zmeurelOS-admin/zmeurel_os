@@ -230,6 +230,8 @@ const { rescrieriWorkerRetras } = require('./src/lib/pwa/rescrieri-sw')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Versiunea publicată, ca erorile din browser să spună de la ce build vin (promptul 50). Local rămâne goală.
+  env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 12) },
   // Din Next 16.3, `next dev` scrie singur blocuri pentru agenți în AGENTS.md, care e urmărit de git.
   agentRules: false,
   experimental: {

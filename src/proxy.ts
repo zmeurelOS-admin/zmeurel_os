@@ -204,6 +204,7 @@ export async function proxy(request: NextRequest) {
     pathname === '/api/auth/beta-signup' ||
     pathname === '/api/auth/beta-guest' ||
     pathname === '/api/masurare' ||
+    pathname === '/api/erori-client' ||
     pathname === '/api/integrations/google/sync-now' ||
     pathname.startsWith('/api/cron/') ||
     pathname === '/api/share/contact' ||

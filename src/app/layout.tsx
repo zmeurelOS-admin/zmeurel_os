@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 
 import { HighVisibilityInit } from '@/components/app/HighVisibilityInit'
 import { ServiceWorkerRegister } from '@/components/app/ServiceWorkerRegister'
+import { AscultaErori } from '@/components/monitoring/AscultaErori'
 import { MasurariVercel } from '@/components/analytics/MasurariVercel'
 import { ThemeProvider } from '@/components/app/ThemeProvider'
 import { BannerAcord } from '@/components/masurare/BannerAcord'
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ServiceWorkerRegister />
           {children}
           <SursaVizitei />
+          <AscultaErori />
           <BannerAcord />
           <Toaster />
         </ThemeProvider>
