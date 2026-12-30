@@ -8,6 +8,7 @@ import { Acasa } from '@/components/acasa/Acasa'
 import { AcasaDesktop } from '@/components/acasa/AcasaDesktop'
 import { NeincasatePeste30Acasa } from '@/components/acasa/NeincasatePeste30Acasa'
 import { VanzariFaraPretAcasa } from '@/components/acasa/VanzariFaraPretAcasa'
+import { IntrebareFeedback } from '@/components/acasa/IntrebareFeedback'
 import { PrimiiPasi } from '@/components/acasa/PrimiiPasi'
 import { RandContDemo } from '@/components/acasa/RandContDemo'
 import { MementoAcasa } from '@/components/analize/MementoAcasa'
@@ -288,6 +289,9 @@ export default function DashboardPage() {
                     <div className="empty:hidden">
                       <PrimiiPasi />
                     </div>
+                    <div className="empty:hidden">
+                      <IntrebareFeedback proprietar={proprietar} />
+                    </div>
                     <div className="space-y-3 empty:hidden">
                       <Suspense fallback={null}>
                         <MementoAcasa azi={todayIso} proprietar={proprietar} />
@@ -327,6 +331,9 @@ export default function DashboardPage() {
             {/* „Primii pași” (promptul 31): doar fermă reală, proprietar. */}
             <div className="empty:hidden">
               <PrimiiPasi />
+            </div>
+            <div className="empty:hidden">
+              <IntrebareFeedback proprietar={proprietar} />
             </div>
 
             {/* Analiza la fructe, capcanele și banii neîncasați de peste 30 de zile. */}

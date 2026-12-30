@@ -88,6 +88,15 @@ test.describe('§2 Contul nou de pe prima pagină', () => {
     const email = `lansare50-${Date.now()}@example.test`
     const parola = randomUUID()
 
+    // Întrebarea de feedback apare abia din a 3-a zi și cere migrarea: aici răspunsurile bazei sunt simulate, ca să se
+    // vadă cardul; răspunsul nu se scrie nicăieri.
+    let raspunsFeedback: Record<string, unknown> | null = null
+    await page.route('**/rest/v1/rpc/intreaba_feedback', (route) => route.fulfill({ json: true }))
+    await page.route('**/rest/v1/feedback_utilizatori*', async (route) => {
+      raspunsFeedback = route.request().postDataJSON()
+      await route.fulfill({ status: 201, body: '' })
+    })
+
     await pornesteDemoNou(page)
     await page.getByRole('button', { name: /Îți place\? Fă-ți contul tău/ }).click()
     await page.locator('#register-email').fill(email)
@@ -106,6 +115,22 @@ test.describe('§2 Contul nou de pe prima pagină', () => {
     await expect(page.getByRole('button', { name: /Îți place\? Fă-ți contul tău/ })).toHaveCount(0)
     await expect(page.getByTestId('demo-banner-create-farm')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: /Primii pași/i })).toBeVisible()
+
+    const card = page.getByTestId('intrebare-feedback')
+    for (const [latime, inaltime] of [
+      [360, 780],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width: latime, height: inaltime })
+      await expect(card).toBeVisible()
+      await card.getByRole('button', { name: 'Da' }).click()
+      await card.scrollIntoViewIfNeeded()
+      expect(await card.evaluate((nod) => nod.scrollWidth - nod.clientWidth)).toBeLessThanOrEqual(0)
+      await page.screenshot({ path: `docs/redesign/lansare/capturi/acasa-feedback-${latime}.png` })
+    }
+    await card.getByRole('button', { name: 'Nu acum' }).click()
+    await expect(card).toHaveCount(0)
+    expect(raspunsFeedback).toMatchObject({ stare: 'nu_acum' })
     await iesiDinCont(page, baseURL!)
   })
 })

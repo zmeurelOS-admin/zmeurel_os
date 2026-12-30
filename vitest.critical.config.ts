@@ -137,6 +137,7 @@ export default defineConfig(({ mode }) => {
         'src/lib/demo/__tests__/demo-gata.test.ts',
         'src/lib/dashboard/__tests__/primii-pasi.test.ts',
         'src/lib/dashboard/__tests__/acasa-desktop.test.ts',
+        'src/components/acasa/__tests__/IntrebareFeedback.test.tsx',
         'src/components/acasa/__tests__/PrimiiPasiCard.test.tsx',
         'src/components/acasa/__tests__/NeincasatePeste30Acasa.test.tsx',
         'src/components/acasa/__tests__/VanzariFaraPretAcasa.test.tsx',
