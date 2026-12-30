@@ -106,7 +106,7 @@ export function FacturaDinPozaForm({ open, onOpenChange, todayIso, initial = nul
   const { registruIncasari } = useSchemaFeatures()
   const esteProprietar = memberRole !== 'operator'
   const esteDesktop = useEsteDesktop()
-  const form = useStepForm({ steps: STEPS, open, initialStep: initial ? 'verifica' : undefined, analytics: { moduleName: 'magazie' } })
+  const form = useStepForm({ steps: STEPS, open, initialStep: initial ? 'verifica' : undefined, analytics: { moduleName: 'magazie', formular: 'factura_din_poza' } })
 
   const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, enabled: open })
   const stocQuery = useQuery({

@@ -76,7 +76,7 @@ export interface PierdereStocFormProps {
  */
 export function PierdereStocForm({ open, onOpenChange, disponibilKg, eticheta, cultura, azi }: PierdereStocFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'stocuri' } })
+  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'stocuri', formular: 'pierdere_stoc' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 5 })
 
   const [motiv, setMotiv] = useState<MotivPierdere | null>(null)

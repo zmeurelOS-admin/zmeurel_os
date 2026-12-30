@@ -49,7 +49,7 @@ export interface AmNumaratStepFormProps {
  */
 export function AmNumaratStepForm({ open, onOpenChange, todayIso, catalog, stoc, produsInitial = null }: AmNumaratStepFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, initialStep: produsInitial ? 'cantitate' : undefined, analytics: { moduleName: 'magazie' } })
+  const form = useStepForm({ steps: STEPS, open, initialStep: produsInitial ? 'cantitate' : undefined, analytics: { moduleName: 'magazie', formular: 'magazie_am_numarat' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 6 })
   const stocPeProdus = useMemo(() => new Map(stoc.map((rand) => [rand.produs_id, rand])), [stoc])
   const catalogPeId = useMemo(() => new Map(catalog.map((produs) => [produs.id, produs])), [catalog])

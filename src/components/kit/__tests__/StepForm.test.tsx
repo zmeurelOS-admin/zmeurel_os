@@ -7,6 +7,7 @@ import { StepForm, useStepForm, type UseStepFormOptions } from '@/components/kit
 import { FormularExternProvider } from '@/components/kit/formular-extern'
 import {
   createFormLifecycle,
+  type FormTracker,
   initialNavState,
   navBack,
   navCanGoBack,
@@ -109,39 +110,59 @@ describe('StepForm — navigare (logică)', () => {
 })
 
 describe('StepForm — ciclul de analytics (logică)', () => {
-  it('deschidere → reușită: fără renunțare la închidere', () => {
-    const track = vi.fn()
-    const lifecycle = createFormLifecycle(track)
+  let n = 0
+  const nou = (track: FormTracker) => createFormLifecycle(track, () => `d${++n}`)
+  const scurt = (track: ReturnType<typeof vi.fn>) =>
+    track.mock.calls.map((call) => {
+      const event = call[0] as FormTrackEvent
+      return [event.eventName, event.metadata?.step, event.metadata?.deschidere]
+    })
 
-    lifecycle.opened('recoltari')
+  beforeEach(() => {
+    n = 0
+  })
+
+  it('deschidere → reușită: fără renunțare la închidere, cu formularul și ecranul pe fiecare eveniment', () => {
+    const track = vi.fn()
+    const lifecycle = nou(track)
+
+    lifecycle.opened('recoltari', { ecran: 'telefon', step: 'culegator' })
     lifecycle.opened('recoltari')
     lifecycle.succeeded({ kg: 27.35 })
     lifecycle.succeeded()
     lifecycle.closed()
 
+    const comun = { deschidere: 'd1', formular: 'recoltari', ecran: 'telefon' }
     expect(track.mock.calls.map((call) => call[0])).toEqual([
-      { eventName: 'open_create_form', status: 'started', moduleName: 'recoltari' },
-      { eventName: 'create_success', status: 'success', moduleName: 'recoltari', metadata: { kg: 27.35 } },
+      { eventName: 'open_create_form', status: 'started', moduleName: 'recoltari', metadata: { step: 'culegator', ...comun } },
+      { eventName: 'create_success', status: 'success', moduleName: 'recoltari', metadata: { kg: 27.35, ...comun } },
     ])
   })
 
-  it('deschidere → închidere fără salvare: o singură renunțare, cu pasul la care s-a oprit', () => {
+  it('form_step doar la prima ajungere; renunțarea spune pasul la care a rămas', () => {
     const track = vi.fn()
-    const lifecycle = createFormLifecycle(track)
+    const lifecycle = nou(track)
 
-    lifecycle.opened('comenzi')
-    lifecycle.closed({ step: 'cantitate' })
-    lifecycle.closed({ step: 'cantitate' })
+    lifecycle.opened('comenzi', { formular: 'comanda_noua', step: 'client' })
+    lifecycle.step('client')
+    lifecycle.step('cantitate')
+    lifecycle.step('data')
+    lifecycle.step('cantitate')
+    lifecycle.closed()
+    lifecycle.closed()
 
-    expect(track.mock.calls.map((call) => call[0])).toEqual([
-      { eventName: 'open_create_form', status: 'started', moduleName: 'comenzi' },
-      { eventName: 'form_abandoned', status: 'abandoned', moduleName: 'comenzi', metadata: { step: 'cantitate' } },
+    expect(scurt(track)).toEqual([
+      ['open_create_form', 'client', 'd1'],
+      ['form_step', 'cantitate', 'd1'],
+      ['form_step', 'data', 'd1'],
+      ['form_abandoned', 'cantitate', 'd1'],
     ])
+    expect((track.mock.calls[0][0] as FormTrackEvent).metadata?.formular).toBe('comanda_noua')
   })
 
   it('eroare, apoi reușită la reîncercare', () => {
     const track = vi.fn()
-    const lifecycle = createFormLifecycle(track)
+    const lifecycle = nou(track)
 
     lifecycle.opened('comenzi')
     lifecycle.failed({ code: 'STOC_INSUFICIENT' })
@@ -155,28 +176,35 @@ describe('StepForm — ciclul de analytics (logică)', () => {
     ])
   })
 
-  it('„încă una” după reușită pornește un formular nou', () => {
+  it('„încă una” după reușită pornește o deschidere nouă', () => {
     const track = vi.fn()
-    const lifecycle = createFormLifecycle(track)
+    const lifecycle = nou(track)
 
-    lifecycle.opened('recoltari')
+    lifecycle.opened('recoltari', { step: 'culegator' })
+    lifecycle.step('kg')
     lifecycle.succeeded()
-    lifecycle.restarted()
+    lifecycle.step('verificare')
+    lifecycle.restarted('culegator')
+    lifecycle.step('culegator')
+    lifecycle.step('kg')
     lifecycle.closed()
 
-    expect(track.mock.calls.map((call) => (call[0] as FormTrackEvent).eventName)).toEqual([
-      'open_create_form',
-      'create_success',
-      'open_create_form',
-      'form_abandoned',
+    expect(scurt(track)).toEqual([
+      ['open_create_form', 'culegator', 'd1'],
+      ['form_step', 'kg', 'd1'],
+      ['create_success', undefined, 'd1'],
+      ['open_create_form', 'culegator', 'd2'],
+      ['form_step', 'kg', 'd2'],
+      ['form_abandoned', 'kg', 'd2'],
     ])
   })
 
   it('fără modul (editare, pagini demonstrative) nu trimite nimic', () => {
     const track = vi.fn()
-    const lifecycle = createFormLifecycle(track)
+    const lifecycle = nou(track)
 
-    lifecycle.opened(null)
+    lifecycle.opened(null, { step: 'a' })
+    lifecycle.step('b')
     lifecycle.failed()
     lifecycle.succeeded()
     lifecycle.closed()
@@ -234,11 +262,12 @@ describe('useStepForm', () => {
     act(() => result.current.next())
     rerender({ ...baseOptions, steps: ['culegator', 'kg', 'verificare'] })
 
-    expect(eventNames()).toEqual(['open_create_form'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step'])
     expect(mocks.trackEvent).toHaveBeenCalledWith({
       eventName: 'open_create_form',
       moduleName: 'recoltari',
       status: 'started',
+      metadata: { step: 'culegator', deschidere: expect.any(String), formular: 'recoltari', ecran: 'telefon' },
     })
   })
 
@@ -260,12 +289,12 @@ describe('useStepForm', () => {
     rerender({ ...baseOptions, open: false })
     rerender({ ...baseOptions, open: false })
 
-    expect(eventNames()).toEqual(['open_create_form', 'form_abandoned'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step', 'form_abandoned'])
     expect(mocks.trackEvent).toHaveBeenLastCalledWith({
       eventName: 'form_abandoned',
       moduleName: 'recoltari',
       status: 'abandoned',
-      metadata: { step: 'kg' },
+      metadata: { step: 'kg', deschidere: expect.any(String), formular: 'recoltari', ecran: 'telefon' },
     })
   })
 
@@ -334,7 +363,7 @@ describe('useStepForm', () => {
     act(() => result.current.back())
 
     expect(result.current.clientSyncId).toBe(key)
-    expect(eventNames()).toEqual(['open_create_form', 'create_failed'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step', 'create_failed'])
   })
 
   it('cheia de idempotență e alta la redeschidere, iar formularul pornește de la primul pas', () => {
@@ -352,7 +381,7 @@ describe('useStepForm', () => {
     expect(result.current.clientSyncId).not.toBe(first)
     expect(result.current.stepKey).toBe('culegator')
     expect(result.current.done).toBe(false)
-    expect(eventNames()).toEqual(['open_create_form', 'form_abandoned', 'open_create_form'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step', 'form_abandoned', 'open_create_form'])
   })
 
   it('restart dă o cheie nouă și pornește un formular nou, fără închidere', () => {
@@ -366,7 +395,7 @@ describe('useStepForm', () => {
     expect(result.current.clientSyncId).not.toBe(first)
     expect(result.current.stepKey).toBe('culegator')
     expect(result.current.done).toBe(false)
-    expect(eventNames()).toEqual(['open_create_form', 'create_success', 'open_create_form'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step', 'create_success', 'open_create_form'])
   })
 })
 
@@ -462,7 +491,7 @@ describe('StepForm — carcasa', () => {
 
     await user.click(screen.getByRole('button', { name: 'Închide' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(eventNames()).toEqual(['open_create_form', 'create_success'])
+    expect(eventNames()).toEqual(['open_create_form', 'form_step', 'create_success'])
   })
 
   it('închiderea din X fără salvare trimite form_abandoned', async () => {
@@ -473,7 +502,7 @@ describe('StepForm — carcasa', () => {
     await user.click(await screen.findByRole('button', { name: 'Ana' }))
     await user.click(screen.getByRole('button', { name: 'Închide' }))
 
-    await waitFor(() => expect(eventNames()).toEqual(['open_create_form', 'form_abandoned']))
+    await waitFor(() => expect(eventNames()).toEqual(['open_create_form', 'form_step', 'form_abandoned']))
   })
 })
 

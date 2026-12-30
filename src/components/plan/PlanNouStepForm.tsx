@@ -111,7 +111,7 @@ export interface PlanNouStepFormProps {
 export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: variantaInitiala, parcele, aplicari, stadiiSursa, catalog }: PlanNouStepFormProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, initialStep: variantaInitiala ? 'linii' : undefined, analytics: { moduleName: 'plan_tratament' } })
+  const form = useStepForm({ steps: STEPS, open, initialStep: variantaInitiala ? 'linii' : undefined, analytics: { moduleName: 'plan_tratament', formular: 'plan_nou' } })
   const anPlan = anPlanNou(todayIso)
   const anSursa = anPlan - 1
 

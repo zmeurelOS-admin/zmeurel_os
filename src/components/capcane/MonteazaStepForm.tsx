@@ -49,7 +49,7 @@ export interface MonteazaStepFormProps {
  */
 export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcelaInitiala = null }: MonteazaStepFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'capcane' } })
+  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'capcane', formular: 'capcane_montare' } })
 
   const [tip, setTip] = useState<TipCapcana | null>(null)
   const [parcelaIds, setParcelaIds] = useState<string[]>([])

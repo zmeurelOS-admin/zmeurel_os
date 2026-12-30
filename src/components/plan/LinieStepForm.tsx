@@ -41,7 +41,7 @@ export interface LinieStepFormProps {
  */
 export function LinieStepForm({ open, onOpenChange, planId, culturaTip, stadii, linie, stadiuInitial, ordineNoua, catalog }: LinieStepFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, mode: linie ? 'edit' : 'create', analytics: linie ? false : { moduleName: 'plan_tratament' } })
+  const form = useStepForm({ steps: STEPS, open, mode: linie ? 'edit' : 'create', analytics: linie ? false : { moduleName: 'plan_tratament', formular: 'plan_linie' } })
   const [valoare, setValoare] = useState<LinieNoua>({ stadiu: stadiuInitial, cohort: null, scop: null, metoda: 'foliar', repetare: null, produse: [] })
   const [vedere, setVedere] = useState<null | 'produs' | 'produs-nou' | 'renunta'>(null)
   const [saving, setSaving] = useState(false)

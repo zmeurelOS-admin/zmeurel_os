@@ -68,7 +68,7 @@ export function stepProgressPercent(state: StepNavState, config: StepNavConfig, 
 // ─── Ciclul de analytics ───────────────────────────────────────────────────────
 
 export interface FormTrackEvent {
-  eventName: 'open_create_form' | 'create_success' | 'create_failed' | 'form_abandoned'
+  eventName: 'open_create_form' | 'form_step' | 'create_success' | 'create_failed' | 'form_abandoned'
   moduleName: string
   status: 'started' | 'success' | 'failed' | 'abandoned'
   metadata?: Record<string, unknown>
@@ -76,46 +76,84 @@ export interface FormTrackEvent {
 
 export type FormTracker = (event: FormTrackEvent) => void
 
+/** Ce se știe despre o deschidere (promptul 50, „unde se opresc oamenii”). */
+export interface FormDeschidere {
+  /** Numele formularului, când mai multe folosesc același modul (ex. `ajustare_stoc`). Implicit modulul. */
+  formular?: string
+  ecran?: 'telefon' | 'desktop'
+  /** Pasul de pornire. */
+  step?: string
+}
+
 export interface FormLifecycle {
   /**
    * Formularul s-a deschis. Apelat de mai multe ori pe aceeași deschidere, trimite un singur eveniment.
    * `moduleName = null` oprește urmărirea pentru această deschidere (editare, pagini demonstrative).
    */
-  opened: (moduleName: string | null) => void
-  /** Formularul s-a închis. Fără salvare reușită înainte, trimite `form_abandoned` (o singură dată). */
-  closed: (metadata?: Record<string, unknown>) => void
+  opened: (moduleName: string | null, info?: FormDeschidere) => void
+  /** Omul e la pasul (pe desktop: la secțiunea) `key`. `form_step` pleacă doar la prima ajungere. */
+  step: (key: string) => void
+  /** Formularul s-a închis. Fără salvare reușită înainte, trimite `form_abandoned` (o singură dată), cu ultimul pas. */
+  closed: () => void
   succeeded: (metadata?: Record<string, unknown>) => void
   failed: (metadata?: Record<string, unknown>) => void
   /** După o salvare reușită, utilizatorul începe încă una fără să închidă formularul. */
-  restarted: () => void
+  restarted: (step?: string) => void
 }
 
 /**
- * `open_create_form` → `create_success` / `create_failed` / `form_abandoned`, ca în restul aplicației
- * (tiparul `submittedRef` + `hasOpenedRef`), ținut într-un singur loc.
+ * `open_create_form` → `form_step` → `create_success` / `create_failed` / `form_abandoned`, ca în restul aplicației
+ * (tiparul `submittedRef` + `hasOpenedRef`), ținut într-un singur loc. Toate evenimentele unei deschideri au același
+ * `deschidere`, numele formularului și ecranul.
  */
-export function createFormLifecycle(track: FormTracker): FormLifecycle {
+export function createFormLifecycle(track: FormTracker, generateId: () => string): FormLifecycle {
   let isOpen = false
   let submitted = false
   let activeModule: string | null = null
+  let deschidere = ''
+  let info: FormDeschidere = {}
+  let ultimul: string | undefined
+  const vazuti = new Set<string>()
 
   const send = (event: Omit<FormTrackEvent, 'moduleName'>) => {
     if (activeModule === null) return
-    track({ ...event, moduleName: activeModule })
+    const metadata = {
+      ...event.metadata,
+      deschidere,
+      formular: info.formular ?? activeModule,
+      ...(info.ecran ? { ecran: info.ecran } : {}),
+    }
+    track({ ...event, moduleName: activeModule, metadata })
+  }
+
+  const porneste = (step: string | undefined) => {
+    submitted = false
+    deschidere = activeModule === null ? '' : generateId()
+    ultimul = step
+    vazuti.clear()
+    if (step) vazuti.add(step)
+    send({ eventName: 'open_create_form', status: 'started', metadata: step ? { step } : {} })
   }
 
   return {
-    opened(moduleName) {
+    opened(moduleName, next = {}) {
       if (isOpen) return
       isOpen = true
-      submitted = false
       activeModule = moduleName
-      send({ eventName: 'open_create_form', status: 'started' })
+      info = next
+      porneste(next.step)
     },
-    closed(metadata) {
+    step(key) {
+      if (!isOpen || submitted || !key) return
+      ultimul = key
+      if (vazuti.has(key)) return
+      vazuti.add(key)
+      send({ eventName: 'form_step', status: 'started', metadata: { step: key } })
+    },
+    closed() {
       if (!isOpen) return
       isOpen = false
-      if (!submitted) send({ eventName: 'form_abandoned', status: 'abandoned', metadata })
+      if (!submitted) send({ eventName: 'form_abandoned', status: 'abandoned', metadata: ultimul ? { step: ultimul } : {} })
     },
     succeeded(metadata) {
       if (!isOpen || submitted) return
@@ -126,10 +164,9 @@ export function createFormLifecycle(track: FormTracker): FormLifecycle {
       if (!isOpen) return
       send({ eventName: 'create_failed', status: 'failed', metadata })
     },
-    restarted() {
+    restarted(step) {
       if (!isOpen) return
-      submitted = false
-      send({ eventName: 'open_create_form', status: 'started' })
+      porneste(step)
     },
   }
 }

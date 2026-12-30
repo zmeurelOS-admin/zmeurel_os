@@ -66,7 +66,7 @@ export interface AjustareStocFormProps {
  */
 export function AjustareStocForm({ open, onOpenChange, disponibilKg, eticheta = 'Cal. I disponibil', cultura = null, tipuri = TIPURI_AJUSTARE }: AjustareStocFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'stocuri' } })
+  const form = useStepForm({ steps: STEPS, open, analytics: { moduleName: 'stocuri', formular: 'ajustare_stoc' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 5 })
 
   const [tip, setTip] = useState<AjustareStocTip | null>(null)

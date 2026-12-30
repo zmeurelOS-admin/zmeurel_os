@@ -28,6 +28,12 @@ import { useFormularExtern } from './formular-extern'
 
 // ─── Hook ──────────────────────────────────────────────────────────────────────
 
+/** Leagă evenimentele unei deschideri; separat de cheia de idempotență, care ajunge în bază. */
+const idDeschidere = () => Math.random().toString(36).slice(2, 12)
+
+/** Citit la deschidere, nu din `useEsteDesktop`: un formular deschis din adresă se deschide înainte să se afle ecranul. */
+const esteEcranDesktop = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
+
 export interface UseStepFormOptions {
   /** Cheile pașilor, în ordine. Lista se poate schimba între randări (pași care depind de răspunsuri). */
   steps: readonly string[]
@@ -39,7 +45,8 @@ export interface UseStepFormOptions {
   /** La `edit` nu se trimit evenimente de analytics, iar eticheta e „Editare”. */
   mode?: 'create' | 'edit'
   /** Modulul pentru ciclul `open_create_form` → `create_success` / `create_failed` / `form_abandoned`. `false` = fără. */
-  analytics?: { moduleName: string } | false
+  /** `formular` numește formularul când mai multe folosesc același modul (rapoartele de abandon, promptul 50). */
+  analytics?: { moduleName: string; formular?: string } | false
 }
 
 export interface StepFormApi {
@@ -69,6 +76,8 @@ export interface StepFormApi {
   markSuccess: (metadata?: Record<string, unknown>) => void
   /** Salvarea a eșuat: trimite `create_failed`. Formularul rămâne pe loc, cu aceeași cheie de idempotență. */
   markFailed: (metadata?: Record<string, unknown>) => void
+  /** Desktop, pe o singură pagină: secțiunea atinsă e „pasul” la care a ajuns omul (promptul 50). */
+  atinge: (key: string) => void
   /** Începe încă o înregistrare fără să închidă formularul (ex. „Salvează + următorul”). */
   restart: () => void
 }
@@ -99,8 +108,9 @@ export function useStepForm({
     setSession(open ? createSession(true, cheieDeschidere, config, initialStep) : { ...session, open: false })
   }
 
-  const [lifecycle] = useState(() => createFormLifecycle(trackEvent))
+  const [lifecycle] = useState(() => createFormLifecycle(trackEvent, idDeschidere))
   const moduleName = mode === 'create' && analytics ? analytics.moduleName : null
+  const formular = analytics ? analytics.formular : undefined
 
   const index = Math.min(session.nav.index, Math.max(steps.length - 1, 0))
   const nav = { ...session.nav, index }
@@ -117,14 +127,19 @@ export function useStepForm({
       clearTimeout(pendingClose.current)
       pendingClose.current = null
     }
-    if (open) lifecycle.opened(moduleName)
-    else lifecycle.closed({ step: stepKeyRef.current })
+    if (open) lifecycle.opened(moduleName, { formular, ecran: esteEcranDesktop() ? 'desktop' : 'telefon', step: stepKeyRef.current })
+    else lifecycle.closed()
 
     return () => {
       // Demontare cu formularul deschis = renunțare. Amânată un tick, ca remontarea din StrictMode să o anuleze.
-      pendingClose.current = setTimeout(() => lifecycle.closed({ step: stepKeyRef.current }), 0)
+      pendingClose.current = setTimeout(() => lifecycle.closed(), 0)
     }
-  }, [open, lifecycle, moduleName])
+  }, [open, lifecycle, moduleName, formular])
+
+  // După efectul de deschidere: primul pas e deja trecut în `open_create_form`.
+  useEffect(() => {
+    if (open) lifecycle.step(stepKey)
+  }, [open, stepKey, lifecycle])
 
   const isSummary = Boolean(summaryKey) && stepKey === summaryKey
 
@@ -158,8 +173,9 @@ export function useStepForm({
       setSession((prev) => ({ ...prev, done: true }))
     },
     markFailed: (metadata) => lifecycle.failed(metadata),
+    atinge: (key) => lifecycle.step(key),
     restart: () => {
-      lifecycle.restarted()
+      lifecycle.restarted(initialStep ?? steps[0])
       setSession(createSession(true, generateClientId, config, initialStep))
     },
   }
@@ -341,7 +357,7 @@ export function StepFormFrame({
         ) : oPagina ? (
           <div className={cn('space-y-6 pb-2', adaptiv.formSectiuni)}>
             {(sectiuni ?? []).map((sectiune) => (
-              <section key={sectiune.key} data-sectiune={sectiune.key} aria-label={typeof sectiune.titlu === 'string' ? sectiune.titlu : undefined} className={cn('scroll-mt-2 space-y-3', adaptiv.formSectiune)}>
+              <section key={sectiune.key} data-sectiune={sectiune.key} onFocusCapture={() => form.atinge(sectiune.key)} onPointerDownCapture={() => form.atinge(sectiune.key)} aria-label={typeof sectiune.titlu === 'string' ? sectiune.titlu : undefined} className={cn('scroll-mt-2 space-y-3', adaptiv.formSectiune)}>
                 <h3 className={cn('font-bold text-fg-muted', kitTextAdaptiv.secondary)}>{sectiune.titlu}</h3>
                 {sectiune.continut}
               </section>

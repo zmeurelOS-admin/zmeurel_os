@@ -75,7 +75,7 @@ export interface AmCumparatStepFormProps {
  */
 export function AmCumparatStepForm({ open, onOpenChange, todayIso, catalog, stoc, esteProprietar, produsInitial = null, onDinPoza, bonInitial = null }: AmCumparatStepFormProps) {
   const queryClient = useQueryClient()
-  const form = useStepForm({ steps: STEPS, open, initialStep: produsInitial ? 'cantitate' : undefined, analytics: { moduleName: 'magazie' } })
+  const form = useStepForm({ steps: STEPS, open, initialStep: produsInitial ? 'cantitate' : undefined, analytics: { moduleName: 'magazie', formular: 'magazie_am_cumparat' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 6 })
 
   const catalogPeId = useMemo(() => new Map(catalog.map((produs) => [produs.id, produs])), [catalog])

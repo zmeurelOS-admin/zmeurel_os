@@ -166,6 +166,20 @@ describe('StepForm pe o singură pagină (promptul 35, §9)', () => {
     expect(evenimente()).toEqual(['open_create_form', 'form_abandoned'])
   })
 
+  it('secțiunea atinsă ultima e pasul la care s-a oprit (promptul 50)', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Deschide' }))
+    await user.click(screen.getByText('Cantitatea și ziua'))
+    await user.click(screen.getByLabelText('Numele clientului'))
+    await user.click(screen.getByText('Cantitatea și ziua'))
+    await user.click(screen.getByRole('button', { name: 'Închide' }))
+    expect(evenimente()).toEqual(['open_create_form', 'form_step', 'form_abandoned'])
+    const trimise = mocks.trackEvent.mock.calls.map((call) => (call[0] as FormTrackEvent).metadata)
+    expect(trimise.map((metadata) => metadata?.step)).toEqual(['client', 'detalii', 'detalii'])
+    expect(new Set(trimise.map((metadata) => metadata?.deschidere)).size).toBe(1)
+  })
+
   it('pe telefon secțiunile se ignoră: pașii rămân pași', async () => {
     mocks.desktop.value = false
     const user = userEvent.setup()

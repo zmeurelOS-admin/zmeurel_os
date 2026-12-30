@@ -75,7 +75,7 @@ export function VerificaStepForm({ open, onOpenChange, todayIso, grupuri, verifi
   const [pasi, setPasi] = useState<PasVerificare[]>([])
   const [grupuriSesiune, setGrupuriSesiune] = useState<GrupCapcane[]>([])
   const steps = useMemo(() => pasi.map((_, i) => `c${i}`), [pasi])
-  const form = useStepForm({ steps: steps.length > 0 ? steps : ['c0'], open, analytics: { moduleName: 'capcane' } })
+  const form = useStepForm({ steps: steps.length > 0 ? steps : ['c0'], open, analytics: { moduleName: 'capcane', formular: 'capcane_verificare' } })
   const fields = useKeypadFields({ fields: FIELDS, maxIntegerDigits: 4, maxDecimals: 0 })
 
   const [raspunsuri, setRaspunsuri] = useState<Map<string, Raspuns>>(new Map())
