@@ -90,6 +90,7 @@ Testul cap-coadă cerut la promptul 50 nu există. Scrie-l, apoi repară ce desc
 
 - Migrare care aduce repo-ul la regulile din producție pentru `shop_products` și `shop_notify_requests` (tabelul din `raport-52.md`). În producție nu trebuie să schimbe nimic; probează ambele cazuri în PGlite.
 - `estimeazaCules` (`src/lib/analize/cules.ts`): în ultimele zile din decembrie nu vede un cules din primele zile ale lui ianuarie. Repari, cu teste la 30 decembrie, 31 decembrie și 1 ianuarie. Caută același tip de greșeală la trecerea dintre ani în restul calculelor: sezon, „azi / mâine”, „acum un an”, rapoarte, cheltuieli recurente, planul pe anul următor.
+- `AI Chat Gate` pică pe GitHub de la promptul 45 (14 decembrie): 8 teste din `test:critical:integration`. Găsește cauza (probabil accesul doar pentru `FERME_AI`) și repară testele, fără să slăbești regula de acces.
 
 ## §8 Lizibilitate (doar dacă rămâne timp)
 
