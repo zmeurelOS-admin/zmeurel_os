@@ -307,7 +307,7 @@ test('11. prima pagină și Login (fără cont): fără textele scoase, nota pen
     const p = await anonim.newPage()
     await p.goto('/', { waitUntil: 'load' })
     await expect(p.getByRole('heading', { level: 1, name: 'Ferma ta, pe telefon. Fără hârtii.' })).toBeVisible()
-    await expect(p.getByRole('link', { name: 'Încearcă fără cont' })).toBeVisible()
+    await expect(p.getByRole('link', { name: 'Încearcă fără cont' }).first()).toBeVisible()
     const text = (await p.locator('body').innerText()) ?? ''
     for (const scos of ['locuri limitate', 'Ion M., Bacău', 'Maria D., Iași', 'Nu mai pierde bani din fermă']) {
       expect(text, `Prima pagină încă are „${scos}”`).not.toContain(scos)

@@ -235,8 +235,8 @@ editarea nu trimite nimic.
 - `densitate-desktop` și text-în-chenar, la 360 și 1440 px, pe ecranele noi.
 - Înainte de fiecare push: `test:critical:unit`, `check:critical`, `check:kit`, `build`. La final `test:e2e:smoke`.
 
-**Pentru Andrei, la lansare:** publică aplicația → aplică cele trei migrări, în ordine → deschide `/admin/lansare` → intră
-o dată pe telefon dintr-un link cu UTM → abia apoi pornește reclama. Linkurile reclamei:
+**La lansare** (migrările le aplică cel care a aprobat planul, după publicare, nu Andrei): publicare → cele trei
+migrări, în ordine → `/admin/lansare` → o intrare de pe telefon dintr-un link cu UTM → abia apoi pornește reclama. Linkurile reclamei:
 `https://caietulfermei.ro/?utm_source=facebook&utm_medium=cpc&utm_campaign=beta-ianuarie&utm_content=poza-1`.
 
 ## Riscuri generale
