@@ -9,7 +9,8 @@ on:
 
 jobs:
   e2e-checkout:
-    runs-on: ubuntu-latest
+    # `ubuntu-latest` e 26.04, pe care versiunea de Playwright din proiect nu-și poate instala Chromium.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
 
     env:
