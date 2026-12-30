@@ -16,10 +16,30 @@ function hasValidCronSecret(request: Request): boolean {
   return headerSecret === expected || bearerSecret === expected
 }
 
+/**
+ * Curățarea tabelelor de măsurare (promptul 50): vizite peste 12 luni, erori din browser peste 90 de zile.
+ * Rulează separat de restul cronului, cu eroarea ei: metricile de mai jos pică azi (`refresh_tenant_metrics_daily`
+ * cere `auth.uid()`, promptul 52), iar ce e după ele nu mai ajunge să ruleze.
+ */
+async function curataMasurarea(supabase: ReturnType<typeof getSupabaseAdmin>) {
+  try {
+    const { data, error } = await supabase.rpc('curata_masurarea')
+    if (!error) return { ok: true, sterse: data }
+    // Fără migrare nu e nimic de curățat și nimic de raportat.
+    if (error.code === 'PGRST202' || error.code === '42883') return { ok: false, motiv: 'lipseste_migrarea' }
+    captureApiError(error, { route: '/api/cron/admin-metrics-daily', tags: { pas: 'curata_masurarea' } })
+  } catch (error) {
+    captureApiError(error, { route: '/api/cron/admin-metrics-daily', tags: { pas: 'curata_masurarea' } })
+  }
+  return { ok: false, motiv: 'eroare' }
+}
+
 export async function GET(request: Request) {
   if (!hasValidCronSecret(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const curatare = await curataMasurarea(getSupabaseAdmin())
 
   try {
     const supabase = getSupabaseAdmin()
@@ -40,11 +60,11 @@ export async function GET(request: Request) {
       throw cleanupError
     }
 
-    return NextResponse.json({ ok: true, metrics: data })
+    return NextResponse.json({ ok: true, metrics: data, curatare })
   } catch (error) {
     captureApiError(error, { route: '/api/cron/admin-metrics-daily' })
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to refresh metrics' },
+      { error: error instanceof Error ? error.message : 'Failed to refresh metrics', curatare },
       { status: 500 }
     )
   }

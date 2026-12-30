@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => {
       // Formularele lungi trec în 2-3 s singure, dar în suita întreagă depășesc limita implicită de 5 s pe o mașină ocupată.
       testTimeout: 15_000,
       include: [
+        // Promptul 50 (pregătirea lansării).
+        'src/app/api/cron/admin-metrics-daily/__tests__/*.test.ts',
         'src/app/api/paste-to-cheltuieli/__tests__/*.test.ts',
         'src/app/api/paste-to-investitii/__tests__/*.test.ts',
         'src/app/api/paste-to-recoltari/__tests__/*.test.ts',

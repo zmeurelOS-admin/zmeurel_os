@@ -1861,6 +1861,51 @@ export type Database = {
           },
         ]
       }
+      erori_client: {
+        Row: {
+          amprenta: string
+          browser: string | null
+          build: string | null
+          created_at: string
+          id: string
+          mesaj: string
+          pagina: string
+          sesiune: string
+          stack: string | null
+          sursa: string
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          amprenta: string
+          browser?: string | null
+          build?: string | null
+          created_at?: string
+          id?: string
+          mesaj: string
+          pagina?: string
+          sesiune: string
+          stack?: string | null
+          sursa: string
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amprenta?: string
+          browser?: string | null
+          build?: string | null
+          created_at?: string
+          id?: string
+          mesaj?: string
+          pagina?: string
+          sesiune?: string
+          stack?: string | null
+          sursa?: string
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       etape_cultura: {
         Row: {
           created_at: string
@@ -1905,6 +1950,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      evenimente_vizitatori: {
+        Row: {
+          created_at: string
+          eveniment: string
+          pagina: string | null
+          referrer: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          vizitator_id: string
+          zi: string
+        }
+        Insert: {
+          created_at?: string
+          eveniment: string
+          pagina?: string | null
+          referrer?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          vizitator_id: string
+          zi?: string
+        }
+        Update: {
+          created_at?: string
+          eveniment?: string
+          pagina?: string | null
+          referrer?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          vizitator_id?: string
+          zi?: string
+        }
+        Relationships: []
       }
       farm_invites: {
         Row: {
@@ -2140,6 +2224,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      feedback_utilizatori: {
+        Row: {
+          created_at: string
+          mesaj: string | null
+          pot_suna: boolean | null
+          stare: string
+          telefon: string | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          mesaj?: string | null
+          pot_suna?: boolean | null
+          stare: string
+          telefon?: string | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          mesaj?: string | null
+          pot_suna?: boolean | null
+          stare?: string
+          telefon?: string | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       integrations_google_contacts: {
         Row: {
@@ -4249,6 +4363,51 @@ export type Database = {
           },
         ]
       }
+      surse_inscriere: {
+        Row: {
+          created_at: string
+          pagina_intrare: string | null
+          prima_vizita: string | null
+          referrer: string | null
+          tenant_id: string | null
+          termeni_versiune: string | null
+          user_id: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          vizitator_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          pagina_intrare?: string | null
+          prima_vizita?: string | null
+          referrer?: string | null
+          tenant_id?: string | null
+          termeni_versiune?: string | null
+          user_id: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          vizitator_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          pagina_intrare?: string | null
+          prima_vizita?: string | null
+          referrer?: string | null
+          tenant_id?: string | null
+          termeni_versiune?: string | null
+          user_id?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          vizitator_id?: string | null
+        }
+        Relationships: []
+      }
       tenant_metrics_daily: {
         Row: {
           created_at: string
@@ -5215,9 +5374,107 @@ export type Database = {
           tip_interventie: string | null
         }[]
       }
+      curata_masurarea: {
+        Args: never
+        Returns: Json
+      }
+      intreaba_feedback: {
+        Args: never
+        Returns: boolean
+      }
+      lansare_conturi: {
+        Args: { p_cu_test?: boolean; p_de: string; p_pana: string }
+        Returns: {
+          user_id: string
+          creat: string
+          ferma: string
+          localitate: string | null
+          email: string
+          telefon: string | null
+          sursa: string
+          campanie: string
+          continut: string
+          recoltari: number
+          comenzi: number
+          cheltuieli: number
+          tratamente: number
+          parcele: number
+          ultima_intrare: string | null
+        }[]
+      }
+      lansare_erori: {
+        Args: { p_de: string; p_pana: string }
+        Returns: {
+          amprenta: string
+          mesaj: string
+          stack: string | null
+          pagini: string[]
+          ori: number
+          utilizatori: number
+          build: string | null
+          browsere: string[]
+          prima: string
+          ultima: string
+        }[]
+      }
+      lansare_feedback: {
+        Args: { p_cu_test?: boolean }
+        Returns: {
+          user_id: string
+          creat: string
+          ferma: string
+          stare: string
+          mesaj: string | null
+          pot_suna: boolean | null
+          telefon: string | null
+          email: string
+        }[]
+      }
+      lansare_formulare: {
+        Args: { p_cu_test?: boolean; p_de: string; p_demo?: boolean; p_pana: string }
+        Returns: {
+          formular: string
+          ecran: string
+          deschise: number
+          salvate: number
+          nesalvate: number
+          opriri: Json
+        }[]
+      }
+      lansare_palnie: {
+        Args: { p_cu_test?: boolean; p_de: string; p_pana: string }
+        Returns: {
+          sursa: string
+          campanie: string
+          continut: string
+          vizitatori: number
+          demo_deschis: number
+          demo_pornit: number
+          inregistrare_inceputa: number
+          conturi: number
+          ferma_numita: number
+          prima_inregistrare: number
+          revenit_2_7: number
+          pot_2_7: number
+          revenit_dupa_7: number
+          pot_dupa_7: number
+        }[]
+      }
       mesaj_whatsapp_pentru_clienti: {
         Args: never
         Returns: string
+      }
+      noteaza_eroare_client: {
+        Args: { p_eroare: Json; p_tenant?: string; p_user?: string }
+        Returns: boolean
+      }
+      noteaza_eveniment_vizitator: {
+        Args: { p_date?: Json; p_eveniment: string; p_vizitator: string }
+        Returns: boolean
+      }
+      noteaza_sursa_inscriere: {
+        Args: { p_sursa?: Json }
+        Returns: boolean
       }
       produse_pentru_comenzi: {
         Args: never
