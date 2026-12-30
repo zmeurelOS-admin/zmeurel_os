@@ -20,7 +20,9 @@ BEGIN
     v_total_kg := NULL;
   END IF;
 
-  v_produs_id := '6dd4207f-e9a5-46a1-bab7-1ab1d1d6d5b5';
+  -- 52: id-ul e al unui produs din producție. Pe o bază fără el (nouă, de test) comanda rămâne fără produs, în loc să
+  -- cadă pe cheia străină. Funcția din producție nu se schimbă: migrarea e deja aplicată și nu se rulează din nou.
+  SELECT id INTO v_produs_id FROM public.produse WHERE id = '6dd4207f-e9a5-46a1-bab7-1ab1d1d6d5b5'; -- 52
 
   IF v_total_kg IS NOT NULL AND v_total_kg > 0 THEN
     v_pret_per_kg := ROUND(NEW.total_lei / v_total_kg, 2);
