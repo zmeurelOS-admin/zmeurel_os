@@ -241,3 +241,12 @@ test.describe('§5 Erorile din browser', () => {
     expect(JSON.stringify(trimise)).not.toMatch(/Popescu|ion@|0740123456/)
   })
 })
+
+test.describe('§4 /admin/lansare', () => {
+  test('un cont care nu e superadmin e trimis în Acasă', async ({ page }) => {
+    test.setTimeout(180_000)
+    await pornesteDemoNou(page)
+    await page.goto('/admin/lansare')
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
+  })
+})

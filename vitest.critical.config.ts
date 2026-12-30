@@ -33,6 +33,8 @@ export default defineConfig(({ mode }) => {
         'src/components/legal/__tests__/*.test.tsx',
         'src/lib/analytics/__tests__/*.test.ts',
         'src/lib/monitoring/__tests__/*.test.ts',
+        'src/lib/lansare/__tests__/*.test.ts',
+        'src/components/admin/lansare/__tests__/*.test.tsx',
         'src/app/api/erori-client/__tests__/*.test.ts',
         'src/app/api/paste-to-cheltuieli/__tests__/*.test.ts',
         'src/app/api/paste-to-investitii/__tests__/*.test.ts',

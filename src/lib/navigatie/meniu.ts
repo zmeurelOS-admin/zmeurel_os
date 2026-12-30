@@ -120,6 +120,7 @@ export const GRUPURI: readonly GrupMeniu[] = [
 export const ADMIN: readonly IntrareMeniu[] = [
   { href: '/admin', label: 'Panou admin', iconita: 'admin', ton: 'neutral' },
   { href: '/admin/analytics', label: 'Analytics global', iconita: 'analytics', ton: 'neutral' },
+  { href: '/admin/lansare', label: 'Lansare', iconita: 'analytics', ton: 'neutral' },
   { href: '/admin/audit', label: 'Audit', iconita: 'audit', ton: 'neutral' },
   { href: '/admin/kit', label: 'Kit de componente', iconita: 'kit', ton: 'neutral' },
 ]

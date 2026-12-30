@@ -69,7 +69,7 @@ describe('navigația comună (promptul 34, §10)', () => {
   })
 
   it('superadminul: zona Admin, fără „Scrie-mi…”', () => {
-    expect(href(meniuAdmin({ isSuperAdmin: true }))).toEqual(['/admin', '/admin/analytics', '/admin/audit', '/admin/kit'])
+    expect(href(meniuAdmin({ isSuperAdmin: true }))).toEqual(['/admin', '/admin/analytics', '/admin/lansare', '/admin/audit', '/admin/kit'])
     expect(meniuFinal({ isSuperAdmin: true }).some((intrare) => intrare.extern)).toBe(false)
   })
 
@@ -138,7 +138,7 @@ describe('bara laterală pe desktop, grupată (promptul 35, §1)', () => {
   })
 
   it('superadminul: zona Admin', () => {
-    expect(meniuDesktop({ isSuperAdmin: true }).admin.map((intrare) => intrare.href)).toEqual(['/admin', '/admin/analytics', '/admin/audit', '/admin/kit'])
+    expect(meniuDesktop({ isSuperAdmin: true }).admin.map((intrare) => intrare.href)).toEqual(['/admin', '/admin/analytics', '/admin/lansare', '/admin/audit', '/admin/kit'])
   })
 
   it('contul de asociație: grupul „Asociația”; altfel lipsește', () => {
