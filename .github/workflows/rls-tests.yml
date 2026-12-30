@@ -2,7 +2,7 @@ name: RLS Tenant Isolation Tests
 
 on:
   push:
-    branches: [main, redesign/52] # redesign/52: temporar, promptul 52
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

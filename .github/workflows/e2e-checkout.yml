@@ -4,8 +4,6 @@ name: E2E Checkout Tests
 # `pull_request` pe `main`.
 on:
   workflow_dispatch:
-  push:
-    branches: [redesign/52] # temporar, promptul 52
 
 jobs:
   e2e-checkout:

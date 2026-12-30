@@ -91,6 +91,9 @@ function rescrie(tabel, brut) {
   return Array.isArray(brut) ? brut.map(unul) : unul(brut)
 }
 
+/** Ce nu are voie să apară în capturi: firme reale și forma greșită „Zmeure” (demo-urile create înainte le au). */
+const INTERZISE = [/Mega Image/, /Selgros/, /Zmeure(?![a-zăâîșț])/]
+
 /** Prognoza e fixă: o zi bună de stropit, trei zile fără ploaie. */
 const METEO = {
   available: true,
@@ -142,7 +145,7 @@ try {
     const h = cerere.headers()
     if (url.pathname.startsWith('/rest/v1/') && h.apikey && h.authorization) {
       baza = url.origin
-      antete = { apikey: h.apikey, authorization: h.authorization, 'content-type': 'application/json' }
+      antete = { 'content-type': 'application/json', apikey: h.apikey, authorization: h.authorization }
     }
   })
 
@@ -218,6 +221,9 @@ try {
       if (rand) rand.style.display = 'none'
     })
     await page.waitForTimeout(300)
+    const vizibil = await page.locator('body').innerText()
+    const gresit = INTERZISE.find((model) => model.test(vizibil))
+    if (gresit) throw new Error(`Pe „${nume}” apare ${gresit}: opresc.`)
     const png = await page.screenshot({ type: 'png' })
     await sharp(png).webp({ quality: 78 }).toFile(`public/landing/captura-${nume}.webp`)
     console.log(`✓ ${nume}`)

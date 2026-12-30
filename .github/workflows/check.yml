@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - redesign/52 # temporar, promptul 52
   pull_request:
   workflow_dispatch:
 

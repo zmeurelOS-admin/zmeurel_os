@@ -839,33 +839,34 @@ export async function seedDemoDataForTenant(
   const parcelaRows = (
     demoType === 'solar'
       ? [
-          ['Solar 1 — Roșii', 'solar', 'Rosii', 2000, 'comercial', 'productie'],
-          ['Solar 2 — Castraveți', 'solar', 'Castraveti', 1500, 'comercial', 'productie'],
+          ['Solar 1 — Roșii', 'solar', 'Roșii', 2000, 'comercial', 'productie'],
+          ['Solar 2 — Castraveți', 'solar', 'Castraveți', 1500, 'comercial', 'productie'],
           ['Solar 3 — Ardei', 'solar', 'Ardei', 1800, 'comercial', 'productie'],
-          ['Răsadniță', 'solar', 'Rasaduri', 500, 'personal', 'pepiniera'],
+          ['Răsadniță', 'solar', 'Răsaduri', 500, 'personal', 'pepiniera'],
           ['Grădina', 'camp', 'Mix legume', 1000, 'personal', 'consum'],
         ]
       : demoType === 'orchard'
         ? [
             ['Livada meri Jonagold', 'camp', 'Meri', 10000, 'comercial', 'productie'],
             ['Livada pruni', 'camp', 'Pruni', 8000, 'comercial', 'productie'],
-            ['Livada cireși', 'camp', 'Ciresi', 5000, 'comercial', 'productie'],
+            ['Livada cireși', 'camp', 'Cireși', 5000, 'comercial', 'productie'],
             ['Nuci', 'camp', 'Nuci', 3000, 'personal', 'consum'],
             ['Pepiniera', 'camp', 'Puieți', 2000, 'personal', 'pepiniera'],
           ]
         : demoType === 'fieldcrop'
           ? [
-              ['Lan grâu', 'camp', 'Grau', 50000, 'comercial', 'productie'],
+              ['Lan grâu', 'camp', 'Grâu', 50000, 'comercial', 'productie'],
               ['Lan porumb', 'camp', 'Porumb', 30000, 'comercial', 'productie'],
               ['Floarea soarelui', 'camp', 'Floarea soarelui', 20000, 'comercial', 'productie'],
               ['Grădină', 'camp', 'Mix', 2000, 'personal', 'consum'],
             ]
           : [
-              ['Delniwa Nord', 'camp', 'Zmeure Delniwa', 5000, 'comercial', 'productie', 2500],
-              ['Delniwa Sud', 'camp', 'Zmeure Delniwa', 3000, 'comercial', 'productie', 1500],
-              ['Maravilla', 'camp', 'Zmeure Maravilla', 4000, 'comercial', 'productie', 2000],
-              ['Mure Thornfree', 'camp', 'Mure', 2000, 'comercial', 'productie', 600],
-              ['Afine', 'camp', 'Afine', 1500, 'personal', 'consum'],
+              ['Delniwa Nord', 'camp', 'Zmeură Delniwa', 5000, 'comercial', 'productie', 2500],
+              ['Delniwa Sud', 'camp', 'Zmeură Delniwa', 3000, 'comercial', 'productie', 1500],
+              ['Maravilla', 'camp', 'Zmeură Maravilla', 4000, 'comercial', 'productie', 2000],
+              // Cultura se scrie cu soiul: „Mure” și „Afine” singure apar pe card drept „Mur” și „Afin”.
+              ['Mure Thornfree', 'camp', 'Mure Thornfree', 2000, 'comercial', 'productie', 600],
+              ['Afine', 'camp', 'Afine Bluecrop', 1500, 'personal', 'consum'],
               ['Grădina casei', 'camp', 'Zmeură', 1000, 'personal', 'consum'],
             ]
   ).map((row, idx) => {
@@ -921,8 +922,8 @@ export async function seedDemoDataForTenant(
   })
 
   const clientiBase = demoType === 'solar'
-    ? ['Piața Obor', 'Restaurant Verona', 'Mega Image', 'Selgros', 'Magazin Bio', "Vecinu' Ion"]
-    : ['Mega Image', 'Selgros', 'Piața Centrală', 'Restaurant Bucovina', "Vecinu' Ion", 'Magazin Bio Suceava']
+    ? ['Piața Obor', 'Restaurant Verona', 'Magazinul Verde', 'Depozitul de fructe', 'Magazin Bio', "Vecinu' Ion"]
+    : ['Magazinul Verde', 'Depozitul de fructe', 'Piața Centrală', 'Restaurant Bucovina', "Vecinu' Ion", 'Magazin Bio Suceava']
   const clientiRows = clientiBase.map((name, idx) => ({
     tenant_id: tenantId,
     id_client: `DEMO-CLI-${String(idx + 1).padStart(3, '0')}`,
