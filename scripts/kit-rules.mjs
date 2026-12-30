@@ -108,6 +108,11 @@ export const KIT_RULE_DIRS = [
   // Prima pagină, /start (cu ecranul de așteptare din demo), Login și paginile de parolă, „Planul tău” (prompt 31).
   // `src/components/auth` rămâne afară: sigla Google are culorile ei.
   'src/components/landing',
+  // Lansarea beta (promptul 50)
+  'src/components/legal',
+  'src/components/masurare',
+  'src/app/termeni',
+  'src/app/confidentialitate',
   'src/app/(onboarding)/start',
   'src/app/(auth)',
   'src/app/(dashboard)/planuri',

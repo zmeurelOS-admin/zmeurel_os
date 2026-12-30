@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthFrame, AuthSeparator } from '@/components/auth/AuthFrame'
 import { GoogleInAplicatie } from '@/components/auth/GoogleInAplicatie'
 import { GoogleMark } from '@/components/auth/GoogleMark'
+import { MentiuneTermeni } from '@/components/legal/MentiuneTermeni'
 import { Button, Notice, ProgressBar, Tile, TileGroup, buttonVariants, kitFocus, kitText } from '@/components/kit'
 import { track } from '@/lib/analytics/track'
 import { buildAuthCallbackUrl, buildLoginUrl } from '@/lib/auth/redirects'
@@ -340,7 +341,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
       <LinkCuSursa href={buildLoginUrl({ mode: 'register', next: '/dashboard' })} className={cn(buttonVariants({ variant: 'neutral', size: 'touch' }), 'w-full')}>
         Îmi fac cont cu email
       </LinkCuSursa>
-      {inAplicatie ? <GoogleInAplicatie /> : null}
+      {inAplicatie ? <GoogleInAplicatie /> : <MentiuneTermeni />}
       {eroareGoogle ? <Notice tone="danger" title={eroareGoogle} /> : null}
       <p className={cn(kitText.secondary, 'text-fg-muted')}>
         Am deja cont ·{' '}

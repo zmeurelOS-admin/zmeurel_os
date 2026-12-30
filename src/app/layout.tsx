@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import { HighVisibilityInit } from '@/components/app/HighVisibilityInit'
 import { ServiceWorkerRegister } from '@/components/app/ServiceWorkerRegister'
+import { MasurariVercel } from '@/components/analytics/MasurariVercel'
 import { ThemeProvider } from '@/components/app/ThemeProvider'
 import { BannerAcord } from '@/components/masurare/BannerAcord'
 import { SursaVizitei } from '@/components/masurare/SursaVizitei'
@@ -67,8 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <BannerAcord />
           <Toaster />
         </ThemeProvider>
-        <Analytics />
-        <SpeedInsights />
+        <MasurariVercel />
       </body>
     </html>
   )

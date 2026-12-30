@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { POST } from '@/app/api/masurare/route'
+import hosturi from '@/app/comanda/hosturi.json'
 
 const rpc = vi.fn(async () => ({ data: true, error: null as unknown }))
 const capture = vi.fn()
@@ -72,7 +73,7 @@ describe('POST /api/masurare (promptul 50)', () => {
 
   it('nu numără roboții, pagina afacerii și paginile excluse', async () => {
     await POST(cerere(bun, { 'user-agent': 'facebookexternalhit/1.1' }))
-    await POST(cerere(bun, { host: 'zmeurel.ro' }))
+    await POST(cerere(bun, { host: hosturi.hosturiAfacere[0] }))
     await POST(cerere({ ...bun, date: { pagina: '/invite/secret' } }))
     expect(rpc).not.toHaveBeenCalled()
   })

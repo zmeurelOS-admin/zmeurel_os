@@ -167,3 +167,25 @@ test.describe('§3 Sursa vizitei și acordul', () => {
     await expect(page).toHaveURL(/\/login\?mode=register&utm_source=facebook&utm_campaign=test-lansare$/)
   })
 })
+
+test.describe('§1 Termeni și Confidențialitate', () => {
+  test('360 px: textele sunt întregi, spun că operatorul lipsește și nu ies din ecran', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    for (const cale of ['/termeni', '/confidentialitate']) {
+      await page.goto(cale, { waitUntil: 'load' })
+      await expect(page.getByText('Datele operatorului se completează înainte de ieșirea din beta')).toBeVisible()
+      await expect(page.getByText('în construcție')).toHaveCount(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    }
+    await expect(page.getByTestId('acord-masurare')).toBeVisible()
+  })
+
+  test('mențiunea de la contul nou e la email și lângă Google', async ({ page }) => {
+    await page.goto('/login?mode=register', { waitUntil: 'load' })
+    await expect(page.getByTestId('mentiune-termeni')).toHaveCount(1)
+    await page.goto('/login', { waitUntil: 'load' })
+    await expect(page.getByTestId('mentiune-termeni')).toHaveCount(1)
+    await page.goto('/start', { waitUntil: 'load' })
+    await expect(page.getByTestId('mentiune-termeni')).toHaveCount(1)
+  })
+})

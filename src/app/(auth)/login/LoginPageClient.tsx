@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { AuthFrame, AuthSeparator } from '@/components/auth/AuthFrame'
 import { GoogleInAplicatie } from '@/components/auth/GoogleInAplicatie'
 import { GoogleMark } from '@/components/auth/GoogleMark'
+import { MentiuneTermeni } from '@/components/legal/MentiuneTermeni'
 import { BigInput, Button, Notice, kitFocus, kitText } from '@/components/kit'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { buildAuthCallbackUrl, sanitizeNextPath } from '@/lib/auth/redirects'
@@ -166,13 +167,17 @@ export default function LoginPageClient() {
   const register = mod === 'register'
   const emailScris = email.trim().toLowerCase()
 
+  // „Continuă cu Google” poate crea și el un cont, deci mențiunea stă lângă Google în ambele moduri.
   const butonGoogle = inAplicatie ? (
     <GoogleInAplicatie />
   ) : (
-    <Button type="button" variant="neutral" size="touch" className="w-full" loading={googleLoading} onClick={() => void cuGoogle()}>
-      {googleLoading ? null : <GoogleMark />}
-      {register ? 'Îmi fac cont cu Google' : 'Continuă cu Google'}
-    </Button>
+    <div className="flex flex-col gap-1">
+      <Button type="button" variant="neutral" size="touch" className="w-full" loading={googleLoading} onClick={() => void cuGoogle()}>
+        {googleLoading ? null : <GoogleMark />}
+        {register ? 'Îmi fac cont cu Google' : 'Continuă cu Google'}
+      </Button>
+      {register ? null : <MentiuneTermeni />}
+    </div>
   )
 
   const formular = (
@@ -216,6 +221,7 @@ export default function LoginPageClient() {
         </Link>
       )}
       {eroare ? <Notice tone="danger" title={eroare} /> : null}
+      {register ? <MentiuneTermeni /> : null}
       <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={loading} data-testid={register ? 'login-register-submit' : 'login-submit'}>
         {register ? 'Fă contul' : 'Intră'}
       </Button>

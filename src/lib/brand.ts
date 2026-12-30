@@ -16,6 +16,18 @@ export const APP_NAME_GENITIV = 'Caietului Fermei'
 
 export const APP_TAGLINE = 'Ferma ta, pe telefon. Fără hârtii.'
 
+export interface Operator {
+  denumire: string
+  cui: string
+  sediu: string
+}
+
+/**
+ * Cine răspunde de serviciu și de date (Termeni, Confidențialitate). **Nu se știe încă**: cât e `null`, ambele pagini
+ * spun că datele se completează înainte de ieșirea din beta. Nu pune aici nimic ghicit.
+ */
+export const OPERATOR: Operator | null = null
+
 /** Versiunea textelor din Termeni și Confidențialitate (ziua lor); se notează la contul nou. */
 export const VERSIUNE_TERMENI = '2026-12-30'
 
