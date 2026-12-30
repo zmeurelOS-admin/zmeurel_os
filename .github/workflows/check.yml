@@ -4,7 +4,9 @@ on:
   push:
     branches:
       - main
+      - redesign/52 # temporar, promptul 52
   pull_request:
+  workflow_dispatch:
 
 jobs:
   critical-checks:
@@ -13,14 +15,14 @@ jobs:
       SENSITIVE_GUARD_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
 
       - name: Install dependencies
@@ -28,3 +30,6 @@ jobs:
 
       - name: Run critical checks
         run: npm run check:critical
+        env:
+          # `tsc` cere vreo 3,4 GB, iar Node dă implicit cam 2.
+          NODE_OPTIONS: --max-old-space-size=6144

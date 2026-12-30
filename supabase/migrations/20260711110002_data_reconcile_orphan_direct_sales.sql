@@ -18,6 +18,8 @@
 -- get_sellable_cal1_stock_summary (RPC-ul cere context autentificat/service_role,
 -- indisponibil din SQL editor ca postgres).
 
+-- 52: corectură de date a fermei Zmeurel. Pe o bază fără ferma aceea (nouă, de test) nu face nimic; unde ferma
+-- există, efectul e cel dinainte. E deja aplicată în producție: nu se rulează din nou.
 do $$
 declare
   v_tenant_id constant uuid := '99485d6b-f186-49db-a379-bb9a12d34968';
@@ -33,6 +35,11 @@ declare
   v_disponibil_inainte numeric;
   v_disponibil_dupa numeric;
 begin
+  if not exists (select 1 from public.tenants where id = '99485d6b-f186-49db-a379-bb9a12d34968') then -- 52
+    raise notice 'Ferma lipsește: corectura de date nu se aplică.'; -- 52
+    return; -- 52
+  end if; -- 52
+
   if exists (
     select 1
     from public.ajustari_stoc a

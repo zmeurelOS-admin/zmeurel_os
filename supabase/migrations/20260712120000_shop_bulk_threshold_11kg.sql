@@ -21,6 +21,12 @@ begin
   from public.shop_products
   where id = 'zmeura';
 
+  -- 52: produsul fără preț (bază pornită din repo) n-a primit nici prag în 20260712100000: nimic de mutat.
+  if exists (select 1 from public.shop_products where id = 'zmeura' and price_lei is null) then -- 52
+    raise notice 'Produsul ''zmeura'' nu are preț: pragul nu se mută.'; -- 52
+    return; -- 52
+  end if; -- 52
+
   if v_threshold is null then
     raise exception 'Rândul shop_products ''zmeura'' nu are bulk_threshold_kg setat — rollback.';
   end if;

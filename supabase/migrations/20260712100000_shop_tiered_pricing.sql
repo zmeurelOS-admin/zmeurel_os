@@ -331,6 +331,12 @@ begin
   from public.shop_products
   where id = 'zmeura';
 
+  -- 52: pe o bază pornită din repo, produsul există fără preț (în producție a fost pus de mână): nimic de schimbat.
+  if found and v_price is null then -- 52
+    raise notice 'Produsul ''zmeura'' nu are preț: actualizarea de date nu se aplică.'; -- 52
+    return; -- 52
+  end if; -- 52
+
   if v_price is null then
     raise exception 'Rândul shop_products ''zmeura'' nu există — rollback.';
   end if;

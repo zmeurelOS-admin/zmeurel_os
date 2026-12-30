@@ -1,3 +1,11 @@
+-- 52: corectură de date a fermei Zmeurel. Pe o bază fără ferma aceea (nouă, de test) nu face nimic; unde ferma
+-- există, efectul e cel dinainte. E deja aplicată în producție: nu se rulează din nou.
+do $garda_ferma$
+begin
+  if not exists (select 1 from public.tenants where id = '99485d6b-f186-49db-a379-bb9a12d34968') then -- 52
+    raise notice 'Ferma lipsește: corectura de date nu se aplică.'; -- 52
+    return; -- 52
+  end if; -- 52
 
 -- Vânzare Evada 2.5 kg
 WITH v_evada AS (
@@ -30,4 +38,5 @@ c_plaisir AS (
 INSERT INTO miscari_stoc (id, tenant_id, tip, tip_miscare, cantitate_kg, data, referinta_id, observatii)
 SELECT gen_random_uuid(), '99485d6b-f186-49db-a379-bb9a12d34968', 'vanzare', 'vanzare', 5, '2026-06-16', linked_vanzare_id, 'Consum stoc prin livrare comanda'
 FROM c_plaisir;
-;
+end
+$garda_ferma$;

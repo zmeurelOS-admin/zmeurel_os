@@ -27,6 +27,8 @@ CREATE INDEX IF NOT EXISTS ai_usage_log_tenant_feature_created_at_idx
 ALTER TABLE public.ai_usage_log ENABLE ROW LEVEL SECURITY;
 
 -- Userii văd doar propriile înregistrări
+-- 52: aceleași politici vin și din 20260624212141; pe o bază de la zero ar fi create de două ori.
+DROP POLICY IF EXISTS "ai_usage_log_select_own" ON public.ai_usage_log;
 CREATE POLICY "ai_usage_log_select_own"
   ON public.ai_usage_log
   FOR SELECT
@@ -34,6 +36,8 @@ CREATE POLICY "ai_usage_log_select_own"
   USING (user_id = auth.uid());
 
 -- Insert permis pentru useri autentificați (rate limiter scrie direct)
+-- 52: aceleași politici vin și din 20260624212141; pe o bază de la zero ar fi create de două ori.
+DROP POLICY IF EXISTS "ai_usage_log_insert_own" ON public.ai_usage_log;
 CREATE POLICY "ai_usage_log_insert_own"
   ON public.ai_usage_log
   FOR INSERT

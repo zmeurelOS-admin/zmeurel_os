@@ -1,10 +1,11 @@
 name: E2E Checkout Tests
 
+# Doar la cerere (promptul 52): probează magazinul asociației, care e pe pauză. La repornire, se pun la loc `push` și
+# `pull_request` pe `main`.
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: [redesign/52] # temporar, promptul 52
 
 jobs:
   e2e-checkout:
@@ -16,18 +17,19 @@ jobs:
       NEXT_PUBLIC_ASOCIATIE_ACTIVA: '1'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - run: npm ci
 
-      - uses: supabase/setup-cli@v1
+      # Versiune fixă: cu `latest`, rularea pica uneori din limita de cereri a GitHub.
+      - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Start Supabase local
         run: supabase start
@@ -62,6 +64,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ env.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ env.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Start Next.js server
         run: npm start &

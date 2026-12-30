@@ -10,12 +10,19 @@
 -- Se așteaptă EXACT 3 rânduri; dacă numărul diferă, migrarea eșuează și se
 -- revine (rollback) pentru inspecție manuală. NU se șterge nimic.
 
+-- 52: corectură de date a fermei Zmeurel. Pe o bază fără ferma aceea (nouă, de test) nu face nimic; unde ferma
+-- există, efectul e cel dinainte. E deja aplicată în producție: nu se rulează din nou.
 do $$
 declare
   v_tenant_id constant uuid := '99485d6b-f186-49db-a379-bb9a12d34968';
   v_expected constant integer := 3;
   v_count integer;
 begin
+  if not exists (select 1 from public.tenants where id = '99485d6b-f186-49db-a379-bb9a12d34968') then -- 52
+    raise notice 'Ferma lipsește: corectura de date nu se aplică.'; -- 52
+    return; -- 52
+  end if; -- 52
+
   with phantom as (
     select c.id
     from public.comenzi c
