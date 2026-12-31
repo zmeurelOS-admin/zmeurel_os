@@ -86,6 +86,15 @@ describe('calendarul mementoului', () => {
     expect(toate.activ).toBe(false)
   })
 
+  it('culesul din 4 ianuarie: mementoul pleacă în decembrie, iar o analiză din decembrie îl oprește', () => {
+    const ianuarie: ParcelaCules[] = [{ parcelaId: 's', nume: 'Solar', dataCules: '2027-01-04' }]
+    expect(calc('2026-12-21', { parcele: ianuarie }).trimiteAzi).toBe(true)
+    expect(calc('2027-01-01', { parcele: ianuarie }).trimiteAzi).toBe(true)
+    const analize = [{ parcele: ['s'], data_prelevare: '2026-12-22' }]
+    expect(calc('2026-12-28', { parcele: ianuarie, analize }).motiv).toBe('trimisa')
+    expect(calc('2027-01-01', { parcele: ianuarie, analize }).motiv).toBe('trimisa')
+  })
+
   it('o analiză de anul trecut sau prea veche nu oprește mementoul', () => {
     expect(calc(ziCu(7), { analize: [{ parcele: ['m1', 'm2'], data_prelevare: '2025-07-01' }] }).trimiteAzi).toBe(true)
     expect(calc(ziCu(7), { analize: [{ parcele: ['m1', 'm2'], data_prelevare: adaugaZile(CULES, -61) }] }).trimiteAzi).toBe(true)

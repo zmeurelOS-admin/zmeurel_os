@@ -86,6 +86,17 @@ export function saptamanaIso(iso: string): { an: number; saptamana: number } {
   return { an: data.getUTCFullYear(), saptamana: Math.ceil(((data.getTime() - inceputAn.getTime()) / 86_400_000 + 1) / 7) }
 }
 
+/**
+ * Săptămâna, fără să iasă din anul zilei: primele zile din ianuarie pot fi ISO în săptămâna 53 a anului trecut, iar
+ * ultimele din decembrie în săptămâna 1 a anului următor. Aici rămân la capătul anului lor (S1, respectiv ultima).
+ */
+export function saptamanaInAn(iso: string): number {
+  const an = Number(iso.slice(0, 4))
+  const { an: anIso, saptamana } = saptamanaIso(iso)
+  if (anIso < an) return 1
+  return anIso > an ? saptamanaIso(`${an}-12-28`).saptamana : saptamana
+}
+
 export interface SaptamanaRecolta {
   /** `2026-S24` */
   cheie: string
@@ -112,7 +123,7 @@ export function recoltaPeSaptamani(recoltari: readonly RecoltareKg[], todayIso: 
     for (const recoltare of ale) {
       const ziua = zi(recoltare.data)
       if (!ziua || ziua < start || ziua > end) continue
-      const { saptamana } = saptamanaIso(ziua)
+      const saptamana = saptamanaInAn(ziua)
       harta.set(saptamana, (harta.get(saptamana) ?? 0) + kg(recoltare))
     }
     return harta
@@ -122,8 +133,8 @@ export function recoltaPeSaptamani(recoltari: readonly RecoltareKg[], todayIso: 
   const trecut = peSaptamana(`${anCurent - 1}-01-01`, `${anCurent - 1}-12-31`)
   const areTrecut = [...peSaptamana(anTrecut.start, `${anCurent - 1}-12-31`).values()].some((valoare) => valoare > 0)
   // Începutul e săptămâna începutului de sezon al fermei (și pentru o parcelă care a început mai târziu).
-  const prima = Math.min(saptamanaIso(curent.start).saptamana, ...acum.keys())
-  const ultima = saptamanaIso(todayIso).an === anCurent ? saptamanaIso(todayIso).saptamana : Math.max(...acum.keys())
+  const prima = Math.min(saptamanaInAn(curent.start), ...acum.keys())
+  const ultima = saptamanaInAn(todayIso)
   const rezultat: SaptamanaRecolta[] = []
   for (let s = prima; s <= Math.max(prima, ultima); s += 1) {
     rezultat.push({

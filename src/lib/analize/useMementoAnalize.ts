@@ -66,7 +66,7 @@ export function useMementoAnalize(azi: string | null, options: { proprietar: boo
     const manuale = culesQuery.data?.date ?? {}
     const estimari = new Map<string, EstimareCules>()
     for (const parcela of parcele) {
-      estimari.set(parcela.id, estimeazaCules({ parcelaId: parcela.id, an, manual: manuale[parcela.id] ?? null, recoltari }))
+      estimari.set(parcela.id, estimeazaCules({ parcelaId: parcela.id, an, azi, manual: manuale[parcela.id] ?? null, recoltari }))
     }
     const culesDisponibil = culesQuery.data?.disponibil ?? false
     const analizeDisponibile = analizeQuery.isSuccess

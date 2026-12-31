@@ -9,6 +9,7 @@
  *   - notează ziua trimiterii în `memento_analize_sezon.ultima_trimitere`.
  * Fără migrarea 20261122111000 (tabelul stării lipsește) nu trimite nimic: amânarea nu s-ar putea ține minte.
  */
+import { adaugaZile } from '@/lib/tratamente/zile'
 import { citestePreferinteNotificari } from '@/lib/notifications/preferinte-server'
 import { isMissingTableError, setariAnalize } from '@/lib/notifications/preferinte'
 import { isMissingColumnError } from '@/lib/supabase/erori-schema'
@@ -16,15 +17,14 @@ import type { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type { NotificareZilnica } from '@/lib/notifications/zilnice/common'
 
 import { estimeazaCules } from './cules'
-import {
+import { FEREASTRA_SEZON_INAINTE_ZILE,
   AMANARE_IMPLICITA,
   TIP_MEMENTO_ANALIZE,
   calculeazaMemento,
   linkAnalizaNoua,
   produseDeEvitat,
   textNotificareMemento,
-  type CalculMemento,
-} from './memento'
+  type CalculMemento } from './memento'
 import { esteParcelaDeVanzare } from './model'
 import { pePagini } from '@/lib/supabase/toate-randurile'
 
@@ -107,7 +107,8 @@ export async function decizieMementoFerma(admin: Admin, ferma: { id: string; own
         .select('id,parcela_id,data')
         .eq('tenant_id', ferma.id)
         .gte('data', `${an - 1}-01-01`)
-        .lte('data', `${an - 1}-12-31`)
+        // În decembrie și recoltările de anul acesta: din ele se vede un cules din ianuarie.
+        .lte('data', azi.startsWith(`${an}-12-`) ? azi : `${an - 1}-12-31`)
         .order('data', { ascending: true })
         .order('id', { ascending: true })
         .range(de, pana) as Rezultat<Array<{ id: string; parcela_id: string | null; data: string }>>,
@@ -119,7 +120,7 @@ export async function decizieMementoFerma(admin: Admin, ferma: { id: string; own
     .from('analize_fructe')
     .select('data_prelevare,parcele:analize_fructe_parcele(parcela_id)')
     .eq('tenant_id', ferma.id)
-    .gte('data_prelevare', `${an}-01-01`) as Rezultat<Array<{ data_prelevare: string; parcele: Array<{ parcela_id: string }> | null }>>)
+    .gte('data_prelevare', adaugaZile(`${an}-01-01`, -FEREASTRA_SEZON_INAINTE_ZILE)) as Rezultat<Array<{ data_prelevare: string; parcele: Array<{ parcela_id: string }> | null }>>)
   if (analizeRes.error && !isMissingTableError(analizeRes.error)) throw analizeRes.error
   const analize = (analizeRes.data ?? []).map((a) => ({ data_prelevare: a.data_prelevare, parcele: (a.parcele ?? []).map((p) => p.parcela_id) }))
 
@@ -128,7 +129,7 @@ export async function decizieMementoFerma(admin: Admin, ferma: { id: string; own
     parcele: parcele.map((parcela) => ({
       parcelaId: parcela.id,
       nume: parcela.nume_parcela?.trim() || 'Parcelă',
-      dataCules: estimeazaCules({ parcelaId: parcela.id, an, manual: manuale.get(parcela.id) ?? null, recoltari }).data,
+      dataCules: estimeazaCules({ parcelaId: parcela.id, an, azi, manual: manuale.get(parcela.id) ?? null, recoltari }).data,
     })),
     analize,
     setari: preferinte,

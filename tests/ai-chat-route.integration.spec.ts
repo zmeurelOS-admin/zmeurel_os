@@ -3,6 +3,7 @@ import type { GenerateObjectResult } from 'ai'
 
 import { createChatPostHandler } from '@/app/api/chat/chat-post-handler'
 import { getShiftedDayInBucharest, getTodayInBucharest } from '@/app/api/chat/date-helpers'
+import { FERME_AI } from '@/lib/ai/ferme-permise'
 
 const TODAY = getTodayInBucharest()
 const YESTERDAY = getShiftedDayInBucharest(-1)
@@ -145,7 +146,39 @@ const generateComandaStructuredResultMock = (async () =>
     data_livrare: TOMORROW,
   })) as unknown as GenerateObjectFn
 
+/** Chatul răspunde doar fermelor din `FERME_AI` (promptul 45). Baza și modelul sunt simulate: ferma e doar un id. */
+const FERMA_CU_AI = FERME_AI[0]
+
 test.describe('ai chat route integration', () => {
+  test('o ferma care nu e in FERME_AI primeste 403, fara sa ajunga la model', async () => {
+    let apeluri = 0
+    const handler = createChatPostHandler({
+      async createClient() {
+        return createSupabaseMock() as never
+      },
+      async getTenantIdOrNull() {
+        return 'tenant-1'
+      },
+      async generateObject() {
+        apeluri += 1
+        throw new Error('modelul nu trebuie chemat')
+      },
+      async generateText() {
+        apeluri += 1
+        throw new Error('modelul nu trebuie chemat')
+      },
+    })
+    const response = await handler(
+      new Request('http://localhost/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({ message: 'Am recoltat 20 kg azi din Delniwa', pathname: '/recoltari' }),
+      }),
+    )
+    expect(response.status).toBe(403)
+    expect(JSON.stringify(await response.json())).toContain('AI_NEPERMIS')
+    expect(apeluri).toBe(0)
+  })
+
   test('fallback-ul deterministic de recoltare ramane activ cand structured extraction esueaza', async () => {
     const previousApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'test-key'
@@ -156,7 +189,7 @@ test.describe('ai chat route integration', () => {
           return createSupabaseMock() as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -210,7 +243,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -263,7 +296,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         generateObject: generateComandaStructuredResultMock,
         async generateText() {
@@ -321,7 +354,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -374,7 +407,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -430,7 +463,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -485,7 +518,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')
@@ -540,7 +573,7 @@ test.describe('ai chat route integration', () => {
           }) as never
         },
         async getTenantIdOrNull() {
-          return 'tenant-1'
+          return FERMA_CU_AI
         },
         async generateObject() {
           throw new Error('AI_NoObjectGeneratedError')

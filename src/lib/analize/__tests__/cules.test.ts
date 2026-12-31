@@ -54,6 +54,29 @@ describe('estimarea culesului (cele 3 surse)', () => {
     expect(primaRecoltareInAn(recoltari, 'm1', 2024)).toBeNull()
   })
 
+  describe('la trecerea dintre ani: un cules care începe pe 4 ianuarie', () => {
+    const solar = [
+      { parcela_id: 's', data: '2026-01-04' },
+      { parcela_id: 's', data: '2026-06-10' },
+      { parcela_id: 'm1', data: '2026-06-20' },
+    ]
+    const pentru = (azi: string, rec = solar, parcelaId = 's') => estimeazaCules({ parcelaId, an: Number(azi.slice(0, 4)), azi, recoltari: rec })
+
+    it.each(['2026-12-30', '2026-12-31', '2027-01-01'])('pe %s se vede 4 ianuarie 2027', (azi) => {
+      expect(pentru(azi)).toEqual({ parcelaId: 's', data: '2027-01-04', sursa: 'anul_trecut', primaRecoltareAnTrecut: '2026-01-04' })
+    })
+    it('nu mai devreme de o lună și nu pentru un cules de vară', () => {
+      expect(pentru('2026-12-02').data).toBeNull()
+      expect(pentru('2026-12-31', solar, 'm1').data).toBeNull()
+    })
+    it('parcela încă în cules în decembrie: ziua din ianuarie nu e un început', () => {
+      expect(pentru('2026-12-30', [...solar, { parcela_id: 's', data: '2026-12-20' }]).data).toBeNull()
+    })
+    it('data pusă de mână pentru sfârșitul lui decembrie rămâne', () => {
+      expect(estimeazaCules({ parcelaId: 's', an: 2026, azi: '2026-12-30', manual: '2026-12-28', recoltari: solar }).data).toBe('2026-12-28')
+    })
+  })
+
   it('pe mai multe parcele', () => {
     const m = estimeazaCulesParcele({ parcelaIds: ['m1', 'm2'], an: 2026, manuale: new Map([['m2', '2026-07-10']]), recoltari })
     expect(m.get('m1')?.data).toBe('2026-06-24')

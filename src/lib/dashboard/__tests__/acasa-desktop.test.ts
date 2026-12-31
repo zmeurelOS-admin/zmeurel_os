@@ -91,6 +91,10 @@ describe('Acasă pe desktop (promptul 35, §3)', () => {
     ])
     expect(recoltaPeSaptamani(recoltari, AZI, 'p2').map((s) => s.kg)).toEqual([0, 7])
     expect(recoltaPeSaptamani([rec('2025-08-05', 3)], AZI)).toEqual([])
+    // Revelionul: 1–3 ianuarie 2027 sunt ISO în săptămâna 53 din 2026, iar 29–31 decembrie 2025 în săptămâna 1 din 2026.
+    expect(recoltaPeSaptamani([rec('2027-01-02', 4), rec('2027-01-05', 5)], '2027-01-10').map((s) => [s.eticheta, s.kg])).toEqual([['S1', 9]])
+    expect(recoltaPeSaptamani([rec('2027-01-01', 4)], '2027-01-01').map((s) => [s.eticheta, s.kg])).toEqual([['S1', 4]])
+    expect(recoltaPeSaptamani([rec('2025-12-22', 2), rec('2025-12-30', 3)], '2025-12-31').map((s) => [s.eticheta, s.kg])).toEqual([['S52', 5]])
     expect(recoltaPeSaptamani([rec('2026-08-03', 1)], AZI)[0].kgAnTrecut).toBeNull()
   })
 

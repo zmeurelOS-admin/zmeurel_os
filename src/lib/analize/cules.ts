@@ -4,10 +4,15 @@
  *   2. ziua primei recoltări de anul trecut pe parcelă, mutată în anul curent;
  *   3. nimic: fișa cere „Pune data culesului”.
  *
+ * La sfârșit de an (`azi`), un cules care începe devreme în ianuarie e deja aproape: dacă cel de anul acesta a trecut,
+ * se arată începutul de la anul (`culesDeLaAnul`).
+ *
  * Ajustarea după stadiul fenologic NU se face: `stadii_fenologice_parcela` ține doar stadiul și ziua observată,
  * fără durate pe soi, deci nu există o regulă clară (notat în raportul promptului 26).
  * Funcții pure.
  */
+
+import { adaugaZile, zileIntre } from '@/lib/tratamente/zile'
 
 export type SursaCules = 'manual' | 'anul_trecut'
 
@@ -44,13 +49,39 @@ export function primaRecoltareInAn(recoltari: ReadonlyArray<{ parcela_id: string
   return prima
 }
 
+/** Cu atâtea zile înainte se vede, în decembrie, culesul din ianuarie (mai mult decât cel mai devreme memento, 21). */
+const ZILE_PESTE_AN = 31
+/** Cules mai nou de atât = parcela e încă în cules: ziua din ianuarie nu e un început nou. */
+const ZILE_FARA_CULES = 30
+
+/** Începutul culesului de la anul, când e la cel mult 31 de zile de `azi` și cel de anul acesta s-a terminat. */
+function culesDeLaAnul(input: { parcelaId: string; an: number; azi?: string | null; recoltari: ReadonlyArray<{ parcela_id: string | null; data: string }> }, acum: string | null): EstimareCules | null {
+  const { azi, an, parcelaId } = input
+  if (!azi || !azi.startsWith(`${an}-12-`)) return null
+  const recent = adaugaZile(azi, -ZILE_FARA_CULES)
+  if (acum && acum > recent) return null
+  const prima = primaRecoltareInAn(input.recoltari, parcelaId, an)
+  if (!prima) return null
+  const data = mutaInAnul(prima, an + 1)
+  if (zileIntre(azi, data) > ZILE_PESTE_AN) return null
+  const inCules = input.recoltari.some((r) => r.parcela_id === parcelaId && r.data.slice(0, 10) > recent && r.data.slice(0, 10) <= azi)
+  return inCules ? null : { parcelaId, data, sursa: 'anul_trecut', primaRecoltareAnTrecut: prima }
+}
+
 export function estimeazaCules(input: {
   parcelaId: string
   an: number
   /** Data pusă de mână pentru sezonul `an`. */
   manual?: string | null
   recoltari: ReadonlyArray<{ parcela_id: string | null; data: string }>
+  /** Ziua de azi: fără ea se răspunde doar pentru anul `an`. */
+  azi?: string | null
 }): EstimareCules {
+  const acum = estimeazaInAn(input)
+  return culesDeLaAnul(input, acum.data) ?? acum
+}
+
+function estimeazaInAn(input: Parameters<typeof estimeazaCules>[0]): EstimareCules {
   const primaRecoltareAnTrecut = primaRecoltareInAn(input.recoltari, input.parcelaId, input.an - 1)
   const manual = input.manual?.trim().slice(0, 10) || null
   if (manual && /^\d{4}-\d{2}-\d{2}$/.test(manual)) {

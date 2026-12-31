@@ -1,6 +1,8 @@
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { Tables, TablesInsert, TablesUpdate } from '@/types/supabase'
+import { esteIdulExistent } from '@/lib/supabase/idempotency'
+import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 
 export type EtapaCultura = Tables<'etape_cultura'>
 
@@ -35,7 +37,7 @@ export async function createEtapaCultura(input: CreateEtapaCulturaInput): Promis
       cultura_id: input.cultura_id,
       etapa: input.etapa.trim(),
       observatii: input.observatii?.trim() || null,
-      data_etapa: input.data_etapa || new Date().toISOString().slice(0, 10),
+      data_etapa: input.data_etapa || ziuaInRomania(),
     })
     .select('id,tenant_id,cultura_id,etapa,observatii,data_etapa,created_at')
     .single()
@@ -141,7 +143,8 @@ export interface CreateCulturaInput {
   observatii?: string
 }
 
-export async function createCultura(input: CreateCulturaInput): Promise<Cultura> {
+/** `input.id` = cheia formularului (aceeași la reîncercare): fără cultură dublă după un răspuns pierdut. */
+export async function createCultura(input: CreateCulturaInput & { id?: string }): Promise<Cultura> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const tipPlanta = input.tip_planta?.trim()
@@ -153,6 +156,7 @@ export async function createCultura(input: CreateCulturaInput): Promise<Cultura>
   const { data, error } = await supabase
     .from('culturi')
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       tenant_id: tenantId,
       solar_id: input.solar_id,
       tip_planta: tipPlanta,
@@ -173,6 +177,10 @@ export async function createCultura(input: CreateCulturaInput): Promise<Cultura>
     .select(CULTURA_COLUMNS)
     .single()
 
+  if (input.id && esteIdulExistent(error)) {
+    const { data: existenta } = await supabase.from('culturi').select(CULTURA_COLUMNS).eq('tenant_id', tenantId).eq('id', input.id).maybeSingle()
+    if (existenta) return existenta
+  }
   if (error) throw error
   return data
 }

@@ -77,9 +77,9 @@ export function analizaAcoperaParcela(
   dataCules: string,
 ): boolean {
   if (!analiza.parcele.includes(parcelaId)) return false
-  const an = dataCules.slice(0, 4)
   const de = adaugaZile(dataCules, -FEREASTRA_SEZON_INAINTE_ZILE)
-  return analiza.data_prelevare >= de && analiza.data_prelevare.startsWith(an)
+  // De prin decembrie, dacă se culege din ianuarie, până la sfârșitul anului culesului.
+  return analiza.data_prelevare >= de && analiza.data_prelevare <= `${dataCules.slice(0, 4)}-12-31`
 }
 
 export function calculeazaMemento(input: {
@@ -94,7 +94,8 @@ export function calculeazaMemento(input: {
   if (input.stare?.dezactivat) return gol('dezactivat')
 
   const an = input.azi.slice(0, 4)
-  const cuData = input.parcele.filter((parcela) => parcela.dataCules?.startsWith(an))
+  // Anul de azi sau, la sfârșit de decembrie, un cules din ianuarie (vezi `estimeazaCules`).
+  const cuData = input.parcele.filter((parcela) => parcela.dataCules && (parcela.dataCules.startsWith(an) || parcela.dataCules > input.azi))
   if (cuData.length === 0) return gol('fara_data')
 
   const candidate = cuData.filter((parcela) => {

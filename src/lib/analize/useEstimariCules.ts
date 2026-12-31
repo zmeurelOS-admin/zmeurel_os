@@ -29,8 +29,8 @@ export function useEstimariCules(azi: string | null): { gata: boolean; estimari:
     if (!gata) return { gata, estimari }
     const manuale = culesQuery.data?.date ?? {}
     for (const parcela of (parceleQuery.data ?? []).filter(esteParcelaDeVanzare)) {
-      estimari.set(parcela.id, estimeazaCules({ parcelaId: parcela.id, an, manual: manuale[parcela.id] ?? null, recoltari: recoltariQuery.data ?? [] }))
+      estimari.set(parcela.id, estimeazaCules({ parcelaId: parcela.id, an, azi, manual: manuale[parcela.id] ?? null, recoltari: recoltariQuery.data ?? [] }))
     }
     return { gata, estimari }
-  }, [an, culesQuery.data, culesQuery.isSuccess, parceleQuery.data, parceleQuery.isSuccess, recoltariQuery.data, recoltariQuery.isSuccess])
+  }, [an, azi, culesQuery.data, culesQuery.isSuccess, parceleQuery.data, parceleQuery.isSuccess, recoltariQuery.data, recoltariQuery.isSuccess])
 }
