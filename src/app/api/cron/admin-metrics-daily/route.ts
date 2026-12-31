@@ -34,18 +34,21 @@ function raporteaza(error: unknown, pas: string) {
   return { ok: false as const, motiv: 'eroare' as const }
 }
 
-/** Tabelele de măsurare (promptul 50): vizite peste 12 luni, erori din browser peste 90 de zile. */
-async function curataMasurarea(supabase: Supabase) {
+/**
+ * `curata_masurarea` (promptul 50): vizite peste 12 luni, erori din browser peste 90 de zile.
+ * `curata_incercarile_de_cont` (promptul 53): amprentele de la conturile noi, peste 2 zile.
+ */
+async function curata(supabase: Supabase, functie: 'curata_masurarea' | 'curata_incercarile_de_cont') {
   try {
-    const { data, error } = await supabase.rpc('curata_masurarea')
+    const { data, error } = await supabase.rpc(functie)
     if (!error) return { ok: true as const, sterse: data }
     // Fără migrare nu e nimic de curățat și nimic de raportat.
     if (error.code === 'PGRST202' || error.code === '42883') {
       return { ok: false as const, motiv: 'lipseste_migrarea' as const }
     }
-    return raporteaza(error, 'curata_masurarea')
+    return raporteaza(error, functie)
   } catch (error) {
-    return raporteaza(error, 'curata_masurarea')
+    return raporteaza(error, functie)
   }
 }
 
@@ -83,10 +86,11 @@ export async function GET(request: Request) {
 
   const supabase = getSupabaseAdmin()
   // Pașii sunt independenți: fiecare își prinde și își raportează eroarea, deci unul picat nu îi oprește pe ceilalți.
-  const curatare = await curataMasurarea(supabase)
+  const curatare = await curata(supabase, 'curata_masurarea')
+  const incercari = await curata(supabase, 'curata_incercarile_de_cont')
   const metrici = await scrieMetricile(supabase)
   const conversatiiAi = await stergeConversatiileVechi(supabase)
 
-  const picat = [curatare, metrici, conversatiiAi].some((pas) => 'motiv' in pas && pas.motiv === 'eroare')
-  return NextResponse.json({ ok: !picat, curatare, metrici, conversatiiAi }, { status: picat ? 500 : 200 })
+  const picat = [curatare, incercari, metrici, conversatiiAi].some((pas) => 'motiv' in pas && pas.motiv === 'eroare')
+  return NextResponse.json({ ok: !picat, curatare, incercari, metrici, conversatiiAi }, { status: picat ? 500 : 200 })
 }

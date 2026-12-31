@@ -5344,9 +5344,17 @@ export type Database = {
           tip_interventie: string | null
         }[]
       }
+      curata_incercarile_de_cont: {
+        Args: never
+        Returns: number
+      }
       curata_masurarea: {
         Args: never
         Returns: Json
+      }
+      ia_loc_cont_nou: {
+        Args: { p_amprenta: string; p_fel: string }
+        Returns: boolean
       }
       lansare_conturi: {
         Args: { p_cu_test?: boolean; p_de: string; p_pana: string }

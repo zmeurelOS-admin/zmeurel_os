@@ -10,8 +10,9 @@ vi.mock('@/lib/supabase/admin', () => ({
     rpc: async (nume: string, args?: { p_date?: string }) => {
       apeluri.push(nume)
       if (args?.p_date) zile.push(args.p_date)
-      if (!raspunsuri[nume]) throw new Error(`fără răspuns pentru ${nume}`)
-      return raspunsuri[nume]
+      const raspuns = raspunsuri[nume] ?? (nume === 'curata_incercarile_de_cont' ? { data: 0, error: null } : undefined)
+      if (!raspuns) throw new Error(`fără răspuns pentru ${nume}`)
+      return raspuns
     },
     from: (tabel: string) => ({
       delete: () => ({
@@ -95,6 +96,23 @@ describe('/api/cron/admin-metrics-daily', () => {
     const raspuns = await GET(cerere())
     expect(raspuns.status).toBe(200)
     expect((await raspuns.json()).curatare).toEqual({ ok: false, motiv: 'lipseste_migrarea' })
+    expect(captureApiError).not.toHaveBeenCalled()
+  })
+
+  it('încercările de cont se curăță separat: o eroare acolo nu oprește restul, iar fără migrare nu se raportează', async () => {
+    raspunsuri = {
+      curata_masurarea: curatat,
+      curata_incercarile_de_cont: { data: null, error: { message: 'boom', code: 'XX000' } },
+      refresh_tenant_metrics_daily: scris,
+    }
+    const raspuns = await GET(cerere())
+    expect(raspuns.status).toBe(500)
+    expect(await raspuns.json()).toMatchObject({ curatare: { ok: true }, incercari: { ok: false }, metrici: { ok: true } })
+    expect(pasiRaportati()).toEqual(['curata_incercarile_de_cont'])
+
+    captureApiError.mockClear()
+    raspunsuri.curata_incercarile_de_cont = { data: null, error: { message: 'nu există', code: 'PGRST202' } }
+    expect((await GET(cerere())).status).toBe(200)
     expect(captureApiError).not.toHaveBeenCalled()
   })
 

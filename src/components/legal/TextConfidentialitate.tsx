@@ -26,6 +26,10 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
           </li>
           <li><b>Folosirea aplicației:</b> ce ecrane deschizi și ce salvezi, ca să vedem unde se încurcă lumea.</li>
           <li><b>Erori tehnice:</b> mesajul erorii, pagina, versiunea și browserul. Nu ce ai scris în câmpuri.</li>
+          <li>
+            <b>Conturile și demo-urile noi:</b> un cod făcut din adresa de internet, ca să nu facă cineva mii de conturi. Din cod nu
+            aflăm adresa.
+          </li>
           <li><b>Vizitele pe paginile publice:</b> vezi „Numărarea vizitelor”, mai jos.</li>
         </Lista>
         <p>Noi (echipa {APP_NAME}) putem vedea datele contului tău, ca să te ajutăm și ca să reparăm probleme.</p>
@@ -49,6 +53,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
           <li>Dacă ești operator în ferma altcuiva, ce ai notat rămâne în fermă și după ce îți ștergi contul.</li>
           <li>Vizitele numărate: cel mult 12 luni. Ce ține de contul tău, cât ai contul.</li>
           <li>Erorile tehnice: cel mult 90 de zile.</li>
+          <li>Codul din adresa de internet, la conturile și demo-urile noi: cel mult 3 zile.</li>
           <li>Demo-ul e cu date de probă. Nu pune în el date adevărate.</li>
         </Lista>
       </Sectiune>

@@ -29,7 +29,7 @@ export interface Operator {
 export const OPERATOR: Operator | null = null
 
 /** Versiunea textelor din Termeni și Confidențialitate (ziua lor); se notează la contul nou. */
-export const VERSIUNE_TERMENI = '2026-12-30'
+export const VERSIUNE_TERMENI = '2026-12-31'
 
 export const DEFAULT_APP_URL = 'https://caietulfermei.ro'
 
