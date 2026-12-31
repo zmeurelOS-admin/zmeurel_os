@@ -16,6 +16,7 @@ import { unreadNotificationsQueryKey } from '@/lib/notifications/useUnreadCount'
 import { useIdDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 import { groupNotificationsByDay, notificationTimeLabel } from './group'
 
@@ -78,7 +79,7 @@ export function NotificariPageClient() {
     setError(null)
     loadPage(0, false)
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Nu am putut încărca notificările.')
+        if (!cancelled) setError(textEroare(cause, 'Nu am putut încărca notificările.'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -103,7 +104,7 @@ export function NotificariPageClient() {
     try {
       await loadPage(nextOffset, true)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Nu am putut încărca notificările.')
+      setError(textEroare(cause, 'Nu am putut încărca notificările.'))
     } finally {
       setLoadingMore(false)
     }

@@ -3,6 +3,7 @@ import { citesteDupaDrepturi, type RandMinim } from "@/lib/supabase/drum-minim"
 import { getTenantId } from "@/lib/tenant/get-tenant"
 import { completeazaCulturiSolar, solariiFaraCultura, type RandCulturaSolar } from "@/lib/parcele/culturi-solar"
 import type { Tables, TablesInsert, TablesUpdate } from "@/types/supabase"
+import { esteIdulExistent } from "@/lib/supabase/idempotency"
 
 /** Coloane încărcate în listă / după insert / update (aliniat la dashboard și module). */
 const PARCELA_LIST_SELECT =
@@ -196,8 +197,9 @@ async function citesteParcelaTabel(id: string): Promise<Parcela | null> {
 // CREATE
 // =====================
 
+/** `input.id` = cheia formularului: aceeași la reîncercare, deci o parcelă salvată cu răspunsul pierdut nu se dublează. */
 export async function createParcela(
-  input: CreateParcelaInput
+  input: CreateParcelaInput & { id?: string }
 ): Promise<Parcela> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
@@ -211,6 +213,10 @@ export async function createParcela(
     .select(PARCELA_LIST_SELECT)
     .single()
 
+  if (input.id && esteIdulExistent(error)) {
+    const existenta = await citesteParcelaTabel(input.id)
+    if (existenta) return existenta
+  }
   if (error) throw error
 
   return data

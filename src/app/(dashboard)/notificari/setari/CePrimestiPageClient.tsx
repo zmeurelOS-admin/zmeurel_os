@@ -28,6 +28,7 @@ import {
 } from '@/lib/notifications/preferinte-client'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export function CePrimestiPageClient({
   localitate,
@@ -61,7 +62,7 @@ export function CePrimestiPageClient({
       await savePreferinteNotificari(next)
     } catch (cause) {
       queryClient.setQueryData(preferinteNotificariQueryKey, previous)
-      setError(cause instanceof Error && cause.message ? cause.message : 'Nu s-a salvat. Încearcă din nou.')
+      setError(textEroare(cause, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setSaving(false)
     }

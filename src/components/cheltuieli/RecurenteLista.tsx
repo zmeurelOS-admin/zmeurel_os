@@ -20,6 +20,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { stergeRegula } from '@/lib/supabase/queries/cheltuieli-recurente'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 import { CategorieIcon } from './CategorieIcon'
 
@@ -66,7 +67,7 @@ export function RecurenteLista({ open, onOpenChange, reguli, randuri, onNoua, on
       setAleasaId(null)
       setConfirmare(false)
     } catch (cause) {
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu s-a șters.')
+      setEroare(textEroare(cause, 'Nu s-a șters.'))
     } finally {
       setStergere(null)
     }

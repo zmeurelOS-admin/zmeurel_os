@@ -39,6 +39,7 @@ import { aziRo, ZiCuDataRo, ziCuDataRo, ziRelativaRo } from '@/lib/tratamente/zi
 import { toast } from '@/lib/ui/toast'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 function subscribeToDayChange(onChange: () => void) {
   const timer = window.setInterval(onChange, 60_000)
@@ -114,7 +115,7 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
       setScoateOpen(false)
       toast.success('Capcanele au fost scoase. Rămân în istoric și în registru.')
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
     } finally {
       setBusy(false)
     }

@@ -61,6 +61,7 @@ import { aziRo, ziCuDataRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 function subscribeToDayChange(onChange: () => void) {
   const timer = window.setInterval(onChange, 60_000)
@@ -144,7 +145,7 @@ export function PlanIntregClient({ planId, inPanou = false }: { planId: string; 
       toast.success(succes)
       setFoaie(null)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      toast.error(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setBusy(false)
     }

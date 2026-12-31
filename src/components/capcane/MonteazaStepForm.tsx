@@ -25,6 +25,7 @@ import { monteazaCapcane } from '@/lib/supabase/queries/capcane'
 import { ZiCuDataRo, zileText } from '@/lib/tratamente/zile'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { emojiTip } from './IconitaTip'
 import { PozaRand, type PozaAleasa } from './PozaRand'
@@ -115,8 +116,8 @@ export function MonteazaStepForm({ open, onOpenChange, todayIso, parcele, parcel
       hapticError()
       if (liveKeyRef.current !== key) return
       setSaving(false)
-      const message = error instanceof Error ? error.message : ''
-      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Montează”: nu se dublează.' : message || 'Nu s-a salvat.')
+      const message = mesajBrut(error)
+      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Montează”: nu se dublează.' : textEroare(message, 'Nu s-a salvat.'))
       form.markFailed()
     }
   }

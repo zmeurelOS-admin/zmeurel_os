@@ -31,6 +31,7 @@ import { getTenantId, resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { citesteCheie, scrieCheie, stergeCheie } from '@/lib/storage/chei'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Step = 'alegere' | 'tip' | 'asteptare'
 
@@ -189,7 +190,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
         setFacute(new Set<PasDemo>(['cont', 'date']))
         setStep('asteptare')
         verificaSiIntra(tipInLucru, 60_000).catch((cause: unknown) => {
-          if (activ) setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu am putut porni demo-ul.')
+          if (activ) setEroare(textEroare(cause, 'Nu am putut porni demo-ul.'))
         })
         return
       }
@@ -220,7 +221,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
       }
       await verificaSiIntra(tip)
     } catch (cause) {
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu am putut porni demo-ul.')
+      setEroare(textEroare(cause, 'Nu am putut porni demo-ul.'))
     }
   }
 
@@ -239,7 +240,7 @@ export function StartPageClient({ deschideDemo }: { deschideDemo: boolean }) {
       window.location.assign(data.url)
     } catch (cause) {
       setGoogle(false)
-      setEroareGoogle(cause instanceof Error && cause.message ? cause.message : 'Nu am putut porni contul cu Google.')
+      setEroareGoogle(textEroare(cause, 'Nu am putut porni contul cu Google.'))
     }
   }
 

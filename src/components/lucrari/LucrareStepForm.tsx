@@ -46,6 +46,7 @@ import { textParcele } from '@/lib/tratamente/jurnal'
 import { ZiCuDataRo, ziCuDataRo } from '@/lib/tratamente/zile'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export interface ParcelaLucrare {
   id: string
@@ -81,11 +82,11 @@ const STEPS = ['tip', 'detalii'] as const
 const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 function mesajEroare(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error ?? '')
+  const message = mesajBrut(error)
   const code = (error as { code?: string } | null)?.code
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: lucrarea nu se dublează.'
   if (code === '42501' || /row-level security/i.test(message)) return 'Nu ai drept de scriere pe lucrări. Cere-i proprietarului fermei acces.'
-  return message || 'Lucrarea nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Lucrarea nu s-a salvat. Încearcă din nou.')
 }
 
 function startFrom(editing: RandLucrare | null | undefined, precompletare: PrecompletareLucrare | null | undefined, todayIso: string, planificare: boolean) {

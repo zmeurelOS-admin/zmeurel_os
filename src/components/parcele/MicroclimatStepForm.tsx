@@ -8,6 +8,7 @@ import { getConditiiMediuLabel } from '@/lib/parcele/culturi'
 import { numarRo } from '@/lib/parcele/formular-parcela'
 import { createSolarClimateLog } from '@/lib/supabase/queries/solar-tracking'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export interface MicroclimatStepFormProps {
   open: boolean
@@ -61,7 +62,7 @@ export function MicroclimatStepForm({ open, onOpenChange, parcelaId, parcelaNume
       form.markSuccess()
     } catch (error) {
       hapticError()
-      setSaveError(error instanceof Error && error.message ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      setSaveError(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
       form.markFailed()
     } finally {
       setSaving(false)

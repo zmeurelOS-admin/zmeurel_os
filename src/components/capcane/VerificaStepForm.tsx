@@ -40,6 +40,7 @@ import { anuntaPestePrag, incarcaPozaCapcana, salveazaVerificare } from '@/lib/s
 import { zileText } from '@/lib/tratamente/zile'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { IconitaTip } from './IconitaTip'
 import { PozaRand, type PozaAleasa } from './PozaRand'
@@ -206,8 +207,8 @@ export function VerificaStepForm({ open, onOpenChange, todayIso, grupuri, verifi
       hapticError()
       if (liveKeyRef.current !== key) return
       setSaving(false)
-      const message = error instanceof Error ? error.message : ''
-      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.' : message || 'Nu s-a salvat.')
+      const message = mesajBrut(error)
+      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.' : textEroare(message, 'Nu s-a salvat.'))
       form.markFailed()
     }
   }

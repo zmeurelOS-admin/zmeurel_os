@@ -21,6 +21,7 @@ import {
 import type { AnalizaRow } from '@/lib/analize/model'
 import { incarcaFisierAnaliza, salveazaRezultat } from '@/lib/supabase/queries/analize'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type RandSubstanta = { cheie: string; substanta: string; valoare: string; limita: string }
 
@@ -99,7 +100,7 @@ export function RezultatStepForm({ open, onOpenChange, analiza, todayIso, onSave
     try {
       schimba('buletinPath', await incarcaFisierAnaliza(file, 'buletin'))
     } catch (error) {
-      setEroare(error instanceof Error && error.message ? error.message : 'Buletinul nu s-a încărcat.')
+      setEroare(textEroare(error, 'Buletinul nu s-a încărcat.'))
     } finally {
       setUploading(false)
     }
@@ -122,7 +123,7 @@ export function RezultatStepForm({ open, onOpenChange, analiza, todayIso, onSave
       onSaved(rezultat)
       onOpenChange(false)
     } catch (error) {
-      setEroare(error instanceof Error && error.message ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      setEroare(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setSaving(false)
     }

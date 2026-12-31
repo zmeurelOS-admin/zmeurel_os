@@ -14,6 +14,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { salveazaDataCules } from '@/lib/supabase/queries/analize'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 function Insigna({ tone, children }: { tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral'; children: React.ReactNode }) {
   return (
@@ -78,7 +79,7 @@ export function CulesSiAnalizaParcela({
       setFoaie(false)
       toast.success(data ? `Culesul: ${dataLungaRo(data)}.` : 'Data culesului se estimează din nou.')
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
     } finally {
       setBusy(false)
     }

@@ -57,6 +57,7 @@ import { getRecoltari, type Recoltare } from '@/lib/supabase/queries/recoltari'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Legătura cu chatul AI (prin URL) ──────────────────────────────────────────
 
@@ -427,7 +428,7 @@ export function RecoltariPageClient() {
               </Button>
             }
           >
-            {(error as Error | null)?.message || 'Verifică internetul și încearcă din nou.'}
+            {textEroare(error, 'Verifică internetul și încearcă din nou.')}
           </Notice>
         ) : loading ? (
           <PageSkeleton />

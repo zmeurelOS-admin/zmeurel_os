@@ -17,6 +17,15 @@ export function isClientSyncConflict(error: ErrorLike): boolean {
   return text.includes('client_sync_id')
 }
 
+/**
+ * Tabelele fără `client_sync_id` (`parcele`, `culturi`, `produse`): cheia formularului e chiar `id`-ul rândului nou, deci
+ * un răspuns pierdut și „Salvează” din nou nu fac al doilea rând. 23505 pe cheia primară = rândul există deja.
+ */
+export function esteIdulExistent(error: ErrorLike): boolean {
+  if (!error || error.code !== '23505') return false
+  return `${error.constraint ?? ''} ${error.message ?? ''}`.includes('_pkey')
+}
+
 export type ClientSyncTable = 'comenzi' | 'clienti' | 'culegatori' | 'investitii'
 
 type LookupClient = {

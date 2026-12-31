@@ -24,6 +24,7 @@ import { curat } from '@/lib/propuneri/text'
 import { useSchemaFeatures } from '@/lib/schema-features'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { CardPropunere, type AlegerePeToate } from './CardPropunere'
 import { FormularPropunere, type FormularDeschis } from './FormularPropunere'
@@ -34,11 +35,11 @@ const faraAbonare = () => () => {}
 const RETEA = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 function mesajSalvare(error: unknown): string {
-  const message = error instanceof Error ? error.message : String((error as { message?: string } | null)?.message ?? '')
+  const message = mesajBrut(error)
   const code = (error as { code?: string } | null)?.code
   if (RETEA.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou: nu se dublează.'
   if (code === '42501' || /row-level security/i.test(message)) return 'Nu ai drept de scriere aici. Cere-i proprietarului fermei acces.'
-  return message || 'Nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Încearcă din nou.')
 }
 
 export function PropuneriClient() {

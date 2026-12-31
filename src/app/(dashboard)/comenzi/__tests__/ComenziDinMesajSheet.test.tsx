@@ -460,7 +460,7 @@ describe('ComenziDinMesajSheet', () => {
     })
 
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
-    await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith('Failed to fetch'))
+    await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith('Nu ai internet acum. Încearcă din nou când revine.'))
     await user.click(screen.getByRole('button', { name: 'Creează comanda' }))
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('order-1'))
 

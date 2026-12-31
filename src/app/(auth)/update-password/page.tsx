@@ -1,14 +1,19 @@
 'use client'
 
-import { FormEvent, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { AuthFrame } from '@/components/auth/AuthFrame'
-import { BigInput, Button, Notice } from '@/components/kit'
+import { BigInput, Button, Notice, buttonVariants } from '@/components/kit'
 import { getSupabase } from '@/lib/supabase/client'
+import { textEroareAuth } from '@/lib/ui/text-eroare'
 import { toast } from '@/lib/ui/toast'
 
-/** Parola nouă, după linkul din email. Logica e cea de dinainte (minimum 8 caractere, cele două la fel). */
+/**
+ * Parola nouă, după linkul din email (minimum 8 caractere, cele două la fel). Un link expirat, folosit deja sau deschis
+ * în alt browser nu pornește sesiunea: se spune din prima, cu butonul pentru altul, nu după ce omul scrie parola.
+ */
 export default function UpdatePasswordPage() {
   const router = useRouter()
   const supabase = useMemo(() => getSupabase(), [])
@@ -16,6 +21,24 @@ export default function UpdatePasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [eroare, setEroare] = useState<string | null>(null)
+  const [link, setLink] = useState<'verific' | 'bun' | 'expirat'>('verific')
+
+  useEffect(() => {
+    let activ = true
+    // Supabase întoarce linkul stricat cu `error_code` în adresă (după `#` sau `?`).
+    const cuEroare = /[#?&]error(_code)?=/.test(window.location.href)
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (activ) setLink(cuEroare || !data.session ? 'expirat' : 'bun')
+      })
+      .catch(() => {
+        if (activ) setLink('bun') // nu știm: încercarea de salvare spune ce e
+      })
+    return () => {
+      activ = false
+    }
+  }, [supabase])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -33,16 +56,29 @@ export default function UpdatePasswordPage() {
     const { error } = await supabase.auth.updateUser({ password })
     setLoading(false)
     if (error) {
-      setEroare(error.message || 'Parola nu s-a schimbat. Încearcă din nou.')
+      setEroare(textEroareAuth(error, 'Parola nu s-a schimbat.'))
       return
     }
     toast.success('Parola a fost schimbată.')
     router.push('/dashboard')
   }
 
+  if (link === 'expirat') {
+    return (
+      <AuthFrame title="Parolă nouă" intro="Linkul din email nu mai merge." backHref="/login">
+        <Notice tone="warning" title="Linkul a expirat sau a fost deja folosit">
+          Un link merge o singură dată și doar în browserul din care l-ai cerut. Cere altul: vine în câteva minute.
+        </Notice>
+        <Link href="/reset-password-request" className={buttonVariants({ variant: 'primary', size: 'touch-lg', className: 'w-full' })}>
+          Cere alt link
+        </Link>
+      </AuthFrame>
+    )
+  }
+
   return (
     <AuthFrame title="Parolă nouă" intro="Alege o parolă pentru cont.">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         <BigInput
           id="new-password"
           label="Parolă nouă"
@@ -63,7 +99,7 @@ export default function UpdatePasswordPage() {
           required
         />
         {eroare ? <Notice tone="danger" title={eroare} /> : null}
-        <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={loading}>
+        <Button type="submit" variant="primary" size="touch-lg" className="w-full" loading={loading || link === 'verific'}>
           Salvează parola
         </Button>
       </form>

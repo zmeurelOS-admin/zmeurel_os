@@ -14,6 +14,7 @@ import type { ProdusCatalog } from '@/lib/tratamente/model'
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { LinieEditor } from './LinieEditor'
 
@@ -81,9 +82,9 @@ export function LinieStepForm({ open, onOpenChange, planId, culturaTip, stadii, 
     } catch (error) {
       hapticError()
       if (liveKeyRef.current !== key) return
-      const message = error instanceof Error ? error.message : ''
+      const message = mesajBrut(error)
       setSaving(false)
-      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou: linia nu se dublează.' : message || 'Linia nu s-a salvat.')
+      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou: linia nu se dublează.' : textEroare(message, 'Linia nu s-a salvat.'))
       form.markFailed()
     }
   }
@@ -106,7 +107,7 @@ export function LinieStepForm({ open, onOpenChange, planId, culturaTip, stadii, 
       adaugaProdus(produs)
       return null
     } catch (error) {
-      return error instanceof Error ? error.message : 'Produsul nu s-a salvat.'
+      return textEroare(error, 'Produsul nu s-a salvat.')
     }
   }
 

@@ -35,18 +35,19 @@ import type { ProdusCatalog } from '@/lib/tratamente/model'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 const STEPS = ['produs', 'cantitate'] as const
 const FIELDS = ['cantitate', 'pret'] as const
-const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
+const NETWORK_ERROR = /nu ai internet|failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 type Vedere = null | 'produs-nou' | 'data' | 'furnizor' | 'renunta' | 'sigur'
 type Bon = { blob: Blob; previewUrl: string } | null
 
 function mesajEroare(error: unknown): string {
-  const message = (error as { userMessage?: string } | null)?.userMessage || (error instanceof Error ? error.message : String(error ?? ''))
+  const message = mesajBrut(error)
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.'
-  return message || 'Nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Încearcă din nou.')
 }
 
 const unitateImplicita = (produs: Pick<ProdusCatalog, 'tip'> | null): UnitateStoc =>

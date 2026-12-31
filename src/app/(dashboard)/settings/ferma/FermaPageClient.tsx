@@ -15,6 +15,7 @@ import { getSupabase } from '@/lib/supabase/client'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { isValidRomanianPhone, normalizePhone } from '@/lib/utils/phone'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type LocationState =
   | { kind: 'saved' }
@@ -98,7 +99,7 @@ export function FermaPageClient({
       toast.success('Datele fermei au fost salvate.')
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+      setError(textEroare(cause, SAVE_ERROR_MESSAGE))
     } finally {
       setSaving(false)
     }
@@ -119,7 +120,7 @@ export function FermaPageClient({
       setLocation({ kind: 'just-saved', accuracyM: Math.max(1, Math.round(position.accuracyM)) })
       toast.success('Locul fermei a fost salvat.')
     } catch (cause) {
-      setLocationError(cause instanceof Error && cause.message ? cause.message : 'Locația nu e disponibilă acum.')
+      setLocationError(textEroare(cause, 'Locația nu e disponibilă acum.'))
     } finally {
       setLocating(false)
     }

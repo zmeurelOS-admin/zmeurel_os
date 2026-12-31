@@ -207,12 +207,12 @@ async function scheduleAutoManoperaSync(params: {
 function toSchemaAwareError(error: RecoltareRpcError | null): Error {
   const message = (error?.message || '').toLowerCase()
   if (message.includes('kg_cal1') || message.includes('schema cache') || message.includes('could not find')) {
-    return new Error('Coloana kg_cal1 lipseste din baza de date. Va rugam actualizati schema.')
+    return new Error('Recoltarea nu s-a salvat. Încearcă din nou peste câteva minute.')
   }
   if (error instanceof Error) {
     return error
   }
-  return new Error(error?.message || 'Operatiunea pe recoltari a esuat.')
+  return new Error(error?.message || 'Recoltarea nu s-a salvat. Încearcă din nou.')
 }
 
 /**
@@ -263,7 +263,7 @@ async function getRecoltariDinTabel(): Promise<Recoltare[]> {
   if (error) {
     const message = (error.message || '').toLowerCase()
     if (message.includes('kg_cal1') || message.includes('schema cache') || message.includes('could not find')) {
-      throw new Error('Coloana kg_cal1 lipseste din baza de date. Va rugam actualizati schema.')
+      throw new Error('Recoltarea nu s-a salvat. Încearcă din nou peste câteva minute.')
     }
     throw error
   }
@@ -351,7 +351,7 @@ export async function createRecoltare(input: CreateRecoltareInput): Promise<Reco
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Operatiunea pe recoltari a esuat.',
+      error: error instanceof Error ? error.message : 'Recoltarea nu s-a salvat. Încearcă din nou.',
     }
   }
 }
@@ -426,7 +426,7 @@ export async function updateRecoltare(id: string, input: UpdateRecoltareInput): 
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Operatiunea pe recoltari a esuat.',
+      error: error instanceof Error ? error.message : 'Recoltarea nu s-a salvat. Încearcă din nou.',
     }
   }
 }
@@ -473,7 +473,7 @@ export async function deleteRecoltare(id: string): Promise<DeleteRecoltareResult
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Operatiunea pe recoltari a esuat.',
+      error: error instanceof Error ? error.message : 'Recoltarea nu s-a salvat. Încearcă din nou.',
     }
   }
 }

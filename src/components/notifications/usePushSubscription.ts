@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -169,7 +170,7 @@ export function usePushSubscription() {
         console.info('[push] pushManager.subscribe succeeded')
       } catch (e) {
         console.error('[push] pushManager.subscribe', e)
-        setSubscribeError(e instanceof Error ? e.message : 'Eroare la subscribe în browser.')
+        setSubscribeError(textEroare(e, 'Notificările nu s-au putut porni pe telefonul ăsta.'))
         return false
       }
 
@@ -186,7 +187,7 @@ export function usePushSubscription() {
       return true
     } catch (e) {
       console.error('[push] subscribe', e)
-      setSubscribeError(e instanceof Error ? e.message : 'Eroare necunoscută.')
+      setSubscribeError(textEroare(e, 'Notificările nu s-au putut porni.'))
       return false
     }
   }, [isSupported, vapidPublic])

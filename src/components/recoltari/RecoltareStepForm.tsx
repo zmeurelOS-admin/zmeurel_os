@@ -55,6 +55,7 @@ import {
   updateRecoltare,
   type Recoltare,
 } from '@/lib/supabase/queries/recoltari'
+import { textEroare } from '@/lib/ui/text-eroare'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
@@ -147,7 +148,7 @@ function readableSaveError(message: string, mode: 'create' | 'edit'): string {
       : 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează modificările”.'
   }
   const known = Object.keys(SERVER_MESSAGES).find((code) => message.includes(code))
-  return known ? SERVER_MESSAGES[known] : message
+  return known ? SERVER_MESSAGES[known] : textEroare(message, 'Recoltarea nu s-a salvat.')
 }
 
 const dayOnly = (value: string | null | undefined) => String(value ?? '').slice(0, 10)

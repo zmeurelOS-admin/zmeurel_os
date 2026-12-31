@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils'
 import { PrognozaZile, PuneLoculFermei } from './PrognozaZile'
 import { useTotalEstimari } from '@/components/parcele/useTotalEstimari'
 import { textAcoperire, textProgres } from '@/lib/parcele/estimare'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 type MeteoLike = {
   current?: { temp: number | null; windSpeed: number | null } | null
@@ -171,7 +172,7 @@ export function Acasa({
       }
       await queryClient.invalidateQueries({ queryKey: farmSettingsQueryKey })
     } catch (cause) {
-      toast.error(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+      toast.error(textEroare(cause, SAVE_ERROR_MESSAGE))
     } finally {
       setAnswering(null)
     }
@@ -192,8 +193,8 @@ export function Acasa({
           : 'Notat ca făcut azi.',
       )
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : ''
-      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe tratamente.' : message || 'Nu s-a salvat. Încearcă din nou.')
+      const message = mesajBrut(cause)
+      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe tratamente.' : textEroare(message, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setMarcand(null)
     }
@@ -229,8 +230,8 @@ export function Acasa({
       void queryClient.invalidateQueries({ queryKey: queryKeys.activitati })
       toast.success('Notată ca făcută azi.')
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : ''
-      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe lucrări.' : message || 'Nu s-a salvat. Încearcă din nou.')
+      const message = mesajBrut(cause)
+      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe lucrări.' : textEroare(message, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setMarcand(null)
     }

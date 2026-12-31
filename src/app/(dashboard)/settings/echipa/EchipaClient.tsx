@@ -12,6 +12,7 @@ import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { incarcaEchipa, type MembruEchipa } from '@/lib/echipa/api'
 import { initialeNume, numeProprietar, randMembru } from '@/lib/echipa/drepturi'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 const AVATAR_TON: Record<'proprietar' | 'operator' | 'livrator', string> = {
   proprietar: 'bg-primary-soft text-primary',
@@ -56,7 +57,7 @@ export function EchipaClient() {
     try {
       setMembri(await incarcaEchipa())
     } catch (cause) {
-      setEroare(cause instanceof Error ? cause.message : 'Nu am putut încărca echipa.')
+      setEroare(textEroare(cause, 'Nu am putut încărca echipa.'))
     } finally {
       setLoading(false)
     }

@@ -20,6 +20,7 @@ import { invitaLivrator, invitaOperator } from '@/lib/echipa/api'
 import { accesDinCiorna, areVreunModul, ciornaGoala, type CiornaDrepturi } from '@/lib/echipa/drepturi'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Rol = 'operator' | 'livrator'
 
@@ -95,7 +96,7 @@ export function InvitaStepForm({ open, onOpenChange, onInvited }: InvitaStepForm
       onInvited?.(draft.rol)
     } catch (cause) {
       hapticError()
-      setSaveError(cause instanceof Error && cause.message ? cause.message : 'Nu am putut genera linkul.')
+      setSaveError(textEroare(cause, 'Nu am putut genera linkul.'))
       form.markFailed({ rol: draft.rol })
     } finally {
       inFlight.current = false

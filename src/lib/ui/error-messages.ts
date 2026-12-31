@@ -1,3 +1,5 @@
+import { TEXT_FARA_INTERNET, esteTehnic } from '@/lib/ui/text-eroare'
+
 type ErrorLike = {
   message?: string
   code?: string
@@ -10,7 +12,7 @@ type ErrorLike = {
 const GENERIC_SAVE_MESSAGE = 'Nu s-a putut salva. Încearcă din nou.'
 const PERMISSION_MESSAGE = 'Nu ai permisiunea pentru această operație.'
 const ACCESS_DENIED_MESSAGE = 'Accesul a fost refuzat.'
-const NETWORK_MESSAGE = 'Nu s-a putut conecta la server.'
+const NETWORK_MESSAGE = TEXT_FARA_INTERNET
 
 function normalizeText(value: string): string {
   return value
@@ -115,7 +117,6 @@ export function toUserFacingErrorMessage(
   if (isPermissionError(candidate, normalizedMessage)) return PERMISSION_MESSAGE
   if (isNetworkError(candidate, normalizedMessage)) return NETWORK_MESSAGE
   if (isValidationMessage(normalizedMessage)) return rawMessage
-  if (looksTechnical(normalizedMessage)) return fallbackMessage
   if (
     normalizedMessage.includes('seed') ||
     normalizedMessage.includes('tabele:') ||
@@ -124,6 +125,7 @@ export function toUserFacingErrorMessage(
   ) {
     return rawMessage
   }
+  if (looksTechnical(normalizedMessage) || esteTehnic(rawMessage)) return fallbackMessage
   if (normalizedMessage.startsWith('error') || normalizedMessage.startsWith('eroare')) {
     return fallbackMessage
   }

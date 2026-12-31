@@ -18,6 +18,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Importă din fișier ────────────────────────────────────────────────────────
 
@@ -60,7 +61,7 @@ export function ImportClientiSheet({ open, onOpenChange }: ImportClientiSheetPro
     try {
       setPreview(await parseClientFile(file))
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Nu am putut citi fișierul.')
+      setError(textEroare(cause, 'Nu am putut citi fișierul.'))
     } finally {
       setReading(false)
     }
@@ -76,7 +77,7 @@ export function ImportClientiSheet({ open, onOpenChange }: ImportClientiSheetPro
       setResult(outcome)
       setPreview(null)
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Clienții nu s-au salvat.')
+      setError(textEroare(cause, 'Clienții nu s-au salvat.'))
     } finally {
       setProgress(null)
     }
@@ -242,7 +243,7 @@ export function WhatsappMessageSheet({ open, onOpenChange, message, onSaved }: W
       toast.success('Mesaj salvat.')
       onOpenChange(false)
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Mesajul nu s-a salvat.')
+      setError(textEroare(cause, 'Mesajul nu s-a salvat.'))
     } finally {
       setSaving(false)
     }

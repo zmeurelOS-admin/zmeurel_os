@@ -56,12 +56,13 @@ import { toast } from '@/lib/ui/toast'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { mesajBrut } from '@/lib/ui/text-eroare'
 
 /** Parametrii trimiși de chatul AI (și păstrați de redirecționarea din `/activitati-agricole`). */
 const PARAMETRI_AI = ['openForm', 'tip', 'parcela', 'parcela_id', 'parcela_label', 'produs', 'doza', 'data', 'observatii', 'edit'] as const
 
 function eroareScriere(error: unknown, fallback: string): string {
-  const message = error instanceof Error ? error.message : ''
+  const message = mesajBrut(error)
   const code = (error as { code?: string } | null)?.code
   if (code === '42501' || /row-level security|42501/i.test(message)) return message.startsWith('Doar') ? message : 'Nu ai drept de scriere pe lucrări.'
   return message || fallback

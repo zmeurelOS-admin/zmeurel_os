@@ -52,6 +52,7 @@ import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { LinieEditor } from './LinieEditor'
 
@@ -198,9 +199,9 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
     } catch (error) {
       hapticError()
       if (liveKeyRef.current !== key) return
-      const message = error instanceof Error ? error.message : ''
+      const message = mesajBrut(error)
       setSaving(false)
-      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou: planul nu se dublează.' : message || 'Planul nu s-a salvat.')
+      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou: planul nu se dublează.' : textEroare(message, 'Planul nu s-a salvat.'))
       form.markFailed()
     }
   }
@@ -212,7 +213,7 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
       adaugaProdus(produs)
       return null
     } catch (error) {
-      return error instanceof Error ? error.message : 'Produsul nu s-a salvat.'
+      return textEroare(error, 'Produsul nu s-a salvat.')
     }
   }
 

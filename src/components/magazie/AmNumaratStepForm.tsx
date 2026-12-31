@@ -26,6 +26,7 @@ import { creeazaProdusFerma, type TipProdusNou } from '@/lib/supabase/queries/tr
 import type { ProdusCatalog } from '@/lib/tratamente/model'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 const STEPS = ['produs', 'cantitate'] as const
 const FIELDS = ['real'] as const
@@ -102,7 +103,7 @@ export function AmNumaratStepForm({ open, onOpenChange, todayIso, catalog, stoc,
       alege({ id: nou.id, nume: nou.nume_comercial, tip: nou.tip })
       return null
     } catch (error) {
-      return error instanceof Error ? error.message : 'Produsul nu s-a salvat.'
+      return textEroare(error, 'Produsul nu s-a salvat.')
     }
   }
 
@@ -129,8 +130,8 @@ export function AmNumaratStepForm({ open, onOpenChange, todayIso, catalog, stoc,
       hapticError()
       if (liveKeyRef.current !== key) return
       setSaving(false)
-      const message = error instanceof Error ? error.message : ''
-      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.' : message || 'Nu s-a salvat.')
+      const message = mesajBrut(error)
+      setSaveError(NETWORK_ERROR.test(message) ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.' : textEroare(message, 'Nu s-a salvat.'))
       form.markFailed()
     }
   }

@@ -66,6 +66,7 @@ import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 import { usePlataIncasata } from '@/components/registru/usePlataIncasata'
 import { useComandaActions } from './useComandaActions'
@@ -107,7 +108,7 @@ function livrareLabel(relative: string, date: string): string {
 }
 
 function errorText(cause: unknown, fallback: string): string {
-  return cause instanceof Error && cause.message ? cause.message : fallback
+  return textEroare(cause, fallback)
 }
 
 export function useComandaFisa({

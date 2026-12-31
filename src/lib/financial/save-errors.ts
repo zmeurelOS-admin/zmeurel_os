@@ -1,3 +1,5 @@
+import { TEXT_FARA_DREPT, TEXT_FARA_INTERNET, TEXT_SESIUNE, esteFaraInternet } from '@/lib/ui/text-eroare'
+
 type FinancialModule = 'cheltuieli' | 'investitii'
 
 type FinancialOperation =
@@ -182,31 +184,26 @@ function getDuplicateKind(constraint: string | undefined): FinancialMutationErro
 
 export const MESAJ_PARCELA_ALTA_FERMA = 'Parcela aleasă nu e din ferma ta. Alege alta sau „Toată ferma”.'
 
-function getUserMessage(kind: FinancialMutationErrorKind, module: FinancialModule, constraint?: string) {
+/** Ce vede omul: ce s-a întâmplat și ce să facă. Codul și mesajul bazei rămân în eroare, pentru jurnal. */
+function getUserMessage(kind: FinancialMutationErrorKind, rawMessage = '') {
+  if (esteFaraInternet(rawMessage)) return TEXT_FARA_INTERNET
   switch (kind) {
     case 'session_expired':
-      return 'Sesiunea a expirat. Autentifică-te din nou și încearcă iar.'
+      return TEXT_SESIUNE
     case 'tenant_unavailable':
-      return 'Contextul fermei nu este disponibil. Reîncarcă pagina și încearcă din nou.'
     case 'tenant_mismatch':
-      return 'Contextul fermei nu este sincronizat. Reîncarcă pagina înainte să salvezi.'
+      return 'Ferma nu s-a încărcat bine. Reîncarcă pagina și încearcă din nou.'
     case 'rpc_missing':
-      return 'Funcția necesară pentru salvare lipsește din baza de date. Aplică migrarea și reîncarcă schema PostgREST.'
     case 'schema_cache_unsynced':
-      return 'Schema bazei de date nu este sincronizată. Reîncarcă aplicația sau rulează reload schema în Supabase.'
+      return 'Nu s-a putut salva acum. Încearcă din nou peste câteva minute.'
     case 'permission_denied':
-      return module === 'cheltuieli' || module === 'investitii'
-        ? 'Nu ai permisiunea pentru a salva în acest modul.'
-        : 'Nu ai permisiunea pentru această operație.'
+      return TEXT_FARA_DREPT
     case 'duplicate_business_id':
-      return 'ID-ul generat pentru această înregistrare există deja în baza de date. Verifică secvența și reîncearcă.'
+      return 'Nu s-a putut salva. Apasă încă o dată „Salvează”.'
     case 'duplicate_record':
-      if (constraint?.includes('client_sync_id')) {
-        return 'Identificatorul de sincronizare există deja. Reîncarcă pagina și încearcă din nou.'
-      }
-      return 'Există deja o înregistrare care încalcă o regulă de unicitate.'
+      return 'E deja salvat. Închide formularul și verifică în listă.'
     case 'invalid_data':
-      return 'Datele trimise sunt invalide. Verifică formularul și încearcă din nou.'
+      return 'Ceva din formular nu e bun. Verifică suma, data și categoria, apoi încearcă din nou.'
     default:
       return 'Nu s-a putut salva. Încearcă din nou.'
   }
@@ -260,7 +257,7 @@ export function createFinancialMutationError(params: {
     kind,
     constraint,
     // Triggerul `cheltuieli_verifica_parcela` (promptul 44): parcela e a altei ferme.
-    userMessage: rawMessage.includes('PARCELA_ALTA_FERMA') ? MESAJ_PARCELA_ALTA_FERMA : getUserMessage(kind, params.module, constraint),
+    userMessage: rawMessage.includes('PARCELA_ALTA_FERMA') ? MESAJ_PARCELA_ALTA_FERMA : getUserMessage(kind, rawMessage),
   })
 }
 
@@ -277,7 +274,7 @@ export function createTenantMismatchFinancialError(params: {
     operation: 'current_tenant_id',
     tableOrRpc: 'public.current_tenant_id',
     kind: 'tenant_mismatch',
-    userMessage: getUserMessage('tenant_mismatch', params.module),
+    userMessage: getUserMessage('tenant_mismatch'),
   })
 }
 

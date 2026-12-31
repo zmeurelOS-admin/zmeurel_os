@@ -8,6 +8,7 @@ import type { IntrebareStadiu } from '@/lib/plan'
 import { queryKeys } from '@/lib/query-keys'
 import { createParcelaStadiuCanonic } from '@/lib/supabase/queries/parcela-stadii'
 import { toast } from '@/lib/ui/toast'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 /**
  * „A început înflorirea?” (pe fișa parcelei și în tab-ul Plan). „Da, de azi” notează stadiul următor cu ziua de azi
@@ -40,8 +41,8 @@ export function IntrebareStadiuCard({
       void queryClient.invalidateQueries({ queryKey: queryKeys.parcelaCultureStages(intrebare.parcelaId) })
       toast.success('Stadiul s-a schimbat de azi.')
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
-      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe parcele.' : message || 'Nu s-a salvat. Încearcă din nou.')
+      const message = mesajBrut(error)
+      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe parcele.' : textEroare(message, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setBusy(false)
     }

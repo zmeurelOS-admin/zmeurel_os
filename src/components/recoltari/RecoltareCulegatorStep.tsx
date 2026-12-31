@@ -11,6 +11,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { formatKg, splitWorkerName } from '@/lib/recoltari/day-view'
 import { createCulegator, updateCulegator, type Culegator } from '@/lib/supabase/queries/culegatori'
 import { areTarif, eroareTarif, poatePuneTarif, tarifValid as esteTarifValid } from '@/lib/culegatori/tarif'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Pasul 1: alegerea culegătorului ───────────────────────────────────────────
 
@@ -107,7 +108,7 @@ export function RecoltareCulegatorNou({ onCreated }: RecoltareCulegatorNouProps)
       void queryClient.invalidateQueries({ queryKey: queryKeys.culegatori })
       onCreated(created)
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Culegătorul nu s-a salvat.')
+      setError(textEroare(cause, 'Culegătorul nu s-a salvat.'))
     } finally {
       inFlight.current = false
       setSaving(false)
@@ -187,7 +188,7 @@ export function RecoltareTarifCulegator({ culegator, onSaved }: RecoltareTarifCu
       void queryClient.invalidateQueries({ queryKey: queryKeys.culegatori })
       onSaved({ ...culegator, ...updated })
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Tariful nu s-a salvat.')
+      setError(textEroare(cause, 'Tariful nu s-a salvat.'))
     } finally {
       setSaving(false)
     }

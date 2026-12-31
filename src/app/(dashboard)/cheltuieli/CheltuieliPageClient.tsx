@@ -69,6 +69,7 @@ import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { useDeschideDinUrl } from '@/lib/ui/useDeschideDinUrl'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Tab = 'cheltuieli' | 'investitii'
 
@@ -92,7 +93,7 @@ const FORM_QUERY_PARAMS = ['add', 'openForm', 'suma', 'data', 'descriere', 'cate
 type Row = { kind: 'cheltuiala'; row: Cheltuiala } | { kind: 'investitie'; row: Investitie }
 
 function errorText(cause: unknown, fallback: string): string {
-  return (cause as { userMessage?: string } | null)?.userMessage || (cause instanceof Error && cause.message ? cause.message : fallback)
+  return textEroare(cause, fallback)
 }
 
 /**

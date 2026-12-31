@@ -173,6 +173,8 @@ export default defineConfig(({ mode }) => {
         'src/lib/supabase/queries/__tests__/ajustari-stoc-cheie.test.ts',
         'src/lib/supabase/queries/__tests__/produse-cultura.test.ts',
         'src/lib/supabase/queries/__tests__/produse-inactiv.test.ts',
+        'src/lib/ui/__tests__/text-eroare.test.ts',
+        'src/lib/auth/__tests__/limita-conturi.test.ts',
         'src/lib/supabase/queries/__tests__/incasari-butasi.test.ts',
         'src/lib/tenant/__tests__/destructive-cleanup.test.ts',
         'src/lib/tenant/__tests__/demo-cleanup.test.ts',

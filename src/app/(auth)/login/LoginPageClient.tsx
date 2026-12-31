@@ -21,6 +21,7 @@ import { trackEvent } from '@/lib/analytics/trackEvent'
 import { getSupabase } from '@/lib/supabase/client'
 import { resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
+import { textEroare, textEroareAuth } from '@/lib/ui/text-eroare'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -101,7 +102,7 @@ export default function LoginPageClient() {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: parola })
     if (error) {
       setLoading(false)
-      setEroare('Email sau parolă greșite.')
+      setEroare(textEroareAuth(error, 'Nu am putut intra în cont.'))
       return
     }
     trackEvent('login_success', 'auth', { source: 'login_page' })
@@ -144,7 +145,7 @@ export default function LoginPageClient() {
       router.refresh()
     } catch (cause) {
       setLoading(false)
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu am putut face contul.')
+      setEroare(textEroare(cause, 'Nu am putut face contul.'))
     }
   }
 
@@ -163,7 +164,7 @@ export default function LoginPageClient() {
       window.location.assign(data.url)
     } catch (cause) {
       setGoogleLoading(false)
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu am putut porni intrarea cu Google.')
+      setEroare(textEroare(cause, 'Nu am putut porni intrarea cu Google.'))
     }
   }
 

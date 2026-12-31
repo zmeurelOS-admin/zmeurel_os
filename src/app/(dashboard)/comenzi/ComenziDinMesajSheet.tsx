@@ -35,6 +35,7 @@ import { pretAcceptat, textSigur } from '@/lib/bani/pret-verificare'
 import { usePraguriPret, usePretStandardStare } from '@/lib/pret-standard'
 import { AvertismentPret } from '@/components/comenzi/AvertismentPret'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 import { invalidateDupaComanda } from '@/components/comenzi/useComandaActions'
 
 export type ParsedOrder = {
@@ -465,7 +466,7 @@ export function ComenziDinMesajSheet({
       onComandaCreata?.(createdComanda.id)
     },
     onError: (error) => {
-      const message = error instanceof Error ? error.message : 'Nu am putut salva comanda.'
+      const message = textEroare(error, 'Nu am putut salva comanda.')
       setFormError(message)
       toast.error(message)
     },
@@ -532,7 +533,7 @@ export function ComenziDinMesajSheet({
       setDraft(buildDraftFromParsed(result, initialClientMatch, standard.activ))
       setPretConfirmat(null)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Nu am putut extrage datele.'
+      const message = textEroare(error, 'Nu am putut extrage datele.')
       console.error('[parse-order] Extragerea datelor a eșuat.', error)
       setParseError(message)
       toast.error(message)

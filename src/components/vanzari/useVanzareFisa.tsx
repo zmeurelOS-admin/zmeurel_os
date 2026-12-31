@@ -22,6 +22,7 @@ import { toast } from '@/lib/ui/toast'
 import { aplicaPlata, poateIncasa } from '@/lib/vanzari/incasari'
 import type { VanzareRow } from '@/lib/vanzari/view'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type SheetView = 'detalii' | 'parte' | 'incaseaza' | 'pret'
 
@@ -29,7 +30,7 @@ type SheetView = 'detalii' | 'parte' | 'incaseaza' | 'pret'
 const PAYMENT_INVALIDATED = [queryKeys.vanzari, queryKeys.comenzi, queryKeys.dashboard] as const
 
 function errorText(cause: unknown, fallback: string): string {
-  return cause instanceof Error && cause.message ? cause.message : fallback
+  return textEroare(cause, fallback)
 }
 
 /**

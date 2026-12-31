@@ -10,6 +10,7 @@ import { getStareMemento, setNuFacAnalizeAnulAcesta } from '@/lib/supabase/queri
 import { aziRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 /**
  * Setări → Notificări („Ce primești”): „Analiza dinainte de cules” (comutator), „Cu câte zile înainte”
@@ -40,7 +41,7 @@ export function MementoSetari({
       await setNuFacAnalizeAnulAcesta(dezactivat)
       await queryClient.invalidateQueries({ queryKey: queryKeys.mementoAnalize(an) })
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
     }
   }
 

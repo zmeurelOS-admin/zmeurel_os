@@ -61,10 +61,11 @@ import {
 import { ETICHETA_FEL_FARA_BANI, esteFelFaraBani, vanzariFaraBani } from '@/lib/vanzari/fara-pret'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Tab = 'toate' | 'neincasate' | 'fara-pret'
 function errorText(cause: unknown, fallback: string): string {
-  return cause instanceof Error && cause.message ? cause.message : fallback
+  return textEroare(cause, fallback)
 }
 
 /**

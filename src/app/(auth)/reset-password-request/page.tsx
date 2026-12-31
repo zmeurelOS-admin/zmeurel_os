@@ -7,6 +7,9 @@ import { DEFAULT_APP_URL, originValida } from '@/lib/brand'
 import { BigInput, Button, Notice } from '@/components/kit'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import { getSupabase } from '@/lib/supabase/client'
+import { textEroareAuth } from '@/lib/ui/text-eroare'
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function getRedirectBase() {
   return originValida(process.env.NEXT_PUBLIC_SITE_URL) ?? (typeof window !== 'undefined' ? window.location.origin : DEFAULT_APP_URL)
@@ -23,6 +26,10 @@ export default function ResetPasswordRequestPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (loading) return
+    if (!EMAIL_REGEX.test(email.trim())) {
+      setEroare('Emailul nu e scris corect.')
+      return
+    }
     setLoading(true)
     setEroare(null)
 
@@ -38,7 +45,7 @@ export default function ResetPasswordRequestPage() {
     })
     setLoading(false)
     if (error) {
-      setEroare(error.message || 'Emailul nu s-a trimis. Încearcă din nou.')
+      setEroare(textEroareAuth(error, 'Emailul nu s-a trimis.'))
       return
     }
     setSent(true)
@@ -48,10 +55,11 @@ export default function ResetPasswordRequestPage() {
     <AuthFrame title="Ai uitat parola?" intro="Îți trimitem pe email un link pentru o parolă nouă." backHref="/login">
       {sent ? (
         <Notice tone="success" title="Verifică emailul.">
-          Dacă adresa are cont, ai primit linkul pentru parola nouă.
+          Dacă adresa are cont, ai primit linkul pentru parola nouă. Deschide-l în browserul din care l-ai cerut. Dacă nu vine în
+          câteva minute, uită-te și la Spam.
         </Notice>
       ) : null}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         <BigInput
           id="reset-email"
           label="Email"

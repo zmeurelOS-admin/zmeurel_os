@@ -23,6 +23,7 @@ import { hapticConfirm } from '@/lib/utils/haptic'
 import { isValidRomanianPhone, normalizePhone } from '@/lib/utils/phone'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { stergeCheie } from '@/lib/storage/chei'
+import { textEroare, textEroareAuth } from '@/lib/ui/text-eroare'
 
 type Open = 'parola' | 'telefon' | null
 type Confirm = 'farm' | 'account' | 'clients' | null
@@ -48,7 +49,7 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
       toast.success('Parola a fost schimbată.')
       onDone()
     } catch (cause) {
-      setError((cause as { message?: string })?.message || 'Nu am putut schimba parola.')
+      setError(textEroareAuth(cause, 'Nu am putut schimba parola.'))
     } finally {
       setSaving(false)
     }
@@ -102,7 +103,7 @@ function PhoneForm({ initial, onSaved, onCancel }: { initial: string; onSaved: (
       toast.success('Telefonul contului a fost salvat.')
       onSaved(normalizePhone(trimmed) ?? trimmed)
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Numărul nu s-a salvat.')
+      setError(textEroare(cause, 'Numărul nu s-a salvat.'))
     } finally {
       setSaving(false)
     }
@@ -268,7 +269,7 @@ export function ContPageClient({ tenantId, numeFerma, accountPhone }: { tenantId
         form.submit()
       }
     } catch (cause) {
-      setDeleteError(cause instanceof Error && cause.message ? cause.message : 'Ștergerea nu a mers.')
+      setDeleteError(textEroare(cause, 'Ștergerea nu a mers.'))
     } finally {
       setDeleting(false)
     }

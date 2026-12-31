@@ -26,6 +26,7 @@ import { amanaMemento, setNuFacAnalizeAnulAcesta } from '@/lib/supabase/queries/
 import { zileText } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 /**
  * Acasă: cardul „Analiza la fructe · culesul în N zile” (primul, doar pentru proprietar, până la trimitere, amânare
@@ -74,7 +75,7 @@ export function MementoAcasa({ azi, proprietar }: { azi: string | null; propriet
       setFoaie(false)
       toast.success(actiune === 'amana' ? `Îți amintesc peste ${zileText(zile)}.` : 'Nu-ți mai amintesc de analize anul acesta.')
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      toast.error(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setBusy(null)
     }

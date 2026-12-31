@@ -304,7 +304,7 @@ function assertStatus(status: string): VanzareButasiStatus {
 
 function normalizeItems(items: VanzareButasiItemInput[]): NormalizedItemsResult {
   if (!Array.isArray(items) || items.length === 0) {
-    throw new Error('Comanda trebuie sa contina cel puțin un produs')
+    throw new Error('Comanda are nevoie de cel puțin un produs.')
   }
 
   const normalized = items.map((item, index) => {
@@ -313,15 +313,15 @@ function normalizeItems(items: VanzareButasiItemInput[]): NormalizedItemsResult 
     const pretUnitar = Number(item.pret_unitar)
 
     if (!soi) {
-      throw new Error(`Soi invalid la linia ${index + 1}`)
+      throw new Error(`Soiul nu e bun la rândul ${index + 1}`)
     }
 
     if (!Number.isInteger(cantitate) || cantitate <= 0) {
-      throw new Error(`Cantitate invalida la linia ${index + 1}`)
+      throw new Error(`Cantitatea nu e bună la rândul ${index + 1}`)
     }
 
     if (!Number.isFinite(pretUnitar) || pretUnitar <= 0) {
-      throw new Error(`Pret invalid la linia ${index + 1}`)
+      throw new Error(`Prețul nu e bun la rândul ${index + 1}`)
     }
 
     return {
@@ -393,7 +393,7 @@ export async function createVanzareButasi(input: CreateVanzareButasiInput): Prom
   const avansSuma = roundTo2(Number(input.avans_suma ?? 0))
 
   if (!Number.isFinite(avansSuma) || avansSuma < 0) {
-    throw new Error('Avansul trebuie sa fie un numar pozitiv')
+    throw new Error('Avansul trebuie să fie un număr pozitiv.')
   }
 
   const status = assertStatus(input.status ?? 'noua')
@@ -502,7 +502,7 @@ export async function updateVanzareButasi(id: string, input: UpdateVanzareButasi
   const avansSuma = input.avans_suma !== undefined ? roundTo2(Number(input.avans_suma)) : Number(existing.avans_suma)
 
   if (!Number.isFinite(avansSuma) || avansSuma < 0) {
-    throw new Error('Avansul trebuie sa fie un numar pozitiv')
+    throw new Error('Avansul trebuie să fie un număr pozitiv.')
   }
 
   const payload: Record<string, unknown> = {
@@ -582,7 +582,7 @@ export async function deleteVanzareButasi(id: string): Promise<void> {
     .eq('id', id)
     .eq('tenant_id', tenantId)
 
-  if (error) throw toReadableError(error, 'Nu am putut sterge comanda de butasi.')
+  if (error) throw toReadableError(error, 'Nu am putut șterge comanda de butași.')
 }
 
 // ─── Încasările (promptul 37, §5) ──────────────────────────────────────────────

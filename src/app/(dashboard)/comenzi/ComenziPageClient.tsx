@@ -60,6 +60,7 @@ import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { FiltruComenziDesktop } from '@/lib/comenzi/tabel'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // Deschis doar la cerere: nu intră în primul JS al paginii.
 const ComenziDinMesajSheet = dynamic(
@@ -456,7 +457,7 @@ export function ComenziPageClient() {
           </Button>
         }
       >
-        {(error as Error | null)?.message || 'Verifică internetul și încearcă din nou.'}
+        {textEroare(error, 'Verifică internetul și încearcă din nou.')}
       </Notice>
     )
   } else if (loading) {

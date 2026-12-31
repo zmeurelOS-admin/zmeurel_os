@@ -64,6 +64,7 @@ import { plataLaLivrare, type PlataLivrare } from '@/lib/livrari/plata'
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export interface RouteStop {
   comanda: Comanda
@@ -118,7 +119,7 @@ function errorText(cause: unknown): string {
   if (stock) {
     return `Nu ajunge stocul: lipsesc ${formatKg(Math.max(0, round2(stock.necesarKg - stock.disponibilKg)))}. Notează recoltarea, apoi încearcă din nou.`
   }
-  return cause instanceof Error && cause.message ? cause.message : 'Nu s-a putut face. Verifică internetul și încearcă din nou.'
+  return textEroare(cause, 'Nu s-a putut face. Verifică internetul și încearcă din nou.')
 }
 
 /**
@@ -218,7 +219,7 @@ export function StopSheet({
         if (!cancelled) setGeo({ status: 'ok', position })
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setGeo({ status: 'error', message: cause instanceof Error ? cause.message : 'Locația nu e disponibilă.' })
+        if (!cancelled) setGeo({ status: 'error', message: textEroare(cause, 'Locația nu e disponibilă.') })
       })
     return () => {
       cancelled = true

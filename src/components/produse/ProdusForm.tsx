@@ -34,15 +34,16 @@ import { createProdusSauInactiv, deleteProdus, getUtilizareProdus, updateProdus,
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 const STEPS = ['produs'] as const
 const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 function mesajEroare(cause: unknown): string {
-  const message = cause instanceof Error ? cause.message : ''
+  const message = mesajBrut(cause)
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”.'
   if (/row-level security|42501/i.test(message)) return 'Nu ai drept de scriere pe produse.'
-  return message || 'Nu s-a salvat. Verifică internetul și încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Verifică internetul și încearcă din nou.')
 }
 
 type Vedere = 'formular' | 'sterge' | 'renunta'
@@ -88,7 +89,7 @@ export function ProdusForm({ open, onOpenChange, produs }: ProdusFormProps) {
     setSaveError(null)
   }
 
-  // `produse` nu are cheie de idempotență: un formular de produs nou se salvează o singură dată.
+  // Cheia formularului e id-ul produsului: o reîncercare nu îl dublează; după reușită nu se mai trimite nimic.
   const creat = useRef(new Set<string>())
   const inFlight = useRef(false)
   const erori = eroriProdus(ciorna)
@@ -115,7 +116,7 @@ export function ProdusForm({ open, onOpenChange, produs }: ProdusFormProps) {
       let ramasInactiv = false
       if (produs) await updateProdus(produs.id, payload)
       else {
-        const nou = await createProdusSauInactiv(payload)
+        const nou = await createProdusSauInactiv({ ...payload, id: key })
         ramasInactiv = payload.status !== 'inactiv' && nou.status === 'inactiv'
         creat.current.add(key)
       }

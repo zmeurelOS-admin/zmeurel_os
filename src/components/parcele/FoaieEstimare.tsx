@@ -26,6 +26,7 @@ import { salveazaEstimare, type PatchEstimare } from '@/lib/supabase/queries/est
 import { dataScurtaAnaliza } from '@/lib/analize/lista'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Cheie = 'total' | LastarRecolta
 type Vedere = { tip: 'estimare' } | { tip: 'toamna'; an: number } | { tip: 'plante' }
@@ -81,7 +82,7 @@ export function FoaieEstimare({
       toast.success(mesaj)
       return true
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
       return false
     } finally {
       setBusy(false)

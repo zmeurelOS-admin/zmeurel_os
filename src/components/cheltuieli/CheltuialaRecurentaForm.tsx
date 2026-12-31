@@ -36,6 +36,7 @@ import { formatLei } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
 import { creeazaRegula, modificaRegula } from '@/lib/supabase/queries/cheltuieli-recurente'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 import { CategorieIcon } from './CategorieIcon'
 
@@ -194,7 +195,7 @@ export function CheltuialaRecurentaForm({ open, onOpenChange, todayIso, editing,
       form.markSuccess({ mod: draft.mod, luni: rezumat.luni })
     } catch (cause) {
       form.markFailed()
-      setSaveError(cause instanceof Error && cause.message ? cause.message : 'Nu s-a salvat. Încearcă din nou.')
+      setSaveError(textEroare(cause, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setSaving(false)
     }

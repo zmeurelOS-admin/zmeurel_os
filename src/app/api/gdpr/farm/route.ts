@@ -68,7 +68,7 @@ export async function PATCH(request: Request) {
     const farmName = (body.farmName ?? '').trim()
 
     if (farmName.length < 2 || farmName.length > 120) {
-      return apiError(400, 'INVALID_FARM_NAME', 'Numele fermei trebuie sa aiba intre 2 si 120 caractere.')
+      return apiError(400, 'INVALID_FARM_NAME', 'Numele fermei trebuie să aibă între 2 și 120 de caractere.')
     }
 
     const supabase = await createClient()
@@ -125,7 +125,7 @@ export async function PATCH(request: Request) {
     const message = error instanceof Error ? error.message : 'Unexpected error'
 
     if (message === 'UNAUTHORIZED') {
-      return apiError(401, 'UNAUTHORIZED', 'Trebuie sa fii autentificat.')
+      return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii în cont. Intră din nou.')
     }
 
     if (message === 'NOT_FARM_OWNER') {
@@ -137,7 +137,7 @@ export async function PATCH(request: Request) {
     }
 
     if (message === 'INVALID_FARM_NAME') {
-      return apiError(400, 'INVALID_FARM_NAME', 'Numele fermei trebuie sa aiba intre 2 si 120 caractere.')
+      return apiError(400, 'INVALID_FARM_NAME', 'Numele fermei trebuie să aibă între 2 și 120 de caractere.')
     }
 
     captureApiError(error, {
@@ -145,7 +145,7 @@ export async function PATCH(request: Request) {
       userId,
       tenantId: tenantIdForSentry,
     })
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut actualiza numele fermei.')
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut schimba numele fermei. Încearcă din nou.')
   }
 }
 
@@ -216,13 +216,13 @@ export async function DELETE(request: Request) {
     }
 
     if (status === 401) {
-      return apiError(401, 'UNAUTHORIZED', 'Trebuie sa fii autentificat.')
+      return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii în cont. Intră din nou.')
     }
 
     if (status === 404) {
       return apiError(404, 'TENANT_NOT_FOUND', 'Tenant-ul nu a fost gasit pentru utilizatorul curent.')
     }
 
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut sterge datele fermei.')
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut șterge datele fermei. Încearcă din nou.')
   }
 }

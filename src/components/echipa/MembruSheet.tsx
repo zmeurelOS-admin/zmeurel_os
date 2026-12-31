@@ -12,6 +12,7 @@ import { toStoredFarmMemberAccess } from '@/lib/farm-members/access'
 import { formatPhoneDisplay } from '@/lib/utils/phone'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type Mod = 'actiuni' | 'acces' | 'link' | 'dezactivare'
 
@@ -70,7 +71,7 @@ export function MembruSheet({ membru, open, onOpenChange, onAccessSaved, onDeact
     try {
       await actiune()
     } catch (cause) {
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu s-a putut. Încearcă din nou.')
+      setEroare(textEroare(cause, 'Nu s-a putut. Încearcă din nou.'))
     } finally {
       setBusy(false)
     }

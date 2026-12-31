@@ -67,6 +67,7 @@ import {
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { SharedContact } from '@/lib/vanzari-butasi/shared-contact'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // Dialoguri mari deschise doar la interacțiune — code-split (ssr:false), ca în
 // modulele deja optimizate. Nu randează DOM când sunt închise.
@@ -532,7 +533,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
       setDeletingVanzare(null)
     },
     onError: (err: Error) => {
-      toast.error(err.message)
+      toast.error(textEroare(err, 'Comanda nu s-a șters.'))
     },
   })
 
@@ -629,7 +630,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
       toast.success('Comanda e anulată')
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error && err.message ? err.message : 'Nu am putut anula comanda.')
+      toast.error(textEroare(err, 'Nu am putut anula comanda.'))
     },
   })
 
@@ -674,7 +675,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
     },
     onError: (err: unknown) => {
       // „Comanda s-a schimbat între timp”: nu reîncercăm singuri; datele se reîncarcă, omul decide.
-      setEroareIncasare(err instanceof Error && err.message ? err.message : 'Nu am putut nota încasarea.')
+      setEroareIncasare(textEroare(err, 'Nu am putut nota încasarea.'))
       if (err instanceof ComandaSchimbataError) plataIdRef.current = generateClientId()
     },
     onSettled: () => {
@@ -699,7 +700,7 @@ export function VanzariButasiPageClient({ initialVanzari, clienti }: VanzariButa
       setDeliveringVanzare(null)
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error && err.message ? err.message : 'Nu am putut marca comanda ca livrată.')
+      toast.error(textEroare(err, 'Nu am putut marca comanda ca livrată.'))
     },
   })
 

@@ -21,6 +21,7 @@ import {
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // Doar tipurile al căror seed umple modulele refăcute (promptul 31): livada și cultura mare nu au tratamente,
 // stadii, analize, capcane sau plan.
@@ -69,7 +70,7 @@ export default function SettingsDemoPage() {
       toast.success('Exemplele au fost reîncărcate.')
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Nu am putut reîncărca exemplele.')
+      setError(textEroare(cause, 'Nu am putut reîncărca exemplele.'))
     } finally {
       setBusy(null)
     }
@@ -93,7 +94,7 @@ export default function SettingsDemoPage() {
       router.push('/dashboard')
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Nu am putut ieși din modul demo.')
+      setError(textEroare(cause, 'Nu am putut ieși din modul demo.'))
     } finally {
       setBusy(null)
     }

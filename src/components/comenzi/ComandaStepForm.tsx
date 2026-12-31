@@ -40,6 +40,7 @@ import {
 import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { ComandaClientNou, ComandaClientStep } from './ComandaClientStep'
 import {
@@ -134,7 +135,7 @@ export function resolvePrefillClientId(prefill: ComandaPrefill | null | undefine
 }
 
 function readableSaveError(cause: unknown, mode: 'create' | 'edit'): string {
-  const message = cause instanceof Error ? cause.message : ''
+  const message = mesajBrut(cause)
   if (NETWORK_ERROR.test(message)) {
     return mode === 'create'
       ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează comanda”: comanda nu se dublează.'
@@ -143,7 +144,7 @@ function readableSaveError(cause: unknown, mode: 'create' | 'edit'): string {
   // Garda din baza de date: comanda livrată nu se mai modifică; în livrare, kg în plus cer stoc.
   const garda = mesajEroareComanda(cause)
   if (garda) return garda
-  return message || 'Verifică internetul și încearcă din nou.'
+  return textEroare(message, 'Verifică internetul și încearcă din nou.')
 }
 
 /** În locul lui „Client nou”, la operatorul fără „Scrie” pe Clienți. */

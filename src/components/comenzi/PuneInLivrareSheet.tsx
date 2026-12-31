@@ -18,6 +18,7 @@ import { getComenziStockSummaryAzi, updateComanda, type Comanda } from '@/lib/su
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 import { invalidateDupaComanda } from './useComandaActions'
 
@@ -90,7 +91,7 @@ export function PuneInLivrareSheet({ open, onOpenChange, aziComenzi, clientName,
       setError(
         stockError
           ? `${prefix}Stocul s-a schimbat între timp: mai sunt ${formatKg(stockError.disponibilKg)}. Am reîncărcat lista; verifică bifele.`
-          : `${prefix}${cause instanceof Error && cause.message ? cause.message : 'Trimiterea s-a oprit. Verifică internetul și încearcă din nou.'}`,
+          : `${prefix}${textEroare(cause, 'Trimiterea s-a oprit. Verifică internetul și încearcă din nou.')}`,
       )
       // Stocul real, de pe server, înainte de următoarea încercare.
       void queryClient.fetchQuery({ queryKey: queryKeys.comenziStockSummaryAzi, queryFn: getComenziStockSummaryAzi, staleTime: 0 })

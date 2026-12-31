@@ -4,10 +4,12 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 
 import { ensureTenantForUser } from '@/lib/auth/ensure-tenant'
+import { TEXT_PREA_MULTE_CONTURI, areLocContNou } from '@/lib/auth/limita-conturi'
 import { checkRateLimit } from '@/lib/api/rate-limit'
 import { apiError, validateSameOriginMutation } from '@/lib/api/route-security'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { createServiceRoleClient } from '@/lib/supabase/admin'
+import { textEroareAuth } from '@/lib/ui/text-eroare'
 import type { Database } from '@/types/supabase'
 import { emailDemoNou } from '@/lib/auth/domenii-ascunse'
 
@@ -24,7 +26,6 @@ export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
   let userId: string | null = null
-  let email: string | null = null
 
   try {
     const invalidOriginResponse = validateSameOriginMutation(request)
@@ -34,11 +35,14 @@ export async function POST(request: Request) {
 
     const ip = request.headers.get('x-forwarded-for') || 'unknown'
     if (!checkRateLimit(ip, 5, 60_000)) {
-      return NextResponse.json({ error: 'Prea multe încercări' }, { status: 429 })
+      return NextResponse.json({ error: 'Prea multe încercări. Așteaptă un minut și încearcă din nou.' }, { status: 429 })
+    }
+
+    if (!(await areLocContNou('demo', request.headers))) {
+      return apiError(429, 'PREA_MULTE_CONTURI', TEXT_PREA_MULTE_CONTURI)
     }
 
     const guest = buildGuestIdentity()
-    email = guest.email
 
     const admin = createServiceRoleClient()
     const { data, error } = await admin.auth.admin.createUser({
@@ -52,11 +56,11 @@ export async function POST(request: Request) {
     })
 
     if (error) {
-      return apiError(400, 'GUEST_SIGNUP_FAILED', error.message ?? 'Nu am putut porni demo-ul.')
+      return apiError(400, 'GUEST_SIGNUP_FAILED', textEroareAuth(error, 'Nu am putut porni demo-ul.'))
     }
 
     if (!data.user?.id) {
-      return apiError(500, 'GUEST_SIGNUP_FAILED', 'Contul demo a fost creat incomplet.')
+      return apiError(500, 'GUEST_SIGNUP_FAILED', 'Demo-ul nu a pornit până la capăt. Încearcă din nou.')
     }
     userId = data.user.id
 
@@ -77,7 +81,7 @@ export async function POST(request: Request) {
     })
 
     if (sessionError || !sessionData.session?.access_token || !sessionData.session.refresh_token) {
-      return apiError(500, 'GUEST_SESSION_FAILED', sessionError?.message ?? 'Nu am putut porni sesiunea demo.')
+      return apiError(500, 'GUEST_SESSION_FAILED', textEroareAuth(sessionError, 'Nu am putut intra în demo.'))
     }
 
     return NextResponse.json({
@@ -91,10 +95,7 @@ export async function POST(request: Request) {
     captureApiError(error, {
       route: '/api/auth/beta-guest',
       userId,
-      extra: {
-        email,
-      },
     })
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut porni demo-ul.')
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut porni demo-ul. Încearcă din nou.')
   }
 }

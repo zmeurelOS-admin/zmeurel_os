@@ -22,6 +22,7 @@ import type { AnalizaRow, PrelevatDe } from '@/lib/analize/model'
 import { ETICHETA_PRELEVAT } from '@/lib/analize/model'
 import { actualizeazaPrelevarea, creeazaAnaliza, incarcaFisierAnaliza, type PrelevareInput } from '@/lib/supabase/queries/analize'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export interface ParcelaAnaliza {
   id: string
@@ -122,7 +123,7 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
     try {
       schimba('pvPoza', await incarcaFisierAnaliza(file, 'pv'))
     } catch (error) {
-      setEroare(error instanceof Error && error.message ? error.message : 'Poza nu s-a încărcat.')
+      setEroare(textEroare(error, 'Poza nu s-a încărcat.'))
     } finally {
       setUploading(false)
     }
@@ -149,7 +150,7 @@ export function AnalizaNouaStepForm({ open, onOpenChange, parcele, laboratoare, 
       onSaved(rezultat)
       if (analiza) close()
     } catch (error) {
-      setEroare(error instanceof Error && error.message ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      setEroare(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
       form.markFailed()
     } finally {
       setSaving(false)

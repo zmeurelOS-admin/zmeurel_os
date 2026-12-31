@@ -67,6 +67,7 @@ import { cn } from '@/lib/utils'
 
 import { CategorieIcon } from './CategorieIcon'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export type FinancialKind = 'cheltuiala' | 'investitie'
 
@@ -106,7 +107,7 @@ const FARA_CITIRE: Citire = { stare: 'inactiv' }
 const STEPS = ['categorie', 'suma'] as const
 const FIELDS = ['suma'] as const
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
-const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
+const NETWORK_ERROR = /nu ai internet|failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 type Choice = 'data' | 'detalii' | 'parcela' | 'plata'
 
@@ -162,13 +163,13 @@ function useOnline(): boolean {
 }
 
 function errorMessage(cause: unknown, mode: 'create' | 'edit'): string {
-  const message = (cause as { userMessage?: string } | null)?.userMessage || (cause instanceof Error ? cause.message : '')
+  const message = mesajBrut(cause)
   if (NETWORK_ERROR.test(message)) {
     return mode === 'create'
       ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.'
       : 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează modificările”.'
   }
-  return message || 'Nu s-a salvat. Verifică internetul și încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Verifică internetul și încearcă din nou.')
 }
 
 /**

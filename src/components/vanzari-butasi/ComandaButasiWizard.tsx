@@ -44,6 +44,7 @@ import { toast } from '@/lib/ui/toast'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Utilitare dată (ora locală a telefonului) ─────────────────────────────────
 
@@ -750,7 +751,7 @@ export function ComandaButasiWizard({
         tags: { module: 'vanzari-butasi', action: 'create_order' },
       })
       hapticError()
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu am putut salva comanda.')
+      toast.error(textEroare(error, 'Nu am putut salva comanda.'))
     },
   })
 

@@ -8,6 +8,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { getPraguriCapcane, salveazaPraguriCapcane } from '@/lib/supabase/queries/capcane'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 /**
  * Setări → Notificări („Ce primești”): „Pragul la capcane”, pe tip. Pornit = alertă „Peste prag” când capturile
@@ -30,7 +31,7 @@ export function PraguriCapcaneSetari() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.capcane })
     } catch (error) {
       queryClient.setQueryData(queryKeys.capcanePraguri, anterior)
-      toast.error(error instanceof Error && error.message ? error.message : 'Pragul nu s-a salvat.')
+      toast.error(textEroare(error, 'Pragul nu s-a salvat.'))
     }
   }
 

@@ -27,6 +27,7 @@ import { aziRo, ziCuDataRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 const ICON_SEMN = {
   intrare: <Plus aria-hidden />,
@@ -100,7 +101,7 @@ export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: s
       setPragOpen(false)
       toast.success(valoare === null ? 'Pragul e din nou cel implicit.' : 'Pragul s-a salvat.')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Pragul nu s-a salvat.')
+      toast.error(textEroare(error, 'Pragul nu s-a salvat.'))
     } finally {
       setPragSaving(false)
     }

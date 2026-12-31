@@ -13,6 +13,7 @@ import { getOptiuniFerma, salveazaOptiuniAnaliza, salveazaOptiuniFerma } from '@
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { APP_NAME } from '@/lib/brand'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type RaportCuQr = { raport: RaportAnaliza; qrSvg: string }
 
@@ -81,7 +82,7 @@ export function RaportSheet({ analiza, onClose, poateScrie, esteProprietar, onSc
       onSchimbat()
       await queryClient.invalidateQueries({ queryKey: ['analize', 'raport', analiza.id] })
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
     } finally {
       setBusy(null)
     }
@@ -95,7 +96,7 @@ export function RaportSheet({ analiza, onClose, poateScrie, esteProprietar, onSc
       await queryClient.invalidateQueries({ queryKey: queryKeys.analizeOptiuniFerma })
       toast.success('Alegerile se folosesc la toate analizele noi.')
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : 'Nu s-a salvat.')
+      toast.error(textEroare(error, 'Nu s-a salvat.'))
     } finally {
       setBusy(null)
     }

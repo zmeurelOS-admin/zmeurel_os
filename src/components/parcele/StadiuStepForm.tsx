@@ -37,6 +37,7 @@ import { createParcelaStadiuCanonic } from '@/lib/supabase/queries/parcela-stadi
 import { ZiCuDataRo } from '@/lib/tratamente/zile'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export interface StadiuStepFormProps {
   open: boolean
@@ -105,8 +106,8 @@ export function StadiuStepForm({ open, onOpenChange, parcelaId, parcelaNume, gru
   }
 
   const mesajEroare = (error: unknown) => {
-    const message = error instanceof Error ? error.message : ''
-    return /row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe parcele.' : message || 'Stadiul nu s-a salvat. Încearcă din nou.'
+    const message = mesajBrut(error)
+    return /row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe parcele.' : textEroare(message, 'Stadiul nu s-a salvat. Încearcă din nou.')
   }
 
   const save = async () => {

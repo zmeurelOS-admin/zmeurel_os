@@ -80,6 +80,7 @@ import { getComenzi, updateOrdineLivrare, type Comanda } from '@/lib/supabase/qu
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 type OptimizeMessage = { tone: 'success' | 'warning' | 'danger'; title: string; text?: string }
 
@@ -183,7 +184,7 @@ export function LivrariPageClient() {
         )
       })
       updateOrdineLivrare(ids).catch((cause: unknown) => {
-        toast.error(cause instanceof Error && cause.message ? cause.message : 'Ordinea nu s-a salvat.')
+        toast.error(textEroare(cause, 'Ordinea nu s-a salvat.'))
         void queryClient.invalidateQueries({ queryKey: queryKeys.comenzi })
       })
     },
@@ -243,7 +244,7 @@ export function LivrariPageClient() {
         setOptimizeMessage({
           tone: 'danger',
           title: 'Traseul nu s-a putut optimiza',
-          text: cause instanceof Error ? cause.message : 'Aranjează traseul cu săgețile.',
+          text: textEroare(cause, 'Aranjează traseul cu săgețile.'),
         })
       }
     } finally {
@@ -328,7 +329,7 @@ export function LivrariPageClient() {
           </Button>
         }
       >
-        {(error as Error | null)?.message || 'Verifică internetul și încearcă din nou.'}
+        {textEroare(error, 'Verifică internetul și încearcă din nou.')}
       </Notice>
     )
   } else if (loading) {

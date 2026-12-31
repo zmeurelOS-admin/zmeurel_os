@@ -56,11 +56,12 @@ import { getProduseFitosanitare } from '@/lib/supabase/queries/tratamente'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { RandFacturaEditor, type VedereRand } from './RandFacturaEditor'
 
 const STEPS = ['poza', 'verifica'] as const
-const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
+const NETWORK_ERROR = /nu ai internet|failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 type Vedere = null | 'antet' | 'data' | 'renunta' | 'sigur' | 'dublura'
 type Poza = { blob: Blob; previewUrl: string } | null
@@ -95,9 +96,9 @@ const antetDin = (factura: FacturaCitita, azi: string): Antet => ({
 })
 
 function mesajEroare(error: unknown): string {
-  const message = (error as { userMessage?: string } | null)?.userMessage || (error instanceof Error ? error.message : String(error ?? ''))
+  const message = mesajBrut(error)
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: nu se dublează.'
-  return message || 'Nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Încearcă din nou.')
 }
 
 export function FacturaDinPozaForm({ open, onOpenChange, todayIso, initial = null, onDeMana }: FacturaDinPozaFormProps) {

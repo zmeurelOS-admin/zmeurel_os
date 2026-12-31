@@ -532,7 +532,7 @@ export async function getComenzi(
       .range(de, pana)
   })
 
-  if (error) throw toReadableError(error, 'Nu am putut incarca comenzile.')
+  if (error) throw toReadableError(error, 'Nu am putut încărca comenzile.')
   // Operatorul nu citește `vanzari` (migrarea 20261122100000): starea plății vine atunci prin RPC.
   const rows = await completeazaStareaPlatii(
     supabase as unknown as StarePlataRpcClient,
@@ -730,7 +730,7 @@ export async function deleteComanda(id: string): Promise<void> {
     p_tenant_id: tenantId,
   })
 
-  if (error) throw toReadableError(error, 'Nu am putut sterge comanda.')
+  if (error) throw toReadableError(error, 'Nu am putut șterge comanda.')
 }
 
 export async function deliverComanda(input: DeliverComandaInput): Promise<{
@@ -742,7 +742,7 @@ export async function deliverComanda(input: DeliverComandaInput): Promise<{
   const deliveredQty = round2(input.cantitateLivrataKg)
 
   if (!Number.isFinite(deliveredQty) || deliveredQty <= 0) {
-    throw new Error('Cantitatea livrata trebuie sa fie mai mare decat 0.')
+    throw new Error('Cantitatea livrată trebuie să fie mai mare decât 0.')
   }
 
   const rpcClient = getSupabase() as ComenziRpcClient
@@ -803,7 +803,7 @@ export async function livreazaComandaCuPlata(input: LivreazaCuPlataInput): Promi
   const deliveredQty = round2(input.cantitateLivrataKg)
   const suma = round2(input.sumaPrimitaLei)
   if (!Number.isFinite(deliveredQty) || deliveredQty <= 0) {
-    throw new Error('Cantitatea livrata trebuie sa fie mai mare decat 0.')
+    throw new Error('Cantitatea livrată trebuie să fie mai mare decât 0.')
   }
   if (!(suma > 0)) throw new Error('Suma primită trebuie să fie mai mare decât 0.')
 
@@ -873,7 +873,7 @@ export async function deliverAndCloneComanda(input: DeliverAndCloneComandaInput)
   const newCantitateKg = round2(input.newCantitateKg)
 
   if (!Number.isFinite(newCantitateKg) || newCantitateKg <= 0) {
-    throw new Error('Cantitatea comenzii noi trebuie sa fie mai mare decat 0.')
+    throw new Error('Cantitatea comenzii noi trebuie să fie mai mare decât 0.')
   }
   if (!input.newDataLivrare) {
     throw new Error('Data de livrare a comenzii noi este obligatorie.')
@@ -910,11 +910,11 @@ export async function deliverAndCloneComanda(input: DeliverAndCloneComandaInput)
   }
 
   if (error) {
-    throw toReadableError(error, 'Nu am putut livra si clona comanda.')
+    throw toReadableError(error, 'Comanda nu s-a livrat.')
   }
 
   if (!data?.delivered_order || !data.new_order) {
-    throw new Error('Livrarea si clonarea nu au putut fi finalizate complet.')
+    throw new Error('Livrarea s-a făcut, dar comanda pentru rest nu. Verifică în Comenzi.')
   }
 
   return {

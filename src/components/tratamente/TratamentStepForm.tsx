@@ -49,6 +49,7 @@ import { getParcelaCropRows } from '@/lib/parcele/crop-config'
 import { searchKey } from '@/lib/format-ro'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 import { AlegeProdus, ProdusNou, type ProdusRecent } from './AlegeProdus'
 import { PasCand, type CandTip, type MagazieTratament, type RezumatTratament } from './PasCand'
@@ -98,11 +99,11 @@ const STEPS = ['metoda', 'detalii', 'cand'] as const
 const NETWORK_ERROR = /failed to fetch|networkerror|network request failed|load failed|fetch failed/i
 
 function mesajEroare(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error ?? '')
+  const message = mesajBrut(error)
   const code = (error as { code?: string } | null)?.code
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”: tratamentul nu se dublează.'
   if (code === '42501' || /row-level security/i.test(message)) return 'Nu ai drept de scriere pe tratamente. Cere-i proprietarului fermei acces.'
-  return message || 'Tratamentul nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Tratamentul nu s-a salvat. Încearcă din nou.')
 }
 
 const EMPTY: CiornaTratament = { metoda: 'stropire', parcelaIds: [], produse: [], mod: 'hl', volumL: null }

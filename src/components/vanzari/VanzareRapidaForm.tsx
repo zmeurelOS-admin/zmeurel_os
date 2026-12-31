@@ -32,6 +32,7 @@ import { saveVanzareRapida, stocRamasDupa } from '@/lib/vanzari/vanzare-rapida'
 import { VANZARE_RAPIDA_FARA_CLIENT } from '@/lib/vanzari/view'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export interface VanzareRapidaFormProps {
   open: boolean
@@ -168,13 +169,13 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
       hapticError()
       if (liveKeyRef.current === key) {
         const stoc = parseStocInsuficient(cause)
-        const message = cause instanceof Error ? cause.message : ''
+        const message = mesajBrut(cause)
         setSaveError(
           stoc
             ? `Ai doar ${formatKg(stoc.disponibilKg)} în stoc cal. 1. Notează întâi recoltarea sau scrie mai puțin.`
             : NETWORK_ERROR.test(message)
               ? 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”.'
-              : message || 'Nu s-a salvat. Verifică internetul și încearcă din nou.',
+              : textEroare(message, 'Nu s-a salvat. Verifică internetul și încearcă din nou.'),
         )
         form.markFailed()
       }

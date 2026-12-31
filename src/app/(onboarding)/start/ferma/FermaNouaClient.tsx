@@ -7,6 +7,7 @@ import { BigInput, Button, Notice, kitText } from '@/components/kit'
 import { getSupabase } from '@/lib/supabase/client'
 import { resetTenantIdCache } from '@/lib/tenant/get-tenant'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 /** Numele merge unde stă deja (`tenants.nume_ferma`, prin `/api/gdpr/farm`), localitatea în `tenants.localitate`. */
 async function salveazaFerma(tenantId: string, nume: string, localitate: string): Promise<void> {
@@ -55,7 +56,7 @@ export function FermaNouaClient({
       window.location.assign('/dashboard')
     } catch (cause) {
       setSaving(false)
-      setEroare(cause instanceof Error && cause.message ? cause.message : 'Nu s-a salvat. Încearcă din nou.')
+      setEroare(textEroare(cause, 'Nu s-a salvat. Încearcă din nou.'))
     }
   }
 

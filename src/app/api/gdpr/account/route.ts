@@ -87,7 +87,7 @@ export async function DELETE(request: Request) {
         isSuperadmin: userIsSuperadmin,
       })
     ) {
-      return apiError(403, 'ACCOUNT_PROTECTED', 'Cont protejat. Acest cont nu poate fi sters.')
+      return apiError(403, 'ACCOUNT_PROTECTED', 'Contul ăsta e protejat și nu poate fi șters.')
     }
 
     const stepUpError = requireDestructiveActionStepUp(request, {
@@ -142,9 +142,9 @@ export async function DELETE(request: Request) {
     }
 
     if (status === 401) {
-      return apiError(401, 'UNAUTHORIZED', 'Trebuie sa fii autentificat.')
+      return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii în cont. Intră din nou.')
     }
 
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut sterge contul.')
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut șterge contul. Încearcă din nou.')
   }
 }

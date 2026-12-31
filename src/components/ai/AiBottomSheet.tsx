@@ -20,6 +20,8 @@ import { hapticSuccess } from '@/lib/utils/haptic'
 import { APP_NAME_GENITIV } from '@/lib/brand'
 import { useDictare } from '@/lib/ai/useDictare'
 import { punePreluare } from '@/lib/propuneri/preluare'
+import { textEroare } from '@/lib/ui/text-eroare'
+import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -485,7 +487,7 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
     setConfirming(true)
     try {
       const { form, prefillData } = formData
-      const today = new Date().toISOString().split('T')[0]
+      const today = ziuaInRomania()
 
       if (form === 'cheltuiala') {
         const suma = toPositiveNumber(prefillData.suma ?? prefillData.suma_lei)
@@ -606,7 +608,7 @@ export function AiBottomSheet({ open, onClose, variant = 'sheet' }: AiBottomShee
 
       finalizeSuccessfulConfirm()
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Eroare la salvare.'
+      const message = textEroare(err, 'Eroare la salvare.')
       if (formData.form === 'investitie' || formData.form === 'recoltare' || formData.form === 'comanda') {
         toast.error(`${message} Deschid formularul pentru verificare.`)
         handleNavigateToForm()

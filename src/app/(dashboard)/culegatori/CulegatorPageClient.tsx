@@ -54,6 +54,7 @@ import { getRecoltari } from '@/lib/supabase/queries/recoltari'
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 interface Props {
   initialCulegatori: Culegator[]
@@ -152,7 +153,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.culegatori })
       toast.success(row.status_activ ? `${row.nume_prenume}: din nou activ` : `${row.nume_prenume}: marcat inactiv`)
     } catch (cause) {
-      setActionError(cause instanceof Error && cause.message ? cause.message : 'Nu s-a putut schimba.')
+      setActionError(textEroare(cause, 'Nu s-a putut schimba.'))
     } finally {
       setBusy(null)
     }
@@ -172,7 +173,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
       setDeleteOpen(false)
       setOpenId(null)
     } catch (cause) {
-      setActionError(cause instanceof Error && cause.message ? cause.message : 'Culegătorul nu s-a putut șterge.')
+      setActionError(textEroare(cause, 'Culegătorul nu s-a putut șterge.'))
     } finally {
       setBusy(null)
     }
@@ -397,7 +398,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           </Button>
         }
       >
-        {(error as Error | null)?.message || 'Verifică internetul și încearcă din nou.'}
+        {textEroare(error, 'Verifică internetul și încearcă din nou.')}
       </Notice>
     )
   } else if (culegatori.length === 0) {

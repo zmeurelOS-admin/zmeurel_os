@@ -86,6 +86,7 @@ import { pauzeOrdonate } from '@/lib/tratamente/pauza'
 import { aziRo, ziCuDataRo, zileText, ZiCuDataRo, ziRelativaRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Ziua de azi, în ora României (se schimbă singură peste noapte) ───────────
 
@@ -439,8 +440,8 @@ export function TratamentePageClient() {
           : 'Planificarea a fost anulată.',
       )
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
-      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe tratamente.' : message || 'Nu s-a salvat. Încearcă din nou.')
+      const message = mesajBrut(error)
+      toast.error(/row-level security|42501/i.test(message) ? 'Nu ai drept de scriere pe tratamente.' : textEroare(message, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setBusy(null)
     }

@@ -12,6 +12,7 @@ import { createCultura } from '@/lib/supabase/queries/culturi'
 import { asiguraProdusCultura } from '@/lib/supabase/queries/produse-cultura'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export interface CulturaStepFormProps {
   open: boolean
@@ -86,6 +87,7 @@ export function CulturaStepForm({ open, onOpenChange, parcelaId, parcelaNume, ti
     setSaveError(null)
     try {
       await createCultura({
+        id: form.clientSyncId,
         solar_id: parcelaId,
         tip_planta: draft.tip.trim(),
         soi: draft.soi.trim() || undefined,
@@ -111,7 +113,7 @@ export function CulturaStepForm({ open, onOpenChange, parcelaId, parcelaNume, ti
       form.markSuccess()
     } catch (error) {
       hapticError()
-      setSaveError(error instanceof Error && error.message ? error.message : 'Cultura nu s-a salvat. Încearcă din nou.')
+      setSaveError(textEroare(error, 'Cultura nu s-a salvat. Încearcă din nou.'))
       form.markFailed()
     } finally {
       setSaving(false)

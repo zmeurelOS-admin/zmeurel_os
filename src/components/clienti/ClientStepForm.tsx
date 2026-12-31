@@ -29,6 +29,7 @@ import { createClienți, updateClienți, type Client, type ClientTip } from '@/l
 import { downloadVCard } from '@/lib/utils/downloadVCard'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export interface ClientPrefill {
   nume_client: string
@@ -181,11 +182,11 @@ export function ClientStepForm({ open, onOpenChange, clienti, editing = null, pr
       form.markSuccess()
     } catch (cause) {
       hapticError()
-      const message = cause instanceof Error ? cause.message : ''
+      const message = mesajBrut(cause)
       setSaveError(
         /duplicate key|23505/i.test(message)
           ? 'Numărul de telefon e deja la alt client.'
-          : message || 'Clientul nu s-a salvat. Verifică internetul și încearcă din nou.',
+          : textEroare(message, 'Clientul nu s-a salvat. Verifică internetul și încearcă din nou.'),
       )
       form.markFailed()
     } finally {

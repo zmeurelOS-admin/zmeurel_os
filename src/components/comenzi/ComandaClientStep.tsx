@@ -13,6 +13,7 @@ import { normalizeRomanianMobilePhone, ROMANIAN_PHONE_ERROR } from '@/lib/shop/p
 import { createClienți, type Client } from '@/lib/supabase/queries/clienti'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 const MAX_RECENT = 8
 const MAX_RESULTS = 30
@@ -223,7 +224,7 @@ export function ComandaClientNou({ clienti, seed, onCreated, onUseExisting }: Co
       void queryClient.invalidateQueries({ queryKey: queryKeys.clienti })
       onCreated(created)
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Clientul nu s-a salvat.')
+      setError(textEroare(cause, 'Clientul nu s-a salvat.'))
     } finally {
       inFlight.current = false
       setSaving(false)

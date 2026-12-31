@@ -25,6 +25,7 @@ import { ajustareAdauga, deltaKgText, ETICHETA_AJUSTARE, problemaAjustare, TIPUR
 import { createAjustareStoc, type AjustareStocTip } from '@/lib/supabase/queries/ajustari-stoc'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 const STEPS = ['motiv', 'kg'] as const
 const FIELDS = ['kg'] as const
@@ -41,10 +42,10 @@ const ICON_TIP: Record<AjustareStocTip, React.ReactNode> = {
 }
 
 function mesajEroare(cause: unknown): string {
-  const message = cause instanceof Error ? cause.message : ''
+  const message = mesajBrut(cause)
   if (NETWORK_ERROR.test(message)) return 'Nu există conexiune la internet. Când revine, apasă din nou „Salvează”.'
   if (/forbidden_read_only|row-level security|42501/i.test(message)) return 'Nu ai drept să ajustezi stocul.'
-  return message || 'Nu s-a salvat. Verifică internetul și încearcă din nou.'
+  return textEroare(message, 'Nu s-a salvat. Verifică internetul și încearcă din nou.')
 }
 
 export interface AjustareStocFormProps {

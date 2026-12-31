@@ -68,6 +68,7 @@ import { detaliuPauza } from '@/lib/tratamente/texte'
 import { ziCuDataRo, zileIntre, ziRelativaRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 const ICON_INTRARE: Record<TipIntrare, React.ReactNode> = {
   recoltare: <Scale aria-hidden />,
@@ -245,7 +246,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
       setFoaie(null)
       toast.success('Cultura a fost desființată. Istoricul ei rămâne.')
     } catch (error) {
-      setEroareFoaie(error instanceof Error && error.message ? error.message : 'Nu s-a salvat. Încearcă din nou.')
+      setEroareFoaie(textEroare(error, 'Nu s-a salvat. Încearcă din nou.'))
     } finally {
       setBusy(false)
     }
@@ -265,7 +266,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
       setFoaie(null)
       toast.success(`Lăstarii: ${ETICHETA_MOD_LASTARI[mod].titlu.toLocaleLowerCase('ro-RO')}.`)
     } catch (error) {
-      setEroareFoaie(/row-level security|42501/i.test(error instanceof Error ? error.message : '') ? 'Nu ai drept de scriere pe parcele.' : 'Nu s-a salvat. Încearcă din nou.')
+      setEroareFoaie(/row-level security|42501/i.test(mesajBrut(error)) ? 'Nu ai drept de scriere pe parcele.' : 'Nu s-a salvat. Încearcă din nou.')
     } finally {
       setBusy(false)
     }
@@ -281,7 +282,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
       toast.success('Parcela a fost ștearsă.')
       router.replace('/parcele')
     } catch (error) {
-      setEroareFoaie(error instanceof Error && error.message ? error.message : 'Parcela nu s-a șters. Încearcă din nou.')
+      setEroareFoaie(textEroare(error, 'Parcela nu s-a șters. Încearcă din nou.'))
     } finally {
       setBusy(false)
     }

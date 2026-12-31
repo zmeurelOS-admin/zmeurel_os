@@ -31,6 +31,7 @@ import { useSchemaFeatures } from '@/lib/schema-features'
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 export interface CulegatorStepFormProps {
   open: boolean
@@ -145,7 +146,7 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
       form.markSuccess()
     } catch (cause) {
       hapticError()
-      setSaveError(cause instanceof Error && cause.message ? cause.message : 'Culegătorul nu s-a salvat.')
+      setSaveError(textEroare(cause, 'Culegătorul nu s-a salvat.'))
       form.markFailed()
     } finally {
       inFlight.current = false
@@ -170,7 +171,7 @@ export function CulegatorStepForm({ open, onOpenChange, editing = null }: Culega
       toast.success(`Tarif aplicat la ${rezultat.recoltari} recoltări · ${formatKg(rezultat.kg)} · ${formatLei(rezultat.lei)}`)
       setAplicare('gata')
     } catch (cause) {
-      setAplicareEroare(cause instanceof Error && cause.message ? cause.message : 'Tariful nu s-a aplicat.')
+      setAplicareEroare(textEroare(cause, 'Tariful nu s-a aplicat.'))
       setAplicare('intrebare')
     }
   }

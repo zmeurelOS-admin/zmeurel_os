@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user?.id) {
-      return apiError(401, 'UNAUTHORIZED', 'Trebuie sa fii autentificat.')
+      return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii în cont. Intră din nou.')
     }
     userId = user.id
 
@@ -73,6 +73,6 @@ export async function POST(request: Request) {
     })
     const message = error instanceof Error ? error.message : 'Unexpected error'
     console.error('[demo-seed] reload failure', { message })
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut reincarca datele demo.')
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut reîncărca datele demo. Încearcă din nou.')
   }
 }

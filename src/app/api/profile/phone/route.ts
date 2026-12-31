@@ -13,7 +13,7 @@ export async function PATCH(req: Request) {
 
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: 'Trebuie să fii în cont. Intră din nou.' }, { status: 401 })
   }
 
   let body: unknown
@@ -34,12 +34,12 @@ export async function PATCH(req: Request) {
 
   const cleanedPhone = raw.replace(/[\s\-.]/g, '')
   if (!phoneRegex.test(cleanedPhone)) {
-    return NextResponse.json({ error: 'Format telefon invalid' }, { status: 400 })
+    return NextResponse.json({ error: 'Numărul nu e scris corect. Exemplu: 0722 123 456.' }, { status: 400 })
   }
 
   const normalized = normalizePhone(cleanedPhone)
   if (!normalized) {
-    return NextResponse.json({ error: 'Format telefon invalid' }, { status: 400 })
+    return NextResponse.json({ error: 'Numărul nu e scris corect. Exemplu: 0722 123 456.' }, { status: 400 })
   }
 
   const { error } = await supabase

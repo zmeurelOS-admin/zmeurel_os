@@ -33,6 +33,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { getClienți } from '@/lib/supabase/queries/clienti'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 const SECTION_CLASS = 'space-y-4'
 
@@ -94,7 +95,7 @@ export function PretStandardSection() {
       setPerioada(null)
       toast.success('Prețul standard a fost salvat.')
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+      setError(textEroare(cause, SAVE_ERROR_MESSAGE))
     } finally {
       setSaving(false)
     }
@@ -211,7 +212,7 @@ export function PraguriPretSection() {
       setTexte(null)
       toast.success('Pragurile au fost salvate.')
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+      setError(textEroare(cause, SAVE_ERROR_MESSAGE))
     } finally {
       setSaving(false)
     }
@@ -329,7 +330,7 @@ export function AcasaSection() {
       setAfiseaza(null)
       toast.success('Setările pentru Acasă au fost salvate.')
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : SAVE_ERROR_MESSAGE)
+      setError(textEroare(cause, SAVE_ERROR_MESSAGE))
     } finally {
       setSaving(false)
     }
@@ -472,7 +473,7 @@ export function StergeClientiPanel({ onCancel }: { onCancel: () => void }) {
       setTyped('')
       await queryClient.invalidateQueries({ queryKey: queryKeys.clienti })
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : 'Ștergerea s-a oprit.')
+      setError(textEroare(cause, 'Ștergerea s-a oprit.'))
     } finally {
       setProgress(null)
     }

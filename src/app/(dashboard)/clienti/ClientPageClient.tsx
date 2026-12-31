@@ -77,6 +77,7 @@ import { getVanzari } from '@/lib/supabase/queries/vanzari'
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 // ─── Legătura cu chatul AI (prin URL) ──────────────────────────────────────────
 
@@ -304,7 +305,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
       setDeleteOpen(false)
       setOpenClientId(null)
     } catch (cause) {
-      setDeleteError(cause instanceof Error && cause.message ? cause.message : 'Clientul nu s-a putut șterge.')
+      setDeleteError(textEroare(cause, 'Clientul nu s-a putut șterge.'))
     } finally {
       setDeleting(false)
     }
@@ -583,7 +584,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
           </Button>
         }
       >
-        {(error as Error | null)?.message || 'Verifică internetul și încearcă din nou.'}
+        {textEroare(error, 'Verifică internetul și încearcă din nou.')}
       </Notice>
     )
   } else if (clienti.length === 0) {

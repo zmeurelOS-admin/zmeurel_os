@@ -1,5 +1,6 @@
 import { getSupabase } from '../client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
+import { esteIdulExistent } from '@/lib/supabase/idempotency'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnySupabase = any
@@ -116,7 +117,7 @@ export async function getProduseActiv(): Promise<Produs[]> {
  * Produs nou cât actele fermei lipsesc: se salvează inactiv, în loc să se piardă ce s-a scris (promptul 53). Cine
  * cheamă se uită la `status` din răspuns ca să spună asta omului.
  */
-export async function createProdusSauInactiv(input: CreateProdusInput): Promise<Produs> {
+export async function createProdusSauInactiv(input: CreateProdusInput & { id?: string }): Promise<Produs> {
   try {
     return await createProdus(input)
   } catch (error) {
@@ -125,13 +126,15 @@ export async function createProdusSauInactiv(input: CreateProdusInput): Promise<
   }
 }
 
-export async function createProdus(input: CreateProdusInput): Promise<Produs> {
+/** `input.id` = cheia formularului (aceeași la reîncercare): fără produs dublu după un răspuns pierdut. */
+export async function createProdus(input: CreateProdusInput & { id?: string }): Promise<Produs> {
   const supabase = getSupabase() as AnySupabase
   const tenantId = await getTenantId(supabase)
 
   const { data, error } = await supabase
     .from('produse')
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       tenant_id: tenantId,
       nume: input.nume,
       descriere: input.descriere ?? null,
@@ -148,6 +151,10 @@ export async function createProdus(input: CreateProdusInput): Promise<Produs> {
     .select(SELECT_COLS)
     .single()
 
+  if (input.id && esteIdulExistent(error)) {
+    const { data: existent } = await supabase.from('produse').select(SELECT_COLS).eq('tenant_id', tenantId).eq('id', input.id).maybeSingle()
+    if (existent) return existent as Produs
+  }
   if (error) throw mapProductMutationError(error)
   return data as Produs
 }

@@ -33,6 +33,7 @@ import {
 import { formatPhoneDisplay } from '@/lib/utils/phone'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
+import { textEroare } from '@/lib/ui/text-eroare'
 
 function formularDin(doc: FarmerLegalDocsRow | null): LegalDocsFormValues {
   return {
@@ -133,7 +134,7 @@ export function ActeFermeiClient({ initialDocument, initialSignedPhotoUrl }: Act
       setPhotoPreviewUrl(json.data.signedUrl ?? null)
       toast.success('Poza s-a încărcat. Apasă „Salvează actele”.')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Nu am putut încărca documentul.')
+      toast.error(textEroare(error, 'Nu am putut încărca documentul.'))
     } finally {
       setUploading(false)
     }
@@ -176,7 +177,7 @@ export function ActeFermeiClient({ initialDocument, initialSignedPhotoUrl }: Act
       // Bannerul și rândul din Setări citesc starea salvată.
       router.refresh()
     } catch (error) {
-      setEroareSalvare(error instanceof Error ? error.message : 'Nu am putut salva actele.')
+      setEroareSalvare(textEroare(error, 'Nu am putut salva actele.'))
     } finally {
       setSaving(false)
     }

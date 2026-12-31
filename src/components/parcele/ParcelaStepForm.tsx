@@ -38,6 +38,7 @@ import { createParcela, updateParcela, type Parcela } from '@/lib/supabase/queri
 import { asiguraProdusCultura } from '@/lib/supabase/queries/produse-cultura'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
+import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
 
 export interface ParcelaStepFormProps {
   open: boolean
@@ -52,11 +53,11 @@ const STEPS = ['parcela'] as const
 const generateParcelCode = () => `PAR-${Date.now().toString().slice(-6)}`
 
 function mesajEroare(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error ?? '')
+  const message = mesajBrut(error)
   const code = (error as { code?: string } | null)?.code
   if (/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(message)) return 'Nu există conexiune la internet. Verifică și apasă din nou „Salvează”.'
   if (code === '42501' || /row-level security/i.test(message)) return 'Nu ai drept de scriere pe parcele. Cere-i proprietarului fermei acces.'
-  return message || 'Parcela nu s-a salvat. Încearcă din nou.'
+  return textEroare(message, 'Parcela nu s-a salvat. Încearcă din nou.')
 }
 
 /**
@@ -131,7 +132,7 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
       const payload = payloadParcela(draft, { cuVolum, observatiiVechi: editing?.observatii ?? null })
       const parcela = editing
         ? await updateParcela(editing.id, payload)
-        : await createParcela({ ...payload, id_parcela: generateParcelCode(), nume_parcela: payload.nume_parcela ?? draft.nume.trim(), suprafata_m2: payload.suprafata_m2 ?? 0, an_plantare: payload.an_plantare ?? an })
+        : await createParcela({ ...payload, id: form.clientSyncId, id_parcela: generateParcelCode(), nume_parcela: payload.nume_parcela ?? draft.nume.trim(), suprafata_m2: payload.suprafata_m2 ?? 0, an_plantare: payload.an_plantare ?? an })
       void queryClient.invalidateQueries({ queryKey: queryKeys.parcele, exact: true })
       void queryClient.invalidateQueries({ queryKey: queryKeys.volumeParcele })
       // Prima parcelă dintr-o cultură: produsul „<Cultură> proaspătă” al fermei, pentru comenzi (nefatal, idempotent).

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user?.id) {
-      return apiError(401, 'UNAUTHORIZED', 'Trebuie sa fii autentificat.', {
+      return apiError(401, 'UNAUTHORIZED', 'Trebuie să fii în cont. Intră din nou.', {
         statusKey: 'success',
       })
     }
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
         route: '/api/farm/reset:getTenantId',
         userId,
       })
-      return apiError(500, 'TENANT_FETCH_FAILED', 'Nu am putut citi tenant-ul.', {
+      return apiError(500, 'TENANT_FETCH_FAILED', 'Nu am putut citi ferma. Încearcă din nou.', {
         statusKey: 'success',
       })
     }
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
     })
     const message = error instanceof Error ? error.message : 'Unexpected error'
     console.error('[farm-reset] failure', { message })
-    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut reseta datele fermei.', {
+    return apiError(500, 'INTERNAL_ERROR', 'Nu am putut goli ferma. Încearcă din nou.', {
       statusKey: 'success',
     })
   }
