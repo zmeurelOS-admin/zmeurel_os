@@ -13,6 +13,7 @@ import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 import { isVanzareIncasata } from '@/lib/vanzari/incasari'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export interface Vanzare {
   id: string
@@ -80,18 +81,26 @@ export async function getVanzari(): Promise<Vanzare[]> {
   // Coloanele de plată parțială se cer doar dacă există: altfel PostgREST respinge tot `select`-ul.
   const { vanzariPlataPartiala } = await loadSchemaFeaturesSafe()
 
-  const { data, error } = await supabase
-    .from('vanzari')
-    .select(vanzariPlataPartiala ? `${selectWithComanda},${selectPlataPartiala}` : selectWithComanda)
-    .eq('tenant_id', tenantId)
-    .order('data', { ascending: false })
-
-  if (error && isMissingColumnError(error, 'comanda_id')) {
-    const { data: legacyData, error: legacyError } = await supabase
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
       .from('vanzari')
-      .select(selectLegacy)
+      .select(vanzariPlataPartiala ? `${selectWithComanda},${selectPlataPartiala}` : selectWithComanda)
       .eq('tenant_id', tenantId)
       .order('data', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
+
+  if (error && isMissingColumnError(error, 'comanda_id')) {
+    const { data: legacyData, error: legacyError } = await pePagini((de, pana) =>
+      supabase
+        .from('vanzari')
+        .select(selectLegacy)
+        .eq('tenant_id', tenantId)
+        .order('data', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    )
 
     if (legacyError) {
       throw legacyError

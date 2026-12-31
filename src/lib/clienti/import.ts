@@ -10,6 +10,7 @@ import { isMissingColumnError } from '@/lib/supabase/erori-schema'
 import { deleteClienți, type Client } from '@/lib/supabase/queries/clienti'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { normalizePhoneNumber } from '@/lib/utils/normalize-phone'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export type ParsedClientRow = {
   nume_client: string
@@ -290,10 +291,16 @@ export async function importClients(
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 
-  const { data: existingData } = await supabase
-    .from('clienti')
-    .select('nume_client,telefon,id_client')
-    .eq('tenant_id', tenantId)
+  // Toți clienții de acum: o listă tăiată ar dubla oameni și coduri.
+  const { data: existingData, error: existingError } = await pePagini((de, pana) =>
+    supabase
+      .from('clienti')
+      .select('id,nume_client,telefon,id_client')
+      .eq('tenant_id', tenantId)
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
+  if (existingError) throw new Error('Nu am putut verifica clienții pe care îi ai deja. Încearcă din nou.')
   const existingSet = new Set(
     (existingData ?? []).map(
       (client) => `${normalizeText(client.nume_client)}|${normalizeText(client.telefon ? normalizePhoneNumber(client.telefon) : '')}`,

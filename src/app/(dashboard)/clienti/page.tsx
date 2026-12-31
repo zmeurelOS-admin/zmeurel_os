@@ -4,6 +4,7 @@ import { normalizeClientTip } from '@/lib/clienti/tip'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { ClientPageClient } from './ClientPageClient'
 import { APP_NAME } from '@/lib/brand'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 const GOOGLE_CONTACTS_TENANT_ID = '99485d6b-f186-49db-a379-bb9a12d34968'
 
@@ -16,11 +17,15 @@ export default async function ClientPage() {
   const supabase = await createClient()
   const tenantId = await getTenantId(supabase)
 
-  const { data: clienti, error } = await supabase
-    .from('clienti')
-    .select('id,id_client,nume_client,telefon,email,adresa,pret_negociat_lei_kg,observatii,created_at,updated_at,tenant_id,tip')
-    .eq('tenant_id', tenantId)
-    .order('created_at', { ascending: false })
+  const { data: clienti, error } = await pePagini((de, pana) =>
+    supabase
+      .from('clienti')
+      .select('id,id_client,nume_client,telefon,email,adresa,pret_negociat_lei_kg,observatii,created_at,updated_at,tenant_id,tip')
+      .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) {
     throw new Error(`Failed to load data: ${error.message}`)

@@ -14,6 +14,7 @@ import {
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { farmDisplayName } from '@/lib/tenant/farm-display-name'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const runtime = 'nodejs'
 
@@ -41,11 +42,15 @@ export async function GET(request: Request) {
     threshold.setDate(threshold.getDate() + 30)
     const thresholdYmd = threshold.toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' })
 
-    const { data: docs, error } = await admin
-      .from('farmer_legal_docs')
-      .select('tenant_id, full_name, certificate_expiry, legal_type, legal_docs_complete, tenants!inner(nume_ferma, owner_user_id)')
-      .eq('legal_type', 'certificat_producator')
-      .not('certificate_expiry', 'is', null)
+    const { data: docs, error } = await pePagini((de, pana) =>
+      admin
+        .from('farmer_legal_docs')
+        .select('tenant_id, full_name, certificate_expiry, legal_type, legal_docs_complete, tenants!inner(nume_ferma, owner_user_id)')
+        .eq('legal_type', 'certificat_producator')
+        .not('certificate_expiry', 'is', null)
+        .order('tenant_id', { ascending: true })
+        .range(de, pana),
+    )
 
     if (error) {
       throw error

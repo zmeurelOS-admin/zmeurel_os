@@ -10,6 +10,7 @@ import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { LucrareRow } from '@/lib/lucrari/jurnal'
 import type { RandLucrareDeSalvat } from '@/lib/lucrari/formular'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 type ErrorLike = { code?: string; message?: string; details?: string; hint?: string } | null
 
@@ -40,13 +41,17 @@ export async function getLucrari(): Promise<LucrareDb[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
   const { lucrariPlanificate } = await loadSchemaFeaturesSafe()
-  const { data, error } = await table(supabase, 'activitati_agricole')
-    .select(lucrariPlanificate ? `${COLOANE},status,lot_id` : COLOANE)
-    .eq('tenant_id', tenantId)
-    .order('data_aplicare', { ascending: false })
-    .order('created_at', { ascending: false })
+  const { data, error } = await pePagini<LucrareDb>((de, pana) =>
+    table(supabase, 'activitati_agricole')
+      .select(lucrariPlanificate ? `${COLOANE},status,lot_id` : COLOANE)
+      .eq('tenant_id', tenantId)
+      .order('data_aplicare', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
   if (error) throw toError(error)
-  return (data ?? []) as LucrareDb[]
+  return data ?? []
 }
 
 const esteConflictCheie = (error: ErrorLike) =>

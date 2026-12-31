@@ -9,6 +9,7 @@ import type { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { inCoacere, type StadiuObservat } from './coacere'
 import { normalizeStatus, normalizeTip, type GrupCapcane, type VerificareCapcana } from './model'
 import { normalizeazaPraguri, type PraguriCapcane } from './prag'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = ReturnType<typeof getSupabaseAdmin> | any
@@ -68,13 +69,17 @@ export async function grupuriCuVerificari(
   }
   const grupuri = ((grupuriRes.data ?? []) as Array<Record<string, unknown>>).map(grup)
   if (grupuri.length === 0) return { grupuri, verificari: [] }
-  const verificariRes = await admin
-    .from('capcane_verificari')
-    .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
-    .eq('tenant_id', tenantId)
-    .in('capcana_montata_id', grupuri.map((g) => g.id))
-    .gte('data_verificare', de)
-    .lte('data_verificare', pana)
+  const verificariRes = await pePagini((deLa, panaLa) =>
+    admin
+      .from('capcane_verificari')
+      .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
+      .eq('tenant_id', tenantId)
+      .in('capcana_montata_id', grupuri.map((g) => g.id))
+      .gte('data_verificare', de)
+      .lte('data_verificare', pana)
+      .order('id', { ascending: true })
+      .range(deLa, panaLa),
+  )
   if (verificariRes.error) {
     if (lipsaCapcane(verificariRes.error)) return null
     throw verificariRes.error
@@ -131,15 +136,18 @@ export async function inCoacereParcele(admin: Admin, tenantId: string, parcelaId
     for (const row of (culesRes.data ?? []) as Array<{ parcela_id: string; data_inceput_cules: string | null }>) manuale.set(row.parcela_id, row.data_inceput_cules)
   }
 
-  const recoltariRes = await admin
-    .from('recoltari')
-    .select('parcela_id,data')
-    .eq('tenant_id', tenantId)
-    .in('parcela_id', ids)
-    .gte('data', `${an - 1}-01-01`)
-    .lte('data', `${an - 1}-12-31`)
-    .order('data', { ascending: true })
-    .limit(2000)
+  const recoltariRes = await pePagini((de, pana) =>
+    admin
+      .from('recoltari')
+      .select('id,parcela_id,data')
+      .eq('tenant_id', tenantId)
+      .in('parcela_id', ids)
+      .gte('data', `${an - 1}-01-01`)
+      .lte('data', `${an - 1}-12-31`)
+      .order('data', { ascending: true })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
   const recoltari = recoltariRes.error ? [] : ((recoltariRes.data ?? []) as Array<{ parcela_id: string | null; data: string }>)
 
   const cules = new Map(ids.map((id) => [id, estimeazaCules({ parcelaId: id, an, manual: manuale.get(id) ?? null, recoltari }).data]))

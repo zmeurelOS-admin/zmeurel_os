@@ -12,6 +12,7 @@ import {
   todayInBucharest,
   type ReminderOrderInput,
 } from '@/lib/vanzari-butasi/delivery-reminders'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const runtime = 'nodejs'
 
@@ -44,13 +45,18 @@ export async function GET(request: Request) {
     const today = todayInBucharest()
     const targetDates = [addDaysYmd(today, 1), addDaysYmd(today, 7)]
 
-    const { data: rows, error } = await admin
-      .from('vanzari_butasi')
-      .select(
-        'id, tenant_id, client_id, client_nume_manual, data_comanda, data_livrare_estimata, status, total_lei, avans_suma, vanzari_butasi_items(soi, cantitate)',
-      )
-      .in('data_livrare_estimata', targetDates)
-      .not('status', 'in', '(livrata,anulata)')
+    // Comenzile tuturor fermelor, deodată: pe pagini.
+    const { data: rows, error } = await pePagini((de, pana) =>
+      admin
+        .from('vanzari_butasi')
+        .select(
+          'id, tenant_id, client_id, client_nume_manual, data_comanda, data_livrare_estimata, status, total_lei, avans_suma, vanzari_butasi_items(soi, cantitate)',
+        )
+        .in('data_livrare_estimata', targetDates)
+        .not('status', 'in', '(livrata,anulata)')
+        .order('id', { ascending: true })
+        .range(de, pana),
+    )
 
     if (error) throw error
 

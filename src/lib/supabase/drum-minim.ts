@@ -15,6 +15,7 @@ import type { FarmMemberModule } from '@/lib/farm-members/access'
 import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import { getSupabase } from '@/lib/supabase/client'
 import type { Database } from '@/types/supabase'
+import { rpcPePagini } from '@/lib/supabase/toate-randurile'
 
 type FunctiaMinima =
   | 'clienti_pentru_comenzi'
@@ -43,6 +44,19 @@ const CITESC_TABELUL: Record<FunctiaMinima, readonly FarmMemberModule[]> = {
   mesaj_whatsapp_pentru_clienti: [],
 }
 
+/**
+ * Ordinea funcțiilor care întorc liste lungi, cu o coloană unică la urmă: limita de rânduri a serverului se aplică și
+ * lor, deci peste ea se citesc pe pagini (promptul 53).
+ */
+const ORDINEA: Partial<Record<FunctiaMinima, ReadonlyArray<readonly [string, boolean]>>> = {
+  clienti_pentru_comenzi: [['nume_client', true], ['id', true]],
+  culegatori_pentru_module: [['nume_prenume', true], ['id', true]],
+  parcele_pentru_module: [['created_at', false], ['id', true]],
+  tratamente_vechi: [['data_aplicare', false], ['created_at', false], ['id', true]],
+  recoltari_pentru_module: [['data', false], ['parcela_id', true]],
+  aplicari_pentru_module: [['created_at', false], ['id', true]],
+}
+
 const functiaLipseste = (error: { code?: string }) => error.code === 'PGRST202' || error.code === '42883'
 
 export async function citesteDupaDrepturi<F extends FunctiaMinima, T>(
@@ -58,7 +72,8 @@ export async function citesteDupaDrepturi<F extends FunctiaMinima, T>(
   const drepturi = await getDrepturiSesiune(supabase)
   if (!drepturi.operator || CITESC_TABELUL[functia].some((modul) => citesteModulul(drepturi, modul))) return drumuri.tabel()
 
-  const { data, error } = await supabase.rpc(functia)
+  const ordine = ORDINEA[functia]
+  const { data, error } = ordine ? await rpcPePagini(() => supabase.rpc(functia), ordine) : await supabase.rpc(functia)
   if (error) {
     if (functiaLipseste(error)) return drumuri.tabel()
     throw error

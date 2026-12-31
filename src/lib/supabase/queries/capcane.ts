@@ -27,6 +27,7 @@ import {
   type TipCapcana,
   type VerificareCapcana,
 } from '@/lib/capcane'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const CAPCANE_BUCKET = 'capcane'
 export const CAPCANE_INDISPONIBILE = 'Capcanele vor merge după actualizarea bazei de date.'
@@ -114,23 +115,29 @@ export interface DateCapcane {
 export async function getCapcane(): Promise<DateCapcane> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
-  const grupuriRes = await table(supabase, 'capcane_montate').select(COLOANE_GRUP).eq('tenant_id', tenantId).order('data_montare', { ascending: false })
+  const grupuriRes = await pePagini<Record<string, unknown>>(
+    (de, pana) =>
+      table(supabase, 'capcane_montate')
+        .select(COLOANE_GRUP)
+        .eq('tenant_id', tenantId)
+        .order('data_montare', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
+  )
   if (grupuriRes.error) throw eroare(grupuriRes.error, 'Capcanele nu s-au încărcat.')
-  const grupuri = ((grupuriRes.data ?? []) as Array<Record<string, unknown>>).map(grupDinRand)
+  const grupuri = (grupuriRes.data ?? []).map(grupDinRand)
 
-  const verificari: VerificareCapcana[] = []
-  for (let from = 0; from < 50_000; from += 1000) {
-    const { data, error } = await table(supabase, 'capcane_verificari')
-      .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
-      .eq('tenant_id', tenantId)
-      .order('data_verificare', { ascending: true })
-      .range(from, from + 999)
-    if (error) throw eroare(error, 'Verificările nu s-au încărcat.')
-    const page = (data ?? []) as Array<Record<string, unknown>>
-    verificari.push(...page.map(verificareDinRand))
-    if (page.length < 1000) break
-  }
-  return { grupuri, verificari }
+  const { data, error } = await pePagini<Record<string, unknown>>(
+    (de, pana) =>
+      table(supabase, 'capcane_verificari')
+        .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
+        .eq('tenant_id', tenantId)
+        .order('data_verificare', { ascending: true })
+        .order('id', { ascending: true })
+        .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
+  )
+  if (error) throw eroare(error, 'Verificările nu s-au încărcat.')
+  return { grupuri, verificari: (data ?? []).map(verificareDinRand) }
 }
 
 /** Datele, sau `null` dacă migrarea nu e aplicată (registrul, Acasă). */

@@ -31,7 +31,7 @@ const client = {
     const filtre: Array<[string, unknown]> = []
     const randuri = () => (baza.tabele[tabel] ?? []).filter((r) => filtre.every(([c, v]) => (r as Record<string, unknown>)[c] === v))
     const lant: Record<string, unknown> = {}
-    for (const metoda of ['select', 'order', 'or', 'limit']) lant[metoda] = () => lant
+    for (const metoda of ['select', 'order', 'or', 'limit', 'range']) lant[metoda] = () => lant
     lant.eq = (coloana: string, valoare: unknown) => {
       if (coloana !== 'tenant_id') filtre.push([coloana, valoare])
       return lant

@@ -15,6 +15,7 @@ import { linieDinRand, planDinRand, type ParcelaPlan, type RandLinie } from './m
 import { anunturiNoi, destinatariPlan, notificarePlan, randuriAnuntate, type Anunt } from './notificare'
 import { stadiiCurentePeParcele, type StadiuRand } from './stadii'
 import { calculeazaPlan, type AplicarePlan, type ExceptieLinie, type InterventieDeFacut, type SarireLinie } from './urmeaza'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = ReturnType<typeof getSupabaseAdmin> | any
@@ -53,12 +54,16 @@ export async function deAnuntatFerma(admin: Admin, tenantId: string, azi: string
     // Anul trecut și anul acesta: stadiul de acum se citește peste ani (promptul 33), planul ia din anul trecut doar
     // `pastrat` / `repaus_vegetativ`.
     admin.from('stadii_fenologice_parcela').select('parcela_id,an,stadiu,cohort,data_observata,created_at,updated_at').eq('tenant_id', tenantId).in('an', [an - 1, an]).in('parcela_id', parcelaIds),
-    admin
-      .from('aplicari_tratament')
-      .select('id,parcela_id,plan_linie_id,status,data_aplicata,data_planificata')
-      .eq('tenant_id', tenantId)
-      .in('parcela_id', parcelaIds)
-      .not('plan_linie_id', 'is', null),
+    pePagini((de, pana) =>
+      admin
+        .from('aplicari_tratament')
+        .select('id,parcela_id,plan_linie_id,status,data_aplicata,data_planificata')
+        .eq('tenant_id', tenantId)
+        .in('parcela_id', parcelaIds)
+        .not('plan_linie_id', 'is', null)
+        .order('id', { ascending: true })
+        .range(de, pana),
+    ),
     admin.from('planuri_linii_sarite').select('plan_linie_id,parcela_id,an,motiv').eq('tenant_id', tenantId).eq('an', an),
     admin.from('planuri_linii_exceptii').select('plan_linie_id,parcela_id').eq('tenant_id', tenantId),
   ])

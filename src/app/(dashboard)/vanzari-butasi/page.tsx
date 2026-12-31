@@ -5,6 +5,7 @@ import { getTenantIdOrNull } from '@/lib/tenant/get-tenant'
 import { VanzariButasiPageClient } from './VanzariButasiPageClient'
 import type { VanzareButasi } from '@/lib/supabase/queries/vanzari-butasi'
 import { isSursaComandaButasi } from '@/lib/vanzari-butasi/sursa'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export default async function VanzariButasiPage() {
   const supabase = await createClient()
@@ -20,7 +21,7 @@ export default async function VanzariButasiPage() {
     )
   }
 
-  const { data: vanzariButasi, error: vanzariError } = await supabase
+  const { data: vanzariButasi, error: vanzariError } = await pePagini((de, pana) => supabase
     .from('vanzari_butasi')
     .select(`
       id,
@@ -57,15 +58,19 @@ export default async function VanzariButasiPage() {
     `)
     .eq('tenant_id', tenantId)
     .order('data_comanda', { ascending: false })
+    .order('id', { ascending: true })
+    .range(de, pana))
 
   if (vanzariError) {
     
   }
 
-  const { data: clienti, error: clientiError } = await supabase
+  const { data: clienti, error: clientiError } = await pePagini((de, pana) => supabase
     .from('clienti')
     .select('id, id_client, nume_client, telefon')
     .eq('tenant_id', tenantId)
+    .order('id', { ascending: true })
+    .range(de, pana))
 
   if (clientiError) {
     

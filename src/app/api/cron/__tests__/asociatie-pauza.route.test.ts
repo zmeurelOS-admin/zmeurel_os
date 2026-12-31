@@ -16,7 +16,7 @@ vi.mock('@/lib/supabase/admin', () => ({
     rpc: mocks.rpc,
     from: (table: string) =>
       table === 'farmer_legal_docs'
-        ? { select: () => ({ eq: () => ({ not: async () => ({ data: mocks.docs, error: null }) }) }) }
+        ? { select: () => ({ eq: () => ({ not: () => ({ order: () => ({ range: async () => ({ data: mocks.docs, error: null }) }) }) }) }) }
         : {
             update: (values: unknown) => {
               mocks.update(table, values)

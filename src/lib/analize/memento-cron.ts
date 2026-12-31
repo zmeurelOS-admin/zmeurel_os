@@ -26,6 +26,7 @@ import {
   type CalculMemento,
 } from './memento'
 import { esteParcelaDeVanzare } from './model'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = ReturnType<typeof getSupabaseAdmin> | any
@@ -99,14 +100,18 @@ export async function decizieMementoFerma(admin: Admin, ferma: { id: string; own
   if (culesRes.error && !isMissingColumnError(culesRes.error)) throw culesRes.error
   for (const row of culesRes.data ?? []) manuale.set(row.parcela_id, row.data_inceput_cules)
 
-  const recoltariRes = await (admin
-    .from('recoltari')
-    .select('parcela_id,data')
-    .eq('tenant_id', ferma.id)
-    .gte('data', `${an - 1}-01-01`)
-    .lte('data', `${an - 1}-12-31`)
-    .order('data', { ascending: true })
-    .limit(5000) as Rezultat<Array<{ parcela_id: string | null; data: string }>>)
+  const recoltariRes = await pePagini(
+    (de, pana) =>
+      admin
+        .from('recoltari')
+        .select('id,parcela_id,data')
+        .eq('tenant_id', ferma.id)
+        .gte('data', `${an - 1}-01-01`)
+        .lte('data', `${an - 1}-12-31`)
+        .order('data', { ascending: true })
+        .order('id', { ascending: true })
+        .range(de, pana) as Rezultat<Array<{ id: string; parcela_id: string | null; data: string }>>,
+  )
   if (recoltariRes.error) throw recoltariRes.error
   const recoltari = recoltariRes.data ?? []
 

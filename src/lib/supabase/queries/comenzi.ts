@@ -14,6 +14,7 @@ import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-
 import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { asiguraProdusCultura } from './produse-cultura'
 import { getClienți } from './clienti'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const COMENZI_STATUSES = [
   'noua',
@@ -508,20 +509,24 @@ export async function getComenzi(
   const includeAssociation =
     typeof includeAssociationOrContext === 'boolean' ? includeAssociationOrContext : false
   const { fields } = await resolveComandaSelect()
-  let query = supabase
-    .from('comenzi')
-    .select(fields)
-    .eq('tenant_id', tenantId)
+  const { data, error } = await pePagini((de, pana) => {
+    let query = supabase
+      .from('comenzi')
+      .select(fields)
+      .eq('tenant_id', tenantId)
 
-  // Păstrăm comenzile legacy/manuale fără `data_origin`, dar ascundem cele venite
-  // din magazinul asociației din dashboardul fermierului.
-  if (!includeAssociation) {
-    query = query.or('data_origin.is.null,data_origin.neq.magazin_asociatie')
-  }
+    // Păstrăm comenzile legacy/manuale fără `data_origin`, dar ascundem cele venite
+    // din magazinul asociației din dashboardul fermierului.
+    if (!includeAssociation) {
+      query = query.or('data_origin.is.null,data_origin.neq.magazin_asociatie')
+    }
 
-  const { data, error } = await query
-    .order('data_livrare', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: false })
+    return query
+      .order('data_livrare', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana)
+  })
 
   if (error) throw toReadableError(error, 'Nu am putut incarca comenzile.')
   // Operatorul nu citește `vanzari` (migrarea 20261122100000): starea plății vine atunci prin RPC.

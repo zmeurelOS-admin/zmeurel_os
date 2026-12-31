@@ -3,6 +3,7 @@ import { generateBusinessId } from '@/lib/supabase/business-ids'
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from '@/lib/supabase/idempotency'
 import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // ========================================
 // TYPES
@@ -79,10 +80,14 @@ export async function getCulegatori(): Promise<Culegator[]> {
 async function citesteCulegatoriTabel(): Promise<Culegator[]> {
   const supabase = getSupabase()
 
-  const { data, error } = await supabase
-    .from('culegatori')
-    .select('id,id_culegator,nume_prenume,tarif_lei_kg,data_angajare,status_activ,telefon,tip_angajare,observatii,created_at,updated_at,tenant_id')
-    .order('created_at', { ascending: false })
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('culegatori')
+      .select('id,id_culegator,nume_prenume,tarif_lei_kg,data_angajare,status_activ,telefon,tip_angajare,observatii,created_at,updated_at,tenant_id')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) throw error
 

@@ -3,6 +3,7 @@ import { upsertManoperaCheltuiala } from './manopera-auto'
 import { loadSchemaFeaturesSafe } from '@/lib/schema-features'
 import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 const RECOLTARI_SELECT =
   'id,id_recoltare,data,parcela_id,culegator_id,kg_cal1,kg_cal2,pret_lei_pe_kg_snapshot,valoare_munca_lei,observatii,created_at,updated_at,tenant_id'
@@ -249,11 +250,15 @@ async function getRecoltariDinTabel(): Promise<Recoltare[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 
-  const { data, error } = await supabase
-    .from('recoltari')
-    .select(RECOLTARI_SELECT)
-    .eq('tenant_id', tenantId)
-    .order('data', { ascending: false })
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('recoltari')
+      .select(RECOLTARI_SELECT)
+      .eq('tenant_id', tenantId)
+      .order('data', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) {
     const message = (error.message || '').toLowerCase()

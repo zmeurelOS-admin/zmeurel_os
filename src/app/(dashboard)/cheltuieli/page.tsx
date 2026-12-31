@@ -3,6 +3,7 @@ import type { Cheltuiala } from '@/lib/supabase/queries/cheltuieli'
 import type { Investitie } from '@/lib/supabase/queries/investitii'
 
 import { CheltuieliPageClient } from './CheltuieliPageClient'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -12,14 +13,22 @@ export default async function CheltuieliPage({ searchParams }: { searchParams: P
   const supabase = await createClient()
 
   const [cheltuieliResult, investitiiResult, parceleResult] = await Promise.all([
-    supabase
-      .from('cheltuieli_diverse')
-      .select('*')
-      .order('data', { ascending: false }),
-    supabase
-      .from('investitii')
-      .select('id,id_investitie,data,parcela_id,categorie,furnizor,descriere,document_url,suma_lei,created_at,updated_at,tenant_id')
-      .order('data', { ascending: false }),
+    pePagini((de, pana) =>
+      supabase
+        .from('cheltuieli_diverse')
+        .select('*')
+        .order('data', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    ),
+    pePagini((de, pana) =>
+      supabase
+        .from('investitii')
+        .select('id,id_investitie,data,parcela_id,categorie,furnizor,descriere,document_url,suma_lei,created_at,updated_at,tenant_id')
+        .order('data', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    ),
     supabase.from('parcele').select('id, nume_parcela, rol').order('created_at', { ascending: false }),
   ])
 

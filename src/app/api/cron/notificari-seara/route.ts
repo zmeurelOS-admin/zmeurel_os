@@ -17,6 +17,7 @@ import {
   trimiteNotificareZilnica,
 } from '@/lib/notifications/zilnice/server'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const runtime = 'nodejs'
 
@@ -41,12 +42,16 @@ export async function GET(request: Request) {
 
     for (const ferma of ferme) {
       try {
-        const { data, error } = await admin
-          .from('comenzi')
-          .select('id, tenant_id, data_livrare, status, cantitate_kg')
-          .eq('tenant_id', ferma.id)
-          .eq('data_livrare', maine)
-          .in('status', [...STATUSURI_DE_PUS_IN_LIVRARE] as Array<'noua' | 'confirmata' | 'programata'>)
+        const { data, error } = await pePagini((de, pana) =>
+          admin
+            .from('comenzi')
+            .select('id, tenant_id, data_livrare, status, cantitate_kg')
+            .eq('tenant_id', ferma.id)
+            .eq('data_livrare', maine)
+            .in('status', [...STATUSURI_DE_PUS_IN_LIVRARE] as Array<'noua' | 'confirmata' | 'programata'>)
+            .order('id', { ascending: true })
+            .range(de, pana),
+        )
         if (error) throw error
         contor.fermeVerificate += 1
 

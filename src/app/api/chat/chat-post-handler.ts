@@ -75,6 +75,7 @@ import {
   toNumberOrNull,
 } from './utils'
 import { APP_NAME, APP_NAME_GENITIV } from '@/lib/brand'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -2263,10 +2264,14 @@ export function createChatPostHandler(depsOverride: Partial<ChatPostRouteDeps> =
       if (keywords.comenzi) {
         queryPromises.push(
           Promise.resolve(
-            supabase
-              .from('comenzi')
-              .select('status')
-              .eq('tenant_id', tenantId)
+            pePagini((de, pana) =>
+              supabase
+                .from('comenzi')
+                .select('id,status')
+                .eq('tenant_id', tenantId)
+                .order('id', { ascending: true })
+                .range(de, pana),
+            )
           ).then(({ data }) => {
             if (!data?.length) return ''
             const counts: Record<string, number> = {}

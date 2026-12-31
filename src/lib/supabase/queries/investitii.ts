@@ -6,6 +6,7 @@ import { resolveFinancialWriteContext } from '@/lib/financial/write-context'
 import { generateBusinessId } from '@/lib/supabase/business-ids'
 import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from '@/lib/supabase/idempotency'
 import { resolveInvestitieCategorie } from '@/lib/financial/categories'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 // ===============================
 // CONSTANTS
@@ -92,10 +93,14 @@ function normalizeInvestitieRow(row: Record<string, unknown>): Investitie {
 export async function getInvestitii(): Promise<Investitie[]> {
   const supabase = getSupabase()
 
-  const { data, error } = await supabase
-    .from('investitii')
-    .select('id,id_investitie,data,parcela_id,categorie,furnizor,descriere,document_url,suma_lei,created_at,updated_at,tenant_id')
-    .order('data', { ascending: false })
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('investitii')
+      .select('id,id_investitie,data,parcela_id,categorie,furnizor,descriere,document_url,suma_lei,created_at,updated_at,tenant_id')
+      .order('data', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) throw error
 

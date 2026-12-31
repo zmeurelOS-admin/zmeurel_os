@@ -17,6 +17,7 @@ import { isMissingColumnError } from '@/lib/schema-features'
 import { categorieCheltuiala, descriereCheltuiala } from '@/lib/magazie/bani'
 import type { MiscareStoc, StocProdus, TipMiscare } from '@/lib/magazie/stoc'
 import { esteUnitateStoc, type UnitateStoc } from '@/lib/magazie/unitati'
+import { pePagini, rpcPePagini } from '@/lib/supabase/toate-randurile'
 
 export const MAGAZIE_INDISPONIBILA = 'Magazia va merge după actualizarea bazei de date.'
 
@@ -169,7 +170,7 @@ export interface IesireAplicare {
 
 /** Cât a scos fiecare aplicare (lista din Tratamente). Fără migrare: listă goală, fără eroare. */
 export async function getIesiriAplicari(): Promise<IesireAplicare[]> {
-  const { data, error } = await rpc(getSupabase(), 'magazie_iesiri_aplicari')
+  const { data, error } = await rpcPePagini(() => rpc(getSupabase(), 'magazie_iesiri_aplicari'), [['aplicare_produs_id', true]])
   if (error) {
     if (magazieLipsa(error)) return []
     throw eroare(error, 'Ieșirile din magazie nu s-au încărcat.')
@@ -208,37 +209,36 @@ export async function getMiscariMagazie(): Promise<MiscareCuProdus[]> {
     if (esteUnitateStoc(row.unitate_stoc)) unitati.set(row.produs_id, row.unitate_stoc)
   }
 
-  const rows: MiscareCuProdus[] = []
-  for (let from = 0; from < 20_000; from += 1000) {
-    const { data, error } = await table(supabase, 'magazie_miscari')
-      .select('id,produs_id,tip,cantitate,data,created_at,pret_total_lei,furnizor,nota,produs:produse_fitosanitare(nume_comercial)')
-      .eq('tenant_id', tenantId)
-      .order('data', { ascending: false })
-      .range(from, from + 999)
-    if (error) {
-      if (magazieLipsa(error)) return []
-      throw eroare(error, 'Mișcările nu s-au încărcat.')
-    }
-    const page = (data ?? []) as Array<Record<string, unknown> & { produs: { nume_comercial: string | null } | Array<{ nume_comercial: string | null }> | null }>
-    for (const row of page) {
-      const produs = Array.isArray(row.produs) ? row.produs[0] : row.produs
-      rows.push({
-        id: String(row.id),
-        produs_id: String(row.produs_id),
-        tip: row.tip as TipMiscare,
-        cantitate: numar(row.cantitate) ?? 0,
-        data: zi(row.data) ?? '',
-        created_at: (row.created_at as string | null) ?? null,
-        pret_total_lei: numar(row.pret_total_lei),
-        furnizor: (row.furnizor as string | null) ?? null,
-        nota: (row.nota as string | null) ?? null,
-        nume: produs?.nume_comercial?.trim() || 'Produs',
-        unitate: unitati.get(String(row.produs_id)) ?? null,
-      })
-    }
-    if (page.length < 1000) break
+  type RandMiscare = Record<string, unknown> & { produs: { nume_comercial: string | null } | Array<{ nume_comercial: string | null }> | null }
+  const { data, error } = await pePagini<RandMiscare>(
+    (de, pana) =>
+      table(supabase, 'magazie_miscari')
+        .select('id,produs_id,tip,cantitate,data,created_at,pret_total_lei,furnizor,nota,produs:produse_fitosanitare(nume_comercial)')
+        .eq('tenant_id', tenantId)
+        .order('data', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana) as unknown as PromiseLike<{ data: RandMiscare[] | null; error: DbError }>,
+  )
+  if (error) {
+    if (magazieLipsa(error)) return []
+    throw eroare(error, 'Mișcările nu s-au încărcat.')
   }
-  return rows
+  return (data ?? []).map((row) => {
+    const produs = Array.isArray(row.produs) ? row.produs[0] : row.produs
+    return {
+      id: String(row.id),
+      produs_id: String(row.produs_id),
+      tip: row.tip as TipMiscare,
+      cantitate: numar(row.cantitate) ?? 0,
+      data: zi(row.data) ?? '',
+      created_at: (row.created_at as string | null) ?? null,
+      pret_total_lei: numar(row.pret_total_lei),
+      furnizor: (row.furnizor as string | null) ?? null,
+      nota: (row.nota as string | null) ?? null,
+      nume: produs?.nume_comercial?.trim() || 'Produs',
+      unitate: unitati.get(String(row.produs_id)) ?? null,
+    }
+  })
 }
 
 // ─── Scrierea ────────────────────────────────────────────────────────────────────────────────────

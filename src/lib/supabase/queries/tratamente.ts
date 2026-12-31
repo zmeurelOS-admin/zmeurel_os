@@ -12,6 +12,7 @@ import { citesteDupaDrepturi, type RandMinim } from '@/lib/supabase/drum-minim'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import type { AplicareDeSalvat } from '@/lib/tratamente/formular'
 import type { AplicareRow, ProdusCatalog } from '@/lib/tratamente/model'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 type Db = ReturnType<typeof getSupabase>
 // Tabelele modulului nu au toate coloanele noi în tipurile generate: lucrăm cu forme proprii.
@@ -46,7 +47,6 @@ function selectAplicari(cuColoaneNoi: boolean): string {
 const toError = (error: { code?: string; message?: string }) =>
   Object.assign(new Error(error.message || 'Eroare la tratamente.'), { code: error.code })
 
-const PAGE = 1000
 
 type ProdusMinim = { ordine: number; nume: string | null; tip: string | null; pauza_zile: number | null }
 
@@ -106,25 +106,21 @@ async function getAplicariDinTabel(): Promise<AplicareRow[]> {
   const tenantId = await getTenantId(supabase)
   const { tratamenteLot } = await loadSchemaFeaturesSafe()
 
-  const rows: AplicareRow[] = []
-  for (let from = 0; from < 10 * PAGE; from += PAGE) {
-    const { data, error } = await table(supabase, 'aplicari_tratament')
-      .select(selectAplicari(tratamenteLot))
-      .eq('tenant_id', tenantId)
-      .order('created_at', { ascending: false })
-      .range(from, from + PAGE - 1)
-    if (error) throw toError(error)
-    const page = (data ?? []) as AplicareRow[]
-    rows.push(
-      ...page.map((row) => ({
-        ...row,
-        produse: Array.isArray(row.produse) ? row.produse : [],
-        produs: Array.isArray(row.produs) ? (row.produs[0] ?? null) : row.produs,
-      })),
-    )
-    if (page.length < PAGE) break
-  }
-  return rows
+  const { data, error } = await pePagini<AplicareRow>(
+    (de, pana) =>
+      table(supabase, 'aplicari_tratament')
+        .select(selectAplicari(tratamenteLot))
+        .eq('tenant_id', tenantId)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana) as unknown as PromiseLike<{ data: AplicareRow[] | null; error: Parameters<typeof toError>[0] }>,
+  )
+  if (error) throw toError(error)
+  return (data ?? []).map((row) => ({
+    ...row,
+    produse: Array.isArray(row.produse) ? row.produse : [],
+    produs: Array.isArray(row.produs) ? (row.produs[0] ?? null) : row.produs,
+  }))
 }
 
 /** Catalogul: produsele globale (`tenant_id is null`) și ale fermei (RLS le alege). */

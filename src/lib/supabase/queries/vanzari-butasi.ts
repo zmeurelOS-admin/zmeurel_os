@@ -5,6 +5,7 @@ import { cuMetoda } from '@/lib/supabase/metoda-antet'
 import { getSupabase } from '../client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 import { SURSE_COMANDA_BUTASI, isSursaComandaButasi, type SursaComandaButasi } from '@/lib/vanzari-butasi/sursa'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export const VANZARE_BUTASI_STATUSES = ['noua', 'confirmata', 'pregatita', 'livrata', 'anulata'] as const
 
@@ -369,11 +370,15 @@ export async function getVanzariButasi(): Promise<VanzareButasi[]> {
   const tenantId = await getTenantId(supabase)
 
   const { data, error } = await runWithSursaFallback((includeSursa) =>
-    supabase
-      .from('vanzari_butasi')
-      .select(buildSelectColumns(includeSursa))
-      .eq('tenant_id', tenantId)
-      .order('data_comanda', { ascending: false }),
+    pePagini((de, pana) =>
+      supabase
+        .from('vanzari_butasi')
+        .select(buildSelectColumns(includeSursa))
+        .eq('tenant_id', tenantId)
+        .order('data_comanda', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    ),
   )
 
   if (error) throw toReadableError(error, 'Nu am putut încărca comenzile de butasi.')

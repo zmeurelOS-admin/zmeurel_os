@@ -5,6 +5,7 @@ import type { Cohorta } from '@/lib/parcele/configurare-sezon'
 import { normalizeStadiu } from '@/lib/parcele/stadii-canonic'
 import { getCurrentSezon } from '@/lib/utils/sezon'
 import type { Tables, TablesInsert } from '@/types/supabase'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 export type ParcelaStadiuCanonic = Tables<'stadii_fenologice_parcela'>
 /** Fără coloanele estimării (promptul 44): ele se citesc separat (`estimari.ts`), doar când există în bază. */
@@ -141,14 +142,17 @@ export async function getStadiiCanoniceFerma(an = getCurrentSezon()): Promise<Pa
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 
-  const { data, error } = await supabase
-    .from('stadii_fenologice_parcela')
-    .select(STADIU_SELECT)
-    .eq('tenant_id', tenantId)
-    .eq('an', an)
-    .order('data_observata', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(2000)
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('stadii_fenologice_parcela')
+      .select(STADIU_SELECT)
+      .eq('tenant_id', tenantId)
+      .eq('an', an)
+      .order('data_observata', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) throw error
   return data ?? []
@@ -178,14 +182,17 @@ export async function getStadiiCanoniceFermaDoiAni(an = getCurrentSezon()): Prom
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
 
-  const { data, error } = await supabase
-    .from('stadii_fenologice_parcela')
-    .select(STADIU_SELECT)
-    .eq('tenant_id', tenantId)
-    .in('an', [an - 1, an])
-    .order('data_observata', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(4000)
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('stadii_fenologice_parcela')
+      .select(STADIU_SELECT)
+      .eq('tenant_id', tenantId)
+      .in('an', [an - 1, an])
+      .order('data_observata', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) throw error
   return data ?? []

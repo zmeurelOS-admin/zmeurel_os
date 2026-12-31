@@ -10,6 +10,7 @@ import type { EstimareSezon, RecoltareEstimare } from '@/lib/parcele/estimare'
 import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getSupabase } from '@/lib/supabase/client'
 import { getTenantId } from '@/lib/tenant/get-tenant'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 const COLOANE = 'parcela_id,an,estimare_kg,estimare_kg_an2,estimare_kg_an1,nr_plante_sezon,data_recolta_an1'
 
@@ -64,14 +65,18 @@ export async function salveazaEstimare(parcelaId: string, an: number, patch: Pat
 export async function getRecoltariParcelaAn(parcelaId: string, an: number): Promise<RecoltareEstimare[]> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
-  const { data, error } = await supabase
-    .from('recoltari')
-    .select('parcela_id,data,kg_cal1,kg_cal2')
-    .eq('tenant_id', tenantId)
-    .eq('parcela_id', parcelaId)
-    .gte('data', `${an}-01-01`)
-    .lte('data', `${an}-12-31`)
-    .order('data', { ascending: true })
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('recoltari')
+      .select('id,parcela_id,data,kg_cal1,kg_cal2')
+      .eq('tenant_id', tenantId)
+      .eq('parcela_id', parcelaId)
+      .gte('data', `${an}-01-01`)
+      .lte('data', `${an}-12-31`)
+      .order('data', { ascending: true })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  )
   if (error) throw error
   return data ?? []
 }
@@ -81,7 +86,15 @@ export async function getRecoltariParcela(parcelaId: string): Promise<RecoltareE
   return citesteDupaDrepturi('recoltari_pentru_module', {
     tabel: async () => {
       const supabase = getSupabase()
-      const { data, error } = await supabase.from('recoltari').select('parcela_id,data,kg_cal1,kg_cal2').eq('parcela_id', parcelaId)
+      const { data, error } = await pePagini((de, pana) =>
+        supabase
+          .from('recoltari')
+          .select('id,parcela_id,data,kg_cal1,kg_cal2')
+          .eq('parcela_id', parcelaId)
+          .order('data', { ascending: true })
+          .order('id', { ascending: true })
+          .range(de, pana),
+      )
       if (error) throw error
       return (data ?? []) as unknown as RecoltareEstimare[]
     },

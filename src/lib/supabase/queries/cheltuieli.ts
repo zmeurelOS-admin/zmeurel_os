@@ -5,6 +5,7 @@ import { resolveCheltuialaCategorie } from '@/lib/financial/categories';
 import { getFinancialMutationError } from '@/lib/financial/save-errors';
 import { resolveFinancialWriteContext } from '@/lib/financial/write-context';
 import { getTenantId } from '@/lib/tenant/get-tenant';
+import { pePagini } from '@/lib/supabase/toate-randurile';
 
 export interface Cheltuiala {
   id: string;
@@ -154,21 +155,29 @@ function normalizeCheltuialaRow(row: Record<string, unknown>): Cheltuiala {
 export async function getCheltuieli(): Promise<Cheltuiala[]> {
   const supabase = getSupabase();
 
-  const { data, error } = await supabase
-    .from('cheltuieli_diverse')
-    // `*`: `parcela_id` vine când migrarea 20261215100000 e aplicată, fără o a doua cerere înainte.
-    .select('*')
-    .order('data', { ascending: false });
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from('cheltuieli_diverse')
+      // `*`: `parcela_id` vine când migrarea 20261215100000 e aplicată, fără o a doua cerere înainte.
+      .select('*')
+      .order('data', { ascending: false })
+      .order('id', { ascending: true })
+      .range(de, pana),
+  );
 
   if (!error) {
     return ((data ?? []) as unknown as Record<string, unknown>[]).map(normalizeCheltuialaRow);
   }
 
   if (shouldFallbackToLegacySelect(error)) {
-    const { data: legacyData, error: legacyError } = await supabase
-      .from('cheltuieli_diverse')
-      .select('id,id_cheltuiala,data,categorie,descriere,suma_lei,furnizor,document_url,created_at,updated_at,tenant_id')
-      .order('data', { ascending: false });
+    const { data: legacyData, error: legacyError } = await pePagini((de, pana) =>
+      supabase
+        .from('cheltuieli_diverse')
+        .select('id,id_cheltuiala,data,categorie,descriere,suma_lei,furnizor,document_url,created_at,updated_at,tenant_id')
+        .order('data', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    );
 
     if (legacyError) {
       
@@ -186,12 +195,15 @@ export async function getFrequentCheltuieliSuppliers(limit = 4): Promise<string[
   const supabase = getSupabase();
   const tenantId = await getTenantId(supabase);
 
+  // Ultimele 1.000 de cheltuieli ajung pentru „frecvenți”.
   const { data, error } = await supabase
     .from('cheltuieli_diverse')
     .select('furnizor')
     .eq('tenant_id', tenantId)
     .not('furnizor', 'is', null)
-    .neq('furnizor', '');
+    .neq('furnizor', '')
+    .order('data', { ascending: false })
+    .limit(1000);
 
   if (error) {
     throw toReadableError(error, 'Nu am putut încărca furnizorii frecvenți.');

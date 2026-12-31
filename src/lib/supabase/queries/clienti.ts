@@ -6,6 +6,7 @@ import { cheieDeTrimis, findByClientSyncId, isClientSyncConflict } from "@/lib/s
 import { citesteDupaDrepturi, type RandMinim } from "@/lib/supabase/drum-minim"
 import { getTenantId } from "@/lib/tenant/get-tenant"
 import { normalizePhoneNumber } from "@/lib/utils/normalize-phone"
+import { pePagini } from "@/lib/supabase/toate-randurile"
 
 export { normalizeClientTip, type ClientTip }
 
@@ -126,11 +127,15 @@ async function citesteClientiTabel(): Promise<Client[]> {
   const { clientiLocatie } = await loadSchemaFeaturesSafe()
   const columns = clientiLocatie ? `${CLIENT_SELECT},${CLIENT_LOCATION_SELECT}` : CLIENT_SELECT
 
-  const { data, error } = await supabase
-    .from("clienti")
-    .select(columns)
-    .eq("tenant_id", tenantId)
-    .order("nume_client", { ascending: true })
+  const { data, error } = await pePagini((de, pana) =>
+    supabase
+      .from("clienti")
+      .select(columns)
+      .eq("tenant_id", tenantId)
+      .order("nume_client", { ascending: true })
+      .order("id", { ascending: true })
+      .range(de, pana),
+  )
 
   if (error) throw error
   return ((data ?? []) as unknown as ClientRowLike[]).map((row) => mapClientRow(row))

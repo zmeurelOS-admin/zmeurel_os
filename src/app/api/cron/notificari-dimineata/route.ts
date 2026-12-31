@@ -21,7 +21,6 @@ import {
 } from '@/lib/notifications/zilnice'
 import {
   citesteFermeleReale,
-  citesteTot,
   contorNou,
   hasValidCronSecret,
   numara,
@@ -30,6 +29,7 @@ import {
 import type { MiscareStoc, ProdusMagazie } from '@/lib/magazie/stoc'
 import { esteUnitateStoc } from '@/lib/magazie/unitati'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
+import { citesteTot } from '@/lib/supabase/toate-randurile'
 
 export const runtime = 'nodejs'
 

@@ -8,6 +8,7 @@ import type { getSupabaseAdmin } from '@/lib/supabase/admin'
 
 import type { NotificareZilnica } from './common'
 import { esteFermaReala } from './ferme'
+import { pePagini } from '@/lib/supabase/toate-randurile'
 
 type Admin = ReturnType<typeof getSupabaseAdmin>
 
@@ -41,7 +42,10 @@ async function emailuriUtilizatori(admin: Admin): Promise<Map<string, string>> {
 
 /** Fermele cu proprietar, fără demo-uri și fără conturi de test. Dacă nu putem deosebi demo-urile, aruncă (nu trimitem nimic). */
 export async function citesteFermeleReale(admin: Admin): Promise<FermaReala[]> {
-  const { data, error } = await admin.from('tenants').select('id, owner_user_id, is_demo')
+  // Pe pagini: demo-urile fac lista fermelor lungă, iar o fermă reală lăsată pe dinafară n-ar mai primi nimic.
+  const { data, error } = await pePagini((de, pana) =>
+    admin.from('tenants').select('id, owner_user_id, is_demo').order('id', { ascending: true }).range(de, pana),
+  )
   if (error) throw error
   const emails = await emailuriUtilizatori(admin)
   const ferme: FermaReala[] = []
@@ -51,22 +55,6 @@ export async function citesteFermeleReale(admin: Admin): Promise<FermaReala[]> {
     ferme.push({ id: tenant.id, ownerUserId: tenant.owner_user_id })
   }
   return ferme
-}
-
-/** Citește toate rândurile unei interogări, în pagini de 1000 (limita PostgREST). */
-export async function citesteTot<T>(
-  pagina: (de: number, pana: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
-): Promise<T[]> {
-  const rows: T[] = []
-  const marime = 1000
-  for (let de = 0; ; de += marime) {
-    const { data, error } = await pagina(de, de + marime - 1)
-    if (error) throw error
-    const bucata = data ?? []
-    rows.push(...bucata)
-    if (bucata.length < marime) break
-  }
-  return rows
 }
 
 export type RezultatTrimitere = 'trimisa' | 'dubla' | 'eroare'
