@@ -22,7 +22,7 @@ import {
   adaptiv,
 } from '@/components/kit'
 import { CANTITATI_KG } from '@/lib/comenzi/day-view'
-import { formatKg, formatLei, formatLeiKg, formatNumber, weekdayDateRo } from '@/lib/format-ro'
+import { dataLaFinal, formatKg, formatLei, formatLeiKg, formatNumber, weekdayDateRo } from '@/lib/format-ro'
 import type { ComandaOrderKind } from '@/lib/supabase/queries/comenzi'
 import { cn } from '@/lib/utils'
 import { PRET_SE_INCARCA } from '@/lib/pret-standard'
@@ -127,11 +127,13 @@ export function ComandaDetaliiStep({
   const dateValue = date === undefined ? null : date === null ? DATE_NONE : presetDate ? date : DATE_OTHER
 
   const zeroPrice = esteFelFaraBani(orderKind)
-  const total = cantitateKg !== null && !zeroPrice && !pretSeIncarca ? cantitateKg * pretLeiKg : null
+  const total = cantitateKg !== null && !zeroPrice && !pretSeIncarca && pretLeiKg > 0 ? cantitateKg * pretLeiKg : null
   const pretText = pretSeIncarca
     ? PRET_SE_INCARCA
     : esteFelFaraBani(orderKind)
     ? `${ETICHETA_FEL_FARA_BANI[orderKind]} · 0 lei`
+    : pretLeiKg <= 0
+    ? 'Scrie prețul'
     : // Scurt, ca să încapă lângă total la 390 px.
       `${formatLeiKg(pretLeiKg)}${pretSursa === 'negociat' ? ' · negociat' : pretSursa === 'standard' ? ' · standard' : ''}`
 
@@ -201,7 +203,7 @@ export function ComandaDetaliiStep({
             size="sm"
             value={DATE_OTHER}
             title={dateValue === DATE_OTHER && date ? weekdayDateRo(date) : 'Altă zi'}
-            aria-label={dateValue === DATE_OTHER && date ? `Altă zi: ${weekdayDateRo(date)}. Schimbă` : 'Altă zi'}
+            aria-label={dateValue === DATE_OTHER && date ? `Altă zi: ${dataLaFinal(date)}. Schimbă` : 'Altă zi'}
             onClick={() => onOpenChoice('data')}
           />
           <Tile size="sm" value={DATE_NONE} title="Fără dată" className="col-span-2" onClick={() => onDate(null)} />
@@ -366,7 +368,7 @@ function TextChoice({
 }
 
 function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret, praguri, pretConfirmat, cuPierdere }: ComandaChoiceProps) {
-  const [text, setText] = useState(orderKind === 'manual' ? formatNumber(pretLeiKg) : '')
+  const [text, setText] = useState(orderKind === 'manual' && pretLeiKg > 0 ? formatNumber(pretLeiKg) : '')
   const [kind, setKind] = useState<ComandaOrderKind>(orderKind)
   // „Fără bani…” e o alegere ascunsă: implicit comanda e o vânzare, cu preț (promptul 38-financiar, §1).
   const [faraBani, setFaraBani] = useState(orderKind !== 'manual')
@@ -402,12 +404,14 @@ function PretChoice({ pretLeiKg, pretStandard, pretNegociat, orderKind, onPret, 
             autoComplete="off"
             enterKeyHint="done"
             unit="lei/kg"
-            error={text.trim() !== '' && !pretValid ? 'Scrie prețul cu cifre, de exemplu 35.' : undefined}
+            error={text.trim() !== '' && !pretValid ? 'Scrie prețul cu cifre, de exemplu 12,50.' : undefined}
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="neutral" size="touch" onClick={() => setText(formatNumber(pretStandard))}>
-              Standard: {formatLeiKg(pretStandard)}
-            </Button>
+            {pretStandard > 0 ? (
+              <Button type="button" variant="neutral" size="touch" onClick={() => setText(formatNumber(pretStandard))}>
+                Standard: {formatLeiKg(pretStandard)}
+              </Button>
+            ) : null}
             {pretNegociat !== null ? (
               <Button type="button" variant="neutral" size="touch" onClick={() => setText(formatNumber(pretNegociat))}>
                 Negociat: {formatLeiKg(pretNegociat)}

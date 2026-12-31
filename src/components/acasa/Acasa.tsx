@@ -33,7 +33,7 @@ import {
 } from '@/lib/dashboard/acasa'
 import type { ParcelDashboardState } from '@/lib/dashboard/engine'
 import { farmSettingsQueryKey, SAVE_ERROR_MESSAGE, saveFarmSettings, useFarmSettings } from '@/lib/farm-settings'
-import { formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
+import { dataLaFinal, formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import type { ActivitateAgricola } from '@/lib/supabase/queries/activitati-agricole'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import type { Recoltare } from '@/lib/supabase/queries/recoltari'
@@ -152,6 +152,8 @@ export function Acasa({
     () => buildAcasaExtrasezon({ todayIso, vanzariButasi, vanzari, activitati: lucrari ?? activitati, inceputExtrasezon: settings.extrasezonInceputLa }),
     [activitati, lucrari, settings.extrasezonInceputLa, todayIso, vanzari, vanzariButasi],
   )
+  // Butașii apar doar la cine a avut vreo comandă de butași: o fermă nouă de roșii sau mere nu vinde material săditor.
+  const cuButasi = afiseaza.comenzi_butasi && vanzariButasi.length > 0
   const peScurt = useMemo(() => sezonPeScurt(todayIso, recoltari, vanzari), [recoltari, todayIso, vanzari])
   const comenziFructe = comenziDeschiseCount(comenzi)
 
@@ -165,7 +167,7 @@ export function Acasa({
       } else {
         const until = amanaIntrebarea(todayIso)
         await saveFarmSettings({ extrasezonAmanatPana: until })
-        toast.success(`Bine. Te întreb din nou pe ${weekdayDateRo(until)}.`)
+        toast.success(`Bine. Te întreb din nou pe ${dataLaFinal(until)}.`)
       }
       await queryClient.invalidateQueries({ queryKey: farmSettingsQueryKey })
     } catch (cause) {
@@ -278,8 +280,8 @@ export function Acasa({
       }
     >
       {stare.ultimaRecoltare
-        ? `Ultima recoltare: ${weekdayDateRo(stare.ultimaRecoltare)}. Acasă va arăta butașii și lucrările.`
-        : 'Acasă va arăta butașii și lucrările.'}
+        ? `Ultima recoltare: ${dataLaFinal(stare.ultimaRecoltare)}. ${cuButasi ? 'Acasă va arăta butașii și lucrările.' : 'Acasă va arăta lucrările și ce ai de încasat.'}`
+        : cuButasi ? 'Acasă va arăta butașii și lucrările.' : 'Acasă va arăta lucrările și ce ai de încasat.'}
     </Notice>
   ) : null
   const lipsaStoc = sezon.lipsaKg > 0 ? (
@@ -298,7 +300,7 @@ export function Acasa({
       ) : null
   const inghetNotice = afiseaza.inghet && vreme.nota ? (
         <Notice tone="warning" icon={<Snowflake aria-hidden />} title={capitalize(vreme.nota)}>
-          Protejează butașii și instalația de apă.
+          {cuButasi ? 'Protejează butașii și instalația de apă.' : 'Protejează plantele și instalația de apă.'}
         </Notice>
       ) : null
   const deFacutSezon = (
@@ -373,7 +375,7 @@ export function Acasa({
       <ul className="space-y-2">
         {randuriTratamenteAzi}
         {randuriLucrariAzi}
-        {afiseaza.comenzi_butasi && extrasezon.butasiDeschiseCount > 0 ? (
+        {cuButasi && extrasezon.butasiDeschiseCount > 0 ? (
           <li>
             <ListRow
               avatar={false}
@@ -435,7 +437,7 @@ export function Acasa({
           </li>
         ))}
       </ul>
-      {(!afiseaza.comenzi_butasi || extrasezon.butasiDeschiseCount === 0) &&
+      {(!cuButasi || extrasezon.butasiDeschiseCount === 0) &&
       (!afiseaza.rest_incasat || extrasezon.restCount === 0) &&
       comenziFructe === 0 &&
       (!afiseaza.lucrari || extrasezon.lucrari.length === 0) &&
@@ -474,7 +476,7 @@ export function Acasa({
       {/* Perioada și vremea, pe un rând. */}
       <div className="flex items-center justify-between gap-3">
         <StatusPill tone={perioada === 'sezon' ? 'success' : 'info'} icon={perioada === 'sezon' ? <Sprout aria-hidden /> : <Snowflake aria-hidden />}>
-          {perioada === 'sezon' ? textSezon(culturi) : 'Extrasezon · butași și lucrări'}
+          {perioada === 'sezon' ? textSezon(culturi) : cuButasi ? 'Extrasezon · butași și lucrări' : 'Extrasezon · lucrări'}
         </StatusPill>
         {vreme.temp !== null || vreme.nota ? (
           <p className="flex min-w-0 flex-col items-end text-right" aria-label="Vremea">
@@ -539,7 +541,7 @@ export function Acasa({
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5">
-            {afiseaza.comenzi_butasi ? (
+            {cuButasi ? (
               <StatLink
                 href="/vanzari-butasi"
                 tone="inverse"
@@ -558,12 +560,12 @@ export function Acasa({
                 tone={extrasezon.restLei > 0 ? 'warning' : 'neutral'}
                 value={formatLei(extrasezon.restLei)}
                 label={`Rest de încasat · ${extrasezon.restCount} ${extrasezon.restCount === 1 ? 'vânzare' : 'vânzări'}`}
-                className={afiseaza.comenzi_butasi ? undefined : 'col-span-2'}
+                className={cuButasi ? undefined : 'col-span-2'}
               />
             ) : null}
           </div>
 
-          {afiseaza.comenzi_butasi && extrasezon.butasiPeSoiuri.length > 0 ? (
+          {cuButasi && extrasezon.butasiPeSoiuri.length > 0 ? (
             <p className={cn('rounded-box bg-surface-muted px-4 py-3 text-fg', kitText.secondary)}>
               <span className="font-bold">De pregătit: </span>
               {extrasezon.butasiPeSoiuri.map((item) => `${item.soi} ${formatNumber(item.buc)}`).join(' · ')}
@@ -574,12 +576,14 @@ export function Acasa({
 
           {deFacutExtrasezon}
 
-          <SezonSumar
-            titlu={`Sezonul ${peScurt.an} încheiat`}
-            recoltatKg={peScurt.recoltatKg}
-            incasatLei={peScurt.incasatLei}
-            rapoarte
-          />
+          {peScurt.recoltatKg > 0 || peScurt.incasatLei > 0 ? (
+            <SezonSumar
+              titlu={`Sezonul ${peScurt.an} încheiat`}
+              recoltatKg={peScurt.recoltatKg}
+              incasatLei={peScurt.incasatLei}
+              rapoarte
+            />
+          ) : null}
         </>
       )}
     </div>
@@ -675,7 +679,7 @@ function SezonSumar({
       <h2 className={cn('px-1 font-extrabold text-fg', kitText.card)}>{titlu}</h2>
       <div className="grid grid-cols-2 gap-2.5">
         <StatLink href="/recoltari" value={formatNumber(recoltatKg)} unit="kg" label="Recoltat" />
-        <StatLink href="/vanzari" value={formatLei(incasatLei)} label="Încasat din fructe" />
+        <StatLink href="/vanzari" value={formatLei(incasatLei)} label="Încasat din recoltă" />
       </div>
       {rapoarte ? (
         <Link

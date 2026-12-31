@@ -12,7 +12,8 @@ import {
   searchKey,
   shiftIso,
 } from '@/lib/format-ro'
-import { PRET_STANDARD_REZERVA, pretPentruClient, resolvePretStandard } from '@/lib/pret-standard'
+import { pretAcceptat } from '@/lib/bani/pret-verificare'
+import { PRET_STANDARD_REZERVA, praguriDinSetari, pretPentruClient, resolvePretStandard } from '@/lib/pret-standard'
 import { isMissingColumnError, NO_SCHEMA_FEATURES, probeSchemaFeatures } from '@/lib/schema-features'
 
 function fakeClient(missing: ReadonlySet<string>, failing: ReadonlySet<string> = new Set()) {
@@ -202,8 +203,19 @@ describe('pret-standard', () => {
   })
 
   it('fără perioadă aleasă e „început de sezon”', () => {
-    const settings = mapFarmSettings(null, { pretStandard: true, acasaPerioada: false })
+    const settings = mapFarmSettings({ pret_standard_inceput_lei_kg: 35 }, { pretStandard: true, acasaPerioada: false })
     expect(resolvePretStandard(settings)).toMatchObject({ perioada: 'inceput', activ: 35, configurabil: true })
+  })
+
+  it('ferma nouă, fără niciun preț pus: nu primește prețul zmeurei, comanda îl cere', () => {
+    const settings = mapFarmSettings(null, { pretStandard: true, acasaPerioada: false })
+    const standard = resolvePretStandard(settings)
+    expect(standard).toMatchObject({ inceput: 0, varf: 0, mediu: 0, activ: 0, perioada: 'inceput', configurabil: true })
+    expect(pretPentruClient(null, standard)).toEqual({ pret: 0, sursa: 'standard' })
+    expect(pretPentruClient({ pret_negociat_lei_kg: 8 }, standard)).toEqual({ pret: 8, sursa: 'negociat' })
+    const praguri = praguriDinSetari(settings)
+    expect(pretAcceptat(0, praguri, null)).toBe(false)
+    expect(pretAcceptat(8, praguri, null)).toBe(true)
   })
 
   it('clientul cu preț negociat îl primește pe al lui', () => {

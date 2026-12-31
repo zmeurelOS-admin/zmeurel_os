@@ -149,7 +149,7 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
           <EmptyState
             icon={<CalendarRange />}
             title="Fă un plan"
-            description="Un plan pe cultură, pe stadii: când o parcelă ajunge într-un stadiu, îți arată ce e de făcut și completează tratamentul cu un atins. Aplicația nu vine cu planuri gata făcute."
+            description="Un plan pe cultură, pe stadii: când o parcelă ajunge într-un stadiu, îți arată ce e de făcut și completează tratamentul dintr-o atingere. Aplicația nu vine cu planuri gata făcute."
           />
           {poateScrie ? variante : null}
         </>

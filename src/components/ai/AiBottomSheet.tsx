@@ -52,7 +52,7 @@ interface HistoryHintPayload {
 
 const SUGGESTIONS: Record<string, string[]> = {
   '/cheltuieli': ['300 lei manoperă ieri', 'Adaugă cheltuială', 'Cât am cheltuit luna asta?'],
-  '/investitii': ['1200 lei butași', 'Pompă irigații 850 lei', 'Adaugă investiție'],
+  '/investitii': ['Pompă irigații 850 lei', 'Adaugă investiție'],
   '/recoltari': ['Recoltat 12kg azi', 'Total recoltat luna asta?', 'Adaugă recoltare'],
   '/activitati-agricole': ['Stropit cu Switch azi', 'Irigat parcela 1', 'Adaugă activitate'],
   // „Activități agricole” s-a împărțit în Lucrări și Tratamente: aceleași exemple, pe paginile noi.

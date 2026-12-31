@@ -7,6 +7,7 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { Button, EmptyState, FileDesktop, FilterPills, dText } from '@/components/kit'
 import { ProfitAniDesktop } from '@/components/rapoarte/ProfitAniDesktop'
 import { OPTIUNI_IMPARTIRE, ProfitAniTelefon } from '@/components/rapoarte/ProfitAniTelefon'
+import { RaportGol } from '@/components/rapoarte/RaportGol'
 import { useProfitAni } from '@/components/rapoarte/useProfitAni'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
@@ -63,7 +64,7 @@ export function ProfitParcelePageClient() {
   } else if (!an) {
     corp = (
       <ScreenBody>
-        <EmptyState title="Încă nu e nimic de arătat" description="Profitul pe parcele apare după prima recoltare sau cheltuială." />
+        <RaportGol />
       </ScreenBody>
     )
   } else if (esteDesktop) {

@@ -8,19 +8,19 @@ export function normalizeUnitateTip(value: string | null | undefined): UnitateTi
   return 'camp'
 }
 
-export function getUnitateTipLabel(value: string | null | undefined): 'Camp' | 'Solar' | 'Livada' | 'Cultură mare' {
+export function getUnitateTipLabel(value: string | null | undefined): 'Câmp' | 'Solar' | 'Livadă' | 'Cultură mare' {
   const tip = normalizeUnitateTip(value)
   if (tip === 'solar') return 'Solar'
-  if (tip === 'livada') return 'Livada'
+  if (tip === 'livada') return 'Livadă'
   if (tip === 'cultura_mare') return 'Cultură mare'
-  return 'Camp'
+  return 'Câmp'
 }
 
 export function getUnitateFilterLabel(value: UnitateTip | 'toate'): string {
   if (value === 'solar') return 'Solarii'
   if (value === 'livada') return 'Livadă'
   if (value === 'cultura_mare') return 'Cultură mare'
-  if (value === 'camp') return 'Camp'
+  if (value === 'camp') return 'Câmp'
   return 'Toate'
 }
 

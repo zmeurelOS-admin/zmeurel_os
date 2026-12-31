@@ -44,7 +44,7 @@ import {
   deliveryAnnouncementMessage,
   whatsappMessageUrl,
 } from '@/lib/comenzi/whatsapp-messages'
-import { formatKg, formatLei, formatNumber, round2, weekdayDateRo } from '@/lib/format-ro'
+import { dataLaFinal, formatKg, formatLei, formatNumber, round2, weekdayDateRo } from '@/lib/format-ro'
 import { getDevicePosition, type DevicePosition } from '@/lib/livrari/device'
 import {
   LOCATION_SAVE_MAX_ACCURACY_M,
@@ -387,7 +387,7 @@ export function StopSheet({
         ...(note ? { observatii: [comanda.observatii?.trim(), note].filter(Boolean).join(' · ') } : {}),
       })
       onNoAnswer(comanda.id, null)
-      toast.success(`${stop.name}: mutată pe ${weekdayDateRo(targetDay)}. O găsești în Comenzi.`)
+      toast.success(`${stop.name}: mutată pe ${dataLaFinal(targetDay)}. O găsești în Comenzi.`)
       close()
     })
   }
@@ -415,7 +415,7 @@ export function StopSheet({
         : copyPlata.avansLei > 0
           ? ` A dat ${formatLei(copyPlata.avansLei)}, rest ${formatLei(round2(copyExpectedLei - copyPlata.avansLei))}.`
           : ' Vânzarea e trecută ca neîncasată.'
-      toast.success(`${stop.name}: livrată. Comanda nouă e pe ${weekdayDateRo(targetDay)}.${plataNote}`)
+      toast.success(`${stop.name}: livrată. Comanda nouă e pe ${dataLaFinal(targetDay)}.${plataNote}`)
       close()
     })
   }

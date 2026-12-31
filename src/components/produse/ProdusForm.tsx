@@ -30,7 +30,7 @@ import {
   type UnitateProdus,
 } from '@/lib/produse/produs'
 import { queryKeys } from '@/lib/query-keys'
-import { createProdus, deleteProdus, getUtilizareProdus, updateProdus, type CategorieProdus, type Produs } from '@/lib/supabase/queries/produse'
+import { createProdusSauInactiv, deleteProdus, getUtilizareProdus, updateProdus, type CategorieProdus, type Produs } from '@/lib/supabase/queries/produse'
 import { toast } from '@/lib/ui/toast'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
@@ -112,15 +112,23 @@ export function ProdusForm({ open, onOpenChange, produs }: ProdusFormProps) {
     setSaveError(null)
     try {
       const payload = payloadProdus(ciorna)
+      let ramasInactiv = false
       if (produs) await updateProdus(produs.id, payload)
       else {
-        await createProdus(payload)
+        const nou = await createProdusSauInactiv(payload)
+        ramasInactiv = payload.status !== 'inactiv' && nou.status === 'inactiv'
         creat.current.add(key)
       }
       invalideaza()
       hapticSuccess()
       form.markSuccess()
-      toast.success(editing ? 'Produs salvat.' : `${payload.nume} a fost adăugat.`)
+      toast.success(
+        editing
+          ? 'Produs salvat.'
+          : ramasInactiv
+            ? `${payload.nume} a fost adăugat, inactiv. Îl activezi după ce completezi Actele fermei.`
+            : `${payload.nume} a fost adăugat.`,
+      )
       close()
     } catch (cause) {
       hapticError()

@@ -99,6 +99,8 @@ export function SetariPageClient({ farm, legal }: { farm: FarmProfile | null; le
   // Până vin setările nu se arată valoarea de rezervă (35 lei/kg, „Automat”), ci un schelet.
   const pretSub = settingsLoading
     ? PRET_SE_INCARCA
+    : pret.configurabil && pret.activ <= 0
+      ? 'Nepus: îl scrii la fiecare comandă'
     : pret.configurabil
       ? `Acum: ${PERIOADA_SCURT[pret.perioada]}, ${formatLeiKg(pret.activ)}`
       : `Acum: ${formatLeiKg(pret.activ)}`

@@ -45,6 +45,11 @@ import { cn } from '@/lib/utils'
  * (`AddProdusDialog`, `EditProdusDialog`, `ProductAssociationOfferBlock`) rămân în cod pentru atunci.
  */
 
+const textFaraActive = (inactive: number) =>
+  inactive > 0
+    ? `${inactive === 1 ? 'Ai un produs inactiv' : `Ai ${inactive} produse inactive`}, în fila „Inactive”. Se activează după ce completezi Actele fermei, din Setări.`
+    : 'Adaugă ce vinzi: fructe, legume, gem. Apar la comenzi și vânzări.'
+
 export function ProdusePageClient() {
   useTrackModuleView('produse')
   const [fila, setFila] = useState<FilaProduse>('activ')
@@ -138,7 +143,7 @@ export function ProdusePageClient() {
           <EmptyState
             icon={<Package />}
             title={cautare.trim() ? 'Niciun produs găsit' : fila === 'activ' ? 'Niciun produs activ' : 'Niciun produs inactiv'}
-            description={cautare.trim() ? 'Încearcă alt nume.' : fila === 'activ' ? 'Adaugă ce vinzi: fructe, legume, gem. Apar la comenzi și vânzări.' : 'Produsele dezactivate apar aici.'}
+            description={cautare.trim() ? 'Încearcă alt nume.' : fila === 'activ' ? textFaraActive(inactive) : 'Produsele dezactivate apar aici.'}
           />
         </div>
       ) : (
@@ -272,7 +277,7 @@ export function ProdusePageClient() {
               cautare.trim()
                 ? 'Încearcă alt nume.'
                 : fila === 'activ'
-                  ? 'Adaugă ce vinzi: fructe, legume, gem. Apar la comenzi și vânzări.'
+                  ? textFaraActive(inactive)
                   : 'Produsele dezactivate apar aici.'
             }
           />

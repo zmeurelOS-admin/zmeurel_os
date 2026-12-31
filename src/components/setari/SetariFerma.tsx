@@ -62,9 +62,9 @@ export function PretStandardSection() {
   const [error, setError] = useState<string | null>(null)
 
   const shownPrices: Record<PerioadaPret, string> = prices ?? {
-    inceput: formatNumber(standard.inceput),
-    varf: formatNumber(standard.varf),
-    mediu: formatNumber(standard.mediu),
+    inceput: standard.inceput > 0 ? formatNumber(standard.inceput) : '',
+    varf: standard.varf > 0 ? formatNumber(standard.varf) : '',
+    mediu: standard.mediu > 0 ? formatNumber(standard.mediu) : '',
   }
   const shownPerioada = perioada ?? standard.perioada
   const parsed = {
@@ -72,7 +72,9 @@ export function PretStandardSection() {
     varf: parseDecimal(shownPrices.varf),
     mediu: parseDecimal(shownPrices.mediu),
   }
-  const valid = PERIOADE_PRET.every((key) => parsed[key] !== null && (parsed[key] ?? 0) > 0)
+  // Ajunge un singur preț, al perioadei active: cele lăsate goale îl iau pe el.
+  const gol = (key: PerioadaPret) => shownPrices[key].trim() === ''
+  const valid = PERIOADE_PRET.every((key) => (gol(key) ? key !== shownPerioada : (parsed[key] ?? 0) > 0))
   const dirty = prices !== null || perioada !== null
   const activeNow = valid ? (parsed[shownPerioada] ?? standard.activ) : standard.activ
 
@@ -82,9 +84,9 @@ export function PretStandardSection() {
     setError(null)
     try {
       await saveFarmSettings({
-        pretInceput: parsed.inceput,
-        pretVarf: parsed.varf,
-        pretMediu: parsed.mediu,
+        pretInceput: parsed.inceput ?? parsed[shownPerioada],
+        pretVarf: parsed.varf ?? parsed[shownPerioada],
+        pretMediu: parsed.mediu ?? parsed[shownPerioada],
         pretPerioada: shownPerioada,
       })
       await queryClient.invalidateQueries({ queryKey: farmSettingsQueryKey })
@@ -106,7 +108,7 @@ export function PretStandardSection() {
 
       <div className="rounded-box bg-primary-soft p-4">
         <p className={cn('font-medium text-fg-muted', kitText.secondary)}>Comenzile noi primesc acum</p>
-        <p className={cn('font-extrabold text-fg', kitText.screen)}>{isLoading ? PRET_SE_INCARCA : formatLeiKg(activeNow)}</p>
+        <p className={cn('font-extrabold text-fg', kitText.screen)}>{isLoading ? PRET_SE_INCARCA : activeNow > 0 ? formatLeiKg(activeNow) : 'Niciun preț încă'}</p>
       </div>
 
       {isLoading ? null : !standard.configurabil ? (
@@ -157,7 +159,8 @@ export function PretStandardSection() {
                 onChange={(event) => setPrices({ ...shownPrices, [key]: event.target.value })}
                 inputMode="decimal"
                 autoComplete="off"
-                error={parsed[key] === null || (parsed[key] ?? 0) <= 0 ? 'Scrie prețul cu cifre.' : undefined}
+                error={!gol(key) && (parsed[key] ?? 0) <= 0 ? 'Scrie prețul cu cifre.' : undefined}
+                hint={gol(key) && key !== shownPerioada ? 'Gol = același preț.' : undefined}
               />
             ))}
           </div>
@@ -220,8 +223,10 @@ export function PraguriPretSection() {
         Când întreb „Sigur?”
       </h2>
       <SectionHint>
-        La o comandă sau o vânzare cu prețul prea mic sau prea mare, aplicația cere confirmarea. Gol = automat: sub{' '}
-        {formatLeiKg(automat.minim)} și peste {formatLeiKg(automat.maxim)} (jumătate și dublul prețului standard).
+        La o comandă sau o vânzare cu prețul prea mic sau prea mare, aplicația cere confirmarea. Gol = automat:{' '}
+        {automat.minim > 0
+          ? `sub ${formatLeiKg(automat.minim)} și peste ${formatLeiKg(automat.maxim)} (jumătate și dublul prețului standard).`
+          : 'jumătate și dublul prețului standard, după ce îl pui.'}
       </SectionHint>
       {isLoading ? null : !settings.pragConfigurabil ? (
         <Notice tone="info" title={WAITING_FOR_DB}>

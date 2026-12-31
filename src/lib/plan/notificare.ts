@@ -74,7 +74,7 @@ export function notificarePlan(input: {
     tenantId: input.tenantId,
     type: TIP_NOTIFICARE_PLAN,
     title: `E timpul pentru ${label(stadiu, primul.planId)} la ${textParcele(nume(primul.parcele))} · ${interventiiText(total)}`,
-    body: restul.length > 0 ? `Și: ${restul.join('; ')}.` : 'Deschide planul: un atins completează tratamentul.',
+    body: restul.length > 0 ? `Și: ${restul.join('; ')}.` : 'Deschide planul: o atingere completează tratamentul.',
     reminderKey: `plan:${input.tenantId}:${input.azi}:${input.userId}`,
     data: {
       zi: input.azi,

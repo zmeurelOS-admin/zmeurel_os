@@ -988,6 +988,13 @@ export async function seedDemoDataForTenant(
     )
   }
 
+  // Prețul fermei demo: fără el, comanda nouă îl cere (o fermă nouă nu primește un preț din oficiu). Nefatal.
+  const [inceput, varf, mediu] = demoType === 'solar' ? [12, 8, 10] : demoType === 'orchard' ? [6, 4, 5] : demoType === 'fieldcrop' ? [2, 1.5, 1.8] : [35, 25, 30]
+  const { error: pretError } = await supabaseAdmin
+    .from('tenant_settings')
+    .upsert({ tenant_id: tenantId, pret_standard_inceput_lei_kg: inceput, pret_standard_varf_lei_kg: varf, pret_standard_mediu_lei_kg: mediu } as TablesInsert<'tenant_settings'>, { onConflict: 'tenant_id' })
+  if (pretError) console.warn('[demo-seed] prețul standard nu s-a scris', pretError.code)
+
   const produseBase = demoType === 'solar'
     ? ['Roșii', 'Castraveți', 'Ardei', 'Răsaduri', 'Mix legume']
     : demoType === 'orchard'

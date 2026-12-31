@@ -290,8 +290,9 @@ export function ClientStepForm({ open, onOpenChange, clienti, editing = null, pr
         />
       ) : (
         <p className={cn('rounded-box bg-surface-muted px-4 py-3 text-fg-muted', kitText.secondary)}>
-          Plătește prețul standard: acum {pretSeIncarca ? PRET_SE_INCARCA : formatLeiKg(standard.activ)}, din Setări › Preț standard. Îl poți schimba la
-          fiecare comandă.
+          {!pretSeIncarca && standard.activ <= 0
+            ? 'Plătește prețul pe care îl scrii la comandă. Un preț pentru toți se pune din Setări › Preț standard.'
+            : `Plătește prețul standard: acum ${pretSeIncarca ? PRET_SE_INCARCA : formatLeiKg(standard.activ)}, din Setări › Preț standard. Îl poți schimba la fiecare comandă.`}
         </p>
       )}
 

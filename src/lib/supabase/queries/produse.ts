@@ -57,6 +57,14 @@ export interface UpdateProdusInput {
   status?: 'activ' | 'inactiv'
 }
 
+/** Baza ține inactiv orice produs cât Actele fermei nu sunt complete (`enforce_produse_requires_legal_docs`). */
+export class ActeLipsaError extends Error {
+  constructor() {
+    super('Produsul se poate activa după ce completezi Actele fermei (Setări › Actele fermei). Până atunci îl poți salva inactiv; comenzile merg și așa.')
+    this.name = 'ActeLipsaError'
+  }
+}
+
 function mapProductMutationError(error: unknown): Error {
   const message =
     typeof error === 'object' && error && 'message' in error && typeof error.message === 'string'
@@ -66,7 +74,7 @@ function mapProductMutationError(error: unknown): Error {
   // Începutul mesajului din `enforce_produse_requires_legal_docs`, fără numele platformei: merge cu mesajul vechi și cu
   // cel din migrarea 20261128100000_mesaje_fara_nume_vechi.sql.
   if (message.includes('Completează documentele legale înainte de publicarea produselor')) {
-    return new Error('Completează documentele legale înainte de a publica produse.')
+    return new ActeLipsaError()
   }
 
   return error instanceof Error ? error : new Error(message)
@@ -102,6 +110,19 @@ export async function getProduseActiv(): Promise<Produs[]> {
 
   if (error) throw error
   return (data ?? []) as Produs[]
+}
+
+/**
+ * Produs nou cât actele fermei lipsesc: se salvează inactiv, în loc să se piardă ce s-a scris (promptul 53). Cine
+ * cheamă se uită la `status` din răspuns ca să spună asta omului.
+ */
+export async function createProdusSauInactiv(input: CreateProdusInput): Promise<Produs> {
+  try {
+    return await createProdus(input)
+  } catch (error) {
+    if (!(error instanceof ActeLipsaError)) throw error
+    return createProdus({ ...input, status: 'inactiv' })
+  }
 }
 
 export async function createProdus(input: CreateProdusInput): Promise<Produs> {

@@ -70,7 +70,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     associationShopApproved = asociatiaActiva() && tenantRow?.is_association_approved === true
     farmName = farmDisplayName(tenantRow?.nume_ferma)
     // Operatorul nu poate deschide Actele fermei (Setări sunt blocate pentru el), deci nu vede bannerul.
-    legalDocsBannerText = bannerActeDinLayout({
+    // Ferma nouă, care n-a început actele, nu e întâmpinată cu un avertisment (promptul 53); rândul din Setări rămâne.
+    const acteCerute = asociatiaActiva() || legalDocs.doc !== null
+    legalDocsBannerText = !acteCerute ? null : bannerActeDinLayout({
       memberRole: memberRoleFromProxy,
       complete: legalDocs.status.complete,
       doc: legalDocs.doc,

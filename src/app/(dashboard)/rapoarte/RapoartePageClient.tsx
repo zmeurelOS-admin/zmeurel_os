@@ -8,6 +8,7 @@ import { AppShell } from '@/components/app/AppShell'
 import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitTextAdaptiv as kitText } from '@/components/kit'
 import { BaniDesktop } from '@/components/rapoarte/BaniDesktop'
 import { ExportRaportSheet } from '@/components/rapoarte/ExportRaportSheet'
+import { RaportGol } from '@/components/rapoarte/RaportGol'
 import { useProgresParcele } from '@/components/parcele/useTotalEstimari'
 import { textProgres } from '@/lib/parcele/estimare'
 import type { IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
@@ -137,6 +138,8 @@ export function RapoartePageClient({
     [magazieMiscari, perioada],
   )
 
+  const faraDate = [date.recoltari, date.vanzari, date.cheltuieli, date.butasi, date.investitii].every((lista) => lista.length === 0)
+
   let randuri: React.ReactNode
   if (lista === 'parcele') {
     randuri = parcele.map((parcela) => (
@@ -219,7 +222,7 @@ export function RapoartePageClient({
         />
       }
     >
-      {azi ? (
+      {azi && !faraDate ? (
         <BaniDesktop
           azi={azi}
           tip={tipDesktop}
@@ -231,6 +234,11 @@ export function RapoartePageClient({
           onExporturi={() => setExportOpen(true)}
         />
       ) : null}
+      {faraDate ? (
+        <ScreenBody>
+          <RaportGol />
+        </ScreenBody>
+      ) : (
       <ScreenBody className="space-y-3.5 pb-8 lg:hidden">
         <Segments
           aria-label="Perioada"
@@ -327,6 +335,7 @@ export function RapoartePageClient({
           </div>
         )}
       </ScreenBody>
+      )}
 
       {perioada && sumar && azi ? (
         <ExportRaportSheet

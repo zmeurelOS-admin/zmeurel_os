@@ -114,7 +114,7 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
   const pret = pretTouched ? (fields.numbers.pret ?? 0) : pretImplicit.pret
   // Cât setările nu au venit, prețul standard e cel de rezervă: schelet în loc de preț și fără salvare.
   const pretInAsteptare = !pretTouched && pretSeIncarca && pretImplicit.sursa === 'standard'
-  const pretText = pretTouched ? fields.values.pret : pretInAsteptare ? PRET_SE_INCARCA : formatNumber(pretImplicit.pret)
+  const pretText = pretTouched ? fields.values.pret : pretInAsteptare ? PRET_SE_INCARCA : pretImplicit.pret > 0 ? formatNumber(pretImplicit.pret) : ''
   const total = round2(kg * pret)
   const pretOk = pretAcceptat(pret, praguri, pretConfirmat)
   const avertismentPret = pret > 0 ? textSigur(pret, praguri) : null
@@ -286,9 +286,11 @@ export function VanzareRapidaForm({ open, onOpenChange, todayIso, clienti, comen
               ? 'Preț'
               : pretImplicit.sursa === 'negociat'
                 ? 'Preț · al clientului'
-                : standard.configurabil
+                : standard.configurabil && standard.activ > 0
                   ? `Preț · ${PERIOADA_PRET_LABEL[standard.perioada].toLowerCase()}`
-                  : 'Preț standard'
+                  : standard.configurabil
+                    ? 'Preț'
+                    : 'Preț standard'
           }
           unit="lei/kg"
           size="md"

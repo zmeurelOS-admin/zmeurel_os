@@ -4,6 +4,8 @@
  *
  * Patiseriile și magazinele au preț negociat în fișa clientului; prețul se poate schimba la fiecare comandă.
  * Cât setarea lipsește din baza de date (migrarea nerulată), prețul e cel de până acum: 35 lei/kg.
+ * O fermă care n-a pus încă niciun preț nu primește unul din oficiu (promptul 53): 35 lei/kg e prețul zmeurei, nu al
+ * roșiilor sau al merelor. `activ` = 0, iar comanda cere prețul.
  */
 import { praguriPret, type PraguriPret } from '@/lib/bani/pret-verificare'
 import { useFarmSettings, type FarmSettings, type PerioadaPret } from '@/lib/farm-settings'
@@ -30,7 +32,7 @@ export interface PretStandard {
   varf: number
   mediu: number
   perioada: PerioadaPret
-  /** Prețul perioadei active: ce primesc comenzile noi. */
+  /** Prețul perioadei active: ce primesc comenzile noi. 0 = ferma n-a pus încă niciun preț; se scrie la comandă. */
   activ: number
   /** Se poate schimba din Setări (coloanele există în baza de date). */
   configurabil: boolean
@@ -52,12 +54,17 @@ type PretSettings = Pick<
 export function resolvePretStandard(settings: PretSettings | null | undefined): PretStandard {
   if (!settings?.pretStandardConfigurabil) return PRET_STANDARD_FARA_SETARE
 
+  const perioada = settings.pretPerioada ?? 'inceput'
+  const niciunPret = [settings.pretInceput, settings.pretVarf, settings.pretMediu].every((pret) => pret === null)
+  if (niciunPret) return { inceput: 0, varf: 0, mediu: 0, perioada, activ: 0, configurabil: true }
+
   const prices: Record<PerioadaPret, number> = {
     inceput: settings.pretInceput ?? PRET_STANDARD_IMPLICIT.inceput,
     varf: settings.pretVarf ?? PRET_STANDARD_IMPLICIT.varf,
     mediu: settings.pretMediu ?? PRET_STANDARD_IMPLICIT.mediu,
   }
-  const perioada = settings.pretPerioada ?? 'inceput'
+  // Prețul perioadei active nu se ghicește nici când ferma are preț doar la altă perioadă.
+  prices[perioada] = { inceput: settings.pretInceput, varf: settings.pretVarf, mediu: settings.pretMediu }[perioada] ?? 0
   return { ...prices, perioada, activ: prices[perioada], configurabil: true }
 }
 

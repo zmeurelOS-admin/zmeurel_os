@@ -712,7 +712,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
                 canWrite
                   ? isCheltuieli
                     ? 'Notează ce ai plătit: motorină, ambalaje, tratamente.'
-                    : 'Notează ce ai cumpărat pe termen lung: butași, irigație, utilaje.'
+                    : 'Notează ce ai cumpărat pe termen lung: utilaje, irigație, solar.'
                   : undefined
               }
             />

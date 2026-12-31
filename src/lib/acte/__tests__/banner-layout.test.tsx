@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { LegalDocsPersistentBanner } from '@/components/legal-docs/LegalDocsPersistentBanner'
 import { bannerActeDinLayout } from '@/lib/acte/stare'
+import '@/test/asociatie-pornita'
 
 /** Rândul din `farmer_legal_docs`, cu certificat complet. */
 const DOC_COMPLET = {
@@ -38,6 +39,14 @@ describe('bannerul cu actele lipsă (layout)', () => {
     expect(screen.getByText(/Actele fermei: lipsesc 2 date/)).toBeInTheDocument()
     expect(screen.getByText(/Fără ele nu poți vinde prin platformă/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Completează actele' })).toHaveAttribute('href', '/settings/ferma/acte')
+  })
+
+  it('cu Asociația pe pauză nu spune că fără acte nu se poate vinde', () => {
+    vi.stubEnv('NEXT_PUBLIC_ASOCIATIE_ACTIVA', '')
+    render(<Layout memberRole={null} complete={false} doc={null} />)
+    expect(screen.getByText(/Actele fermei: lipsesc/)).toBeInTheDocument()
+    expect(screen.queryByText(/nu poți vinde/)).toBeNull()
+    vi.unstubAllEnvs()
   })
 
   it('fără niciun act salvat: banner cu toate datele lipsă', () => {

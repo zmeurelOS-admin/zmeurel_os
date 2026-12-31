@@ -185,7 +185,7 @@ function Continut() {
       <div className="space-y-3">
         <BigTextarea
           label="Ce vrei să notezi?"
-          hint="De exemplu: „Alex a cules 40 kg și Vali 32 kg la Delniwa, și am dat 200 lei pe motorină”."
+          hint="De exemplu: „Alex a cules 40 kg și Vali 32 kg la solar, și am dat 200 lei pe motorină”."
           value={fraza}
           maxLength={MAX_FRAZA}
           rows={5}

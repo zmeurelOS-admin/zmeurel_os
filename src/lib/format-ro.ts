@@ -74,6 +74,11 @@ export function weekdayDateRo(iso: string | null | undefined): string {
   return date.toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
+/** Ziua la sfârșit de propoziție: „joi, 31 dec” (punctul îl pune propoziția, altfel ar ieși „dec..”). */
+export function dataLaFinal(iso: string | null | undefined): string {
+  return weekdayDateRo(iso).replace(/\.$/, '')
+}
+
 /** „Azi”, „Mâine”, „Poimâine”, „Ieri”, altfel „joi, 19 nov.”. */
 export function relativeDayRo(iso: string | null | undefined, todayIso: string): string {
   if (!iso) return 'Fără dată'

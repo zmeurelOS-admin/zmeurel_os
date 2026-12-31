@@ -10,6 +10,7 @@ import { Button, EmptyState, FileDesktop, NavigarePerioada } from '@/components/
 import { RaportAnual } from '@/components/rapoarte/anual/RaportAnual'
 import { RaportAnualDesktop, SezonDesktop } from '@/components/rapoarte/anual/RaportAnualDesktop'
 import { PeParceleDesktop } from '@/components/rapoarte/anual/PeParceleDesktop'
+import { RaportGol } from '@/components/rapoarte/RaportGol'
 import { usePeParcele } from '@/components/rapoarte/anual/usePeParcele'
 import { ProfitAniTelefon } from '@/components/rapoarte/ProfitAniTelefon'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
@@ -88,7 +89,10 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
     trackEvent({ eventName: 'export_raport', moduleName: 'rapoarte', status: 'success', metadata: { format: 'pdf', reportType: `raport_anual_${raport.perioada.tip}` } })
   }, [azi, calitate, farmName, impartire, profitParcele, raport, recomandari])
 
-  const gata = Boolean(raport && calitate && perioada && !parceleSeIncarca)
+  /** Ferma fără nimic notat: fără șirul de zerouri și fără „date incomplete”. */
+  const faraDate = Boolean(date) && [date?.recoltari, date?.vanzari, date?.comenzi, date?.cheltuieli, date?.investitii, date?.butasi].every((lista) => !lista?.length)
+
+  const gata = Boolean(raport && calitate && perioada && !parceleSeIncarca && !faraDate)
 
   return (
     <AppShell
@@ -144,6 +148,10 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
       ) : !date ? (
         <ScreenBody>
           <EmptyState title="Raportul nu s-a putut încărca" description="Verifică legătura la internet și deschide pagina din nou." />
+        </ScreenBody>
+      ) : faraDate ? (
+        <ScreenBody>
+          <RaportGol />
         </ScreenBody>
       ) : raport && calitate && perioada ? (
         esteDesktop ? (
