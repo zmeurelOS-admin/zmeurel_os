@@ -10,6 +10,7 @@ import { getDisplayOrderObservatii } from '@/lib/comenzi/shop-observations'
 import { textAltele, tipLucrareDin, tipOriginalPentruAltele, titluLucrare } from '@/lib/lucrari/tipuri'
 import { stripHiddenAgricultureMetadata } from '@/lib/parcele/crop-config'
 import { cheieCultura, denumireCultura, textCulturaParcela } from '@/lib/parcele/culturi-ferma'
+import { completeazaCulturiSolar, type RandCulturaSolar } from '@/lib/parcele/culturi-solar'
 import { normalizeUnitateTip } from '@/lib/parcele/unitate'
 import { incasariButasi, incasariVanzare, inBani } from '@/lib/rapoarte/registru/incasari'
 import { citesteDocumentTip, citesteMetoda, textDocument } from '@/lib/rapoarte/registru/metoda'
@@ -26,6 +27,7 @@ export type Rand = Record<string, unknown>
 /** Tabelele citite, cu coloana unică după care se pot citi pe pagini. */
 export const TABELE_EXCEL = [
   'parcele',
+  'culturi',
   'recoltari',
   'culegatori',
   'clienti',
@@ -121,6 +123,10 @@ const documentText = (rand: Rand): string | null => text(textDocument(citesteDoc
 
 /** Cultura și soiul unei parcele. „Zmeure Delniwa” fără soi scris separat = Zmeură, Delniwa. */
 export function culturaSiSoi(parcela: Rand): { cultura: string | null; soi: string | null } {
+  if (Array.isArray(parcela.culturi_solar) && parcela.culturi_solar.length > 0) {
+    const culturi = parcela.culturi_solar as { cultura: string; soi: string | null }[]
+    return { cultura: text(parcela.cultura), soi: text(culturi.map((item) => item.soi).filter(Boolean).join(', ')) }
+  }
   const scris = textCulturaParcela({ cultura: text(parcela.cultura), tip_fruct: text(parcela.tip_fruct) })
   const cheie = cheieCultura(scris)
   const cultura = scris && cheie ? denumireCultura(cheie, scris).nume : null
@@ -323,8 +329,14 @@ function capcane(cauta: Cauta): { grup: Rand; verificare: Rand | null }[] {
   })
 }
 
+/** Solariile își iau cultura, soiurile și plantele din tabelul `culturi`. */
+function parceleCuSolarii(cauta: Cauta): Rand[] {
+  const parcele = cauta.randuri('parcele') as unknown as Parameters<typeof completeazaCulturiSolar>[0]
+  return completeazaCulturiSolar(parcele, cauta.randuri('culturi') as unknown as RandCulturaSolar[]) as unknown as Rand[]
+}
+
 export const FOI: readonly DefinitieFoaie[] = [
-  foaie<Rand>('Parcele', ['parcele'], [], (c) => dupaNume('nume_parcela')(c.randuri('parcele')), () => [
+  foaie<Rand>('Parcele', ['parcele'], ['culturi'], (c) => dupaNume('nume_parcela')(parceleCuSolarii(c)), () => [
     ['Parcela', 'text', (r) => text(r.nume_parcela)],
     ['Unde', 'text', (r) => FEL_PARCELA[normalizeUnitateTip(text(r.tip_unitate))], 14],
     ['Cultura', 'text', (r) => culturaSiSoi(r).cultura, 16],

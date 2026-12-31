@@ -38,9 +38,14 @@ describe('textele din seed-ul demo', () => {
 
   it('pe cardul parcelei cultura apare cum e scrisă („Mure”, nu „Mur”)', () => {
     expect(parcele.map((parcela) => parcela.nume)).toEqual(expect.arrayContaining(['Delniwa Nord', 'Maravilla', 'Mure Thornfree', 'Afine']))
+    expect(parcele.map((parcela) => parcela.cultura)).toEqual(expect.arrayContaining(['Mure', 'Afine']))
+    expect(culturaSoi(cuCultura('Mure'))).toBe('Mure')
+    expect(culturaSoi(cuCultura('Afine'))).toBe('Afine')
     expect(culturaSoi(cuCultura('Mure Thornfree'))).toBe('Mure Thornfree')
     for (const { cultura } of parcele) {
-      expect(culturaSoi(cuCultura(cultura))).toBe(cultura.replace('Floarea soarelui', 'Floarea-soarelui'))
+      // Numele obișnuit al fructului: livada scrisă „Meri” / „Cireși” se arată „Mere” / „Cireșe” (promptul 53).
+      const obisnuit: Record<string, string> = { 'Floarea soarelui': 'Floarea-soarelui', Meri: 'Mere', Cireși: 'Cireșe', Pruni: 'Prune' }
+      expect(culturaSoi(cuCultura(cultura))).toBe(obisnuit[cultura] ?? cultura)
     }
   })
 

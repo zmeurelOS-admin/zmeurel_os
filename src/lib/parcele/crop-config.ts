@@ -142,11 +142,19 @@ export function getParcelaCropRows(parcela: {
   soi?: MaybeString
   soi_plantat?: MaybeString
   nr_plante?: MaybeNumber
+  culturi_solar?: ReadonlyArray<{ cultura: string; soi: string | null; plante: number | null }>
 } | null | undefined): ParcelCropRow[] {
   if (!parcela) return []
 
   const fromMetadata = getParcelCropRowsFromObservatii(parcela.observatii)
   if (fromMetadata.length > 0) return fromMetadata
+
+  // Solar cu mai multe culturi: la recoltare se alege una.
+  if (parcela.culturi_solar && parcela.culturi_solar.length > 0) {
+    return parcela.culturi_solar
+      .map((item, index) => normalizeCropRow({ culture: item.cultura, variety: item.soi ?? '', plantCount: item.plante }, index))
+      .filter((row): row is ParcelCropRow => Boolean(row))
+  }
 
   const fallback = normalizeCropRow(
     {

@@ -74,28 +74,8 @@ const FRUCTE: Record<string, DenumireFruct> = {
   ovaz: { nume: 'Ovăz', forma: 'm-sg' },
 }
 
-/** Pluralul pomilor și alte forme pe care `crop-codes` nu le știe („Meri” → mere, „Pruni” → prune). */
-const ALIASURI: Record<string, string> = {
-  meri: 'mar',
-  mere: 'mar',
-  mar: 'mar',
-  peri: 'par',
-  pere: 'par',
-  ciresi: 'cires',
-  cirese: 'cires',
-  visini: 'visin',
-  visine: 'visin',
-  pruni: 'prun',
-  prune: 'prun',
-  caisi: 'cais',
-  caise: 'cais',
-  piersici: 'piersic',
-  nuci: 'nuc',
-  aluni: 'alun',
-  alune: 'alun',
-  dovlecei: 'dovlecel',
-  vinete: 'vanata',
-  gulii: 'gulie',
+/** Culturile mari, pe care `crop-codes` nu le are (pluralele fructelor sunt acolo). */
+const CULTURI_MARI: Record<string, string> = {
   'floarea-soarelui': 'floarea soarelui',
   'floarea soarelui': 'floarea soarelui',
   grau: 'grau',
@@ -109,7 +89,26 @@ const ALIASURI: Record<string, string> = {
 function codDin(text: string): string | null {
   const curat = normalizeForSearch(text).replace(/\s+/g, ' ')
   if (!curat) return null
-  return ALIASURI[curat] ?? normalizeCropCod(curat)
+  return CULTURI_MARI[curat] ?? normalizeCropCod(curat)
+}
+
+/**
+ * Codul culturii când textul e **doar** numele ei, în orice formă („Mur”, „Mure”, „meri”); „Zmeure Delniwa” sau o
+ * cultură necunoscută = `null`.
+ */
+export function codCulturaExact(text: string | null | undefined): string | null {
+  return codDin(String(text ?? ''))
+}
+
+/**
+ * Cum se arată cultura scrisă pe o parcelă (promptul 53): numele obișnuit al fructului când textul e doar cultura
+ * („Mur” → „Mure”, „Măr” → „Mere”), altfel exact ce a scris omul („Zmeure Delniwa”, „Mix fructe”). Doar la afișare
+ * și în formular: în bază nu se rescrie nimic.
+ */
+export function numeCulturaScrisa(text: string | null | undefined): string {
+  const scris = String(text ?? '').trim()
+  const cod = codCulturaExact(scris)
+  return cod ? denumireCultura(cod, scris).nume : scris
 }
 
 /**
@@ -159,6 +158,8 @@ export interface ParcelaCuCultura {
   tip_fruct?: string | null
   status?: string | null
   status_operational?: string | null
+  /** Solar: culturile active din tabelul `culturi` (parcela nu ține ea cultura). */
+  culturi_solar?: ReadonlyArray<{ cultura: string }>
 }
 
 const STARI_INACTIVE = new Set(['inactiv', 'inactiva', 'arhivat', 'arhivata', 'desfiintat', 'desfiintata'])
@@ -181,16 +182,29 @@ export function culturileFermei(parcele: readonly ParcelaCuCultura[]): CulturaFe
   const peCheie = new Map<string, { text: string; parcele: number }>()
   for (const parcela of parcele) {
     if (!esteParcelaActiva(parcela)) continue
-    const text = textCulturaParcela(parcela)
-    const cheie = cheieCultura(text)
-    if (!cheie || !text) continue
-    const existent = peCheie.get(cheie)
-    if (existent) existent.parcele += 1
-    else peCheie.set(cheie, { text, parcele: 1 })
+    const texte = parcela.culturi_solar?.length ? parcela.culturi_solar.map((item) => item.cultura) : [textCulturaParcela(parcela)]
+    const vazute = new Set<string>()
+    for (const text of texte) {
+      const cheie = cheieCultura(text)
+      if (!cheie || !text || vazute.has(cheie)) continue
+      vazute.add(cheie)
+      const existent = peCheie.get(cheie)
+      if (existent) existent.parcele += 1
+      else peCheie.set(cheie, { text, parcele: 1 })
+    }
   }
   return [...peCheie.entries()]
     .map(([cheie, { text, parcele: numar }]) => ({ cheie, ...denumireCultura(cheie, text), parcele: numar }))
     .sort((a, b) => b.parcele - a.parcele || a.nume.localeCompare(b.nume, 'ro'))
+}
+
+/**
+ * Culturile pentru textele de pe ecrane: `null` când ferma are parcele, dar niciuna cu cultura scrisă (un solar fără
+ * culturi adăugate încă). Atunci ecranele nu spun „Adaugă întâi o parcelă”, ci folosesc eticheta generală.
+ */
+export function culturiDeAratat(parcele: readonly ParcelaCuCultura[]): CulturaFerma[] | null {
+  const culturi = culturileFermei(parcele)
+  return culturi.length === 0 && parcele.length > 0 ? null : culturi
 }
 
 const ACORD: Record<FormaCultura, { disponibil: string; proaspat: string }> = {

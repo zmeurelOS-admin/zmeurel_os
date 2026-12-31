@@ -1,4 +1,6 @@
 /** Potrivirea numelor spuse în frază cu parcelele și oamenii fermei. Când sunt mai mulți, nu alege: întreabă. */
+import { numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
+
 import { curat } from './text'
 
 export interface ParcelaDeGasit {
@@ -52,7 +54,7 @@ export function potrivesteParcele(spuse: readonly string[], parcele: readonly Pa
     const candidati =
       dupaNume.length > 0
         ? dupaNume
-        : parcele.filter((parcela) => areCuvintele([parcela.nume_parcela, parcela.soi_plantat, parcela.soi, parcela.cultura, parcela.tip_fruct].filter(Boolean).join(' '), termeni))
+        : parcele.filter((parcela) => areCuvintele([parcela.nume_parcela, parcela.soi_plantat, parcela.soi, parcela.cultura, numeCulturaScrisa(parcela.cultura), parcela.tip_fruct].filter(Boolean).join(' '), termeni))
     if (candidati.length === 1) adauga([candidati[0].id])
     else if (candidati.length > 1) gasite.ambigue.push({ spus, candidati })
     else gasite.negasite.push(spus)

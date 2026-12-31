@@ -4,9 +4,9 @@
  * `parcele_planuri`). Liniile vechi țin produsul pe linie (`produs_id` / `produs_nume_manual`, fără rânduri de
  * produse): `produseLinie` îl citește de acolo. Fără React și fără Supabase.
  */
-import { normalizeCropCod } from '@/lib/crops/crop-codes'
+import { cheieCultura, denumireCultura } from '@/lib/parcele/culturi-ferma'
+import { grupDinCultura } from '@/lib/parcele/grup-cultura'
 import {
-  getGrupBiologicForCropCod,
   getLabelPentruGrup,
   getOrdine,
   listStadiiPentruGrup,
@@ -163,10 +163,9 @@ export function ordoneazaLinii<T extends Pick<LiniePlan, 'stadiu' | 'ordine'>>(l
 
 // ─── Stadiile planului ──────────────────────────────────────────────────────────────────────────────────────────
 
-/** Grupul biologic al planului din `cultura_tip` („zmeur”, „capsun”…); necunoscut = zmeură. */
-export function grupPlan(culturaTip: string | null | undefined): GrupBiologic {
-  const primul = String(culturaTip ?? '').trim().split(/\s+/)[0] ?? ''
-  return getGrupBiologicForCropCod(normalizeCropCod(culturaTip) ?? normalizeCropCod(primul)) ?? 'rubus'
+/** Grupul biologic al planului din `cultura_tip` („zmeur”, „capsun”…); necunoscut = `null`, cu etichetele generale. */
+export function grupPlan(culturaTip: string | null | undefined): GrupBiologic | null {
+  return grupDinCultura(culturaTip)
 }
 
 /** Stadiile afișate în plan: ale culturii, plus orice stadiu folosit de linii, în ordinea fenologică. */
@@ -237,9 +236,10 @@ export function detaliuLinie(linie: Pick<LiniePlan, 'metoda' | 'repetare'> & { p
     .join(' · ')
 }
 
-/** Numele propus pentru un plan nou: „Zmeură 2027”. */
-export function numePlanPropus(an: number, cultura = 'Zmeură'): string {
-  return `${cultura} ${an}`
+/** Numele propus pentru un plan nou, din cultura parcelelor alese: „Zmeură 2027”, „Roșii 2027”, altfel „Plan 2027”. */
+export function numePlanPropus(an: number, culturaTip?: string | null): string {
+  const cheie = culturaTip && culturaTip !== CULTURA_NECUNOSCUTA ? cheieCultura(culturaTip) : null
+  return `${cheie ? denumireCultura(cheie, culturaTip).nume : 'Plan'} ${an}`
 }
 
 /** „1 intervenție”, „3 intervenții”, „20 de intervenții”. */
@@ -258,10 +258,12 @@ export function anPlanNou(azi: string): number {
   return Number(azi.slice(5, 7)) >= 9 ? an + 1 : an
 }
 
-/** Cultura planului din cultura parcelei („Zmeure Delniwa” → `zmeur`); necunoscut = zmeură. */
+/** `planuri_tratament.cultura_tip` cere un text: parcela fără cultură scrisă primește unul neutru. */
+const CULTURA_NECUNOSCUTA = 'alta'
+
+/** Cultura planului din cultura parcelei: „Zmeure Delniwa” → `zmeur`, „Grâu” → `grau`; o cultură necunoscută rămâne ea. */
 export function culturaDinParcela(cultura: string | null | undefined): string {
-  const primul = String(cultura ?? '').trim().split(/\s+/)[0] ?? ''
-  return normalizeCropCod(cultura) ?? normalizeCropCod(primul) ?? 'zmeur'
+  return cheieCultura(String(cultura ?? '').split(',')[0]) ?? CULTURA_NECUNOSCUTA
 }
 
 /** Stadiile din care se alege la o linie nouă (ale culturii planului). */

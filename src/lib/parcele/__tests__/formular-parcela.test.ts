@@ -79,7 +79,10 @@ describe('formularul de parcelă', () => {
 describe('cardul parcelei', () => {
   it('cultura + soiul, fără repetiție; plante și suprafață', () => {
     expect(liniaParcelei({ cultura: 'Zmeură', soi: 'Maravilla', nr_plante: 500, suprafata_m2: 700 })).toBe('Zmeură Maravilla · 500 plante · 700 m²')
-    expect(culturaSoi({ cultura: 'Mur', soi: 'Mure' })).toBe('Mur')
+    expect(culturaSoi({ cultura: 'Mur', soi: 'Mure' })).toBe('Mure')
+    expect(culturaSoi({ cultura: 'Zmeure Delniwa', soi: 'Delniwa' })).toBe('Zmeure Delniwa')
+    expect(culturaSoi({ cultura: 'Zmeură', soi: 'Zmeură Maravilla' })).toBe('Zmeură Maravilla')
+    expect(culturaSoi({ cultura: 'Măr', soi_plantat: 'Măr' })).toBe('Mere')
     expect(liniaParcelei({ tip_unitate: 'solar', suprafata_m2: 84 })).toBe('84 m²')
     expect(liniaParcelei({ tip_unitate: 'solar' })).toBe('Solar')
   })

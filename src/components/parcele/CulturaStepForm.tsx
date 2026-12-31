@@ -9,6 +9,7 @@ import { getCulturaFieldConfig, getCulturiOptions, getSoiPlaceholder, getTipPlan
 import { numarRo } from '@/lib/parcele/formular-parcela'
 import { queryKeys } from '@/lib/query-keys'
 import { createCultura } from '@/lib/supabase/queries/culturi'
+import { asiguraProdusCultura } from '@/lib/supabase/queries/produse-cultura'
 import { hapticError, hapticSuccess } from '@/lib/utils/haptic'
 import { cn } from '@/lib/utils'
 
@@ -100,6 +101,11 @@ export function CulturaStepForm({ open, onOpenChange, parcelaId, parcelaNume, ti
       trackEvent({ eventName: 'entity_created', moduleName: 'culturi', status: 'success', metadata: { entity: 'cultura', source: 'CulturaStepForm' } })
       void queryClient.invalidateQueries({ queryKey: queryKeys.culturi(parcelaId) })
       void queryClient.invalidateQueries({ queryKey: ['culturi-counts'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.parcele })
+      // Ca la parcelele din câmp: produsul culturii, pentru comenzi (nefatal, idempotent).
+      void asiguraProdusCultura(draft.tip).then((id) => {
+        if (id) void queryClient.invalidateQueries({ queryKey: queryKeys.produse })
+      })
       hapticSuccess()
       setSaved([draft.tip.trim(), draft.soi.trim()].filter(Boolean).join(' · '))
       form.markSuccess()

@@ -38,7 +38,8 @@ export const RUTE_PRIMII_PASI: Record<CheiePas, string> = {
 export function pasiPrimii(date: DatePrimiiPasi): PasPrimii[] {
   const culturi = culturileFermei(date.parcele)
   const cultura = culturaPrincipala(culturi)
-  const areParcela = culturi.length > 0
+  // Un solar fără culturi adăugate încă e tot o parcelă.
+  const areParcela = date.parcele.length > 0
   const numeGata = !esteNumeImplicit(date.numeFerma)
   return [
     {

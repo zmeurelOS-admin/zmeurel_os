@@ -1,9 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
-import { normalizeCropCod } from '@/lib/crops/crop-codes'
+import { grupDinCultura } from '@/lib/parcele/grup-cultura'
 import { getTenantIdByUserId } from '@/lib/tenant/get-tenant'
 import { normalizeForSearch } from '@/lib/utils/string'
 import type { Parcela } from '@/lib/supabase/queries/parcele'
-import { getGrupBiologicForCropCod, type GrupBiologic } from '@/lib/parcele/stadii-canonic'
+import { type GrupBiologic } from '@/lib/parcele/stadii-canonic'
 import type {
   ConfigurareSezon,
   SistemConducere,
@@ -58,8 +58,7 @@ function detectSistemConducere(parcela: ParcelaConfigurareSezon): SistemConducer
 }
 
 function resolveGrupBiologic(parcela: ParcelaConfigurareSezon): GrupBiologic | null {
-  const cropCod = normalizeCropCod(parcela.cultura) ?? normalizeCropCod(parcela.tip_fruct)
-  return getGrupBiologicForCropCod(cropCod)
+  return grupDinCultura(parcela.cultura) ?? grupDinCultura(parcela.tip_fruct)
 }
 
 function buildInsertPayload(

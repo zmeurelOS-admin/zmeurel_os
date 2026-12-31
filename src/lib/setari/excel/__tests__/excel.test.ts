@@ -143,6 +143,14 @@ describe('„Descarcă ferma în Excel” (promptul 53, §2)', () => {
     expect(numeFisierFerma(DESPRE)).toBe('ferma-tirlea-fiii-2026-12-31.xlsx')
     expect(culturaSiSoi({ cultura: 'Zmeure Delniwa' })).toEqual({ cultura: 'Zmeură', soi: 'Delniwa' })
     expect(culturaSiSoi({ cultura: 'Floarea soarelui' })).toEqual({ cultura: 'Floarea-soarelui', soi: null })
+    const solar = { id: 's', nume_parcela: 'Solar', tip_unitate: 'solar', cultura: null, nr_plante: null }
+    const culturi = [
+      { solar_id: 's', tip_planta: 'Rosii', soi: 'Siriana', nr_plante: 200, activa: true },
+      { solar_id: 's', tip_planta: 'Ardei', soi: null, nr_plante: 50, activa: true },
+      { solar_id: 's', tip_planta: 'Salată', soi: null, nr_plante: 10, activa: false },
+    ]
+    const foaie = foiFerma({ tabele: { parcele: [solar], culturi }, picate: [] }).foi.find((item) => item.nume === 'Parcele')!
+    expect(foaie.randuri[0]).toEqual(expect.arrayContaining(['Roșii, Ardei', 'Siriana', 250]))
     expect(culturaSiSoi({ cultura: 'Mix fructe' })).toEqual({ cultura: 'Mix fructe', soi: null })
   })
 })

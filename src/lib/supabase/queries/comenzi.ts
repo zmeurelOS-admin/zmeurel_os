@@ -10,6 +10,7 @@ import { adaugaPlataVanzare, type Vanzare } from './vanzari'
 import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 import { completeazaStareaPlatii, type StarePlataRpcClient } from '@/lib/comenzi/stare-plata'
 import { culturaPrincipala, culturileFermei } from '@/lib/parcele/culturi-ferma'
+import { completeazaCulturiSolar, solariiFaraCultura } from '@/lib/parcele/culturi-solar'
 import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { asiguraProdusCultura } from './produse-cultura'
@@ -425,10 +426,13 @@ async function resolveProdusComanda(
         tabel: async () => {
           const { data, error } = await supabase
             .from('parcele')
-            .select('cultura,tip_fruct,status,status_operational')
+            .select('id,tip_unitate,cultura,tip_fruct,status,status_operational')
             .eq('tenant_id', tenantId)
           if (error) throw error
-          return data ?? []
+          const solarii = solariiFaraCultura(data ?? [])
+          if (solarii.length === 0) return data ?? []
+          const { data: culturi } = await supabase.from('culturi').select('solar_id,tip_planta,soi,nr_plante,activa').eq('tenant_id', tenantId).in('solar_id', solarii)
+          return completeazaCulturiSolar(data ?? [], culturi ?? [])
         },
         minim: (randuri) => randuri,
       })

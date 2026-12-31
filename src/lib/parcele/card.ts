@@ -3,6 +3,7 @@
  */
 import { formatNumber, searchKey } from '@/lib/format-ro'
 import { coerceParcelaScopFromDb } from '@/lib/parcele/dashboard-relevance'
+import { cheieCultura } from '@/lib/parcele/culturi-ferma'
 import { parseParcelCropValues } from '@/lib/parcele/parcel-form-options'
 import { normalizeUnitateTip, type UnitateTip } from '@/lib/parcele/unitate'
 
@@ -41,10 +42,12 @@ export function culturaSoi(parcela: ParcelaCard): string | null {
     soi_plantat: parcela.soi_plantat,
     tip_fruct: parcela.tip_fruct,
   })
-  // „Mur” + „Mure”, „Afin” + „Afine”: soiul doar repetă cultura, nu se scrie de două ori.
-  const repeta = Boolean(cultura && soi) && searchKey(soi).slice(0, 3) === searchKey(cultura).slice(0, 3)
-  const text = [cultura, repeta ? null : soi].filter(Boolean).join(' ').trim()
-  return text || null
+  if (!cultura || !soi) return cultura || soi || null
+  // „Mure” + „Mur”, „Zmeure Delniwa” + „Delniwa”: soiul doar repetă ce scrie deja la cultură.
+  if (` ${searchKey(cultura)} `.includes(` ${searchKey(soi)} `)) return cultura
+  // Aceeași cultură în amândouă („Zmeură” + „Zmeură Maravilla”): se arată textul care spune mai mult.
+  if (cheieCultura(soi) === cheieCultura(cultura)) return soi.split(/\s+/).length > cultura.split(/\s+/).length ? soi : cultura
+  return `${cultura} ${soi}`
 }
 
 export function formatSuprafata(m2: number | null | undefined): string | null {

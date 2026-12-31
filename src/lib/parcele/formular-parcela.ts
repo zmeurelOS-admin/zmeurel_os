@@ -75,7 +75,10 @@ export function draftParcelaNoua(an: number): ParcelaDraft {
 }
 
 export function draftDinParcela(parcela: Parcela & { volum_solutie_l?: number | null }, an: number): ParcelaDraft {
-  const crop = parseParcelCropValues({ cultura: parcela.cultura, soi: parcela.soi, soi_plantat: parcela.soi_plantat, tip_fruct: parcela.tip_fruct })
+  // Cultura unui solar vine din `culturi` și nu se editează aici.
+  const crop = parcela.culturi_solar?.length
+    ? { cultura: '', soi: '' }
+    : parseParcelCropValues({ cultura: parcela.cultura, soi: parcela.soi, soi_plantat: parcela.soi_plantat, tip_fruct: parcela.tip_fruct })
   return {
     nume: parcela.nume_parcela ?? '',
     tip: normalizeUnitateTip(parcela.tip_unitate),

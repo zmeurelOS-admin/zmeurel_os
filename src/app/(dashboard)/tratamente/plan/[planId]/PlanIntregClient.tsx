@@ -45,6 +45,7 @@ import {
   type StareLinie,
 } from '@/lib/plan'
 import { usePlan } from '@/lib/plan/usePlan'
+import { numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
 import { queryKeys } from '@/lib/query-keys'
 import type { StadiuCod } from '@/lib/parcele/stadii-canonic'
 import {
@@ -501,7 +502,7 @@ export function PlanIntregClient({ planId, inPanou = false }: { planId: string; 
             <CheckRow
               key={parcela.id}
               title={parcela.nume_parcela?.trim() || 'Parcelă'}
-              detail={parcela.cultura ?? undefined}
+              detail={numeCulturaScrisa(parcela.cultura) || undefined}
               checked={parceleAlese.includes(parcela.id)}
               onCheckedChange={(checked) => setParceleAlese((previous) => (checked ? [...previous, parcela.id] : previous.filter((id) => id !== parcela.id)))}
             />

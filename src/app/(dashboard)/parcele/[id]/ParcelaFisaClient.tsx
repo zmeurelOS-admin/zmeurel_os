@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ellipsis, Pencil, Plus, Scale, Shovel, SprayCan, Sprout, Thermometer, Trash2, XCircle } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
@@ -148,10 +148,16 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   })
   const culturiActive = (culturiQuery.data ?? []).filter((cultura) => cultura.activa !== false)
 
+  // După un solar nou: `?cultura=1` deschide direct „Cultură nouă”.
+  const cereCultura = useSearchParams().get('cultura') === '1' && poateScrie
+  useEffect(() => {
+    if (cereCultura) router.replace(`/parcele/${encodeURIComponent(parcelaId)}`)
+  }, [cereCultura, parcelaId, router])
+
   const [fila, setFila] = useState<'jurnal' | 'sezon'>('jurnal')
   const [meniu, setMeniu] = useState(false)
   const [foaie, setFoaie] = useState<null | 'sterge' | 'desfiinteaza' | 'lastari'>(null)
-  const [form, setForm] = useState<null | 'editeaza' | 'stadiu' | 'lucrare' | 'cultura' | 'microclimat'>(null)
+  const [form, setForm] = useState<null | 'editeaza' | 'stadiu' | 'lucrare' | 'cultura' | 'microclimat'>(cereCultura ? 'cultura' : null)
   const [cultura, setCultura] = useState<Cultura | null>(null)
   const [desfiintare, setDesfiintare] = useState({ zi: '', motiv: '' })
   const [busy, setBusy] = useState(false)
@@ -235,6 +241,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
       await desfiinteazaCultura(cultura.id, { data_desfiintare: desfiintare.zi, motiv_desfiintare: desfiintare.motiv.trim() || undefined })
       void queryClient.invalidateQueries({ queryKey: queryKeys.culturi(parcelaId) })
       void queryClient.invalidateQueries({ queryKey: ['culturi-counts'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.parcele })
       setFoaie(null)
       toast.success('Cultura a fost desființată. Istoricul ei rămâne.')
     } catch (error) {

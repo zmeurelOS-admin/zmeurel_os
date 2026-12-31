@@ -5,8 +5,8 @@
 import type { Cohorta } from '@/lib/parcele/configurare-sezon'
 import { STADIU_TAIAT, lastariMod, modLastari, stadiiPeLastari, stadiuPentruCiclu, textStadiiLastari, ultimulRandLastar, type ModLastari } from '@/lib/parcele/lastari'
 import { shortDateRo } from '@/lib/format-ro'
-import { getGrupBiologicForCropCod, getLabelPentruGrup, normalizeStadiu, type GrupBiologic, type StadiuCod } from '@/lib/parcele/stadii-canonic'
-import { normalizeCropCod } from '@/lib/crops/crop-codes'
+import { getLabelPentruGrup, normalizeStadiu, type GrupBiologic, type StadiuCod } from '@/lib/parcele/stadii-canonic'
+import { grupDinCultura } from '@/lib/parcele/grup-cultura'
 import type { ConfigurareParcelaSezon, ParcelaStadiuCanonic } from '@/lib/supabase/queries/parcela-stadii'
 
 export function formatStadiuFenologicLabel(
@@ -26,13 +26,7 @@ export function formatStadiuFenologicLabel(
  * („Zmeure Maravilla”): se încearcă și primul cuvânt.
  */
 export function grupBiologicParcela(parcela: { cultura?: string | null; tip_fruct?: string | null }): GrupBiologic | null {
-  const primulCuvant = (value: string | null | undefined) => String(value ?? '').trim().split(/\s+/)[0] ?? ''
-  const cod =
-    normalizeCropCod(parcela.cultura) ??
-    normalizeCropCod(parcela.tip_fruct) ??
-    normalizeCropCod(primulCuvant(parcela.cultura)) ??
-    normalizeCropCod(primulCuvant(parcela.tip_fruct))
-  return getGrupBiologicForCropCod(cod)
+  return grupDinCultura(parcela.cultura) ?? grupDinCultura(parcela.tip_fruct)
 }
 
 export interface StadiuCurentParcela {

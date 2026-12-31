@@ -51,6 +51,8 @@ export type GrupBiologic =
   | 'leguminoase'
   | 'radacinoase'
   | 'frunzoase'
+  /** Promptul 53: grâu, porumb, orz, ovăz, floarea-soarelui. */
+  | 'culturi_mari'
 
 export type StadiuMetaEntry = {
   cod: StadiuCod
@@ -346,6 +348,14 @@ export const PROFILURI_STADII_PER_GRUP: Record<GrupBiologic, readonly StadiuCod[
     'crestere_vegetativa',
     'maturitate',
     'bolting',
+    'post_recoltare',
+  ],
+  culturi_mari: [
+    'semanat',
+    'crestere_vegetativa',
+    'inflorit',
+    'parga',
+    'maturitate',
     'post_recoltare',
   ],
 }

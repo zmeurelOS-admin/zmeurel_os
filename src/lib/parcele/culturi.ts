@@ -15,8 +15,8 @@ const BASE_CULTURI_PER_TIP: Record<UnitateTip, string[]> = {
     'Dovlecei',
     'Legume frunzoase',
   ],
-  livada: ['Măr', 'Păr', 'Cireș', 'Vișin', 'Prun', 'Cais', 'Piersic', 'Nuc', 'Alun'],
-  cultura_mare: ['Grâu', 'Porumb', 'Floarea soarelui', 'Rapiță', 'Soia', 'Orz', 'Ovăz', 'Cartofi', 'Sfeclă'],
+  livada: ['Mere', 'Pere', 'Cireșe', 'Vișine', 'Prune', 'Caise', 'Piersici', 'Nuci', 'Alune'],
+  cultura_mare: ['Grâu', 'Porumb', 'Floarea-soarelui', 'Rapiță', 'Soia', 'Orz', 'Ovăz', 'Cartofi', 'Sfeclă'],
 }
 
 export const CULTURI_PER_TIP: Record<UnitateTip, string[]> = {
@@ -33,7 +33,7 @@ export function getCulturiOptions(tipUnitate: string | null | undefined): string
 export function getTipPlantaPlaceholder(tipUnitate: string | null | undefined): string {
   const tip = normalizeUnitateTip(tipUnitate)
   if (tip === 'solar') return 'Ex: Roșii, Castraveți, Ardei'
-  if (tip === 'livada') return 'Ex: Măr, Păr, Cireș'
+  if (tip === 'livada') return 'Ex: Mere, Pere, Cireșe'
   if (tip === 'cultura_mare') return 'Ex: Grâu, Porumb, Soia'
   return 'Ex: Zmeură, Afine, Căpșuni'
 }

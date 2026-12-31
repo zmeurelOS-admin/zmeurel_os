@@ -41,6 +41,7 @@ import {
   type ProdusAplicat,
   type StadiuRand,
 } from '@/lib/plan'
+import { numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
 import { queryKeys } from '@/lib/query-keys'
 import { creeazaPlan } from '@/lib/supabase/queries/plan'
 import { creeazaProdusFerma, type TipProdusNou } from '@/lib/supabase/queries/tratamente'
@@ -123,7 +124,8 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
   // Indexul liniei editate se ține separat de vedere (alegerea produsului trece prin altă vedere).
   const [indexEditat, setIndexEditat] = useState<number | null>(null)
   const [parcelaIds, setParcelaIds] = useState<string[]>([])
-  const [nume, setNume] = useState('')
+  // `null` = numele propus din cultura parcelelor alese.
+  const [numeScris, setNumeScris] = useState<string | null>(null)
   const [vedere, setVedere] = useState<Vedere>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -143,7 +145,7 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
     setLinii([])
     setEditata(null)
     setParcelaIds(parceleSortate.filter((p) => p.rol === 'comercial').map((p) => p.id))
-    setNume(numePlanPropus(anPlan))
+    setNumeScris(null)
     setVedere(null)
     setSaving(false)
     setSaveError(null)
@@ -156,6 +158,7 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
   }, [open, form.clientSyncId])
 
   const culturaTip = culturaDinParcela(parcele.find((p) => parcelaIds.includes(p.id))?.cultura)
+  const nume = numeScris ?? numePlanPropus(anPlan, culturaTip)
   const stadii = listaStadiiPlanNou(culturaTip)
 
   const stadiuGrup = (g: GrupAnTrecut) => g.stadiu ?? stadiiAlese.get(g.cheie) ?? null
@@ -455,14 +458,14 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
             {saveError}
           </Notice>
         ) : null}
-        <BigInput label="Numele planului" value={nume} onChange={(event) => setNume(event.target.value)} />
+        <BigInput label="Numele planului" value={nume} onChange={(event) => setNumeScris(event.target.value)} />
         <section className="space-y-2">
           <p className={cn('font-bold text-fg', kitText.secondary)}>Pe ce parcele, în {anPlan}</p>
           {parceleSortate.map((parcela) => (
             <CheckRow
               key={parcela.id}
               title={parcela.nume_parcela?.trim() || 'Parcelă'}
-              detail={parcela.cultura ?? undefined}
+              detail={numeCulturaScrisa(parcela.cultura) || undefined}
               checked={parcelaIds.includes(parcela.id)}
               onCheckedChange={(checked) => setParcelaIds((previous) => (checked ? [...previous, parcela.id] : previous.filter((id) => id !== parcela.id)))}
             />

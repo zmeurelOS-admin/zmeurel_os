@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, LocateFixed } from 'lucide-react'
 
@@ -63,6 +64,7 @@ function mesajEroare(error: unknown): string {
  * la o stropire, „Pentru: Comercial / Personal”. Câmpurile rar folosite stau sub „Mai multe detalii”.
  */
 export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }: ParcelaStepFormProps) {
+  const router = useRouter()
   const queryClient = useQueryClient()
   const { tratamenteLot: cuVolum } = useSchemaFeatures()
   const mode = editing ? 'edit' : 'create'
@@ -79,6 +81,7 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  const [savedId, setSavedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'loading' | 'error'>('idle')
   const inFlight = useRef(false)
 
@@ -107,6 +110,8 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
   const areErori = Object.keys(erori).length > 0
   const dirty = JSON.stringify(draft) !== initialJson
   const solar = draft.tip === 'solar'
+  // La grâu sau porumb nu se numără plantele, iar suprafața se știe în hectare.
+  const culturaMare = draft.tip === 'cultura_mare'
 
   const culturaOptiuni = useMemo(() => getCulturiOptionsForTip(draft.tip).filter((option) => option.value !== MANUAL_CULTURE_OPTION_VALUE), [draft.tip])
   const soiOptiuni = useMemo(() => getSoiOptionsForCultura(draft.cultura).filter((option) => option.value !== MANUAL_VARIETY_OPTION_VALUE), [draft.cultura])
@@ -135,6 +140,7 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
       })
       if (!editing) track('parcela_add', { suprafata: payload.suprafata_m2 ?? 0, tip_unitate: draft.tip })
       hapticSuccess()
+      setSavedId(parcela.id)
       setSaved(parcela.nume_parcela ?? draft.nume.trim())
       form.markSuccess({ tip_unitate: draft.tip, rol: draft.rol })
       onSaved?.(parcela.id)
@@ -226,7 +232,7 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
         label="Nume"
         value={draft.nume}
         onChange={(event) => set('nume', event.target.value)}
-        placeholder="ex. Maravilla 1"
+        placeholder={solar ? 'ex. Solarul mare' : draft.tip === 'livada' ? 'ex. Livada de sus' : 'ex. La deal'}
         autoComplete="off"
         autoCapitalize="sentences"
         maxLength={80}
@@ -245,7 +251,7 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
 
       {solar ? (
         <p className={cn('rounded-box bg-surface-muted px-4 py-3 text-fg-muted', kitText.secondary)}>
-          La solarii, culturile (roșii, castraveți …) se adaugă din fișa parcelei, după salvare.
+          Întâi salvezi solarul, apoi adaugi ce crește în el: roșii, castraveți, ardei …
         </p>
       ) : (
         <>
@@ -292,15 +298,15 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
                 />
               ) : null}
               {soiManual || culturaManuala || soiOptiuni.length === 0 ? (
-                <BigInput aria-label="Soiul, scris de tine" value={draft.soi} onChange={(event) => set('soi', event.target.value)} placeholder="ex. Maravilla" autoComplete="off" maxLength={60} />
+                <BigInput aria-label="Soiul, scris de tine" value={draft.soi} onChange={(event) => set('soi', event.target.value)} placeholder="Scrie soiul" autoComplete="off" maxLength={60} />
               ) : null}
             </Field>
           ) : null}
         </>
       )}
 
-      <div className={cn('grid gap-3', solar ? 'grid-cols-1' : 'grid-cols-2')}>
-        {!solar ? (
+      <div className={cn('grid gap-3', solar || culturaMare ? 'grid-cols-1' : 'grid-cols-2')}>
+        {!solar && !culturaMare ? (
           <BigInput
             label={draft.tip === 'livada' ? 'Pomi' : 'Plante'}
             value={draft.plante}
@@ -313,10 +319,11 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
         ) : null}
         <BigInput
           label="Suprafață (m²)"
+          hint={culturaMare || draft.tip === 'livada' ? '1 hectar = 10.000 m²' : undefined}
           value={draft.suprafata}
           onChange={(event) => set('suprafata', event.target.value)}
           inputMode="decimal"
-          placeholder="ex. 700"
+          placeholder={culturaMare ? 'ex. 20000' : 'ex. 700'}
           autoComplete="off"
           error={arata('suprafata')}
         />
@@ -430,7 +437,26 @@ export function ParcelaStepForm({ open, onOpenChange, editing = null, onSaved }:
         setConfirmingClose(false)
         return true
       }}
-      success={saved ? <SuccessScreen title={editing ? 'Modificată' : 'Parcelă salvată'} description={saved} primaryAction={{ label: 'Gata', onClick: close }} /> : undefined}
+      success={
+        saved ? (
+          <SuccessScreen
+            title={editing ? 'Modificată' : 'Parcelă salvată'}
+            description={!editing && solar ? `${saved}. Acum spune ce crește în el.` : saved}
+            {...(!editing && solar && savedId
+              ? {
+                  primaryAction: {
+                    label: 'Adaugă cultura',
+                    onClick: () => {
+                      close()
+                      router.push(`/parcele/${encodeURIComponent(savedId)}?cultura=1`)
+                    },
+                  },
+                  secondaryAction: { label: 'Mai târziu', onClick: close },
+                }
+              : { primaryAction: { label: 'Gata', onClick: close } })}
+          />
+        ) : undefined
+      }
     >
       {content}
     </StepForm>

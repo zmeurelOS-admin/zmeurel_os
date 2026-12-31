@@ -53,7 +53,7 @@ import { useSchemaFeatures } from '@/lib/schema-features'
 import { getClienți } from '@/lib/supabase/queries/clienti'
 import { getComenzi, getComenziStockSummaryAzi, type Comanda } from '@/lib/supabase/queries/comenzi'
 import { getParcele } from '@/lib/supabase/queries/parcele'
-import { culturileFermei } from '@/lib/parcele/culturi-ferma'
+import { culturiDeAratat } from '@/lib/parcele/culturi-ferma'
 import { etichetaStocFerma } from '@/lib/stocuri/pe-cultura'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
 import { useIdDinUrl, useVedereDinUrl } from '@/lib/ui/useIdDinUrl'
@@ -249,7 +249,7 @@ export function ComenziPageClient() {
   const stocDisponibilKg = stockSummary ? stockSummary.totalStocDisponibilKg : null
   // Eticheta stocului, din cultura parcelelor (promptul 31).
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele })
-  const culturiFerma = useMemo(() => (parceleQuery.data ? culturileFermei(parceleQuery.data) : null), [parceleQuery.data])
+  const culturiFerma = useMemo(() => (parceleQuery.data ? culturiDeAratat(parceleQuery.data) : null), [parceleQuery.data])
   const textStoc =
     culturiFerma && culturiFerma.length === 0
       ? 'Adaugă întâi o parcelă: stocul vine din recoltările ei.'

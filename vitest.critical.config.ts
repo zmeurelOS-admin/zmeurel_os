@@ -136,6 +136,7 @@ export default defineConfig(({ mode }) => {
         'src/lib/parcele/__tests__/estimare.test.ts',
         'src/lib/parcele/__tests__/formular-parcela.test.ts',
         'src/lib/parcele/__tests__/culturi-ferma.test.ts',
+        'src/lib/parcele/__tests__/nume-culturi.test.ts',
         'src/lib/parcele/__tests__/lastari.test.ts',
         'src/lib/parcele/__tests__/fenofaza-curenta-parcela.test.ts',
         'src/lib/parcele/__tests__/stadii-canonic.test.ts',

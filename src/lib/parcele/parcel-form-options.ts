@@ -1,3 +1,4 @@
+import { codCulturaExact, numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
 import type { ParcelaScop, StatusOperational } from '@/lib/parcele/dashboard-relevance'
 import { normalizeUnitateTip, type UnitateTip } from '@/lib/parcele/unitate'
 
@@ -52,23 +53,23 @@ const PARCEL_STATUS_OPTIONS: EmojiOption[] = [
 const CULTURA_OPTIONS_BY_TIP: Record<Exclude<UnitateTip, 'solar'>, EmojiOption[]> = {
   camp: [
     { value: 'Zmeură', label: 'Zmeură', emoji: '🍓' },
-    { value: 'Afin', label: 'Afin', emoji: '🫐' },
-    { value: 'Mur', label: 'Mur', emoji: '🍇' },
-    { value: 'Căpșun', label: 'Căpșun', emoji: '🍓' },
-    { value: 'Coacăz', label: 'Coacăz', emoji: '🔴' },
-    { value: 'Agriș', label: 'Agriș', emoji: '🟢' },
+    { value: 'Afine', label: 'Afine', emoji: '🫐' },
+    { value: 'Mure', label: 'Mure', emoji: '🍇' },
+    { value: 'Căpșuni', label: 'Căpșuni', emoji: '🍓' },
+    { value: 'Coacăze', label: 'Coacăze', emoji: '🔴' },
+    { value: 'Agrișe', label: 'Agrișe', emoji: '🟢' },
     { value: 'Goji', label: 'Goji', emoji: '🟠' },
   ],
   livada: [
-    { value: 'Măr', label: 'Măr', emoji: '🍎' },
-    { value: 'Păr', label: 'Păr', emoji: '🍐' },
-    { value: 'Prun', label: 'Prun', emoji: '🟣' },
-    { value: 'Cireș', label: 'Cireș', emoji: '🍒' },
-    { value: 'Vișin', label: 'Vișin', emoji: '🍒' },
-    { value: 'Cais', label: 'Cais', emoji: '🍑' },
-    { value: 'Piersic', label: 'Piersic', emoji: '🍑' },
-    { value: 'Nuc', label: 'Nuc', emoji: '🌰' },
-    { value: 'Alun', label: 'Alun', emoji: '🌰' },
+    { value: 'Mere', label: 'Mere', emoji: '🍎' },
+    { value: 'Pere', label: 'Pere', emoji: '🍐' },
+    { value: 'Prune', label: 'Prune', emoji: '🟣' },
+    { value: 'Cireșe', label: 'Cireșe', emoji: '🍒' },
+    { value: 'Vișine', label: 'Vișine', emoji: '🍒' },
+    { value: 'Caise', label: 'Caise', emoji: '🍑' },
+    { value: 'Piersici', label: 'Piersici', emoji: '🍑' },
+    { value: 'Nuci', label: 'Nuci', emoji: '🌰' },
+    { value: 'Alune', label: 'Alune', emoji: '🌰' },
   ],
   cultura_mare: [
     { value: 'Grâu', label: 'Grâu', emoji: '🌾' },
@@ -78,7 +79,7 @@ const CULTURA_OPTIONS_BY_TIP: Record<Exclude<UnitateTip, 'solar'>, EmojiOption[]
     { value: 'Orz', label: 'Orz', emoji: '🌾' },
     { value: 'Ovăz', label: 'Ovăz', emoji: '🌾' },
     { value: 'Soia', label: 'Soia', emoji: '🫘' },
-    { value: 'Cartof', label: 'Cartof', emoji: '🥔' },
+    { value: 'Cartofi', label: 'Cartofi', emoji: '🥔' },
     { value: 'Sfeclă', label: 'Sfeclă', emoji: '🫜' },
   ],
 }
@@ -87,8 +88,9 @@ function createVarietyOptions(emoji: string, values: string[]): EmojiOption[] {
   return values.map((value) => ({ value, label: value, emoji }))
 }
 
+/** Soiurile propuse, după codul culturii (`cheieCultura`), nu după numele afișat. */
 const SOI_OPTIONS_BY_CULTURA: Record<string, EmojiOption[]> = {
-  zmeura: createVarietyOptions('🍓', ['Delniwa', 'Maravilla', 'Enrosadira', 'Polka', 'Polana', 'Glen Ample', 'Tulameen', 'Heritage']),
+  zmeur: createVarietyOptions('🍓', ['Delniwa', 'Maravilla', 'Enrosadira', 'Polka', 'Polana', 'Glen Ample', 'Tulameen', 'Heritage']),
   afin: createVarietyOptions('🫐', ['Duke', 'Bluecrop', 'Legacy', 'Chandler', 'Elliot', 'Draper', 'Patriot']),
   mur: createVarietyOptions('🍇', ['Loch Ness', 'Chester', 'Thornfree', 'Triple Crown', 'Navaho', 'Black Satin']),
   capsun: createVarietyOptions('🍓', ['Albion', 'Clery', 'Elsanta', 'Asia', 'Sonata', 'San Andreas']),
@@ -106,7 +108,7 @@ const SOI_OPTIONS_BY_CULTURA: Record<string, EmojiOption[]> = {
   alun: createVarietyOptions('🌰', ['Tonda Gentile', 'Barcelona', 'Cosford']),
   grau: createVarietyOptions('🌾', ['Glosa', 'Miranda', 'Izvor', 'Pitar', 'Dropia']),
   porumb: createVarietyOptions('🌽', ['Pioneer', 'Dekalb', 'KWS', 'Limagrain', 'RAGT']),
-  'floarea-soarelui': createVarietyOptions('🌻', ['Pioneer', 'Syngenta', 'LG', 'KWS']),
+  'floarea soarelui': createVarietyOptions('🌻', ['Pioneer', 'Syngenta', 'LG', 'KWS']),
   rapita: createVarietyOptions('🌼', ['DK Exstorm', 'PT303', 'LG Architect', 'KWS Umberto']),
   orz: createVarietyOptions('🌾', ['Cardinal', 'Artemis', 'Sandra']),
   ovaz: createVarietyOptions('🌾', ['Mureșana', 'Someșan']),
@@ -114,55 +116,6 @@ const SOI_OPTIONS_BY_CULTURA: Record<string, EmojiOption[]> = {
   cartof: createVarietyOptions('🥔', ['Agria', 'Riviera', 'Desiree', 'Red Scarlett', 'Bellarosa']),
   sfecla: createVarietyOptions('🫜', ['KWS', 'Strube', 'SESVanderHave']),
 }
-
-const CULTURA_ALIASES = new Map<string, string>([
-  ['zmeura', 'Zmeură'],
-  ['zmeură', 'Zmeură'],
-  ['afin', 'Afin'],
-  ['afine', 'Afin'],
-  ['mur', 'Mur'],
-  ['mure', 'Mur'],
-  ['capsun', 'Căpșun'],
-  ['capsuni', 'Căpșun'],
-  ['căpșun', 'Căpșun'],
-  ['căpșuni', 'Căpșun'],
-  ['coacaz', 'Coacăz'],
-  ['coacaze', 'Coacăz'],
-  ['coacăz', 'Coacăz'],
-  ['coacăze', 'Coacăz'],
-  ['agris', 'Agriș'],
-  ['agrise', 'Agriș'],
-  ['agriș', 'Agriș'],
-  ['agrișe', 'Agriș'],
-  ['mar', 'Măr'],
-  ['măr', 'Măr'],
-  ['par', 'Păr'],
-  ['păr', 'Păr'],
-  ['prun', 'Prun'],
-  ['cires', 'Cireș'],
-  ['cireș', 'Cireș'],
-  ['visin', 'Vișin'],
-  ['vișin', 'Vișin'],
-  ['cais', 'Cais'],
-  ['piersic', 'Piersic'],
-  ['nuc', 'Nuc'],
-  ['alun', 'Alun'],
-  ['grau', 'Grâu'],
-  ['grâu', 'Grâu'],
-  ['porumb', 'Porumb'],
-  ['floarea soarelui', 'Floarea-soarelui'],
-  ['floarea-soarelui', 'Floarea-soarelui'],
-  ['rapita', 'Rapiță'],
-  ['rapiță', 'Rapiță'],
-  ['orz', 'Orz'],
-  ['ovaz', 'Ovăz'],
-  ['ovăz', 'Ovăz'],
-  ['soia', 'Soia'],
-  ['cartof', 'Cartof'],
-  ['sfecla', 'Sfeclă'],
-  ['sfeclă', 'Sfeclă'],
-  ['goji', 'Goji'],
-])
 
 function normalizeLabel(value: string | null | undefined): string {
   return (value ?? '')
@@ -173,12 +126,7 @@ function normalizeLabel(value: string | null | undefined): string {
 }
 
 function getCultureCatalogKey(value: string | null | undefined): string {
-  return normalizeLabel(canonicalCulture(value))
-}
-
-function canonicalCulture(value: string | null | undefined): string {
-  const normalized = normalizeLabel(value)
-  return CULTURA_ALIASES.get(normalized) ?? (value ?? '').trim()
+  return codCulturaExact(value) ?? normalizeLabel(value)
 }
 
 function inferCultureFromVariety(variety: string | null | undefined): string {
@@ -187,7 +135,7 @@ function inferCultureFromVariety(variety: string | null | undefined): string {
 
   for (const [cultureKey, options] of Object.entries(SOI_OPTIONS_BY_CULTURA)) {
     if (options.some((option) => normalizeLabel(option.value) === normalizedVariety)) {
-      return canonicalCulture(cultureKey)
+      return numeCulturaScrisa(cultureKey)
     }
   }
 
@@ -228,13 +176,13 @@ export function isKnownCultureForTip(tipUnitate: string | null | undefined, cult
   if (!current) return false
   const tip = normalizeUnitateTip(tipUnitate)
   if (tip === 'solar') return false
-  return CULTURA_OPTIONS_BY_TIP[tip].some((option) => normalizeLabel(option.value) === getCultureCatalogKey(current))
+  return CULTURA_OPTIONS_BY_TIP[tip].some((option) => getCultureCatalogKey(option.value) === getCultureCatalogKey(current))
 }
 
 export function getCultureSelectValue(tipUnitate: string | null | undefined, cultura: string | null | undefined): string {
   const current = (cultura ?? '').trim()
   if (!current) return '__none'
-  return isKnownCultureForTip(tipUnitate, current) ? canonicalCulture(current) : MANUAL_CULTURE_OPTION_VALUE
+  return isKnownCultureForTip(tipUnitate, current) ? numeCulturaScrisa(current) : MANUAL_CULTURE_OPTION_VALUE
 }
 
 export function getSoiOptionsForCultura(cultura: string | null | undefined, currentValue?: string | null): EmojiOption[] {
@@ -269,7 +217,7 @@ export function getOptionDisplayLabel(
 }
 
 export function serializeParcelLegacyCropLabel(cultura: string | null | undefined, soi: string | null | undefined): string {
-  const normalizedCulture = canonicalCulture(cultura)
+  const normalizedCulture = numeCulturaScrisa(cultura)
   const normalizedVariety = (soi ?? '').trim()
   if (normalizedCulture && normalizedVariety) return `${normalizedCulture} - ${normalizedVariety}`
   return normalizedVariety || normalizedCulture
@@ -281,9 +229,9 @@ export function parseParcelCropValues(input: {
   soi_plantat?: string | null
   tip_fruct?: string | null
 }): { cultura: string; soi: string; soi_plantat: string } {
-  let cultura = canonicalCulture(input.cultura)
+  let cultura = numeCulturaScrisa(input.cultura)
   let soi = (input.soi ?? '').trim()
-  const tipFruct = canonicalCulture(input.tip_fruct)
+  const tipFruct = numeCulturaScrisa(input.tip_fruct)
   const legacy = (input.soi_plantat ?? '').trim()
 
   if (!cultura && tipFruct) {
@@ -293,15 +241,15 @@ export function parseParcelCropValues(input: {
   if (legacy) {
     const separatorIndex = legacy.indexOf(' - ')
     if (separatorIndex > 0) {
-      const parsedCulture = canonicalCulture(legacy.slice(0, separatorIndex))
+      const parsedCulture = numeCulturaScrisa(legacy.slice(0, separatorIndex))
       const parsedVariety = legacy.slice(separatorIndex + 3).trim()
       if (!cultura && parsedCulture) cultura = parsedCulture
       if (!soi && parsedVariety) soi = parsedVariety
     } else {
       if (!cultura) {
-        const inferredCulture = canonicalCulture(legacy)
+        const inferredCulture = numeCulturaScrisa(legacy)
         const inferredFromVariety = inferCultureFromVariety(legacy)
-        if (CULTURA_ALIASES.has(normalizeLabel(inferredCulture))) {
+        if (codCulturaExact(legacy)) {
           cultura = inferredCulture
         } else if (inferredFromVariety) {
           cultura = inferredFromVariety
@@ -309,7 +257,7 @@ export function parseParcelCropValues(input: {
         } else {
           soi = soi || legacy
         }
-      } else if (!soi && normalizeLabel(legacy) !== normalizeLabel(cultura)) {
+      } else if (!soi && getCultureCatalogKey(legacy) !== getCultureCatalogKey(cultura)) {
         soi = legacy
       }
     }

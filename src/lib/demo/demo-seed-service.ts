@@ -865,8 +865,8 @@ export async function seedDemoDataForTenant(
               ['Delniwa Sud', 'camp', 'Zmeură Delniwa', 3000, 'comercial', 'productie', 1500],
               ['Maravilla', 'camp', 'Zmeură Maravilla', 4000, 'comercial', 'productie', 2000],
               // Cultura se scrie cu soiul: „Mure” și „Afine” singure apar pe card drept „Mur” și „Afin”.
-              ['Mure Thornfree', 'camp', 'Mure Thornfree', 2000, 'comercial', 'productie', 600],
-              ['Afine', 'camp', 'Afine Bluecrop', 1500, 'personal', 'consum'],
+              ['Mure Thornfree', 'camp', 'Mure', 2000, 'comercial', 'productie', 600],
+              ['Afine', 'camp', 'Afine', 1500, 'personal', 'consum'],
               ['Grădina casei', 'camp', 'Zmeură', 1000, 'personal', 'consum'],
             ]
   ).map((row, idx) => {

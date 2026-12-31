@@ -18,6 +18,8 @@ import {
 } from '@/lib/cautare/globala'
 import { comandaClientName } from '@/lib/comenzi/display'
 import { formatKg, shortDateRo } from '@/lib/format-ro'
+import { culturaSoi } from '@/lib/parcele/card'
+import { numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
 import { queryKeys } from '@/lib/query-keys'
 import { getClienți } from '@/lib/supabase/queries/clienti'
 import { getComenzi } from '@/lib/supabase/queries/comenzi'
@@ -115,9 +117,9 @@ function FereastraCautare({ deschis, onDeschis }: { deschis: boolean; onDeschis:
       parcele: (parceleQuery.data ?? []).map((parcela) => ({
         id: parcela.id,
         titlu: parcela.nume_parcela?.trim() || 'Parcelă',
-        detaliu: [parcela.cultura, parcela.soi].filter(Boolean).join(' · ') || undefined,
+        detaliu: culturaSoi(parcela) ?? undefined,
         href: `/parcele/${parcela.id}`,
-        texte: [parcela.nume_parcela, parcela.cultura, parcela.soi, parcela.tip_fruct],
+        texte: [parcela.nume_parcela, numeCulturaScrisa(parcela.cultura), parcela.cultura, parcela.soi, parcela.tip_fruct],
       })),
       culegatori: (culegatoriQuery.data ?? []).map((culegator) => ({
         id: culegator.id,

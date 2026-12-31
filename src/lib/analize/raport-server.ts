@@ -10,6 +10,7 @@ import QRCode from 'qrcode'
 
 import { APP_URL, originValida, primaOrigineValida } from '@/lib/brand'
 import { isMissingTableError } from '@/lib/notifications/preferinte'
+import { numeCulturaScrisa } from '@/lib/parcele/culturi-ferma'
 import { isMissingColumnError } from '@/lib/supabase/erori-schema'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { farmDisplayNameOrFallback } from '@/lib/tenant/farm-display-name'
@@ -140,7 +141,7 @@ async function construiesteDinAnaliza(admin: Admin, analiza: AnalizaCuTenant, or
       parcele: (parceleRes.data ?? []).map((p) => ({
         nume: p.nume_parcela?.trim() || 'Parcelă',
         soi: p.soi?.trim() || p.soi_plantat?.trim() || null,
-        cultura: p.cultura?.trim() || p.tip_fruct?.trim() || null,
+        cultura: numeCulturaScrisa(p.cultura?.trim() || p.tip_fruct) || null,
       })),
       substante: (substanteRes.data ?? []).map((s) => ({
         ...s,

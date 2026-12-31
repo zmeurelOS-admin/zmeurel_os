@@ -25,7 +25,7 @@ import { buildParcelDashboardStates } from '@/lib/dashboard/engine'
 import { construiesteJurnalLucrari, lucrariPlanificateInZi } from '@/lib/lucrari/jurnal'
 import { textCine } from '@/lib/lucrari/formular'
 import { titluLucrare } from '@/lib/lucrari/tipuri'
-import { culturileFermei } from '@/lib/parcele/culturi-ferma'
+import { culturiDeAratat } from '@/lib/parcele/culturi-ferma'
 import { isParcelaDashboardRelevant } from '@/lib/parcele/dashboard-relevance'
 import { queryKeys } from '@/lib/query-keys'
 import { getSupabase } from '@/lib/supabase/client'
@@ -148,7 +148,7 @@ export default function DashboardPage() {
   const recoltari = recoltariQuery.data ?? EMPTY_LIST
   const parcele = parceleQuery.data ?? EMPTY_LIST
   // Culturile fermei, din parcele (promptul 31): `null` cât se încarcă parcelele.
-  const culturiFerma = useMemo(() => (parceleQuery.data ? culturileFermei(parceleQuery.data) : null), [parceleQuery.data])
+  const culturiFerma = useMemo(() => (parceleQuery.data ? culturiDeAratat(parceleQuery.data) : null), [parceleQuery.data])
   const activitati = activitatiQuery.data ?? EMPTY_LIST
   const tratamenteQuery = useAplicariTratament()
   const aplicariTratament = tratamenteQuery.data ?? EMPTY_LIST

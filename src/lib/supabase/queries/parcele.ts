@@ -1,6 +1,7 @@
 import { getSupabase } from "@/lib/supabase/client"
 import { citesteDupaDrepturi, type RandMinim } from "@/lib/supabase/drum-minim"
 import { getTenantId } from "@/lib/tenant/get-tenant"
+import { completeazaCulturiSolar, solariiFaraCultura, type RandCulturaSolar } from "@/lib/parcele/culturi-solar"
 import type { Tables, TablesInsert, TablesUpdate } from "@/types/supabase"
 
 /** Coloane încărcate în listă / după insert / update (aliniat la dashboard și module). */
@@ -41,7 +42,10 @@ function withParcelaDashboardDefaults(row: Record<string, unknown>): Parcela {
   }
 }
 
-export type Parcela = Tables<"parcele">
+export type Parcela = Tables<"parcele"> & {
+  /** Doar la solarii: culturile active din tabelul `culturi`, puse la citire (nu e o coloană). */
+  culturi_solar?: Array<{ cultura: string; soi: string | null; plante: number | null }>
+}
 export type ParcelaInsert = TablesInsert<"parcele">
 export type ParcelaUpdate = TablesUpdate<"parcele">
 // UI callers nu trimit `tenant_id`; helper-ul îl rezolvă din sesiune și îl injectează înainte de insert.
@@ -100,6 +104,24 @@ function parcelaMinima(rand: RandMinim<"parcele_pentru_module">): Parcela {
   })
 }
 
+/**
+ * Cultura solariilor stă în tabelul `culturi`, nu pe parcelă: fără ea, o fermă doar cu solarii părea fără nicio
+ * cultură (stoc, comenzi, stadii). Nefatal: la eroare solarul rămâne fără cultură, ca înainte.
+ */
+async function cuCulturileSolariilor(parcele: Parcela[]): Promise<Parcela[]> {
+  const solarii = solariiFaraCultura(parcele)
+  if (solarii.length === 0) return parcele
+  const supabase = getSupabase()
+  const { data, error } = await supabase
+    .from("culturi")
+    .select("solar_id,tip_planta,soi,nr_plante,activa")
+    .eq("tenant_id", await getTenantId(supabase))
+    .in("solar_id", solarii)
+    .order("created_at", { ascending: true })
+  if (error) return parcele
+  return completeazaCulturiSolar(parcele, (data ?? []) as RandCulturaSolar[])
+}
+
 export async function getParcele(): Promise<Parcela[]> {
   return citesteDupaDrepturi("parcele_pentru_module", {
     tabel: citesteParceleTabel,
@@ -117,7 +139,7 @@ async function citesteParceleTabel(): Promise<Parcela[]> {
     .eq("tenant_id", tenantId)
     .order("created_at", { ascending: false })
 
-  if (!error) return (data ?? []) as Parcela[]
+  if (!error) return cuCulturileSolariilor((data ?? []) as Parcela[])
 
   if (!isSchemaSelectMismatch(error)) throw error
 
@@ -130,7 +152,7 @@ async function citesteParceleTabel(): Promise<Parcela[]> {
 
   if (legacyError) throw legacyError
 
-  return ((legacyData ?? []) as Record<string, unknown>[]).map(withParcelaDashboardDefaults)
+  return cuCulturileSolariilor(((legacyData ?? []) as Record<string, unknown>[]).map(withParcelaDashboardDefaults))
 }
 
 export async function getParcelaById(id: string): Promise<Parcela | null> {
@@ -154,7 +176,7 @@ async function citesteParcelaTabel(id: string): Promise<Parcela | null> {
     .eq('tenant_id', tenantId)
     .maybeSingle()
 
-  if (!error) return data ?? null
+  if (!error) return data ? ((await cuCulturileSolariilor([data as Parcela]))[0] ?? null) : null
 
   if (!isSchemaSelectMismatch(error)) throw error
 

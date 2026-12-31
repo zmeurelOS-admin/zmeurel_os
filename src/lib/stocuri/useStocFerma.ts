@@ -39,14 +39,14 @@ export function useStocFerma(options: { peCultura?: boolean } = {}): {
 
   const stare: StareStocFerma = useMemo(() => {
     if (!culturi) return parceleQuery.isError ? { mod: 'fara-parcele' } : { mod: 'incarca' }
-    if (culturi.length === 0) return { mod: 'fara-parcele' }
+    if (culturi.length === 0 && (parceleQuery.data?.length ?? 0) === 0) return { mod: 'fara-parcele' }
     if (vreaPeCultura) {
       if (peCulturaQuery.data === undefined && !peCulturaQuery.isError) return { mod: 'incarca' }
       if (Array.isArray(peCulturaQuery.data)) return { mod: 'pe-cultura', culturi: stocPeCultura(peCulturaQuery.data, culturi) }
     }
     if (!summaryQuery.data) return { mod: 'incarca' }
     return { mod: 'unic', eticheta: etichetaStocFerma(culturi) ?? 'Cal. I disponibil', disponibil: summaryQuery.data.disponibilCal1Kg }
-  }, [culturi, parceleQuery.isError, peCulturaQuery.data, peCulturaQuery.isError, summaryQuery.data, vreaPeCultura])
+  }, [culturi, parceleQuery.data, parceleQuery.isError, peCulturaQuery.data, peCulturaQuery.isError, summaryQuery.data, vreaPeCultura])
 
   return { stare, culturi, summary: summaryQuery.data, summaryQuery }
 }
