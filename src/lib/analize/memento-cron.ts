@@ -17,14 +17,16 @@ import type { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type { NotificareZilnica } from '@/lib/notifications/zilnice/common'
 
 import { estimeazaCules } from './cules'
-import { FEREASTRA_SEZON_INAINTE_ZILE,
+import {
+  FEREASTRA_SEZON_INAINTE_ZILE,
   AMANARE_IMPLICITA,
   TIP_MEMENTO_ANALIZE,
   calculeazaMemento,
   linkAnalizaNoua,
   produseDeEvitat,
   textNotificareMemento,
-  type CalculMemento } from './memento'
+  type CalculMemento,
+} from './memento'
 import { esteParcelaDeVanzare } from './model'
 import { pePagini } from '@/lib/supabase/toate-randurile'
 

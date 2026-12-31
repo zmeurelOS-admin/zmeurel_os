@@ -1,5 +1,5 @@
 /**
- * Citirea unei liste întregi, pe pagini. Supabase întoarce cel mult 1.000 de rânduri pe cerere (`max-rows`), fără
+ * Citirea unei liste întregi, pe pagini. Supabase întoarce implicit cel mult 1.000 de rânduri pe cerere (`max-rows`), fără
  * eroare: o listă tăiată înseamnă totaluri greșite. Orice listă din care se face un total, un raport, un export, un
  * stoc sau o notificare trece prin `pePagini` (interogarea are deja client și filtre) ori `toateRandurile` (tabel întreg).
  *
