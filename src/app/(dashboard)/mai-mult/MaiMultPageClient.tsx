@@ -99,7 +99,7 @@ function NavTile({ item, badge }: { item: TileDef; badge?: number }) {
     <Link
       href={item.href}
       className={cn(
-        'relative flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-box border border-border bg-surface px-1 text-center active:bg-surface-muted',
+        'relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-box border border-border bg-surface px-1 py-1.5 text-center active:bg-surface-muted',
         kitFocus,
       )}
     >
@@ -180,7 +180,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={cn('truncate font-bold text-fg', kitText.base)}>{name}</span>
-        <span className={cn('truncate text-primary', kitText.helper)}>{cardDetail}</span>
+        <span className={cn('truncate text-fg-muted', kitText.helper)}>{cardDetail}</span>
       </span>
       {isOperator ? null : <ChevronRight className="size-5 shrink-0 text-primary" aria-hidden />}
     </>
@@ -286,7 +286,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
                       ))}
                   </div>
                 ) : null}
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+                <div className="grid grid-cols-3 gap-2 max-[359px]:grid-cols-2 sm:grid-cols-4 md:grid-cols-6">
                   {group.intrari.filter((item) => !item.rand).map((item) => (
                     <NavTile key={item.href} item={item} badge={item.href === '/livrari' ? shopInLivrareCount : undefined} />
                   ))}

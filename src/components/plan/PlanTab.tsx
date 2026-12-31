@@ -160,11 +160,11 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
         return (
           <section key={`${plan.id}:${grup.stadiu}`} className="space-y-2" aria-label={`E timpul pentru ${label}`}>
             <div className="rounded-card bg-primary p-4 text-primary-contrast shadow-1">
-              <p className={cn('font-semibold uppercase tracking-wide opacity-90', kitText.helper)}>E timpul pentru</p>
+              <p className={cn('font-semibold uppercase tracking-wide opacity-95', kitText.helper)}>E timpul pentru</p>
               <p className={cn('mt-1 font-bold leading-tight', kitText.screen)}>
                 {label} · {textParcele(grup.parcelaIds, data.numeParcele)}
               </p>
-              <p className={cn('mt-1 opacity-90', kitText.secondary)}>
+              <p className={cn('mt-1 opacity-95', kitText.secondary)}>
                 {interventiiText(grup.linii.length)} din „{plan.nume}”
               </p>
             </div>

@@ -167,9 +167,9 @@ export function ProdusMagazieClient({ produsId, inPanou = false }: { produsId: s
               unit={rand.unitate}
               footer={
                 <div className="flex flex-col gap-1">
-                  {ajunge ? <p className={cn('font-semibold opacity-85', kitText.secondary)}>{ajunge}</p> : null}
+                  {ajunge ? <p className={cn('font-semibold opacity-95', kitText.secondary)}>{ajunge}</p> : null}
                   {esteProprietar && rand.valoare !== null && rand.pret_mediu !== null ? (
-                    <p className={cn('font-semibold opacity-85', kitText.secondary)}>
+                    <p className={cn('font-semibold opacity-95', kitText.secondary)}>
                       {formatLei(rand.valoare)} · preț mediu {textPretPeUnitate(rand.pret_mediu, rand.unitate)}
                     </p>
                   ) : null}

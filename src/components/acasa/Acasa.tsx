@@ -631,7 +631,7 @@ function StatLink({
     >
       <span
         className={cn(
-          'truncate font-extrabold leading-none',
+          'font-extrabold leading-none',
           kitText.section,
           tone === 'neutral' && 'text-fg',
           tone === 'warning' && 'text-warning-text',
@@ -640,7 +640,7 @@ function StatLink({
         {value}
         {unit ? <span className={cn('ml-1 font-bold', kitText.secondary)}>{unit}</span> : null}
       </span>
-      <span className={cn('font-medium leading-tight', kitText.helper, tone === 'inverse' ? 'opacity-85' : 'text-fg-muted')}>
+      <span className={cn('font-medium leading-tight', kitText.helper, tone === 'inverse' ? 'opacity-95' : 'text-fg-muted')}>
         {label}
       </span>
     </Link>

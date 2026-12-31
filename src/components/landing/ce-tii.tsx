@@ -22,7 +22,7 @@ export function CeTii() {
       <SectionTitle>{`Ce ții în ${APP_NAME}`}</SectionTitle>
       <ul className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3">
         {PLACI.map((placa) => (
-          <li key={placa.titlu} className="rounded-box border border-border bg-surface p-3.5 shadow-1">
+          <li key={placa.titlu} className="rounded-box border border-border bg-surface p-3.5 shadow-1 max-[359px]:p-2.5">
             <span className="mb-2 inline-flex size-10 items-center justify-center rounded-control bg-primary-soft text-primary [&_svg]:size-5">
               {placa.icon}
             </span>

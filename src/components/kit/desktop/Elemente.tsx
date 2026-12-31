@@ -319,7 +319,7 @@ export function PlacaCifra({ valoare, eticheta, ton, unitate, className }: { val
       <span
         data-text-scurtat=""
         title={typeof eticheta === 'string' ? eticheta : undefined}
-        className={cn('truncate', dText.secundar, ton === 'principal' ? 'opacity-85' : 'text-fg-muted')}
+        className={cn('truncate', dText.secundar, ton === 'principal' ? 'opacity-95' : 'text-fg-muted')}
       >
         {eticheta}
       </span>

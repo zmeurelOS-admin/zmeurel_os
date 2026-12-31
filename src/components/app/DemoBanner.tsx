@@ -24,7 +24,7 @@ export function DemoBanner() {
   return (
     <div data-banner="demo" className={cn('z-50 w-full bg-[var(--agri-primary)] px-4 py-3', adaptiv.bannerDemo)}>
       <div className={cn('mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3', adaptiv.bannerDemoRand)}>
-        <p className={cn('text-sm font-medium text-white', adaptiv.bannerText)}>
+        <p className={cn('text-sm font-medium text-primary-contrast', adaptiv.bannerText)}>
           🌱 Ești în modul demo. Datele vor fi șterse. Când ești gata, creează-ți ferma ta.
         </p>
         <div className="flex items-center gap-2">
@@ -57,7 +57,7 @@ export function DemoBanner() {
               size="d-icon"
               variant="quiet"
               aria-label="Închide"
-              className="text-white/80 hover:bg-white/20 hover:text-white"
+              className="text-primary-contrast hover:bg-white/20 hover:text-primary-contrast"
               onClick={dispatchDemoBannerDismissed}
             >
               <X aria-hidden />
@@ -66,7 +66,7 @@ export function DemoBanner() {
             <button
               type="button"
               aria-label="Închide"
-              className="rounded-full p-1 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+              className="rounded-full p-1 text-primary-contrast transition-colors hover:bg-white/20"
               onClick={dispatchDemoBannerDismissed}
             >
               <X className="h-4 w-4" />

@@ -19,8 +19,8 @@ export function PrognozaZile({ zile, azi, className }: { zile: readonly ZiProgno
     <div className={cn('space-y-2', className)}>
       <ul aria-label="Următoarele zile" className={cn('grid grid-cols-3 gap-2', adaptiv.prognozaLista)}>
         {zile.map((zi) => (
-          <li key={zi.zi} className={cn('flex min-w-0 flex-col gap-0.5 rounded-box border border-border bg-surface px-2.5 py-2', adaptiv.prognozaZi)}>
-            <span className={cn('truncate font-bold text-fg', kitText.helper)}>{numeZiScurt(zi.zi, azi)}</span>
+          <li key={zi.zi} className={cn('flex min-w-0 flex-col gap-0.5 rounded-box border border-border bg-surface px-2.5 py-2 max-[359px]:px-1.5', adaptiv.prognozaZi)}>
+            <span className={cn('font-bold text-fg', kitText.helper)}>{numeZiScurt(zi.zi, azi)}</span>
             <span className={cn('font-extrabold tabular-nums text-fg', kitText.secondary)}>{textTemperaturi(zi)}</span>
             <span className={cn('flex items-center gap-1 tabular-nums text-fg-muted [&_svg]:size-3.5', kitText.helper)}>
               <CloudRain aria-hidden />

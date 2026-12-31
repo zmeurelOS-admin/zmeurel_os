@@ -129,7 +129,7 @@ export function RaportAnual({ raport, calitate, recomandari, perioada, onPerioad
         label={`Profit din exploatare, ${perioada.eticheta}${incomplet(calitate, 'profit')}`}
         value={(i.profitExploatare < 0 ? '− ' : '') + formatNumber(Math.abs(i.profitExploatare))}
         unit="lei"
-        footer={<p className={cn('font-semibold opacity-85', kitText.secondary)}>venituri − cheltuieli · marja {procentRo(i.marja)}</p>}
+        footer={<p className={cn('font-semibold opacity-95', kitText.secondary)}>venituri − cheltuieli · marja {procentRo(i.marja)}</p>}
       />
       <div className="grid grid-cols-2 gap-2.5">
         <StatTile label={`Venituri${incomplet(calitate, 'venituri')}`} value={formatNumber(i.venituri)} unit="lei" />

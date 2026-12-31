@@ -257,7 +257,7 @@ export function RapoartePageClient({
               label={`Profit ${perioada.eticheta}`}
               value={(sumar.profit < 0 ? '− ' : '') + formatNumber(Math.abs(sumar.profit))}
               unit="lei"
-              footer={<p className={cn('font-semibold opacity-85', kitText.secondary)}>încasat − cheltuieli, fără investiții</p>}
+              footer={<p className={cn('font-semibold opacity-95', kitText.secondary)}>încasat − cheltuieli, fără investiții</p>}
             />
 
             <div className="grid grid-cols-2 gap-2.5">

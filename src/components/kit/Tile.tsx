@@ -208,7 +208,7 @@ export function Tile({
             data-tile-sub=""
             data-text-scurtat=""
             title={typeof subtitle === 'string' ? subtitle : undefined}
-            className={cn('max-w-full font-medium', adaptiv.tileSub, kitTextAdaptiv.secondary, selected ? 'opacity-90' : 'text-fg-muted')}
+            className={cn('max-w-full font-medium', adaptiv.tileSub, kitTextAdaptiv.secondary, selected ? 'opacity-95' : 'text-fg-muted')}
           >
             {subtitle}
           </span>

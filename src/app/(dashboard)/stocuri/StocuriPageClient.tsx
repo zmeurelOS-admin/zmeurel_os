@@ -338,7 +338,7 @@ export function StocuriPageClient() {
               value={formatNumber(stoc.disponibil)}
               unit="kg"
               footer={
-                <p className={cn('font-semibold opacity-85', kitText.secondary)}>
+                <p className={cn('font-semibold opacity-95', kitText.secondary)}>
                   {stoc.disponibil > 0
                     ? 'poți pune în livrare acum'
                     : stoc.disponibil < 0

@@ -44,7 +44,7 @@ export function CalculParcela({
         {impartire === 'nu' && comune > 0 ? (
           <p className={cn('text-fg-muted', kitText.secondary)}>Cheltuielile comune din {an} ({formatLei(comune)}) nu sunt împărțite pe parcele.</p>
         ) : null}
-        <p className={cn('text-fg-subtle', kitText.helper)}>{regulaProfit(impartire)}</p>
+        <p className={cn('text-fg-muted', kitText.helper)}>{regulaProfit(impartire)}</p>
       </div>
     </BottomSheet>
   )

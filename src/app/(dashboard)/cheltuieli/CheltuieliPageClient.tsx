@@ -522,7 +522,7 @@ export function CheltuieliPageClient({ initialCheltuieli, initialInvestitii, par
       >
         <ChevronLeft aria-hidden />
       </Button>
-      <p className={cn('min-w-0 flex-1 truncate text-center font-extrabold text-fg', kitText.card)} aria-live="polite">
+      <p className={cn('min-w-0 flex-1 text-center font-extrabold text-fg', kitText.card)} aria-live="polite">
         {periodLabel || '…'}
       </p>
       <Button

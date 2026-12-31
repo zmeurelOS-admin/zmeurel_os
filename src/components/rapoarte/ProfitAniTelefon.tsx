@@ -91,11 +91,11 @@ export function ProfitAniTelefon({
           Fără {impartire === 'suprafata' ? 'suprafață' : 'număr de plante'}, deci nu primesc din comune: {cu.faraBaza.join(', ')}.
         </p>
       ) : null}
-      <p className={cn('px-1 text-fg-subtle', kitText.helper)}>
+      <p className={cn('px-1 text-fg-muted', kitText.helper)}>
         {profit.pretMediuKg === null ? `Nicio vânzare încasată în ${an}: venitul pe parcelă nu se poate estima. ` : `Preț mediu încasat: ${formatLei(profit.pretMediuKg)}/kg. `}
         {regulaProfit(impartire)}
       </p>
-      {diferenta ? <p className={cn('px-1 text-fg-subtle', kitText.helper)}>{diferenta}</p> : null}
+      {diferenta ? <p className={cn('px-1 text-fg-muted', kitText.helper)}>{diferenta}</p> : null}
 
       <CalculParcela rand={cu.parcele.find((rand) => rand.id === ales) ?? null} an={an} impartire={impartire} comune={cu.comune} onClose={() => setAles(null)} />
     </div>
