@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
       include: [
         // Promptul 53: citirile pe pagini.
         'src/lib/supabase/__tests__/*.test.ts',
+        'src/lib/setari/excel/__tests__/*.test.ts',
         // Promptul 50 (pregătirea lansării).
         'src/app/api/cron/admin-metrics-daily/__tests__/*.test.ts',
         'src/app/api/masurare/__tests__/*.test.ts',

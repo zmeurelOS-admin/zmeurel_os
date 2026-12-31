@@ -101,3 +101,9 @@ export async function rpcPePagini<T, E = { message?: string; code?: string }>(
     ordine.reduce((q, [coloana, ascending]) => q.order(coloana, { ascending }), apel() as ApelLista<T, E>).range(de, pana),
   )
 }
+
+/** Tabelul nu există încă în bază (migrare neaplicată), spre deosebire de o citire care a picat. */
+export function esteTabelLipsa(eroare: unknown): boolean {
+  const cod = (eroare as { code?: string } | null)?.code
+  return cod === 'PGRST205' || cod === '42P01'
+}

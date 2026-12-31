@@ -19,5 +19,5 @@ async function getAccountPhone(): Promise<string | null> {
 
 export default async function SettingsContPage() {
   const [farm, phone] = await Promise.all([getFarmProfileOrNull(), getAccountPhone()])
-  return <ContPageClient tenantId={farm?.tenantId ?? null} accountPhone={phone} />
+  return <ContPageClient tenantId={farm?.tenantId ?? null} numeFerma={farm?.numeFerma ?? 'Ferma'} accountPhone={phone} />
 }

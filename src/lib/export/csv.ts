@@ -15,15 +15,21 @@ export function numarCsv(valoare: number): string {
 }
 
 /**
- * Textul unei celule. Ghilimele când conține `;`, ghilimele, rând nou sau spații la capete. O formulă (`=…`, `@…`,
- * `+` / `-` urmat de altceva decât o cifră) primește un apostrof în față, ca Excel să n-o execute.
+ * O formulă (`=…`, `@…`, `+` / `-` urmat de altceva decât un număr sau un telefon) primește un apostrof în față, ca Excel
+ * să n-o execute la deschiderea unui CSV. „-2+3” e tot o formulă, deci se uită la tot textul, nu doar la primul semn.
+ */
+export function faraFormula(text: string): string {
+  return /^[=@\t\r]/.test(text) || (/^[+-]/.test(text) && !/^[+-][\d\s.,()/]*$/.test(text)) ? `'${text}` : text
+}
+
+/**
+ * Textul unei celule. Ghilimele când conține `;`, ghilimele, rând nou sau spații la capete; formulele trec prin `faraFormula`.
  */
 export function celulaCsv(valoare: CelulaCsv): string {
   if (valoare === null || valoare === undefined) return ''
   if (typeof valoare === 'number') return numarCsv(valoare)
   if (typeof valoare === 'boolean') return valoare ? 'da' : 'nu'
-  let text = String(valoare)
-  if (/^[=@\t\r]/.test(text) || /^[+-](?![\d\s])/.test(text)) text = `'${text}`
+  const text = faraFormula(String(valoare))
   if (/[;"\r\n]/.test(text) || text !== text.trim()) return `"${text.replace(/"/g, '""')}"`
   return text
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Download, KeyRound, Phone } from 'lucide-react'
+import { BookOpen, Download, FileText, KeyRound, Phone } from 'lucide-react'
 
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
@@ -14,7 +14,7 @@ import { ActionRow, InfoRow, PanelCard, RowGroup, ScreenBody, ScreenHeader } fro
 import { prepareClientBeforeServerSignOut } from '@/lib/auth/server-sign-out-form'
 import { clearDemoSeedAttempted, disableDemoMode, disableFarmSetupMode } from '@/lib/demo/onboarding-storage'
 import { deleteAccountAndFarm, resetFarmData } from '@/lib/setari/destructive-actions'
-import { CSV_MODULES, exportAllDataJson, exportModuleCsv, type CsvModule } from '@/lib/setari/export-data'
+import { CSV_MODULES, exportAllDataJson, exportFermaExcel, exportModuleCsv, type CsvModule } from '@/lib/setari/export-data'
 import { cheieAscundePrimiiPasi } from '@/lib/dashboard/primii-pasi'
 import { getSupabase } from '@/lib/supabase/client'
 import { toast } from '@/lib/ui/toast'
@@ -133,10 +133,11 @@ function PhoneForm({ initial, onSaved, onCancel }: { initial: string; onSaved: (
   )
 }
 
-export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | null; accountPhone: string | null }) {
+export function ContPageClient({ tenantId, numeFerma, accountPhone }: { tenantId: string | null; numeFerma: string; accountPhone: string | null }) {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const { userId, email, isSuperAdmin } = useDashboardAuth()
+  const { userId, email, isSuperAdmin, memberRole } = useDashboardAuth()
+  const esteProprietar = memberRole !== 'operator'
   const { unsubscribe: unsubscribePush } = usePushSubscription()
   const { count: clientiCount, isLoading: clientiLoading } = useClientiCount()
 
@@ -144,6 +145,10 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
   const [open, setOpen] = useState<Open>(null)
   const [phone, setPhone] = useState(accountPhone ?? '')
 
+  const [exportingExcel, setExportingExcel] = useState<{ done: number; total: number } | null>(null)
+  const [excelNecitit, setExcelNecitit] = useState<{ lipsesc: string[]; incomplete: string[] } | null>(null)
+  const [excelEroare, setExcelEroare] = useState<string | null>(null)
+  const [alteFormate, setAlteFormate] = useState(false)
   const [exportingJson, setExportingJson] = useState<{ done: number; total: number } | null>(null)
   const [exportingCsv, setExportingCsv] = useState<{ module: CsvModule; rows: number } | null>(null)
 
@@ -161,6 +166,29 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
     setDeleteError(null)
   }
 
+  const exportExcel = async () => {
+    if (!tenantId) {
+      setExcelEroare('Nu am găsit ferma. Închide aplicația, deschide-o din nou și mai încearcă o dată.')
+      return
+    }
+    setExportingExcel({ done: 0, total: 1 })
+    setExcelNecitit(null)
+    setExcelEroare(null)
+    try {
+      const { lipsesc, incomplete } = await exportFermaExcel({
+        tenantId,
+        numeFerma,
+        onProgress: (done, total) => setExportingExcel({ done, total }),
+      })
+      if (lipsesc.length > 0 || incomplete.length > 0) setExcelNecitit({ lipsesc, incomplete })
+      else toast.success('Fișierul Excel s-a descărcat.')
+    } catch {
+      setExcelEroare('Nu am putut face fișierul. Verifică internetul și încearcă din nou.')
+    } finally {
+      setExportingExcel(null)
+    }
+  }
+
   const exportJson = async () => {
     if (!userId || !tenantId) {
       toast.error('Nu am găsit ferma pentru export.')
@@ -168,15 +196,16 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
     }
     setExportingJson({ done: 0, total: 1 })
     try {
-      await exportAllDataJson({
+      const { necitite } = await exportAllDataJson({
         userId,
         email: email ?? '',
         tenantId,
         onProgress: (done, total) => setExportingJson({ done, total }),
       })
-      toast.success('Fișierul cu datele tale s-a descărcat.')
-    } catch (cause) {
-      toast.error((cause as { message?: string })?.message || 'Nu am putut descărca datele.')
+      if (necitite > 0) toast.error('Fișierul s-a descărcat, dar o parte din date n-a putut fi citită. Mai descarcă-l o dată.')
+      else toast.success('Fișierul cu datele tale s-a descărcat.')
+    } catch {
+      toast.error('Nu am putut descărca datele. Verifică internetul și încearcă din nou.')
     } finally {
       setExportingJson(null)
     }
@@ -191,8 +220,8 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
     try {
       await exportModuleCsv({ module, tenantId, onRows: (rows) => setExportingCsv({ module, rows }) })
       toast.success('Tabelul s-a descărcat.')
-    } catch (cause) {
-      toast.error((cause as { message?: string })?.message || 'Nu am putut descărca tabelul.')
+    } catch {
+      toast.error('Nu am putut descărca tabelul. Verifică internetul și încearcă din nou.')
     } finally {
       setExportingCsv(null)
     }
@@ -256,6 +285,7 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
     },
   } as const
 
+  const seDescarca = exportingExcel !== null || exportingJson !== null || exportingCsv !== null
   const accountTypedOk = typed.trim().toUpperCase() === ACCOUNT_CONFIRM_TEXT
 
   return (
@@ -311,39 +341,82 @@ export function ContPageClient({ tenantId, accountPhone }: { tenantId: string | 
           <h2 id="datele-tale" className={cn('font-bold text-fg', kitText.secondary)}>
             Datele tale
           </h2>
-          <PanelCard>
-            <p className={cn('text-fg-muted', kitText.secondary)}>
-              Descarci tot ce ai în aplicație: recoltări, comenzi, clienți, cheltuieli. Un singur fișier cu tot, sau un tabel pe categorie.
-            </p>
-            <Button
-              type="button"
-              variant="neutral"
-              size="touch"
-              className="w-full"
-              loading={exportingJson !== null}
-              disabled={Boolean(exportingCsv)}
-              onClick={() => void exportJson()}
-            >
-              <Download aria-hidden />
-              {exportingJson ? `Se pregătește… (${exportingJson.done} din ${exportingJson.total})` : 'Descarcă datele'}
-            </Button>
-            <p className={cn('text-fg-muted', kitText.helper)}>Doar o categorie, ca tabel (CSV):</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {CSV_MODULES.map((module) => (
-                <Button
-                  key={module.key}
-                  type="button"
-                  variant="neutral"
-                  size="touch"
-                  disabled={Boolean(exportingCsv) || exportingJson !== null}
-                  loading={exportingCsv?.module === module.key}
-                  onClick={() => void exportCsv(module.key)}
-                >
-                  {exportingCsv?.module === module.key ? `${exportingCsv.rows} rânduri` : module.label}
-                </Button>
-              ))}
+          {esteProprietar ? (
+            <PanelCard>
+              <p className={cn('text-fg-muted', kitText.secondary)}>
+                Tot ce ai notat, într-un singur fișier: parcele, recoltări, comenzi, vânzări, cheltuieli, tratamente și restul, fiecare pe foaia lui.
+              </p>
+              <Button
+                type="button"
+                variant="primary"
+                size="touch-lg"
+                className="w-full"
+                loading={exportingExcel !== null}
+                disabled={seDescarca}
+                onClick={() => void exportExcel()}
+              >
+                <Download aria-hidden />
+                {exportingExcel ? `Se pregătește… ${exportingExcel.done} din ${exportingExcel.total}` : 'Descarcă ferma în Excel'}
+              </Button>
+              {excelEroare ? <Notice tone="danger" title={excelEroare} /> : null}
+              {excelNecitit ? (
+                <Notice tone="warning" title="Fișierul s-a descărcat, dar nu e întreg">
+                  {[
+                    excelNecitit.lipsesc.length > 0 ? `Lipsesc foile: ${excelNecitit.lipsesc.join(', ')}.` : null,
+                    excelNecitit.incomplete.length > 0 ? `Nu sunt întregi foile: ${excelNecitit.incomplete.join(', ')}.` : null,
+                    'Descarcă-l din nou când ai internet bun.',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                </Notice>
+              ) : null}
+            </PanelCard>
+          ) : null}
+          <RowGroup>
+            <div>
+              <ActionRow
+                label="Alte formate"
+                sub="JSON cu tot sau CSV pe categorie"
+                icon={<FileText />}
+                iconTone="neutral"
+                chevron={!alteFormate}
+                expanded={alteFormate}
+                onClick={() => setAlteFormate((deschis) => !deschis)}
+              />
+              {alteFormate ? (
+                <div className="space-y-3 border-t border-border p-3.5">
+                  <Button
+                    type="button"
+                    variant="neutral"
+                    size="touch"
+                    className="w-full"
+                    loading={exportingJson !== null}
+                    disabled={seDescarca}
+                    onClick={() => void exportJson()}
+                  >
+                    <Download aria-hidden />
+                    {exportingJson ? `Se pregătește… ${exportingJson.done} din ${exportingJson.total}` : 'Tot, ca fișier JSON'}
+                  </Button>
+                  <p className={cn('text-fg-muted', kitText.helper)}>Doar o categorie, ca tabel (CSV):</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {CSV_MODULES.map((module) => (
+                      <Button
+                        key={module.key}
+                        type="button"
+                        variant="neutral"
+                        size="touch"
+                        disabled={seDescarca}
+                        loading={exportingCsv?.module === module.key}
+                        onClick={() => void exportCsv(module.key)}
+                      >
+                        {exportingCsv?.module === module.key ? `${exportingCsv.rows} rânduri` : module.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
-          </PanelCard>
+          </RowGroup>
         </section>
 
         <RowGroup>
