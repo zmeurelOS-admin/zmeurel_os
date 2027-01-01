@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { Ellipsis } from 'lucide-react'
 
 import { Button, buttonVariants } from '@/components/ui/button'

@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 
 import { Button, CasetaFisa, PastilaStare, dText } from '@/components/kit'
 import { cn } from '@/lib/utils'

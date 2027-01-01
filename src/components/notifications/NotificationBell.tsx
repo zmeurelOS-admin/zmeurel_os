@@ -1,19 +1,35 @@
 'use client'
 
 import { Bell } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { adaptiv, BottomSheet, kitFocus } from '@/components/kit'
 import { NotificationPanel } from '@/components/notifications/NotificationPanel'
+import { asculteazaNotificari, type NotificationRow } from '@/lib/notifications/canal'
 import { unreadNotificationsQueryKey } from '@/lib/notifications/useUnreadCount'
-import { getSupabase } from '@/lib/supabase/client'
-import type { Database } from '@/types/supabase'
 import { cn } from '@/lib/utils'
 
-type NotificationRow = Database['public']['Tables']['notifications']['Row']
+/** Lista din clopoțel: una singură pentru amândouă clopoțelele montate (antet și bara laterală). */
+const cheieLista = ['notifications', 'lista'] as const
+type Lista = { notifications: NotificationRow[]; unreadCount: number }
+const LISTA_GOALA: Lista = { notifications: [], unreadCount: 0 }
+
+async function citesteLista(): Promise<Lista> {
+  const r = await fetch('/api/notifications?limit=20&offset=0', { credentials: 'include' })
+  const j = (await r.json()) as { ok?: boolean; notifications?: NotificationRow[]; unreadCount?: number }
+  if (!j.ok || !j.notifications) throw new Error('Nu am putut citi notificările.')
+  return { notifications: j.notifications, unreadCount: typeof j.unreadCount === 'number' ? j.unreadCount : 0 }
+}
+
+const MD = '(min-width: 768px)'
+function urmaresteMd(laSchimbare: () => void) {
+  const mq = window.matchMedia(MD)
+  mq.addEventListener('change', laSchimbare)
+  return () => mq.removeEventListener('change', laSchimbare)
+}
 
 async function patchNotifications(body: { notificationId: string } | { markAll: true }) {
   const res = await fetch('/api/notifications', {
@@ -41,73 +57,35 @@ export function NotificationBell({ deschidere = 'stanga' }: { deschidere?: 'stan
   const { userId } = useDashboardAuth()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  const [isMd, setIsMd] = useState(true)
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [notifications, setNotifications] = useState<NotificationRow[]>([])
-  const [loading, setLoading] = useState(false)
+  const isMd = useSyncExternalStore(urmaresteMd, () => window.matchMedia(MD).matches, () => true)
   const panelRef = useRef<HTMLDivElement>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
 
-  const refresh = useCallback(async () => {
-    if (!userId) return
-    setLoading(true)
-    try {
-      const r = await fetch('/api/notifications?limit=20&offset=0', { credentials: 'include' })
-      const j = (await r.json()) as {
-        ok?: boolean
-        notifications?: NotificationRow[]
-        unreadCount?: number
-      }
-      if (j.ok && j.notifications) {
-        setNotifications(j.notifications)
-        if (typeof j.unreadCount === 'number') setUnreadCount(j.unreadCount)
-      }
-    } finally {
-      setLoading(false)
-    }
-  }, [userId])
-
-  useEffect(() => {
-    void refresh()
-  }, [refresh])
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    setIsMd(mq.matches)
-    const fn = () => setIsMd(mq.matches)
-    mq.addEventListener('change', fn)
-    return () => mq.removeEventListener('change', fn)
-  }, [])
+  const listaQuery = useQuery({
+    queryKey: cheieLista,
+    queryFn: citesteLista,
+    enabled: Boolean(userId),
+    refetchOnMount: 'always',
+    retry: false,
+  })
+  const { notifications, unreadCount } = listaQuery.data ?? LISTA_GOALA
+  const loading = listaQuery.isFetching
+  const schimba = (cum: (lista: Lista) => Lista) =>
+    queryClient.setQueryData<Lista>(cheieLista, (lista) => cum(lista ?? LISTA_GOALA))
 
   useEffect(() => {
     if (!userId) return
-    const supabase = getSupabase()
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload: { new: Record<string, unknown> }) => {
-          const row = payload.new as NotificationRow
-          if (!row?.id) return
-          setUnreadCount((c) => c + 1)
-          setNotifications((prev) => {
-            if (prev.some((p) => p.id === row.id)) return prev
-            return [row, ...prev].slice(0, 20)
-          })
-        },
-      )
-      .subscribe()
-
-    return () => {
-      void supabase.removeChannel(channel)
-    }
-  }, [userId])
+    return asculteazaNotificari(userId, {
+      laNoua: (row) => {
+        // Ascultă amândouă clopoțelele: rândul deja pus nu se mai numără o dată.
+        queryClient.setQueryData<Lista>(cheieLista, (lista = LISTA_GOALA) =>
+          lista.notifications.some((p) => p.id === row.id)
+            ? lista
+            : { notifications: [row, ...lista.notifications].slice(0, 20), unreadCount: lista.unreadCount + 1 },
+        )
+      },
+    })
+  }, [userId, queryClient])
 
   useEffect(() => {
     if (!open || !isMd) return
@@ -123,25 +101,25 @@ export function NotificationBell({ deschidere = 'stanga' }: { deschidere?: 'stan
   // Numărul de necitite e și în bara de jos / Mai mult (`useUnreadCount`): îl ținem la fel.
   const syncUnread = (count: number | undefined) => {
     if (typeof count !== 'number') return
-    setUnreadCount(count)
+    schimba((lista) => ({ ...lista, unreadCount: count }))
     queryClient.setQueryData(unreadNotificationsQueryKey, count)
   }
 
   const markRead = async (id: string) => {
     const j = await patchNotifications({ notificationId: id })
     syncUnread(j.unreadCount)
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+    schimba((lista) => ({ ...lista, notifications: lista.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)) }))
   }
 
   const markAll = async () => {
     const j = await patchNotifications({ markAll: true })
     syncUnread(j.unreadCount ?? 0)
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+    schimba((lista) => ({ ...lista, notifications: lista.notifications.map((n) => ({ ...n, read: true })) }))
   }
 
   const toggle = () => {
     setOpen((o) => !o)
-    void refresh()
+    void listaQuery.refetch()
   }
 
   if (!userId) return null

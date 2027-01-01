@@ -105,20 +105,26 @@ export function usePlan(azi: string | null, options: { enabled?: boolean } = {})
   // Aceeași cheie și aceeași formă ca `useParceleStare` / `useCapcane`.
   const stadiiQuery = useQuery({
     queryKey: queryKeys.stadiiFerma(an),
-    queryFn: async () => ({ stadii: await getStadiiCanoniceFerma(an), configurari: await getConfigurariSezonFerma(an) }),
+    queryFn: async () => {
+      const [stadii, configurari] = await Promise.all([getStadiiCanoniceFerma(an), getConfigurariSezonFerma(an)])
+      return { stadii, configurari }
+    },
     staleTime: 30_000,
     enabled,
   })
   const stadiiTrecutQuery = useQuery({
     queryKey: queryKeys.stadiiFerma(an - 1),
-    queryFn: async () => ({ stadii: await getStadiiCanoniceFerma(an - 1), configurari: await getConfigurariSezonFerma(an - 1) }),
+    queryFn: async () => {
+      const [stadii, configurari] = await Promise.all([getStadiiCanoniceFerma(an - 1), getConfigurariSezonFerma(an - 1)])
+      return { stadii, configurari }
+    },
     staleTime: 5 * 60_000,
     enabled,
   })
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele, staleTime: 30_000, enabled })
   const volumeQuery = useQuery({ queryKey: queryKeys.volumeParcele, queryFn: getVolumeParcele, staleTime: 60_000, enabled })
   const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, enabled })
-  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, staleTime: 30_000, enabled, retry: false })
+  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, staleTime: 5 * 60_000, enabled, retry: false })
   const aplicariQuery = useAplicariTratament(enabled)
   const { estimari } = useEstimariCules(enabled ? azi : null)
 

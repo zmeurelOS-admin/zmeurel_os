@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { golesteCoada } from '@/lib/analytics/coada'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { AuthFrame, AuthSeparator } from '@/components/auth/AuthFrame'
@@ -73,6 +74,7 @@ export default function LoginPageClient() {
   const inchideDemo = async () => {
     const { data } = await supabase.auth.getSession()
     if (!esteEmailDemo(data.session?.user.email)) return
+    await golesteCoada()
     await supabase.auth.signOut({ scope: 'local' })
     resetTenantIdCache()
     disableDemoMode()

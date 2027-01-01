@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Ellipsis, Pencil, Plus, Shovel, Trash2 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'

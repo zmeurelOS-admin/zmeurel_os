@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { BookOpen, Download } from 'lucide-react'
 
 import { Button, CasetaFisa, CorpDesktop, GraficBare, GrilaDetalii, PlacaCifra, TabelMic, dText, todayIso } from '@/components/kit'

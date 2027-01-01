@@ -35,7 +35,10 @@ export function useCapcane(azi: string | null, options: { enabled?: boolean } = 
   // Aceeași cheie și aceeași formă ca `useParceleStare` (stadiile și configurările sezonului).
   const stadiiQuery = useQuery({
     queryKey: queryKeys.stadiiFerma(an),
-    queryFn: async () => ({ stadii: await getStadiiCanoniceFerma(an), configurari: await getConfigurariSezonFerma(an) }),
+    queryFn: async () => {
+      const [stadii, configurari] = await Promise.all([getStadiiCanoniceFerma(an), getConfigurariSezonFerma(an)])
+      return { stadii, configurari }
+    },
     staleTime: 30_000,
     enabled,
   })

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { useRouter } from 'next/navigation'
 import { Camera, Check, CircleAlert } from 'lucide-react'
 

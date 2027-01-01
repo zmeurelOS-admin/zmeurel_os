@@ -109,6 +109,7 @@ export default defineConfig(({ mode }) => {
         'src/components/vanzari-butasi/__tests__/*.test.tsx',
         'src/lib/integrations/__tests__/*.test.ts',
         'src/lib/logging/__tests__/*.test.ts',
+        'src/lib/notifications/__tests__/canal.test.ts',
         'src/lib/notifications/__tests__/preferinte.test.ts',
         'src/lib/notifications/__tests__/send-push.test.ts',
         'src/lib/notifications/__tests__/create.test.ts',

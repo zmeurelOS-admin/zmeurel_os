@@ -72,6 +72,7 @@ import { iesiriPeLot, textIesiri } from '@/lib/magazie/formular'
 import { rezumatMagazie } from '@/lib/magazie/stoc'
 import { anuleazaPlanificare, getProduseFitosanitare, getVolumeParcele, marcheazaFacut } from '@/lib/supabase/queries/tratamente'
 import { ciornaDinTratament, type CiornaTratament } from '@/lib/tratamente/formular'
+import { ceCereFila } from '@/lib/tratamente/ce-cere-fila'
 import { usePauzeActive } from '@/lib/tratamente/hooks'
 import {
   construiesteJurnal,
@@ -199,14 +200,19 @@ export function TratamentePageClient() {
     return scadente.length > 0 ? scadente : active
   }, [azi, capcane.grupuri])
 
-  const { pauze, aplicari, activitati, loading } = usePauzeActive(azi)
+  // Promptul 54, §3: fiecare filă cere doar ce arată. Capcanele n-au nevoie de jurnal, catalog, volume sau vreme
+  // (se cer când se deschide un formular care le folosește).
+  const cere = ceCereFila({ tab, formular: formOpen || planNouOpen, aplicareDinUrl: Boolean(searchParams.get('aplicare')) })
+  const filaCuTratamente = cere.tratamente
+  const { pauze, aplicari, activitati, loading } = usePauzeActive(azi, { enabled: cere.jurnal })
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele, staleTime: 30_000, refetchOnWindowFocus: false })
-  const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, refetchOnWindowFocus: false })
-  const volumeQuery = useQuery({ queryKey: queryKeys.volumeParcele, queryFn: getVolumeParcele, staleTime: 60_000, refetchOnWindowFocus: false })
-  const meteo = useMeteo()
+  const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, refetchOnWindowFocus: false, enabled: filaCuTratamente })
+  const volumeQuery = useQuery({ queryKey: queryKeys.volumeParcele, queryFn: getVolumeParcele, staleTime: 60_000, refetchOnWindowFocus: false, enabled: filaCuTratamente })
+  const meteo = useMeteo({ enabled: filaCuTratamente })
+  // Promptul 54, §3: magazia se cere după listă (nu concurează cu ea) și ține minte 5 minute aici.
   // Magazia (promptul 28): rândul de sus și „−1,2 kg din magazie” pe aplicări. Fără migrare: `null` / listă goală.
-  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, staleTime: 30_000, enabled: tab === 'aplicari' })
-  const iesiriQuery = useQuery({ queryKey: queryKeys.magazieIesiri, queryFn: getIesiriAplicari, staleTime: 30_000, enabled: tab === 'aplicari' })
+  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, staleTime: 5 * 60_000, enabled: tab === 'aplicari' && !loading })
+  const iesiriQuery = useQuery({ queryKey: queryKeys.magazieIesiri, queryFn: getIesiriAplicari, staleTime: 30_000, enabled: tab === 'aplicari' && !loading })
   const rezumatMag = magazieQuery.data ? rezumatMagazie(magazieQuery.data) : null
 
   const parcele: ParcelaTratament[] = useMemo(

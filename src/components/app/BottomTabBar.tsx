@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo } from 'react'
+import Link from '@/components/app/LinkLaCerere'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useMemo } from 'react'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { meniuPrincipal } from '@/lib/navigatie/meniu'
@@ -37,10 +37,8 @@ const ASOCIATIE_TABS: TabDef[] = [
 
 export function BottomTabBar() {
   const pathname = usePathname()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const { associationRole, memberRole, memberAccess } = useDashboardAuth()
-  const isOperator = memberRole === 'operator'
 
   // „Mai mult” e o pagină (/mai-mult). Deschisă din bara asociației, păstrează bara asociației.
   const onMoreAssociation = pathname === '/mai-mult' && searchParams.get('spatiu') === 'asociatie'
@@ -53,29 +51,6 @@ export function BottomTabBar() {
     return meniuPrincipal({ memberRole, memberAccess }).map((intrare) => ({ label: intrare.label, href: intrare.href, emoji: EMOJI_TAB[intrare.href] ?? '•' }))
   }, [memberAccess, memberRole, showAssociationTabs])
   const moreHref = showAssociationTabs ? '/mai-mult?spatiu=asociatie' : '/mai-mult'
-
-  useEffect(() => {
-    if (isOperator) {
-      // Rutele altor module l-ar trimite înapoi la primul modul permis: le încărcăm doar pe ale lui.
-      for (const tab of tabs) router.prefetch(tab.href)
-      router.prefetch('/mai-mult')
-      return
-    }
-    router.prefetch('/dashboard')
-    router.prefetch('/livrari')
-    router.prefetch('/recoltari')
-    router.prefetch('/comenzi')
-    router.prefetch('/mai-mult')
-    router.prefetch('/lucrari')
-    // Paginile asociației se încarcă în avans doar la membri (rolul e „niciunul” cât e pe pauză, promptul 47).
-    if (!associationRole) return
-    router.prefetch('/asociatie')
-    router.prefetch('/asociatie/produse')
-    router.prefetch('/asociatie/comenzi')
-    router.prefetch('/asociatie/livrari')
-    router.prefetch('/asociatie/producatori')
-    router.prefetch('/asociatie/setari')
-  }, [associationRole, isOperator, router, tabs])
 
   const isTabActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
   // Tab-ul rămâne aprins pe Mai mult și pe paginile deschise de acolo care nu au tab propriu.
@@ -110,7 +85,6 @@ export function BottomTabBar() {
             <Link
               key={tab.href}
               href={tab.href}
-              onTouchStart={() => router.prefetch(tab.href)}
               aria-current={active ? 'page' : undefined}
               style={{
                 flex: 1,
@@ -149,7 +123,6 @@ export function BottomTabBar() {
         {/* Mai mult: pagină întreagă */}
         <Link
           href={moreHref}
-          onTouchStart={() => router.prefetch(moreHref)}
           aria-label="Mai mult"
           aria-current={moreActive ? 'page' : undefined}
           style={{

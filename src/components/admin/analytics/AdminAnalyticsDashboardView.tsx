@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import type { ReactNode } from 'react'
 
 import { AppShell } from '@/components/app/AppShell'

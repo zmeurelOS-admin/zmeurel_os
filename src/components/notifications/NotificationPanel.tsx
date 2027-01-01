@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
 

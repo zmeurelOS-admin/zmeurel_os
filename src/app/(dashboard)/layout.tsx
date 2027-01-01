@@ -57,6 +57,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   let legalDocsBannerText: string | null = null
   const tenantIdForAuth =
     typeof tenantIdFromProxy === 'string' && tenantIdFromProxy ? tenantIdFromProxy : null
+  // Promptul 54, §3: pornește odată cu citirea fermei, nu după ea (erorile le tratează funcția: întoarce `false`).
+  const superAdmin = isSuperAdmin(supabase, user.id)
   if (tenantIdForAuth) {
     const [{ data: tenantRow }, legalDocs] = await Promise.all([
       supabase
@@ -87,7 +89,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const initialAuth = {
     userId: user.id,
     email: user.email ?? null,
-    isSuperAdmin: await isSuperAdmin(supabase, user.id),
+    isSuperAdmin: await superAdmin,
     tenantId: tenantIdForAuth,
     areAI: fermaArePermisAI(tenantIdForAuth),
     associationShopApproved,

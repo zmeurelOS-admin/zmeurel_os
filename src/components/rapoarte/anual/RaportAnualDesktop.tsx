@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 
 import { CampDesktop, CasetaFisa, CorpDesktop, GraficBare, GrilaDetalii, PlacaCifra, PastilaStare, TabelMic, dText } from '@/components/kit'
 import { formatKg, formatLei, formatLeiKg, formatNumber } from '@/lib/format-ro'

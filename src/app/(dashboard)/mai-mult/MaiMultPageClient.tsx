@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { useSearchParams } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -155,7 +155,7 @@ export function MaiMultPageClient({ farmName, localitate }: { farmName: string |
   const numeParcelePauza = useParcelNames(pauzeOrdonate(pauze).map((pauza) => pauza.parcelaId), canSeeTratamente)
   const pastila = pastilaPauza(numeParcelePauza)
   // Magazia (promptul 28): „15 produse · 2 pe terminate”. Fără migrare: rândul spune „după actualizarea bazei de date”.
-  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, enabled: canSeeTratamente, staleTime: 60_000 })
+  const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, enabled: canSeeTratamente, staleTime: 5 * 60_000 })
   const rezumatMag = magazieQuery.data ? rezumatMagazie(magazieQuery.data) : null
   // Deschisă din bara asociației (`/mai-mult?spatiu=asociatie`): aceeași listă ca foaia de dinainte.
   const inAssociationWorkspace = searchParams.get('spatiu') === 'asociatie' && meniuAsociatie(ctxMeniu).length > 0

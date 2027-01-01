@@ -115,29 +115,30 @@ export interface DateCapcane {
 export async function getCapcane(): Promise<DateCapcane> {
   const supabase = getSupabase()
   const tenantId = await getTenantId(supabase)
-  const grupuriRes = await pePagini<Record<string, unknown>>(
-    (de, pana) =>
-      table(supabase, 'capcane_montate')
-        .select(COLOANE_GRUP)
-        .eq('tenant_id', tenantId)
-        .order('data_montare', { ascending: false })
-        .order('id', { ascending: true })
-        .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
-  )
+  // Promptul 54, §3: cele două citiri nu depind una de alta.
+  const [grupuriRes, verificariRes] = await Promise.all([
+    pePagini<Record<string, unknown>>(
+      (de, pana) =>
+        table(supabase, 'capcane_montate')
+          .select(COLOANE_GRUP)
+          .eq('tenant_id', tenantId)
+          .order('data_montare', { ascending: false })
+          .order('id', { ascending: true })
+          .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
+    ),
+    pePagini<Record<string, unknown>>(
+      (de, pana) =>
+        table(supabase, 'capcane_verificari')
+          .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
+          .eq('tenant_id', tenantId)
+          .order('data_verificare', { ascending: true })
+          .order('id', { ascending: true })
+          .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
+    ),
+  ])
   if (grupuriRes.error) throw eroare(grupuriRes.error, 'Capcanele nu s-au încărcat.')
-  const grupuri = (grupuriRes.data ?? []).map(grupDinRand)
-
-  const { data, error } = await pePagini<Record<string, unknown>>(
-    (de, pana) =>
-      table(supabase, 'capcane_verificari')
-        .select('id,capcana_montata_id,data_verificare,capcana_nr,nr_capturati,atractant_schimbat,observatii,foto_url')
-        .eq('tenant_id', tenantId)
-        .order('data_verificare', { ascending: true })
-        .order('id', { ascending: true })
-        .range(de, pana) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: DbError }>,
-  )
-  if (error) throw eroare(error, 'Verificările nu s-au încărcat.')
-  return { grupuri, verificari: (data ?? []).map(verificareDinRand) }
+  if (verificariRes.error) throw eroare(verificariRes.error, 'Verificările nu s-au încărcat.')
+  return { grupuri: (grupuriRes.data ?? []).map(grupDinRand), verificari: (verificariRes.data ?? []).map(verificareDinRand) }
 }
 
 /** Datele, sau `null` dacă migrarea nu e aplicată (registrul, Acasă). */

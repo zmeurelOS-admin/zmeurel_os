@@ -2,6 +2,7 @@
 
 import type { QueryClient } from '@tanstack/react-query'
 
+import { golesteCoada } from '@/lib/analytics/coada'
 import { resetSupabaseInstance } from '@/lib/supabase/client'
 
 export interface PrepareSignOutOptions {
@@ -29,6 +30,8 @@ export async function prepareClientBeforeServerSignOut(
       console.warn('[sign-out] push unsubscribe failed; continuing sign-out', error)
     }
   }
+  // Statistica din coadă pleacă acum, cât sesiunea mai e a omului (promptul 54, §3); cel mult 1,5 s.
+  await Promise.race([golesteCoada(), new Promise((gata) => setTimeout(gata, 1500))])
   try {
     resetSupabaseInstance()
     if (queryClient) {

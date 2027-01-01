@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { usePathname } from 'next/navigation'
 import { Bell, Eye, FileText, House, Settings, Star, Tag, User, Users, Warehouse } from 'lucide-react'
 

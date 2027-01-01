@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronUp, Download, Settings, ShieldCheck } from 'lucide-react'
 

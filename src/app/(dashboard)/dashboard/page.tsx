@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
 
 import { Acasa } from '@/components/acasa/Acasa'
 import { AcasaDesktop } from '@/components/acasa/AcasaDesktop'
@@ -65,7 +64,6 @@ function capitalizeaza(text: string): string {
  * layout-ului au ieșit; aici se încarcă doar ce arată Acasă.
  */
 export default function DashboardPage() {
-  const router = useRouter()
   const { memberRole, memberAccess } = useDashboardAuth()
   const proprietar = memberRole !== 'operator'
   // Promptul 35, §3: pe desktop (de la 1024 px) Acasă e tabloul de bord; sub, coloana de telefon, neschimbată.
@@ -84,21 +82,6 @@ export default function DashboardPage() {
   useEffect(() => {
     trackEvent('open_dashboard', 'dashboard')
   }, [])
-
-  useEffect(() => {
-    const routesToPrefetch = ['/parcele', '/lucrari', '/recoltari', '/vanzari', '/comenzi', '/stocuri']
-    const runPrefetch = () => routesToPrefetch.forEach((href) => router.prefetch(href))
-    const requestIdle = (window as unknown as { requestIdleCallback?: (callback: () => void, options?: { timeout?: number }) => number })
-      .requestIdleCallback
-    const cancelIdle = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback
-    // Încărcarea rutelor așteaptă până browserul e liber, ca să nu concureze cu datele din Acasă.
-    if (requestIdle && cancelIdle) {
-      const idleId = requestIdle(() => runPrefetch(), { timeout: 2500 })
-      return () => cancelIdle(idleId)
-    }
-    const timeoutId = window.setTimeout(runPrefetch, 1200)
-    return () => window.clearTimeout(timeoutId)
-  }, [router])
 
   const recoltariQuery = useQuery({ queryKey: queryKeys.recoltari, queryFn: getRecoltari, placeholderData: (previous) => previous })
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele, placeholderData: (previous) => previous })

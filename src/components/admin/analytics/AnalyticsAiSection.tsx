@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 
 import { KpiCard } from '@/components/app/KpiCard'
 import { Button } from '@/components/ui/button'

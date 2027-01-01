@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { redirect } from 'next/navigation'
 
 import { getBadgeColor, getCustomerLabel } from '@/lib/shop/customer-labels'

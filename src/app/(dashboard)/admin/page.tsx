@@ -1,5 +1,5 @@
 import { BarChart3, Building2, FileSearch, ShieldCheck } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 
 import { AppShell } from '@/components/app/AppShell'
 import { DashboardContentShell } from '@/components/app/DashboardContentShell'

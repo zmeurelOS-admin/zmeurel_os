@@ -278,6 +278,14 @@ export async function proxy(request: NextRequest) {
   // fallback la rezolvarea completă, care re-verifică operator.
   let operatorLookupSucceeded = false
 
+  // Promptul 54, §3: ferma proprie se citește odată cu apartenența de operator, ca să nu fie două drumuri la rând.
+  // Apartenența de operator câștigă oricum (și pentru cine are și ferma lui), iar rezultatul de aici contează doar
+  // când citirea `farm_members` a reușit și n-a găsit nimic. Eroarea se ține, nu se aruncă.
+  const fermaProprie = (async () => getNonOperatorTenantIdOrNull(supabase, user.id))().then(
+    (id) => ({ id, eroare: null as unknown }),
+    (eroare: unknown) => ({ id: null, eroare: eroare ?? new Error('unknown') }),
+  )
+
   // Sursă unică pentru apartenența de operator: un singur query farm_members
   // (service-role) per request. Rulează înaintea rezolvării de tenant, astfel
   // încât operatorii să nu mai interogheze farm_members și prin
@@ -331,15 +339,17 @@ export async function proxy(request: NextRequest) {
     tenantId = operatorMember.tenant_id
   } else {
     // Non-operator: dacă query-ul admin farm_members a reușit (miss confirmat),
-    // sărim peste sub-query-ul de operator din getTenantIdByUserIdOrNull() și
-    // rezolvăm direct owned/profil — un singur query farm_members per request.
+    // folosim ferma proprie / din profil citită deja — un singur query farm_members per request.
     // Dacă query-ul admin a eșuat, folosim fallback-ul complet care re-verifică
     // operator, ca să păstrăm comportamentul dinainte de optimizare.
-    const resolveTenant = operatorLookupSucceeded
-      ? getNonOperatorTenantIdOrNull
-      : getTenantIdByUserIdOrNull
     try {
-      tenantId = await resolveTenant(supabase, user.id)
+      if (operatorLookupSucceeded) {
+        const proprie = await fermaProprie
+        if (proprie.eroare) throw proprie.eroare
+        tenantId = proprie.id
+      } else {
+        tenantId = await getTenantIdByUserIdOrNull(supabase, user.id)
+      }
     } catch (error) {
       console.error('[proxy] tenant lookup failed', {
         pathname,

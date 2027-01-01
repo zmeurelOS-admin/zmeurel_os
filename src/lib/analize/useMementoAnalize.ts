@@ -53,7 +53,7 @@ export function useMementoAnalize(azi: string | null, options: { proprietar: boo
     retry: (n, error) => !(error instanceof AnalizeIndisponibileError) && n < 1,
   })
   const stareQuery = useQuery({ queryKey: queryKeys.mementoAnalize(an), queryFn: () => getStareMemento(an), staleTime: 60_000, enabled: memento })
-  const preferinteQuery = usePreferinteNotificari()
+  const preferinteQuery = usePreferinteNotificari({ enabled: memento })
   const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, enabled: memento })
   const aplicariQuery = useAplicariTratament(memento)
 

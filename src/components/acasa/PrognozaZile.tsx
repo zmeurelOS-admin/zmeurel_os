@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { CloudRain, MapPin, Snowflake, Wind } from 'lucide-react'
 
 import { adaptiv, Notice, kitFocus, kitTextAdaptiv as kitText } from '@/components/kit'

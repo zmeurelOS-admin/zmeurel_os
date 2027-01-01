@@ -20,7 +20,10 @@ const GOL: ParcelaStadiuCanonic[] = []
 export function stadiiDoiAniQueryOptions(an: number) {
   return {
     queryKey: [...queryKeys.stadiiFerma(an), 'doi-ani'] as const,
-    queryFn: async () => ({ stadii: await getStadiiCanoniceFermaDoiAni(an), configurari: await getConfigurariSezonFerma(an) }),
+    queryFn: async () => {
+      const [stadii, configurari] = await Promise.all([getStadiiCanoniceFermaDoiAni(an), getConfigurariSezonFerma(an)])
+      return { stadii, configurari }
+    },
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   }

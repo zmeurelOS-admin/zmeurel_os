@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { Banknote, Receipt, Scale, Shovel, SprayCan } from 'lucide-react'
 
 import { CasetaFisa, CorpDesktop, EmptyState, GraficBare, PlacaCifra, TabelMic, dFocus, dText } from '@/components/kit'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 import { AlertTriangle } from 'lucide-react'
 
 import { adaptiv } from '@/components/kit/desktop/adaptiv'

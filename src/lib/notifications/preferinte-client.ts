@@ -43,9 +43,12 @@ function preferinteTable(): LooseTable {
 }
 
 async function currentUserId(): Promise<string> {
+  // Sesiunea locală, nu `getUser()` (promptul 54, §3): acela ține încuiată sesiunea cât merge la server, iar toate
+  // celelalte cereri ale paginii așteaptă după el. Rândurile le păzește oricum RLS.
   const {
-    data: { user },
-  } = await getSupabase().auth.getUser()
+    data: { session },
+  } = await getSupabase().auth.getSession()
+  const user = session?.user
   if (!user) throw new Error('Nu ești autentificat.')
   return user.id
 }
@@ -78,8 +81,9 @@ export async function savePreferinteNotificari(preferinte: NotificariPreferinte)
   }
 }
 
-export function usePreferinteNotificari() {
+export function usePreferinteNotificari(options: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: preferinteNotificariQueryKey,
     queryFn: loadPreferinteNotificari,
     staleTime: 30_000,

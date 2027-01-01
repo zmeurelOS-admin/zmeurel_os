@@ -202,6 +202,17 @@ Migrarea `20270101100000_produs_activ_fara_acte.sql` (neaplicată la scriere): u
 
 Demo-urile și conturile `@example.test` nu se numără nici în `refresh_tenant_metrics_daily`, nici în `/admin/analytics`. Sursa unică e `statistica_numarate()` (migrarea `20270101110000_cifre_fara_demo.sql`, neaplicată la scriere; doar service role; se citește pe pagini, `order by fel, id`). Regula de email e `email_de_proba`, aceeași cu `esteEmailDemo` plus `example.test` (`migrare-cifre-54.test.ts`): un domeniu demo nou se adaugă în amândouă. Fără migrare, panoul numără ca înainte și spune asta. Nu se scrie în `tenants`, iar zilele deja calculate rămân.
 
+### Viteza ecranelor (promptul 54)
+
+- **Preîncărcarea**: în ecranele aplicației, `Link` se importă din `@/components/app/LinkLaCerere` (preîncarcă doar la atingere sau cu mouse-ul). Nu pune `router.prefetch` la deschiderea unei pagini: fiecare trece prin `proxy.ts`. Accesul nu se sare niciodată pe baza unui antet de preîncărcare.
+- **`proxy.ts`**: ferma proprie se citește în paralel cu apartenența de operator, care câștigă mereu; dacă pică `farm_members`, rămâne drumul complet (`proxy-operator.test.ts`).
+- **Notificările**: un singur canal Realtime, prin `asculteazaNotificari` (`src/lib/notifications/canal.ts`), închis cât fila e ascunsă. O componentă nouă nu își deschide canalul ei.
+- **Statistica**: `track` / `trackEvent` pun în coada din `src/lib/analytics/coada.ts` (pleacă grupat; contul și ora se iau la producere). Înainte de orice delogare se cheamă `golesteCoada()`.
+- **Tratamente**: ce cere fiecare filă e în `ceCereFila` (`src/lib/tratamente/ce-cere-fila.ts`).
+- `magazie_stoc`: 5 minute doar pe Mai mult, Aplicări și Plan; unde se lucrează cu stocul, 30 de secunde.
+- Măsurătoarea: `docs/redesign/viteza/masoara-54.cjs` (antetul spune rularea; face un demo nou).
+- **Cultura solarului** la operatorul fără Parcele vine din `culturi_solar_pentru_module()` (migrarea `20270101120000`, neaplicată la scriere), prin `cuCulturileSolariilorMinim`.
+
 ### Database Migrations
 
 Migrations live in `supabase/migrations/` as `.sql` files. Run them manually in the Supabase dashboard SQL editor or via the Supabase CLI. The generated TypeScript types are in `src/types/supabase.ts`.

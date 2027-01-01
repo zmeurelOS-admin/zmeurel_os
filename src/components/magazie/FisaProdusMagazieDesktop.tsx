@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app/LinkLaCerere'
 
 import { AntetFisa, Button, CasetaFisa, GrilaDetalii, TabelMic, dText } from '@/components/kit'
 import type { ElementGrilaProdus, RandMiscare } from '@/lib/magazie/fisa-produs'

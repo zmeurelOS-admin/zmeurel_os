@@ -1,6 +1,7 @@
 'use client'
 
 import { X } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { toast as sonnerToast } from 'sonner'
@@ -9,11 +10,8 @@ import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { getNotificationUiConfig } from '@/lib/notifications/config'
 import { getNotificationHref } from '@/lib/notifications/navigation'
 import { playNotificationSound } from '@/lib/notifications/sound'
-import { getSupabase } from '@/lib/supabase/client'
+import { asculteazaNotificari, type NotificationRow } from '@/lib/notifications/canal'
 import { cn } from '@/lib/utils'
-import type { Database } from '@/types/supabase'
-
-type NotificationRow = Database['public']['Tables']['notifications']['Row']
 
 const MAX_NOTIFICATION_TOASTS = 3
 
@@ -32,6 +30,7 @@ function isNotificationsRoute(pathname: string): boolean {
 export function NotificationToastProvider() {
   const { userId, associationRole } = useDashboardAuth()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const pathname = usePathname()
   const pathnameRef = useRef(pathname)
   const toastQueueRef = useRef<string[]>([])
@@ -43,112 +42,95 @@ export function NotificationToastProvider() {
   useEffect(() => {
     if (!userId) return
 
-    const supabase = getSupabase()
+    return asculteazaNotificari(userId, {
+      // După o filă ascunsă, clopoțelul și numărul de necitite se recitesc.
+      laRevenire: () => void queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+      laNoua: (row: NotificationRow) => {
+        if (typeof document !== 'undefined' && document.hidden) {
+          return
+        }
 
-    const channel = supabase
-      .channel(`notifications-toast:${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload: { new: Record<string, unknown> }) => {
-          const row = payload.new as NotificationRow
-          if (!row?.id) return
+        if (isNotificationsRoute(pathnameRef.current)) {
+          return
+        }
 
-          if (typeof document !== 'undefined' && document.hidden) {
-            return
-          }
-
-          if (isNotificationsRoute(pathnameRef.current)) {
-            return
-          }
-
-          const cfg = getNotificationUiConfig(row.type)
-          if (!cfg.showToast) {
-            playNotificationSound({ type: row.type, playSound: cfg.playSound })
-            return
-          }
-
+        const cfg = getNotificationUiConfig(row.type)
+        if (!cfg.showToast) {
           playNotificationSound({ type: row.type, playSound: cfg.playSound })
+          return
+        }
 
-          const href = getNotificationHref(row, associationRole ?? null)
-          const shortBody = truncateBody(row.body)
-          const toastId = row.id
+        playNotificationSound({ type: row.type, playSound: cfg.playSound })
 
-          const queue = toastQueueRef.current
-          while (queue.length >= MAX_NOTIFICATION_TOASTS) {
-            const oldest = queue.shift()
-            if (oldest) {
-              sonnerToast.dismiss(oldest)
-            }
+        const href = getNotificationHref(row, associationRole ?? null)
+        const shortBody = truncateBody(row.body)
+        const toastId = row.id
+
+        const queue = toastQueueRef.current
+        while (queue.length >= MAX_NOTIFICATION_TOASTS) {
+          const oldest = queue.shift()
+          if (oldest) {
+            sonnerToast.dismiss(oldest)
           }
-          queue.push(toastId)
+        }
+        queue.push(toastId)
 
-          sonnerToast.custom(
-            (tid) => (
-              <div
-                className={cn(
-                  'pointer-events-auto flex w-[min(100vw-2rem,380px)] gap-3 rounded-[12px] border border-[var(--border)] bg-white p-3 pl-4 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:border-[var(--border)] dark:bg-[var(--popover)]',
-                  'animate-in fade-in slide-in-from-right-2 duration-300',
-                )}
-                style={{
-                  borderLeftWidth: 4,
-                  borderLeftStyle: 'solid',
-                  borderLeftColor: cfg.color,
-                }}
-              >
-                <span className="text-xl leading-none" aria-hidden>
-                  {cfg.icon}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[var(--foreground)]">{row.title}</p>
-                  {shortBody ? (
-                    <p className="mt-0.5 line-clamp-2 text-sm text-[var(--muted-foreground)]">{shortBody}</p>
-                  ) : null}
-                  <div className="mt-2">
-                    <button
-                      type="button"
-                      className="text-sm font-semibold text-[var(--primary)] hover:underline"
-                      onClick={() => {
-                        router.push(href)
-                        sonnerToast.dismiss(tid)
-                      }}
-                    >
-                      Vezi
-                    </button>
-                  </div>
+        sonnerToast.custom(
+          (tid) => (
+            <div
+              className={cn(
+                'pointer-events-auto flex w-[min(100vw-2rem,380px)] gap-3 rounded-[12px] border border-[var(--border)] bg-white p-3 pl-4 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:border-[var(--border)] dark:bg-[var(--popover)]',
+                'animate-in fade-in slide-in-from-right-2 duration-300',
+              )}
+              style={{
+                borderLeftWidth: 4,
+                borderLeftStyle: 'solid',
+                borderLeftColor: cfg.color,
+              }}
+            >
+              <span className="text-xl leading-none" aria-hidden>
+                {cfg.icon}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-[var(--foreground)]">{row.title}</p>
+                {shortBody ? (
+                  <p className="mt-0.5 line-clamp-2 text-sm text-[var(--muted-foreground)]">{shortBody}</p>
+                ) : null}
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    className="text-sm font-semibold text-[var(--primary)] hover:underline"
+                    onClick={() => {
+                      router.push(href)
+                      sonnerToast.dismiss(tid)
+                    }}
+                  >
+                    Vezi
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="shrink-0 rounded-lg p-1 text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                  aria-label="Închide"
-                  onClick={() => sonnerToast.dismiss(tid)}
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
-            ),
-            {
-              id: toastId,
-              duration: cfg.toastDuration,
-              unstyled: true,
-              onDismiss: () => {
-                toastQueueRef.current = toastQueueRef.current.filter((x) => x !== toastId)
-              },
+              <button
+                type="button"
+                className="shrink-0 rounded-lg p-1 text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                aria-label="Închide"
+                onClick={() => sonnerToast.dismiss(tid)}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ),
+          {
+            id: toastId,
+            duration: cfg.toastDuration,
+            unstyled: true,
+            onDismiss: () => {
+              toastQueueRef.current = toastQueueRef.current.filter((x) => x !== toastId)
             },
-          )
-        },
-      )
-      .subscribe()
-
-    return () => {
-      void supabase.removeChannel(channel)
-    }
-  }, [userId, associationRole, router])
+          },
+        )
+      },
+    })
+  }, [userId, associationRole, router, queryClient])
 
   return null
 }
