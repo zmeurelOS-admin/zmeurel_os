@@ -161,7 +161,7 @@ export function RapoartePageClient({
             parcela.personal
               ? 'Personal · nu intră la kg recoltate'
               : parcela.nrPlante
-                ? `${formatNumber(parcela.nrPlante)} plante · ${formatNumber(parcela.kgPePlanta ?? 0, 1)} kg/plantă`
+                ? `${formatNumber(parcela.nrPlante)} plante · ${formatNumber(parcela.kgPePlanta ?? 0)} kg/plantă`
                 : 'Fără număr de plante',
             !parcela.personal && progres.has(parcela.id) ? textProgres(progres.get(parcela.id)!) : null,
           ]

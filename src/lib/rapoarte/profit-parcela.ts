@@ -15,6 +15,7 @@
  */
 import { formatKg, formatLei, round2 } from '@/lib/format-ro'
 import { pretMediu, type MiscareStoc } from '@/lib/magazie/stoc'
+import { kgPePlanta } from '@/lib/parcele/estimare'
 import { esteManoperaAutomata } from '@/lib/rapoarte/registru/reguli'
 import { esteParcelaActiva } from '@/lib/parcele/culturi-ferma'
 import { isVanzareIncasata, vanzareTotal } from '@/lib/vanzari/incasari'
@@ -202,7 +203,7 @@ export function profitPeParcele(
       nume: parcela.nume_parcela?.trim() || 'Parcelă',
       kg: round2(kg),
       plante,
-      kgPePlanta: plante === null ? null : round2(kg / plante),
+      kgPePlanta: kgPePlanta(kg, plante),
       planteDeAzi: tinute === null,
       venit,
       cules: round2(cules),
@@ -469,7 +470,7 @@ export function aniiDinRecoltari(input: {
       return {
         an,
         kg,
-        kgPePlanta: plante === null ? null : round2(kg / plante),
+        kgPePlanta: kgPePlanta(kg, plante),
         planteDeAzi: notate === null,
         venit: null,
         rezultat: null,

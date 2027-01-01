@@ -96,7 +96,7 @@ export function documentRaport(raport: RaportPentruExport): DocumentExport {
           parcela.nume,
           formatNumber(parcela.kg),
           parcela.nrPlante ?? '',
-          parcela.kgPePlanta !== null ? formatNumber(parcela.kgPePlanta, 1) : '',
+          parcela.kgPePlanta !== null ? formatNumber(parcela.kgPePlanta) : '',
           parcela.personal ? 'Personal' : 'Comercial',
         ]),
       },

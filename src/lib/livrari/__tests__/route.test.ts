@@ -211,3 +211,17 @@ describe('mesajele WhatsApp', () => {
     expect(numeFermaPentruMesaj('  Ferma Livada ')).toBe('Ferma Livada')
   })
 })
+
+describe('data din mesajele WhatsApp', () => {
+  const comanda = { cantitate_kg: 2, total: 60, created_at: '2027-01-03T10:00:00Z', data_comanda: '2026-12-28', locatie_livrare: 'Suceava', order_kind: 'manual' }
+
+  it.each([orderConfirmationMessage, deliveryAnnouncementMessage])('e ziua notată a comenzii, nu ziua scrierii', (mesaj) => {
+    const text = mesaj(comanda as never, 'Ana')
+    expect(text).toContain('28 decembrie 2026')
+    expect(text).not.toContain('ianuarie')
+  })
+
+  it('fără dată notată, ziua scrierii', () => {
+    expect(orderConfirmationMessage({ ...comanda, data_comanda: null } as never, 'Ana')).toContain('3 ianuarie 2027')
+  })
+})

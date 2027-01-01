@@ -5,6 +5,7 @@
  * Tratamentele se numără din anul curent (1 ianuarie), nu de la prima recoltare: stropirile de primăvară
  * vin înaintea recoltării și ar ieși altfel din numărătoare.
  */
+import { kgPePlanta } from '@/lib/parcele/estimare'
 import { tipDinActivitateVeche, tipDinAplicare, type ActivitateVeche, type AplicareRow } from '@/lib/tratamente/model'
 import { ziuaRo } from '@/lib/tratamente/zile'
 
@@ -72,7 +73,7 @@ export function sezonParcela(input: {
 
   return {
     kg: Math.round(total * 100) / 100,
-    kgPePlanta: Number.isFinite(plante) && plante > 0 ? Math.round((total / plante) * 100) / 100 : null,
+    kgPePlanta: kgPePlanta(total, plante),
     tratamente,
     ultimaFertirigare,
   }

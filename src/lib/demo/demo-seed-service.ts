@@ -1036,10 +1036,11 @@ export async function seedDemoDataForTenant(
   const harvestCal1ByBucket = new Map<string, number>()
   const recoltariCount = demoType === 'berries' ? 15 : 12
   // Ultimul rând e cel de azi, ca anul curent să aibă cifre și într-un demo făcut în ianuarie (promptul 55). Merge pe
-  // prima parcelă, care n-are pauză după tratament.
+  // Delniwa Sud: n-are pauză după tratament și nici stadiul „După recoltare” (promptul 56), altfel pe prima parcelă.
+  const parcelaDeAzi = comercialParcele.find((p) => (p as { nume_parcela?: string | null }).nume_parcela === 'Delniwa Sud') ?? comercialParcele[0]
   for (let i = 0; i <= recoltariCount; i += 1) {
     const azi = i === recoltariCount
-    const parcela = comercialParcele[azi ? 0 : i % Math.max(1, comercialParcele.length)]
+    const parcela = azi ? parcelaDeAzi : comercialParcele[i % Math.max(1, comercialParcele.length)]
     const culegator = insertedCulegatori[i % Math.max(1, insertedCulegatori.length)]
     if (!parcela?.id || !culegator?.id) continue
     const kg = demoType === 'fieldcrop' ? 120 + i * 14 : 8 + i * 4
@@ -1256,8 +1257,8 @@ export async function seedDemoDataForTenant(
     id_cheltuiala: `DEMO-CH-${String(idx + 1).padStart(3, '0')}`,
     data: day(-88 + idx * 5),
     categorie: demoType === 'fieldcrop'
-      ? (idx < 6 ? 'Combustibil / energie' : idx < 11 ? 'Îngrășăminte' : 'Consumabile')
-      : (idx < 4 ? 'Forță de muncă' : idx < 7 ? 'Combustibil / energie' : idx < 10 ? 'Consumabile' : idx < 13 ? 'Reparații / întreținere' : 'Altele'),
+      ? (idx < 6 ? 'Combustibil' : idx < 11 ? 'Îngrășăminte' : 'Consumabile')
+      : (idx < 4 ? 'Forță de muncă' : idx < 7 ? 'Combustibil' : idx < 10 ? 'Consumabile' : idx < 13 ? 'Reparații / întreținere' : 'Altele'),
     descriere:
       demoType === 'fieldcrop'
         ? (idx < 6 ? 'Motorină pentru tractor și utilaje' : idx < 11 ? 'Îngrășăminte NPK pentru lanuri' : 'Materiale consumabile')
@@ -1272,7 +1273,7 @@ export async function seedDemoDataForTenant(
     ...cheltuieliRows[0]!,
     id_cheltuiala: `DEMO-CH-${String(cheltuialaTotal + 1).padStart(3, '0')}`,
     data: day(0),
-    categorie: 'Combustibil / energie',
+    categorie: 'Combustibil',
     descriere: demoType === 'fieldcrop' ? 'Motorină pentru tractor și utilaje' : 'Combustibil pentru tractor',
     suma_lei: 180,
   })

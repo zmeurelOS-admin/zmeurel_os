@@ -9,7 +9,7 @@ import { esteFelFaraBani } from '@/lib/vanzari/fara-pret'
 
 import { phoneForLinks } from './display'
 
-type MessageComanda = Pick<Comanda, 'cantitate_kg' | 'total' | 'created_at' | 'locatie_livrare' | 'order_kind'>
+type MessageComanda = Pick<Comanda, 'cantitate_kg' | 'total' | 'created_at' | 'data_comanda' | 'locatie_livrare' | 'order_kind'>
 
 function firstName(name: string): string {
   const trimmed = name.trim()
@@ -24,7 +24,9 @@ function parts(comanda: MessageComanda) {
     month: 'long',
     year: 'numeric',
     timeZone: 'Europe/Bucharest',
-  }).format(new Date(comanda.created_at))
+    // Ziua comenzii e cea notată de om (`data_comanda`, aceeași din „notată …”), nu ziua în care a fost scrisă în
+    // aplicație (promptul 56). Fără ea, `created_at`. La prânz, ca ziua să nu alunece la schimbarea de fus.
+  }).format(new Date(comanda.data_comanda ? `${comanda.data_comanda.slice(0, 10)}T12:00:00Z` : comanda.created_at))
   return { quantity, total, orderDate }
 }
 

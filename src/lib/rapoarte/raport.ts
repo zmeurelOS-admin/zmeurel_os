@@ -7,6 +7,7 @@
 import { calculateProfit } from '@/lib/calculations/profit'
 import { resolveCheltuialaCategorie } from '@/lib/financial/categories'
 import { round2 } from '@/lib/format-ro'
+import { kgPePlanta } from '@/lib/parcele/estimare'
 import { normalizeParcelaRol } from '@/lib/parcele/dashboard-relevance'
 import { investitiiInPerioada, type InvestitieRaport, type InvestitiiPerioada } from '@/lib/rapoarte/investitii'
 import { inceputSezon } from '@/lib/sezon'
@@ -204,7 +205,7 @@ export function peParcele(
         nume: parcela?.nume_parcela?.trim() || (id === 'fara' ? 'Fără parcelă' : 'Parcelă'),
         kg: round2(total),
         nrPlante: plante > 0 ? plante : null,
-        kgPePlanta: plante > 0 ? Math.round((total / plante) * 10) / 10 : null,
+        kgPePlanta: kgPePlanta(total, plante),
         personal: esteParcelaPersonala(parcela),
       }
     })

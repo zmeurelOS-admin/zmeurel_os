@@ -127,12 +127,14 @@ export interface PasIstoric {
 }
 
 /** Istoricul comenzii din coloanele existente (fără tabel de istoric). */
-export function istoricComanda(comanda: Pick<Comanda, 'created_at' | 'updated_at' | 'status' | 'data_livrare'>): PasIstoric[] {
-  const pasi: PasIstoric[] = [{ eticheta: 'Notată', ziua: String(comanda.created_at).slice(0, 10) }]
+export function istoricComanda(comanda: Pick<Comanda, 'created_at' | 'data_comanda' | 'updated_at' | 'status' | 'data_livrare'>): PasIstoric[] {
+  const scrisa = String(comanda.created_at).slice(0, 10)
+  // „Notată” = ziua notată de om, ca în antetul fișei; „Modificată” se compară cu ziua scrierii (promptul 56).
+  const pasi: PasIstoric[] = [{ eticheta: 'Notată', ziua: comanda.data_comanda?.slice(0, 10) || scrisa }]
   const modificata = String(comanda.updated_at ?? '').slice(0, 10)
   if (comanda.status === 'in_livrare') pasi.push({ eticheta: 'Pusă în livrare', ziua: modificata })
   else if (comanda.status === 'livrata') pasi.push({ eticheta: 'Livrată', ziua: zi(comanda.data_livrare) ?? modificata })
   else if (comanda.status === 'anulata') pasi.push({ eticheta: 'Anulată', ziua: modificata })
-  else if (modificata && modificata !== pasi[0].ziua) pasi.push({ eticheta: 'Modificată', ziua: modificata })
+  else if (modificata && modificata !== scrisa) pasi.push({ eticheta: 'Modificată', ziua: modificata })
   return pasi.filter((pas) => Boolean(pas.ziua))
 }
