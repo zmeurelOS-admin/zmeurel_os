@@ -2,7 +2,7 @@
  * Cum se arată o comandă în modulele refăcute (Comenzi, Livrări, Acasă, Clienți): nume, status, plată.
  * Funcții pure.
  */
-import { relativeDayRo, shortDateRo } from '@/lib/format-ro'
+import { cuAn, relativeDayRo, shortDateRo } from '@/lib/format-ro'
 import type { Client } from '@/lib/supabase/queries/clienti'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { isVanzareIncasata, vanzareRest } from '@/lib/vanzari/incasari'
@@ -46,7 +46,7 @@ export function comandaStatus(
   if (comanda.status === 'in_livrare') return { label: 'În livrare', tone: 'info' }
   const day = comanda.data_livrare?.slice(0, 10) || null
   if (!day) return { label: 'Nouă · fără dată', tone: 'warning' }
-  if (day < todayIso) return { label: `Restantă · ${shortDateRo(day)}`, tone: 'danger' }
+  if (day < todayIso) return { label: `Restantă · ${cuAn(shortDateRo(day), day, todayIso)}`, tone: 'danger' }
   return { label: 'Programată', tone: 'neutral' }
 }
 

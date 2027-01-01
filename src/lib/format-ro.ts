@@ -97,7 +97,7 @@ export function relativeDayRo(iso: string | null | undefined, todayIso: string):
   if (diff === 1) return 'Mâine'
   if (diff === 2) return 'Poimâine'
   if (diff === -1) return 'Ieri'
-  return weekdayDateRo(day)
+  return cuAn(weekdayDateRo(day), day, todayIso)
 }
 
 /** „noiembrie 2026” */

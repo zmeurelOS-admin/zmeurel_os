@@ -17,7 +17,7 @@ import {
 } from '@/components/kit'
 import { comandaDayLabel, comandaDinMagazin, comandaKindLabel, comandaNota, comandaPlata, comandaRestDeIncasat, comandaStatus } from '@/lib/comenzi/display'
 import { clientPeScurt, istoricComanda, livrariAzi } from '@/lib/comenzi/tabel'
-import { formatKg, formatLei, formatLeiKg, shortDateRo } from '@/lib/format-ro'
+import { cuAn, formatKg, formatLei, formatLeiKg, shortDateRo } from '@/lib/format-ro'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import { cn } from '@/lib/utils'
 
@@ -70,7 +70,7 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
   const zeroPret = !(Number(comanda.pret_per_kg) > 0)
   const nota = comandaNota(comanda)
   const livrare = comanda.data_livrare ? comandaDayLabel(comanda, todayIso) : 'Fără dată'
-  const context = [comanda.data_comanda ? `notată ${shortDateRo(comanda.data_comanda.slice(0, 10))}` : null, comandaDinMagazin(comanda) ? 'din magazin' : null, fel]
+  const context = [comanda.data_comanda ? `notată ${cuAn(shortDateRo(comanda.data_comanda.slice(0, 10)), comanda.data_comanda, todayIso)}` : null, comandaDinMagazin(comanda) ? 'din magazin' : null, fel]
     .filter(Boolean)
     .join(' · ')
 
@@ -166,12 +166,12 @@ export function ComandaFisa({ comanda, comenzi, clientName, numeClient, clientTe
                 ? [
                     { cheie: 'an', cand: todayIso.slice(0, 4), ce: `${client.comenziAn} ${client.comenziAn === 1 ? 'comandă' : 'comenzi'} · ${formatKg(client.kgAn)}` },
                     ...(client.ultima
-                      ? [{ cheie: 'ultima', cand: 'Ultima', ce: `${client.ultima.data_livrare ? shortDateRo(client.ultima.data_livrare) : '—'} · ${formatKg(client.ultima.cantitate_kg)}` }]
+                      ? [{ cheie: 'ultima', cand: 'Ultima', ce: `${client.ultima.data_livrare ? cuAn(shortDateRo(client.ultima.data_livrare), client.ultima.data_livrare, todayIso) : '—'} · ${formatKg(client.ultima.cantitate_kg)}` }]
                       : []),
                     ...(client.deIncasat > 0 ? [{ cheie: 'datorie', cand: 'De încasat', ce: <span className="font-semibold text-warning-text">{formatLei(client.deIncasat)}</span> }] : []),
                   ]
                 : [{ cheie: 'fara', cand: '—', ce: 'Client fără fișă (doar nume și telefon pe comandă)' }]),
-              ...istoricComanda(comanda).map((pas) => ({ cheie: pas.eticheta, cand: shortDateRo(pas.ziua), ce: pas.eticheta })),
+              ...istoricComanda(comanda).map((pas) => ({ cheie: pas.eticheta, cand: cuAn(shortDateRo(pas.ziua), pas.ziua, todayIso), ce: pas.eticheta })),
             ]}
           />
           <TitluCaseta separat>Notă</TitluCaseta>

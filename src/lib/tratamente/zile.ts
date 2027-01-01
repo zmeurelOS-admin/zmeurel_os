@@ -3,6 +3,8 @@
  * Fără React și fără Supabase (se folosește și pe server, și în teste).
  */
 
+import { cuAn } from '@/lib/format-ro'
+
 export const FUS_ORAR_RO = 'Europe/Bucharest'
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -79,6 +81,12 @@ export function ziRelativaRo(ziua: string, azi: string): string {
   if (diff === -1) return 'Ieri'
   if (diff === 1) return 'Mâine'
   return ZiCuDataRo(ziua)
+}
+
+/** Ca `ziRelativaRo`, cu anul la o zi dintr-un alt an („Joi 31.12.2026”); „Azi”, „Ieri” și „Mâine” rămân așa. */
+export function ziRelativaCuAnRo(ziua: string, azi: string): string {
+  const text = ziRelativaRo(ziua, azi)
+  return Math.abs(zileIntre(azi, ziua)) <= 1 ? text : cuAn(text, ziua, azi, '.')
 }
 
 /** „1 zi”, „3 zile”, „20 de zile”. */

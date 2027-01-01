@@ -6,6 +6,7 @@ import type { Cohorta } from '@/lib/parcele/configurare-sezon'
 import type { StadiuCod } from '@/lib/parcele/stadii-canonic'
 import { formatLei, formatNumber } from '@/lib/format-ro'
 import { eticheta } from '@/lib/plan/model'
+import { cuAn } from '@/lib/format-ro'
 import { ziCuDataRo } from '@/lib/tratamente/zile'
 
 import { culturaSoi, formatPlante, formatSuprafata, type ParcelaCard } from './card'
@@ -143,11 +144,11 @@ export function randuriLastari(
 }
 
 /** Jurnalul pe zile ca rânduri (cele mai noi întâi), cu data pe fiecare rând. */
-export function randuriJurnalParcela(zile: readonly ZiJurnal[]): RandJurnalParcela[] {
+export function randuriJurnalParcela(zile: readonly ZiJurnal[], azi: string): RandJurnalParcela[] {
   return zile.flatMap((zi) =>
     zi.intrari.map((intrare) => ({
       cheie: intrare.key,
-      data: ziCuDataRo(zi.zi),
+      data: cuAn(ziCuDataRo(zi.zi), zi.zi, azi, '.'),
       ce: intrare.titlu,
       detalii: intrare.detaliu ?? '—',
     })),

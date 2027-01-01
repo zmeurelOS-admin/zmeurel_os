@@ -61,7 +61,7 @@ describe('fișa parcelei pe desktop (promptul 39, §1)', () => {
           { key: 't1', tip: 'tratament', zi: '2026-06-03', titlu: 'Stropire', detaliu: 'Switch', moment: '1' },
         ],
       },
-    ])
+    ], '2026-11-26')
     expect(randuri).toEqual([
       { cheie: 'r1', data: 'miercuri 3.06', ce: 'Recoltare 40 kg', detalii: '—' },
       { cheie: 't1', data: 'miercuri 3.06', ce: 'Stropire', detalii: 'Switch' },

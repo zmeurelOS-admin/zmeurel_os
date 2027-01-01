@@ -41,8 +41,8 @@ import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ParceleDesktop } from '@/components/parcele/ParceleDesktop'
 import { FisaParcelaDesktop } from '@/components/parcele/FisaParcelaDesktop'
 import { grilaParcela, randuriJurnalParcela, randuriLastari, type ProfitFisa } from '@/lib/parcele/fisa-desktop'
-import { textInceputSezon } from '@/lib/sezon'
-import { formatNumber } from '@/lib/format-ro'
+import { textInceputSezon } from '@/lib/parcele/text-inceput-sezon'
+import { formatNumber, cuAn } from '@/lib/format-ro'
 import { textCine } from '@/lib/lucrari/formular'
 import { antetParcela, esteParcelaPersonala } from '@/lib/parcele/card'
 import { ETICHETA_MOD_LASTARI, MODURI_LASTARI, etichetaFaraLastar, etichetaLastar, type ModLastari } from '@/lib/parcele/lastari'
@@ -66,7 +66,7 @@ import { normalizeCohort, setModLastari } from '@/lib/supabase/queries/parcela-s
 import { deleteParcela } from '@/lib/supabase/queries/parcele'
 import { getVolumeParcele } from '@/lib/supabase/queries/tratamente'
 import { detaliuPauza } from '@/lib/tratamente/texte'
-import { ziCuDataRo, zileIntre, ziRelativaRo } from '@/lib/tratamente/zile'
+import { ziCuDataRo, zileIntre, ziRelativaCuAnRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { cn } from '@/lib/utils'
 import { mesajBrut, textEroare } from '@/lib/ui/text-eroare'
@@ -97,7 +97,7 @@ function ziScurtaFisa(zi: string, azi: string): string {
   const zile = zileIntre(zi, azi)
   if (zile === 0) return 'Azi'
   if (zile === 1) return 'Ieri'
-  return `${Number(zi.slice(8, 10))}.${zi.slice(5, 7)}`
+  return cuAn(`${Number(zi.slice(8, 10))}.${zi.slice(5, 7)}`, zi, azi, '.')
 }
 
 function actualizat(ziua: string | null, azi: string): string {
@@ -426,7 +426,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                 <ul className="space-y-2">
                   {zile.map((zi) => (
                     <li key={zi.zi} className="space-y-2">
-                      <h3 className={cn('px-1 pt-1 font-bold uppercase tracking-wide text-fg-subtle', kitText.helper)}>{ziRelativaRo(zi.zi, azi)}</h3>
+                      <h3 className={cn('px-1 pt-1 font-bold uppercase tracking-wide text-fg-subtle', kitText.helper)}>{ziRelativaCuAnRo(zi.zi, azi)}</h3>
                       <ul className="space-y-2">
                         {zi.intrari.map((intrare) => (
                           <li key={intrare.key}>
@@ -706,7 +706,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
           onLastari={poateScrie && stadiu.mod && stare.modLastariDisponibil ? () => setFoaie('lastari') : undefined}
           sub={subDesktop}
           lastari={randuriLastari(stadiu.peLastari, parcela.cultura ?? parcela.tip_fruct ?? null)}
-          jurnal={randuriJurnalParcela(zile)}
+          jurnal={randuriJurnalParcela(zile, azi)}
           jurnalSeIncarca={stare.detaliiLoading}
           anii={anii && anii.ani.length > 0 ? <AniiParcelaDesktop date={anii} /> : null}
           cules={!personala ? <CulesSiAnalizaParcela parcelaId={parcelaId} azi={azi} poateScrie={poateScrie} proprietar={vedeProprietarul} desktop /> : null}

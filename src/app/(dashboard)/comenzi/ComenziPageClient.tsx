@@ -47,6 +47,7 @@ import {
   phoneDigits,
   searchKey,
   weekdayDateRo,
+  cuAn,
 } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
 import { useSchemaFeatures } from '@/lib/schema-features'
@@ -629,7 +630,7 @@ export function ComenziPageClient() {
               {laterGroups.map((group) => (
                 <section key={group.day ?? 'fara'} className="space-y-2">
                   <h2 className={cn('px-1 font-extrabold text-fg', kitText.card)}>
-                    {group.day && todayIso ? capitalizeRo(weekdayDateRo(group.day)) : 'Fără dată'}
+                    {group.day && todayIso ? cuAn(capitalizeRo(weekdayDateRo(group.day)), group.day, todayIso) : 'Fără dată'}
                     <span className={cn('ml-2 font-semibold text-fg-muted', kitText.secondary)}>
                       {formatKg(summarizeComenzi(group.comenzi).kg)}
                     </span>

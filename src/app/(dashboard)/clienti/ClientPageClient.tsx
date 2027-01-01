@@ -69,7 +69,7 @@ import {
 } from '@/lib/clienti/view'
 import { localitateScurta } from '@/lib/comenzi/day-view'
 import { comandaStatus, phoneForLinks } from '@/lib/comenzi/display'
-import { formatKg, formatLei, formatNumber, initialsOf, relativeDayRo, shortDateRo } from '@/lib/format-ro'
+import { cuAn, formatKg, formatLei, formatNumber, initialsOf, relativeDayRo, shortDateRo } from '@/lib/format-ro'
 import { queryKeys } from '@/lib/query-keys'
 import { deleteClienți, getClienți, type Client } from '@/lib/supabase/queries/clienti'
 import { getComenzi } from '@/lib/supabase/queries/comenzi'
@@ -663,7 +663,7 @@ export function ClientPageClient({ initialClienți, googleSync }: ClientPageClie
               const detail = [
                 pretLabel,
                 localitateScurta(client.adresa),
-                clientMetrics.ultimaComanda ? `ultima: ${shortDateRo(clientMetrics.ultimaComanda.data)}` : null,
+                clientMetrics.ultimaComanda ? `ultima: ${cuAn(shortDateRo(clientMetrics.ultimaComanda.data), clientMetrics.ultimaComanda.data, todayIso ?? '')}` : null,
               ]
                 .filter(Boolean)
                 .join(' · ')

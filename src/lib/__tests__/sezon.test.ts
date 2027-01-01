@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { inceputSezon, inceputSezonAn, zileRecoltareDinAn, textInceputSezon } from '@/lib/sezon'
+import { inceputSezon, inceputSezonAn, zileRecoltareDinAn } from '@/lib/sezon'
+import { textInceputSezon } from '@/lib/parcele/text-inceput-sezon'
 
 const r = (data: string) => ({ data })
 
