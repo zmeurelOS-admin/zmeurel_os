@@ -32,6 +32,8 @@ let ctx: BrowserContext
 let page: Page
 let erori: string[] = []
 let parcela: { id: string; nume: string }
+/** Ce are deja parcela anul trecut în demo (în ianuarie, culesul demo cade în anul dinainte: promptul 55). */
+let kgAnTrecutDemo = 0
 
 async function mergi(cale: string) {
   await page.goto(cale, { waitUntil: 'load' })
@@ -70,6 +72,9 @@ test.beforeAll(async ({ browser, baseURL }) => {
   const aleasa = (parcele.data ?? []).find((rand) => rand.rol === 'comercial' && Number(rand.nr_plante) > 0)
   if (!aleasa) throw new Error('Demo-ul nu are o parcelă de vânzare cu plante.')
   parcela = { id: aleasa.id as string, nume: String(aleasa.nume_parcela) }
+  const vechi = await db.from('recoltari').select('kg_cal1,kg_cal2').eq('tenant_id', tenantId).eq('parcela_id', parcela.id).lt('data', `${AN}-01-01`)
+  if (vechi.error) throw new Error('Nu am citit recoltările demo-ului.')
+  kgAnTrecutDemo = (vechi.data ?? []).reduce((suma, rand) => suma + Number(rand.kg_cal1) + Number(rand.kg_cal2), 0)
   if (SIMULAT) await simuleazaParcele(ctx)
 })
 
@@ -163,6 +168,8 @@ test('profit pe parcele, pe ani: comutatorul nu schimbă totalul', async () => {
   const total = page.getByText(`Total ${AN}`, { exact: true }).locator('xpath=..')
   const inainte = (await total.textContent())?.trim()
   await captura('rapoarte-parcele')
+  // Demo-ul are o cheltuială generală chiar azi: împărțirea are ce împărți în orice lună (promptul 55).
+  await expect(page.getByText('Comune, neîmpărțite pe parcele')).toBeVisible()
   for (const dupa of ['Suprafață', 'Plante']) {
     await comutator.getByRole('tab', { name: dupa }).click()
     await expect(page.getByText('Comune, neîmpărțite pe parcele')).toHaveCount(0)
@@ -179,11 +186,11 @@ test('profit pe parcele, pe ani: comutatorul nu schimbă totalul', async () => {
 
   await ani.getByRole('button', { name: String(AN - 1) }).click()
   const rand = page.getByRole('button', { name: new RegExp(`^${literal(parcela.nume)}: rezultat`) })
-  await expect(rand).toContainText('40 kg')
+  await expect(rand).toContainText(`${kgAnTrecutDemo + 40} kg`)
 
   await page.setViewportSize(TELEFON_MIC)
   await rand.click()
-  await expect(page.getByRole('dialog').getByText('Recoltat', { exact: true }).locator('xpath=..')).toContainText('40 kg')
+  await expect(page.getByRole('dialog').getByText('Recoltat', { exact: true }).locator('xpath=..')).toContainText(`${kgAnTrecutDemo + 40} kg`)
   await inChenar('360 · calculul parcelei')
   await page.keyboard.press('Escape')
   await inChenar('360 · profit pe parcele')

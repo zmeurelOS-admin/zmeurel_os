@@ -77,6 +77,15 @@ test('raportul anual: telefon 360 și desktop 1440, perioada, PDF-ul', async ({ 
   await page.getByRole('tab', { name: 'Sezonul' }).click()
   await page.waitForURL(/de=\d{4}-03-01&pana=\d{4}-11-30/)
   await expect(page.getByLabel('De la')).toBeVisible()
+  // În ianuarie și februarie, sezonul 1 martie – 30 noiembrie al anului n-a început: pagina spune că nu e nimic,
+  // fără PDF (promptul 55). Paginile se verifică atunci pe un sezon care are date.
+  const azi = new Date().toISOString().slice(0, 10)
+  if (azi < `${an}-03-01`) {
+    await expect(page.getByText(/nu e nimic notat încă/)).toBeVisible()
+    await expect(page.getByRole('button', { name: /Descarcă PDF/ })).toBeDisabled()
+    await page.goto(`/rapoarte/anual?de=${an - 1}-03-01&pana=${azi}`, { waitUntil: 'load' })
+    await expect(page.getByRole('table', { name: 'Cheltuielile pe categorii' })).toBeVisible({ timeout: 30_000 })
+  }
   await captura(page, 'desktop-1440-raport-sezon')
 
   // `addInitScript` repornește contorul la fiecare navigare: aici e prima tipărire de după `goto`.
