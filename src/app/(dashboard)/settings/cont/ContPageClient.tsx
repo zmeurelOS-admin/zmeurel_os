@@ -338,11 +338,12 @@ export function ContPageClient({ tenantId, numeFerma, accountPhone }: { tenantId
           </div>
         </RowGroup>
 
-        <section className="space-y-2" aria-labelledby="datele-tale">
-          <h2 id="datele-tale" className={cn('font-bold text-fg', kitText.secondary)}>
-            Datele tale
-          </h2>
-          {esteProprietar ? (
+        {/* Datele fermei le descarcă doar proprietarul. */}
+        {esteProprietar ? (
+          <section className="space-y-2" aria-labelledby="datele-tale">
+            <h2 id="datele-tale" className={cn('font-bold text-fg', kitText.secondary)}>
+              Datele tale
+            </h2>
             <PanelCard>
               <p className={cn('text-fg-muted', kitText.secondary)}>
                 Tot ce ai notat, într-un singur fișier: parcele, recoltări, comenzi, vânzări, cheltuieli, tratamente și restul, fiecare pe foaia lui.
@@ -372,53 +373,53 @@ export function ContPageClient({ tenantId, numeFerma, accountPhone }: { tenantId
                 </Notice>
               ) : null}
             </PanelCard>
-          ) : null}
-          <RowGroup>
-            <div>
-              <ActionRow
-                label="Alte formate"
-                sub="JSON cu tot sau CSV pe categorie"
-                icon={<FileText />}
-                iconTone="neutral"
-                chevron={!alteFormate}
-                expanded={alteFormate}
-                onClick={() => setAlteFormate((deschis) => !deschis)}
-              />
-              {alteFormate ? (
-                <div className="space-y-3 border-t border-border p-3.5">
-                  <Button
-                    type="button"
-                    variant="neutral"
-                    size="touch"
-                    className="w-full"
-                    loading={exportingJson !== null}
-                    disabled={seDescarca}
-                    onClick={() => void exportJson()}
-                  >
-                    <Download aria-hidden />
-                    {exportingJson ? `Se pregătește… ${exportingJson.done} din ${exportingJson.total}` : 'Tot, ca fișier JSON'}
-                  </Button>
-                  <p className={cn('text-fg-muted', kitText.helper)}>Doar o categorie, ca tabel (CSV):</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {CSV_MODULES.map((module) => (
-                      <Button
-                        key={module.key}
-                        type="button"
-                        variant="neutral"
-                        size="touch"
-                        disabled={seDescarca}
-                        loading={exportingCsv?.module === module.key}
-                        onClick={() => void exportCsv(module.key)}
-                      >
-                        {exportingCsv?.module === module.key ? `${exportingCsv.rows} rânduri` : module.label}
-                      </Button>
-                    ))}
+            <RowGroup>
+              <div>
+                <ActionRow
+                  label="Alte formate"
+                  sub="JSON cu tot sau CSV pe categorie"
+                  icon={<FileText />}
+                  iconTone="neutral"
+                  chevron={!alteFormate}
+                  expanded={alteFormate}
+                  onClick={() => setAlteFormate((deschis) => !deschis)}
+                />
+                {alteFormate ? (
+                  <div className="space-y-3 border-t border-border p-3.5">
+                    <Button
+                      type="button"
+                      variant="neutral"
+                      size="touch"
+                      className="w-full"
+                      loading={exportingJson !== null}
+                      disabled={seDescarca}
+                      onClick={() => void exportJson()}
+                    >
+                      <Download aria-hidden />
+                      {exportingJson ? `Se pregătește… ${exportingJson.done} din ${exportingJson.total}` : 'Tot, ca fișier JSON'}
+                    </Button>
+                    <p className={cn('text-fg-muted', kitText.helper)}>Doar o categorie, ca tabel (CSV):</p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {CSV_MODULES.map((module) => (
+                        <Button
+                          key={module.key}
+                          type="button"
+                          variant="neutral"
+                          size="touch"
+                          disabled={seDescarca}
+                          loading={exportingCsv?.module === module.key}
+                          onClick={() => void exportCsv(module.key)}
+                        >
+                          {exportingCsv?.module === module.key ? `${exportingCsv.rows} rânduri` : module.label}
+                        </Button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ) : null}
-            </div>
-          </RowGroup>
-        </section>
+                ) : null}
+              </div>
+            </RowGroup>
+          </section>
+        ) : null}
 
         <RowGroup>
           <ActionRow label="Arată din nou ghidul de pornire" icon={<BookOpen />} iconTone="neutral" onClick={() => void showOnboardingAgain()} />

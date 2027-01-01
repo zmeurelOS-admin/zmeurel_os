@@ -30,7 +30,7 @@ Branch: `redesign/53`. Fără merge, fără PR, fără migrări aplicate.
 3. **Avertismentul despre acte.** Apare doar după ce omul a început să le completeze. *Recomand: așa, cât Asociația e pe pauză.*
 4. **Pragurile la conturi noi**, pe o conexiune: 20 de conturi pe oră și 60 pe zi; 40 de demo-uri pe oră și 150 pe zi.
    *Recomand: așa; le strângem dacă apare un abuz.*
-5. **Exportul la operator.** Operatorul vede „Alte formate” în Setări → Cont, ca înainte. *Recomand: doar proprietarul.*
+5. **Exportul la operator.** Operatorul vede „Alte formate” în Setări → Cont, ca înainte. *Recomand: doar proprietarul.* **Făcut la avizare (1.01.2027): „Datele tale” apare doar la proprietar.**
 
 **Migrările de aplicat, în ordine**
 
