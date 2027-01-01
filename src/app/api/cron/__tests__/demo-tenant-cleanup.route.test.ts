@@ -58,6 +58,7 @@ function makeAdmin(options: {
   getUserEmail?: (id: string, call: number) => string | null | undefined
 }) {
   const db = options.db
+  // Fișierele din `bonuri` sunt drumul gol; cele din alte bucketuri, `bucket:drum`.
   const files = new Set(options.files ?? [])
   const ops: Op[] = []
   let getUserCalls = 0
@@ -150,10 +151,10 @@ function makeAdmin(options: {
     storage: {
       from: (bucket: string) => ({
         list: async (prefix: string, opts: { limit: number; offset: number }) => {
-          expect(bucket).toBe('bonuri')
           const children = new Map<string, boolean>()
-          for (const path of files) {
-            if (!path.startsWith(`${prefix}/`)) continue
+          for (const cheie of files) {
+            const [alBucketului, path] = cheie.includes(':') ? cheie.split(':') : ['bonuri', cheie]
+            if (alBucketului !== bucket || !path.startsWith(`${prefix}/`)) continue
             const rest = path.slice(prefix.length + 1)
             const [name, ...more] = rest.split('/')
             children.set(name, more.length === 0 || children.get(name) === true)
@@ -162,10 +163,10 @@ function makeAdmin(options: {
           return { data: entries.slice(opts.offset, opts.offset + opts.limit), error: null }
         },
         remove: async (paths: string[]) => {
-          expect(bucket).toBe('bonuri')
           for (const path of paths) {
-            ops.push({ kind: 'remove', target: path })
-            files.delete(path)
+            const cheie = bucket === 'bonuri' ? path : `${bucket}:${path}`
+            ops.push({ kind: 'remove', target: cheie })
+            files.delete(cheie)
           }
           return { data: [], error: null }
         },
@@ -301,7 +302,8 @@ describe('GET /api/cron/demo-tenant-cleanup', () => {
         fermeDeSters: 3,
         fermeInRulare: 3,
         limitaPeRulare: 50,
-        fisiereBonuri: 3,
+        fisiere: 3,
+        fisierePeBucket: { bonuri: 3 },
         protejate: { prea_noua: 1 },
         semneFermaReala: [],
       })
@@ -329,6 +331,50 @@ describe('GET /api/cron/demo-tenant-cleanup', () => {
       expect.objectContaining({ tenantId: tid(25), semne: [expect.stringContaining('profiles')] }),
     ])
     expect(fake.ops).toEqual([])
+  })
+
+  it('sterge: fișierele din toate bucketurile, numărate pe bucket (promptul 54)', async () => {
+    process.env.DEMO_CLEANUP_MODE = 'sterge'
+    const fake = makeAdmin({
+      ...scenario(1),
+      files: [
+        `${tid(1)}/cheltuieli/a.jpg`,
+        `legal-docs:${tid(1)}/demo-legal-docs/b.png`,
+        `producer-logos:producers/${tid(1)}/logo.jpg`,
+        `legal-docs:${tid(2)}/alta-ferma.png`,
+      ],
+    })
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+    wireScopedDelete(fake.ops)
+
+    const { payload } = await runRoute()
+
+    expect(payload).toMatchObject({
+      fermeSterse: 1,
+      fisiereSterse: 3,
+      fisierePeBucket: { bonuri: 1, 'legal-docs': 1, 'producer-logos': 1 },
+      opritDeTimp: false,
+      ramasePentruUrmatoareaRulare: 0,
+    })
+    expect([...fake.files]).toEqual([`legal-docs:${tid(2)}/alta-ferma.png`])
+  })
+
+  it('sterge: se oprește curat înainte de limita de timp, restul rămâne (promptul 54)', async () => {
+    process.env.DEMO_CLEANUP_MODE = 'sterge'
+    const fake = makeAdmin(scenario(3))
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+    let acum = Date.now()
+    const ceas = vi.spyOn(Date, 'now').mockImplementation(() => acum)
+    mocks.deleteTenantScopedData.mockImplementation(async (_admin: unknown, tenantId: string) => {
+      acum += 250_000
+      return { tenantId, steps: [], verification: [], complete: true }
+    })
+
+    const { response, payload } = await runRoute()
+    ceas.mockRestore()
+
+    expect(response.status).toBe(200)
+    expect(payload).toMatchObject({ fermeSterse: 1, opritDeTimp: true, ramasePentruUrmatoareaRulare: 2 })
   })
 
   it('sterge: fișiere → date → tenants → auth, doar pentru demo-urile eligibile', async () => {

@@ -2,11 +2,10 @@
  * Curățarea demo-urilor: citirea din bază, reverificarea unei ferme și ștergerea ei.
  * Regulile (ce fermă intră, ce e semn de fermă reală) sunt în `demo-cleanup.ts`.
  *
- * Ordinea ștergerii unei ferme: fișierele din `bonuri/{tenant_id}/` → datele → rândul din `tenants` → utilizatorul din `auth`.
+ * Ordinea ștergerii unei ferme: fișierele ei din toate bucketurile (`fisiere-ferma.ts`) → datele → rândul din `tenants` → utilizatorul din `auth`.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { BONURI_BUCKET } from '@/lib/bonuri/bucket'
 import { isHiddenOperatorEmail } from '@/lib/farm-members/operator-link'
 import {
   deleteTenantScopedData,
@@ -16,12 +15,12 @@ import {
 import type { Database } from '@/types/supabase'
 
 import {
-  esteCaleBonAFermei,
   esteTenantIdValid,
   type DemoDeSters,
   type StareFermaDemo,
   type TenantPentruCuratare,
 } from './demo-cleanup'
+import { listeazaFisiereFerma, stergeFisiere, type NumarPeBucket } from './fisiere-ferma'
 
 type Admin = SupabaseClient<Database>
 
@@ -37,9 +36,6 @@ export const DEMO_ONLY_DELETE_ORDER = [...TREATMENT_CHAIN_DELETE_ORDER, 'ai_usag
 
 const PAGINA_UTILIZATORI = 1000
 const PAGINA_RANDURI = 1000
-const PAGINA_FISIERE = 1000
-const LOT_STERGERE_FISIERE = 100
-const ADANCIME_MAXIMA_BONURI = 4
 
 /** Emailurile tuturor utilizatorilor (id → email). */
 export async function citesteEmailuri(admin: Admin): Promise<Map<string, string>> {
@@ -93,54 +89,6 @@ export async function citesteProtectii(
     superadminIds: ids(superadmins.data as Array<Record<string, unknown>> | null, 'id'),
     associationMemberIds: ids(members.data as Array<Record<string, unknown>> | null, 'user_id'),
   }
-}
-
-// ─── Bonurile ──────────────────────────────────────────────────────────────────
-
-/** Toate fișierele din `bonuri/{tenant_id}/…`. Un `tenant_id` invalid = nicio cale. */
-export async function listeazaBonuri(admin: Admin, tenantId: string): Promise<string[]> {
-  if (!esteTenantIdValid(tenantId)) return []
-  const bucket = admin.storage.from(BONURI_BUCKET)
-  const paths: string[] = []
-
-  async function parcurge(prefix: string, adancime: number): Promise<void> {
-    if (adancime > ADANCIME_MAXIMA_BONURI) return
-    for (let offset = 0; ; offset += PAGINA_FISIERE) {
-      const { data, error } = await bucket.list(prefix, { limit: PAGINA_FISIERE, offset })
-      if (error) throw error
-      const entries = data ?? []
-      for (const entry of entries) {
-        if (!entry?.name) continue
-        const path = `${prefix}/${entry.name}`
-        // Un dosar apare fără `id`; un fișier are `id`.
-        if (entry.id === null || entry.id === undefined) await parcurge(path, adancime + 1)
-        else paths.push(path)
-      }
-      if (entries.length < PAGINA_FISIERE) break
-    }
-  }
-
-  await parcurge(tenantId, 1)
-  return paths.filter((path) => esteCaleBonAFermei(tenantId, path))
-}
-
-/** Șterge bonurile fermei și verifică apoi că prefixul e gol. Aruncă dacă rămâne ceva. */
-async function stergeBonuri(admin: Admin, tenantId: string): Promise<number> {
-  if (!esteTenantIdValid(tenantId)) throw new Error('tenant_id invalid pentru bonuri')
-  const paths = await listeazaBonuri(admin, tenantId)
-  for (const path of paths) {
-    if (!esteCaleBonAFermei(tenantId, path)) throw new Error(`Cale bon în afara fermei: ${path}`)
-  }
-  for (let i = 0; i < paths.length; i += LOT_STERGERE_FISIERE) {
-    const lot = paths.slice(i, i + LOT_STERGERE_FISIERE)
-    const { error } = await admin.storage.from(BONURI_BUCKET).remove(lot)
-    if (error) throw error
-  }
-  if (paths.length > 0) {
-    const ramase = await listeazaBonuri(admin, tenantId)
-    if (ramase.length > 0) throw new Error(`Au rămas ${ramase.length} bonuri după ștergere`)
-  }
-  return paths.length
 }
 
 // ─── Reverificarea ─────────────────────────────────────────────────────────────
@@ -252,6 +200,7 @@ async function citesteOperatoriAscunsi(admin: Admin, tenantId: string, userIds: 
 
 export type RezultatStergereDemo = {
   fisiere: number
+  fisierePeBucket: NumarPeBucket
   utilizatorSters: boolean
   /** Operatori din link șterși odată cu ferma. */
   operatoriStersi: number
@@ -271,13 +220,17 @@ export async function stergeFermaDemo(
   admin: Admin,
   candidat: DemoDeSters,
   operatoriAscunsi: string[] = [],
+  /** Se completează pe măsură ce se șterge, deci numără și fișierele unei ferme rămase pe jumătate. */
+  fisierePeBucket: NumarPeBucket = {},
 ): Promise<RezultatStergereDemo> {
   const { tenantId, ownerUserId } = candidat
   if (!esteTenantIdValid(tenantId)) throw new Error('tenant_id invalid')
   const avertismente: string[] = []
 
-  // 1. Fișierele, doar sub prefixul fermei.
-  const fisiere = await stergeBonuri(admin, tenantId)
+  // 1. Fișierele, doar sub folderul fermei din fiecare bucket. Dacă unul nu se șterge, ferma rămâne întreagă.
+  const deSters = await listeazaFisiereFerma(admin, tenantId)
+  await stergeFisiere(admin, tenantId, deSters, fisierePeBucket)
+  const fisiere = deSters.length
 
   // 2. Datele: întâi tabelele doar-demo (RESTRICT), apoi lista comună (cu verificarea tabelelor critice).
   for (const table of DEMO_ONLY_DELETE_ORDER) {
@@ -313,10 +266,10 @@ export async function stergeFermaDemo(
   const { error: authError } = await admin.auth.admin.deleteUser(ownerUserId)
   if (authError) {
     avertismente.push(`utilizatorul n-a putut fi șters: ${authError.message}`)
-    return { fisiere, utilizatorSters: false, operatoriStersi, avertismente }
+    return { fisiere, fisierePeBucket, utilizatorSters: false, operatoriStersi, avertismente }
   }
 
-  return { fisiere, utilizatorSters: true, operatoriStersi, avertismente }
+  return { fisiere, fisierePeBucket, utilizatorSters: true, operatoriStersi, avertismente }
 }
 
 async function stergeOperatoriAscunsi(admin: Admin, userIds: string[], avertismente: string[]): Promise<number> {

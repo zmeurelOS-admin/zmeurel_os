@@ -178,6 +178,8 @@ export default defineConfig(({ mode }) => {
         'src/lib/supabase/queries/__tests__/incasari-butasi.test.ts',
         'src/lib/tenant/__tests__/destructive-cleanup.test.ts',
         'src/lib/tenant/__tests__/demo-cleanup.test.ts',
+        // Promptul 54: fișierele fermei.
+        'src/lib/tenant/__tests__/fisiere-ferma.test.ts',
         'src/lib/tenant/__tests__/tenant-cache.test.ts',
       ],
       exclude: ['node_modules', 'e2e', 'tests', '.next'],

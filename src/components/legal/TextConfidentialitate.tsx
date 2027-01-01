@@ -48,7 +48,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
           <li>Contul și datele fermei: cât ai contul.</li>
           <li>
             La „Șterge contul” (Setări → Cont) se șterg pe loc contul și datele fermei din baza de date. Pozele și actele
-            încărcate nu dispar singure odată cu contul: scrie-ne și le ștergem.
+            se șterg odată cu contul; dacă vreunul nu se poate șterge atunci, îl ștergem noi.
           </li>
           <li>Dacă ești operator în ferma altcuiva, ce ai notat rămâne în fermă și după ce îți ștergi contul.</li>
           <li>Vizitele numărate: cel mult 12 luni. Ce ține de contul tău, cât ai contul.</li>

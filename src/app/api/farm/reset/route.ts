@@ -11,11 +11,14 @@ import {
   TENANT_DESTRUCTIVE_CLEANUP_SCOPES,
 } from '@/lib/tenant/destructive-cleanup'
 import { isFarmOwner } from '@/lib/tenant/account-deletion'
+import { stergeFisiereNefolosite } from '@/lib/tenant/fisiere-ferma-sterse'
 import { getTenantId } from '@/lib/tenant/get-tenant'
 
 export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
+  // Pozele urcate de acum încolo nu se ating.
+  const inceput = new Date()
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 
@@ -101,6 +104,8 @@ export async function POST(request: Request) {
     if (resetDemoFlagsError) {
       throw new Error(`Tenant flag reset failed: ${resetDemoFlagsError.message ?? 'Unknown error'}`)
     }
+
+    await stergeFisiereNefolosite(admin, tenantId, inceput, '/api/farm/reset')
 
     console.info('[farm-reset] success', { userId: user.id, tenantId })
     return NextResponse.json({ success: true })

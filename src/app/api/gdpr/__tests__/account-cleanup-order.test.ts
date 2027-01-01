@@ -36,9 +36,24 @@ const USER_ID = 'ea1e59c2-335a-47c5-9f87-3f3402d85fe4'
 const TENANT_ID = 'f7446f76-a177-4d5f-a9cf-d19adbaed7ba'
 
 /** Client simulat: notează fiecare ștergere, în ordine. `failOn` = tabelul la care ștergerea dă eroare. */
-function makeRecordingAdmin(failOn: string | null = null) {
+function makeRecordingAdmin(failOn: string | null = null, storage: { pica?: 'list' | 'remove' } = {}) {
   const calls: string[] = []
+  const fisiere = new Set(['a.jpg'])
   const admin = {
+    storage: {
+      from: (bucket: string) => ({
+        list: async () => {
+          if (storage.pica === 'list') return { data: null, error: new Error('list a picat') }
+          return { data: bucket === 'bonuri' ? [...fisiere].map((name) => ({ name, id: name })) : [], error: null }
+        },
+        remove: async (paths: string[]) => {
+          if (storage.pica === 'remove') return { data: null, error: new Error('remove a picat') }
+          calls.push(`storage.remove:${paths.length}`)
+          fisiere.clear()
+          return { data: [], error: null }
+        },
+      }),
+    },
     from: vi.fn((table: string) => ({
       delete: () => ({
         eq: vi.fn(async () => {
@@ -104,6 +119,32 @@ describe('DELETE /api/gdpr/account: curățarea fermei înainte de cont', () => 
     expect(index('delete:parcele')).toBeLessThan(index('delete:tenants'))
     expect(index('delete:ai_conversations')).toBeLessThan(index('delete:tenants'))
     expect(index('delete:tenants')).toBeLessThan(index('delete:profiles'))
+    expect(calls[calls.length - 1]).toBe('auth.deleteUser')
+  })
+
+  it('fișierele pleacă după bază și înaintea contului (promptul 54)', async () => {
+    const { admin, calls } = makeRecordingAdmin()
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(200)
+    const fisiere = calls.indexOf('storage.remove:1')
+    expect(fisiere).toBeGreaterThan(calls.indexOf('delete:tenants'))
+    expect(fisiere).toBeLessThan(calls.indexOf('delete:profiles'))
+  })
+
+  it('dacă fișierele nu se pot lista, nu se șterge nimic', async () => {
+    const { admin, calls } = makeRecordingAdmin(null, { pica: 'list' })
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(500)
+    expect(calls).toEqual([])
+  })
+
+  it('un fișier care nu se șterge nu ține omul în cont', async () => {
+    const { admin, calls } = makeRecordingAdmin(null, { pica: 'remove' })
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(200)
     expect(calls[calls.length - 1]).toBe('auth.deleteUser')
   })
 

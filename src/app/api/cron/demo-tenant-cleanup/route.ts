@@ -17,15 +17,17 @@ import {
   citesteProtectii,
   citesteStareaFermei,
   citesteTenanti,
-  listeazaBonuri,
   stergeFermaDemo,
 } from '@/lib/tenant/demo-cleanup-server'
+import { listeazaFisiereFerma, numaraPeBucket, type FisierFerma, type NumarPeBucket } from '@/lib/tenant/fisiere-ferma'
 
 export const runtime = 'nodejs'
 /** Până la 50 de ferme pe rulare, una câte una. O rulare întreruptă se reia noaptea următoare. */
 export const maxDuration = 300
 
 const ROUTE = '/api/cron/demo-tenant-cleanup'
+/** Nu începe o fermă nouă după atât: restul rămâne pentru noaptea următoare, iar răspunsul ajunge întreg. */
+const BUGET_MS = 240_000
 
 function hasValidCronSecret(request: Request): boolean {
   const expected = process.env.CRON_SECRET
@@ -69,6 +71,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  const inceput = Date.now()
+  const faraTimp = () => Date.now() - inceput > BUGET_MS
   const mod = demoCleanupMode()
   const admin = createServiceRoleClient()
 
@@ -91,9 +95,11 @@ export async function GET(request: Request) {
     }
 
     if (mod === 'proba') {
-      let fisiereBonuri = 0
-      for (const candidat of selectie.deSters) {
-        fisiereBonuri += (await listeazaBonuri(admin, candidat.tenantId)).length
+      // Doar fermele din lot: la toate candidatele ar trece de timpul funcției.
+      const gasite: FisierFerma[] = []
+      for (const candidat of lot) {
+        if (faraTimp()) break
+        gasite.push(...(await listeazaFisiereFerma(admin, candidat.tenantId)))
       }
       const semneFermaRealaGasite: SemnGasit[] = []
       let operatoriAscunsi = 0
@@ -109,7 +115,8 @@ export async function GET(request: Request) {
         ok: true,
         mod: 'proba' as const,
         ...comun,
-        fisiereBonuri,
+        fisiere: gasite.length,
+        fisierePeBucket: numaraPeBucket(gasite),
         operatoriAscunsi,
         emailuriExemplu: selectie.deSters.slice(0, DEMO_CLEANUP_SAMPLE_EMAILS).map((candidat) => candidat.email),
         semneFermaReala: semneFermaRealaGasite,
@@ -124,11 +131,14 @@ export async function GET(request: Request) {
     let fermeSterse = 0
     let utilizatoriStersi = 0
     let operatoriStersi = 0
-    let fisiereSterse = 0
+    const fisierePeBucket: NumarPeBucket = {}
+    let ferme = 0
     const erori: string[] = []
     const sariteFermaReala: SemnGasit[] = []
 
     for (const candidat of lot) {
+      if (faraTimp()) break
+      ferme += 1
       const verificare = await reverifica(admin, candidat)
       if (verificare === null) continue
       if (verificare.semne.length > 0) {
@@ -138,10 +148,10 @@ export async function GET(request: Request) {
         continue
       }
 
+      const deFerma: NumarPeBucket = {}
       try {
-        const rezultat = await stergeFermaDemo(admin, candidat, verificare.operatoriAscunsi)
+        const rezultat = await stergeFermaDemo(admin, candidat, verificare.operatoriAscunsi, deFerma)
         fermeSterse += 1
-        fisiereSterse += rezultat.fisiere
         operatoriStersi += rezultat.operatoriStersi
         if (rezultat.utilizatorSters) utilizatoriStersi += 1
         if (rezultat.avertismente.length > 0) {
@@ -154,6 +164,9 @@ export async function GET(request: Request) {
         erori.push(`tenant ${candidat.tenantId}: ${message}`)
         captureApiError(error, { route: ROUTE, tenantId: candidat.tenantId, tags: { mod } })
       }
+      for (const [bucket, n] of Object.entries(deFerma) as Array<[keyof NumarPeBucket, number]>) {
+        fisierePeBucket[bucket] = (fisierePeBucket[bucket] ?? 0) + n
+      }
     }
 
     const payload = {
@@ -163,8 +176,10 @@ export async function GET(request: Request) {
       fermeSterse,
       utilizatoriStersi,
       operatoriStersi,
-      fisiereSterse,
-      ramasePentruUrmatoareaRulare: Math.max(0, selectie.deSters.length - lot.length),
+      fisiereSterse: Object.values(fisierePeBucket).reduce((total, n) => total + n, 0),
+      fisierePeBucket,
+      opritDeTimp: ferme < lot.length,
+      ramasePentruUrmatoareaRulare: Math.max(0, selectie.deSters.length - ferme),
       sariteFermaReala,
       ...(erori.length > 0 ? { erori } : {}),
     }

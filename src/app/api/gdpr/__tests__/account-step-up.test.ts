@@ -45,6 +45,8 @@ function makeAdminClient() {
   const eq = vi.fn().mockResolvedValue({ error: null })
   const countEq = vi.fn().mockResolvedValue({ count: 0, error: null })
   return {
+    // Fără fișiere în Storage (promptul 54).
+    storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) },
     from: vi.fn(() => ({
       delete: () => ({
         eq,

@@ -13,6 +13,8 @@ import {
   deleteTenantScopedData,
   TENANT_DESTRUCTIVE_CLEANUP_SCOPES,
 } from '@/lib/tenant/destructive-cleanup'
+import { listeazaFisiereFerma } from '@/lib/tenant/fisiere-ferma'
+import { stergeToateFisiereleFermei } from '@/lib/tenant/fisiere-ferma-sterse'
 
 export const runtime = 'nodejs'
 
@@ -105,7 +107,11 @@ export async function DELETE(request: Request) {
     tenantIdForSentry = tenantId
 
     if (tenantId) {
+      // Dacă fișierele nu se pot lista, ne oprim cu nimic șters.
+      await listeazaFisiereFerma(admin, tenantId)
       await deleteOwnedTenant(admin, tenantId, user.id)
+      // Baza întâi: o eroare acolo nu trebuie să lase ferma fără poze. Un fișier neșters se raportează.
+      await stergeToateFisiereleFermei(admin, tenantId, '/api/gdpr/account')
     } else {
       await deleteAiConversations(admin, user.id)
     }

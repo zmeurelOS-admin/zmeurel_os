@@ -11,6 +11,7 @@ import {
   TENANT_DESTRUCTIVE_CLEANUP_SCOPES,
 } from '@/lib/tenant/destructive-cleanup'
 import { isFarmOwner } from '@/lib/tenant/account-deletion'
+import { stergeFisiereNefolosite } from '@/lib/tenant/fisiere-ferma-sterse'
 import { getTenantIdByUserId } from '@/lib/tenant/get-tenant'
 
 export const runtime = 'nodejs'
@@ -150,6 +151,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  // Pozele urcate de acum încolo nu se ating.
+  const inceput = new Date()
   let userId: string | null = null
   let tenantIdForSentry: string | null = null
 
@@ -198,6 +201,8 @@ export async function DELETE(request: Request) {
       .eq('id', tenantId)
 
     if (resetDemoFlagsError) throw resetDemoFlagsError
+
+    await stergeFisiereNefolosite(admin, tenantId, inceput, '/api/gdpr/farm:DELETE')
 
     return NextResponse.json({ ok: true })
   } catch (error) {
