@@ -143,7 +143,9 @@ export function calitateDate(date: DateAnual, raport: RaportAnual, praguri?: Pra
     })
   }
 
-  if (!cheltuieli.some((cheltuiala) => categorieRaport(cheltuiala) === 'Curent')) {
+  // Abia de când s-a cules sau s-a vândut ceva (promptul 55): prima cheltuială din ianuarie nu face datele „incomplete”.
+  const inLucru = recoltari.length > 0 || raport.vanzari.length > 0
+  if (inLucru && !cheltuieli.some((cheltuiala) => categorieRaport(cheltuiala) === 'Curent')) {
     probleme.push({
       cheie: 'fara_curent',
       titlu: 'Nicio cheltuială la Curent',

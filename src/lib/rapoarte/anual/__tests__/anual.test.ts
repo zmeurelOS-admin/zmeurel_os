@@ -338,3 +338,19 @@ describe('„Pe parcele” în PDF (promptul 44)', () => {
     expect(html).toContain('Împărțirea comunelor: Suprafață.')
   })
 })
+
+describe('anul abia început (promptul 55)', () => {
+  const inceput: DateAnual = { vanzari: [], comenzi: [], recoltari: [], investitii: [], butasi: [], culegatori: [], clienti: [], cheltuieli: [cheltuiala('2027-01-05', 'Combustibil', 50)] }
+
+  it('o singură cheltuială pe 5 ianuarie: nu cere cheltuiala la Curent', () => {
+    const calitate = calitateDate(inceput, calculeazaRaport(inceput, perioadaAn(2027)))
+    expect(calitate.probleme.map((problema) => problema.cheie)).not.toContain('fara_curent')
+    expect(calitate.completa).toBe(true)
+  })
+
+  it('după prima vânzare din an, o cere din nou', () => {
+    const cuVanzare = { ...inceput, vanzari: [vanzare('2027-01-10', 5, 30)] }
+    const calitate = calitateDate(cuVanzare, calculeazaRaport(cuVanzare, perioadaAn(2027)))
+    expect(calitate.probleme.map((problema) => problema.cheie)).toContain('fara_curent')
+  })
+})

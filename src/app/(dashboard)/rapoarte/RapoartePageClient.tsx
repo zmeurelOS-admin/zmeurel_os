@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { AppShell } from '@/components/app/AppShell'
 import { Button, EmptyState, FileDesktop, ListRow, Segments, StatHero, StatTile, kitTextAdaptiv as kitText } from '@/components/kit'
 import { BaniDesktop } from '@/components/rapoarte/BaniDesktop'
+import { PerioadaGoala } from '@/components/rapoarte/PerioadaGoala'
 import { ExportRaportSheet } from '@/components/rapoarte/ExportRaportSheet'
 import { RaportGol } from '@/components/rapoarte/RaportGol'
 import { useProgresParcele } from '@/components/parcele/useTotalEstimari'
@@ -15,6 +16,7 @@ import type { IesireMagazieParcela } from '@/lib/rapoarte/profit-parcela'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
+import { starePerioada, type DatePerioada } from '@/lib/rapoarte/perioada-goala'
 import { formatKg, formatLei, formatNumber } from '@/lib/format-ro'
 import {
   luniRaport,
@@ -104,8 +106,10 @@ export function RapoartePageClient({
   magazieMiscari = [],
   iesiriParcele = [],
   cheltuieliMagazie = [],
+  comenziLivrate = [],
 }: {
   date: DateRaport
+  comenziLivrate?: DatePerioada['comenzi']
   magazieMiscari?: readonly MiscareStoc[]
   /** Ieșirile din Magazie cu parcela aplicării (profitul estimat pe parcelă, desktop). */
   iesiriParcele?: readonly IesireMagazieParcela[]
@@ -138,7 +142,13 @@ export function RapoartePageClient({
     [magazieMiscari, perioada],
   )
 
-  const faraDate = [date.recoltari, date.vanzari, date.cheltuieli, date.butasi, date.investitii].every((lista) => lista.length === 0)
+  const stare = useMemo(
+    () => (perioada && azi ? starePerioada({ ...date, comenzi: comenziLivrate }, perioada, azi) : null),
+    [azi, comenziLivrate, date, perioada],
+  )
+  const faraDate = stare !== null && stare.ultimulAn === null
+  const anCuDate = stare?.goala ? stare.ultimulAn : null
+  const perioadaGoala = anCuDate !== null && perioada ? <PerioadaGoala cand={perioada.eticheta} ultimulAn={anCuDate} /> : null
 
   let randuri: React.ReactNode
   if (lista === 'parcele') {
@@ -232,6 +242,7 @@ export function RapoartePageClient({
           cheltuieliMagazie={cheltuieliMagazie}
           progres={progres}
           onExporturi={() => setExportOpen(true)}
+          perioadaGoala={perioadaGoala}
         />
       ) : null}
       {faraDate ? (
@@ -251,8 +262,11 @@ export function RapoartePageClient({
           onValueChange={setTip}
         />
 
+        {perioadaGoala}
         {sumar && perioada ? (
           <>
+            {perioadaGoala ? null : (
+            <>
             <StatHero
               label={`Profit ${perioada.eticheta}`}
               value={(sumar.profit < 0 ? '− ' : '') + formatNumber(Math.abs(sumar.profit))}
@@ -283,6 +297,8 @@ export function RapoartePageClient({
             ) : null}
 
             <GraficLuni luni={luni} />
+            </>
+            )}
 
             <ListRow
               avatar={false}

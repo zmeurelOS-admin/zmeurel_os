@@ -7,9 +7,10 @@ import { Download } from 'lucide-react'
 import { AppShell } from '@/components/app/AppShell'
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
 import { Button, EmptyState, FileDesktop, NavigarePerioada } from '@/components/kit'
-import { RaportAnual } from '@/components/rapoarte/anual/RaportAnual'
+import { AlegePerioadaTelefon, RaportAnual } from '@/components/rapoarte/anual/RaportAnual'
 import { RaportAnualDesktop, SezonDesktop } from '@/components/rapoarte/anual/RaportAnualDesktop'
 import { PeParceleDesktop } from '@/components/rapoarte/anual/PeParceleDesktop'
+import { PerioadaGoala } from '@/components/rapoarte/PerioadaGoala'
 import { RaportGol } from '@/components/rapoarte/RaportGol'
 import { usePeParcele } from '@/components/rapoarte/anual/usePeParcele'
 import { ProfitAniTelefon } from '@/components/rapoarte/ProfitAniTelefon'
@@ -32,6 +33,7 @@ import {
   type DateAnual,
   type PerioadaAnual,
 } from '@/lib/rapoarte/anual'
+import { starePerioada } from '@/lib/rapoarte/perioada-goala'
 import type { ImpartireComune } from '@/lib/rapoarte/profit-parcela'
 import { toast } from '@/lib/ui/toast'
 import { useTodayIso } from '@/lib/ui/use-today-iso'
@@ -89,10 +91,13 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
     trackEvent({ eventName: 'export_raport', moduleName: 'rapoarte', status: 'success', metadata: { format: 'pdf', reportType: `raport_anual_${raport.perioada.tip}` } })
   }, [azi, calitate, farmName, impartire, profitParcele, raport, recomandari])
 
+  const stare = useMemo(() => (date && perioada && azi ? starePerioada(date, perioada, azi) : null), [azi, date, perioada])
   /** Ferma fără nimic notat: fără șirul de zerouri și fără „date incomplete”. */
-  const faraDate = Boolean(date) && [date?.recoltari, date?.vanzari, date?.comenzi, date?.cheltuieli, date?.investitii, date?.butasi].every((lista) => !lista?.length)
+  const faraDate = stare !== null && stare.ultimulAn === null
+  /** Perioada aleasă e goală, dar alte date există: mesaj și drum spre ele, nu un rezultat de 0 lei. */
+  const anCuDate = stare?.goala ? stare.ultimulAn : null
 
-  const gata = Boolean(raport && calitate && perioada && !parceleSeIncarca && !faraDate)
+  const gata = Boolean(raport && calitate && perioada && !parceleSeIncarca && !faraDate && anCuDate === null)
 
   return (
     <AppShell
@@ -152,6 +157,11 @@ export function RaportAnualPageClient({ date }: { date: DateAnual | null }) {
       ) : faraDate ? (
         <ScreenBody>
           <RaportGol />
+        </ScreenBody>
+      ) : anCuDate !== null && perioada ? (
+        <ScreenBody className="space-y-3.5">
+          {esteDesktop ? null : <AlegePerioadaTelefon perioada={perioada} onPerioada={schimbaPerioada} anCurent={anCurent} />}
+          <PerioadaGoala cand={`în ${perioada.tip === 'an' ? perioada.an : perioada.eticheta}`} ultimulAn={anCuDate} />
         </ScreenBody>
       ) : raport && calitate && perioada ? (
         esteDesktop ? (

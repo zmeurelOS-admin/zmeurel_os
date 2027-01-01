@@ -31,6 +31,8 @@ export interface BaniDesktopProps {
   progres?: ReadonlyMap<string, TotalEstimari>
   /** Deschide exporturile existente (raportul perioadei, registrul de tratamente). */
   onExporturi: () => void
+  /** Perioada fără nimic notat (promptul 55): mesajul ține locul cifrelor; registrul, butașii și exporturile rămân. */
+  perioadaGoala?: React.ReactNode
 }
 
 /**
@@ -39,7 +41,7 @@ export interface BaniDesktopProps {
  * neîmpărțite pe parcele”), totalurile registrului de încasări și plăți (ecranul lui e `/rapoarte/registru`), sezonul de butași, pe culegători / clienți și
  * „Registre și exporturi”. Un tablou: corpul derulează ca un singur panou (`CorpDesktop derulare`).
  */
-export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, cheltuieliMagazie, progres, onExporturi }: BaniDesktopProps) {
+export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, cheltuieliMagazie, progres, onExporturi, perioadaGoala }: BaniDesktopProps) {
   const esteDesktop = useEsteDesktop()
   const perioada = useMemo(() => perioadaRaport(tip, azi, date.recoltari), [azi, date.recoltari, tip])
   const sumar = useMemo(() => sumarRaport(date, perioada), [date, perioada])
@@ -96,6 +98,8 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
   return (
     <CorpDesktop derulare>
       <div className="space-y-3.5 px-5 py-4">
+        {perioadaGoala ?? (
+        <>
         <section aria-label={`Cifrele ${perioada.eticheta}`} className="grid grid-cols-5 gap-3">
           <PlacaCifra ton="principal" valoare={formatLei(sumar.incasat)} eticheta={`Venit ${perioada.eticheta}`} />
           <PlacaCifra valoare={formatLei(sumar.cheltuieli)} eticheta="Cheltuieli" />
@@ -178,6 +182,8 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
             </p>
           </CasetaFisa>
         </div>
+        </>
+        )}
 
         <div className="grid gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <CasetaFisa
@@ -240,7 +246,9 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
           </CasetaFisa>
         </div>
 
-        <div className="grid gap-3.5 xl:grid-cols-3">
+        <div className={cn('grid gap-3.5', perioadaGoala ? null : 'xl:grid-cols-3')}>
+          {perioadaGoala ? null : (
+          <>
           <CasetaFisa titlu="Pe culegători" padding={false}>
             <TabelMic
               eticheta="Pe culegători"
@@ -268,6 +276,8 @@ export function BaniDesktop({ azi, tip, date, magazieMiscari, iesiriParcele, che
               ]}
             />
           </CasetaFisa>
+          </>
+          )}
           <CasetaFisa titlu="Registre și exporturi" className="scroll-mt-4">
             <div id="registre" className="grid gap-2">
               <p className={cn('text-fg-muted', dText.secundar)}>Raportul perioadei și registrul de tratamente (ANSVSA), în Excel sau PDF.</p>

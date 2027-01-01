@@ -7,7 +7,7 @@ export default async function RapoartePage() {
   const supabase = await createClient()
 
   // Listele întregi, pe pagini: dintr-o listă tăiată ies totaluri greșite. O citire picată dă ecranul de eroare, nu zerouri.
-  const [recoltari, vanzari, cheltuieli, parcele, culegatori, clienti, butasi, investitii] = await Promise.all([
+  const [recoltari, vanzari, cheltuieli, parcele, culegatori, clienti, butasi, investitii, comenziLivrate] = await Promise.all([
     citesteTot((de, pana) =>
       supabase
         .from('recoltari')
@@ -57,6 +57,10 @@ export default async function RapoartePage() {
         .order('id', { ascending: true })
         .range(de, pana),
     ),
+    // Doar ca să știm dacă perioada are ceva (promptul 55): o livrare fără bani încă nu face perioada goală.
+    citesteTot((de, pana) =>
+      supabase.from('comenzi').select('status,data_livrare,data_comanda').eq('status', 'livrata').order('id', { ascending: true }).range(de, pana),
+    ),
   ])
 
   // Magazia (promptul 28) și parcela fiecărei ieșiri (promptul 35, §8): pentru linia „Tratamente: X lei” și profitul
@@ -69,6 +73,7 @@ export default async function RapoartePage() {
       magazieMiscari={magazieMiscari}
       iesiriParcele={iesiriParcele}
       cheltuieliMagazie={cheltuieliMagazie}
+      comenziLivrate={comenziLivrate}
       date={{ recoltari, vanzari, cheltuieli, parcele, culegatori, clienti, butasi, investitii }}
     />
   )
