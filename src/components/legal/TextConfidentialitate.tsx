@@ -53,6 +53,7 @@ export function TextConfidentialitate({ operator }: { operator: Operator | null 
           <li>Dacă ești operator în ferma altcuiva, ce ai notat rămâne în fermă și după ce îți ștergi contul.</li>
           <li>Vizitele numărate: cel mult 12 luni. Ce ține de contul tău, cât ai contul.</li>
           <li>Erorile tehnice: cel mult 90 de zile.</li>
+          <li>Conversațiile cu asistentul AI: se șterg după 90 de zile.</li>
           <li>Codul din adresa de internet, la conturile și demo-urile noi: cel mult 3 zile.</li>
           <li>Demo-ul e cu date de probă. Nu pune în el date adevărate.</li>
         </Lista>

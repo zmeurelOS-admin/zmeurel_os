@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const apeluri: string[] = []
 const zile: unknown[] = []
 let raspunsuri: Record<string, { data: unknown; error: unknown }> = {}
-const stergere = vi.fn(async () => ({ error: null }))
+const stergere = vi.fn(async (): Promise<{ error: unknown; count: number | null }> => ({ error: null, count: 0 }))
+const filtre: Array<[string, string, string]> = []
 
 vi.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdmin: () => ({
@@ -15,9 +16,11 @@ vi.mock('@/lib/supabase/admin', () => ({
       return raspuns
     },
     from: (tabel: string) => ({
+      // Doar `lt` există: un alt filtru (sau niciunul) face testul să pice.
       delete: () => ({
-        lt: () => {
+        lt: (coloana: string, valoare: string) => {
           apeluri.push(`delete:${tabel}`)
+          filtre.push([tabel, coloana, valoare])
           return stergere()
         },
       }),
@@ -40,6 +43,7 @@ describe('/api/cron/admin-metrics-daily', () => {
     zile.length = 0
     captureApiError.mockClear()
     stergere.mockClear()
+    filtre.length = 0
     vi.stubEnv('CRON_SECRET', 'secret-de-test')
   })
   afterEach(() => {
@@ -116,12 +120,22 @@ describe('/api/cron/admin-metrics-daily', () => {
     expect(captureApiError).not.toHaveBeenCalled()
   })
 
-  it('nu șterge nicio conversație AI', async () => {
+  it('șterge doar din ai_conversations, doar ce e mai vechi de 90 de zile, și spune câte', async () => {
     raspunsuri = { curata_masurarea: curatat, refresh_tenant_metrics_daily: scris }
+    stergere.mockResolvedValueOnce({ error: null, count: 144 })
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2027-01-01T03:00:00Z'))
     const raspuns = await GET(cerere())
-    expect((await raspuns.json()).conversatiiAi).toEqual({ ok: true, motiv: 'oprit' })
-    expect(stergere).not.toHaveBeenCalled()
-    expect(apeluri.filter((apel) => apel.startsWith('delete:'))).toEqual([])
+    expect((await raspuns.json()).conversatiiAi).toEqual({ ok: true, sterse: 144 })
+    expect(apeluri.filter((apel) => apel.startsWith('delete:'))).toEqual(['delete:ai_conversations'])
+    expect(filtre).toEqual([['ai_conversations', 'created_at', '2026-10-03T03:00:00.000Z']])
+  })
+
+  it('o eroare la ștergerea conversațiilor: 500, raportată cu pasul', async () => {
+    raspunsuri = { curata_masurarea: curatat, refresh_tenant_metrics_daily: scris }
+    stergere.mockResolvedValueOnce({ error: { message: 'boom' }, count: null })
+    expect((await GET(cerere())).status).toBe(500)
+    expect(pasiRaportati()).toEqual(['conversatii_ai'])
   })
 
   it('fără secret nu atinge baza', async () => {

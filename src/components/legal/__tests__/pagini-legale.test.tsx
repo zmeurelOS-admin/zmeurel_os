@@ -33,10 +33,11 @@ describe('textele', () => {
     expect(OPERATOR).toBeNull()
   })
 
-  it('nu promite un termen de ștergere pentru demo și conversațiile AI', () => {
+  it('termenul conversațiilor AI e scris (cronul îl respectă); pentru demo nu promite niciunul', () => {
     const { container } = render(<TextConfidentialitate operator={null} />)
     const text = container.textContent ?? ''
-    expect(text).not.toMatch(/90 de zile[^.]*(conversa|demo)|(conversa|demo)[^.]*(90 de zile|după o zi|24 de ore)/i)
+    expect(text).toContain('Conversațiile cu asistentul AI: se șterg după 90 de zile.')
+    expect(text).not.toMatch(/90 de zile[^.]*demo|demo[^.]*(90 de zile|după o zi|24 de ore)/i)
   })
 
   it('numărarea vizitelor: interes legitim, un singur buton, nimic despre acord', () => {

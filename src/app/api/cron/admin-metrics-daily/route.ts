@@ -10,11 +10,10 @@ export const runtime = 'nodejs'
 const RUTA = '/api/cron/admin-metrics-daily'
 
 /**
- * Ștergerea conversațiilor AI mai vechi de 90 de zile e **oprită** (promptul 52). N-a rulat niciodată, fiindcă
- * metricile picau înaintea ei, iar rândurile șterse nu se mai pot recupera: o pornește doar un „da” explicit al
- * lui Andrei. Până atunci nu se șterge nimic.
+ * Conversațiile AI mai vechi de 90 de zile se șterg, la toate fermele (aprobat de Andrei la promptul 54). Termenul e
+ * scris în Confidențialitate. Cronul nu șterge conversații din alt motiv și nu atinge alt tabel.
  */
-const STERGE_CONVERSATIILE_AI: boolean = false
+const ZILE_CONVERSATII_AI = 90
 
 type Supabase = ReturnType<typeof getSupabaseAdmin>
 
@@ -68,12 +67,11 @@ async function scrieMetricile(supabase: Supabase) {
 }
 
 async function stergeConversatiileVechi(supabase: Supabase) {
-  if (!STERGE_CONVERSATIILE_AI) return { ok: true as const, motiv: 'oprit' as const }
   try {
-    const limita = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
-    const { error } = await supabase.from('ai_conversations').delete().lt('created_at', limita)
+    const limita = new Date(Date.now() - ZILE_CONVERSATII_AI * 24 * 60 * 60 * 1000).toISOString()
+    const { error, count } = await supabase.from('ai_conversations').delete({ count: 'exact' }).lt('created_at', limita)
     if (error) return raporteaza(error, 'conversatii_ai')
-    return { ok: true as const }
+    return { ok: true as const, sterse: count ?? 0 }
   } catch (error) {
     return raporteaza(error, 'conversatii_ai')
   }

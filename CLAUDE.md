@@ -174,7 +174,7 @@ Events are stored in `public.analytics_events`. Key columns: `event_name`, `modu
 Toate orele sunt UTC (România = UTC+2 iarna, UTC+3 vara):
 
 - `06:00 zilnic` — sincronizarea contactelor Google (`/api/cron/sync-google-contacts`)
-- `03:00 zilnic` — metricile și curățarea măsurării (`/api/cron/admin-metrics-daily`, promptul 52). Patru pași independenți, fiecare cu eroarea lui, 500 dacă pică vreunul: `curata_masurarea()`, `curata_incercarile_de_cont()` (promptul 53), `refresh_tenant_metrics_daily` pentru **ziua de ieri, după ora României**, și ștergerea conversațiilor AI mai vechi de 90 de zile, **oprită** (`STERGE_CONVERSATIILE_AI`; o pornește doar un „da” al lui Andrei). Metricile au nevoie de migrarea `20261231100000` (neaplicată la scriere); zilele lipsă din iunie 2026 nu se completează. Panoul `/admin/analytics` doar citește
+- `03:00 zilnic` — metricile și curățarea măsurării (`/api/cron/admin-metrics-daily`, promptul 52). Patru pași independenți, fiecare cu eroarea lui, 500 dacă pică vreunul: `curata_masurarea()`, `curata_incercarile_de_cont()` (promptul 53), `refresh_tenant_metrics_daily` pentru **ziua de ieri, după ora României**, și ștergerea conversațiilor AI mai vechi de 90 de zile (promptul 54; doar `ai_conversations`, la toate fermele; răspunsul spune câte; termenul e în Confidențialitate). Metricile au nevoie de migrarea `20261231100000` (neaplicată la scriere); zilele lipsă din iunie 2026 nu se completează. Panoul `/admin/analytics` doar citește
 - `04:00 luni` — rezumatul săptămânal pentru fermieri (`/api/cron/farmer-weekly-summary`)
 - `04:30 luni` — verificarea documentelor legale (`/api/cron/farmer-legal-docs-check`)
 - `05:00 zilnic` — mementourile de livrare pentru butași (`/api/cron/butasi-delivery-reminders`)
@@ -290,6 +290,6 @@ Fixed in audit sprint:
 - Structured extraction din AI chat nu mai sare peste fallback-ul deterministic când `generateObject` eșuează.
 - Voice input oferă acum feedback clar la erori, timeout de 15 secunde și ascunde microfonul pe browsere fără suport.
 - Date sensibile (`telefon`, `pret_negociat_lei_kg`) nu mai sunt trimise către model în canonical candidates.
-- `ai_conversations` **nu** se curăță: ștergerea după 90 de zile există în cron, dar e oprită (promptul 52).
+- `ai_conversations` se curăță după 90 de zile, în cronul de la 03:00 (promptul 54).
 - `activitati_extended` și `parcele_extended` au fost reîmprospătate pentru a include coloanele noi din schema curentă.
 - Sistemul dual de contabilizare din `miscari_stoc` este documentat, iar ajustările manuale populează coerent atât `cantitate_kg`, cât și `cantitate_cal1` / `cantitate_cal2`.
