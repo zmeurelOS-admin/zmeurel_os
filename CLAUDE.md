@@ -198,6 +198,10 @@ Toate orele sunt UTC (România = UTC+2 iarna, UTC+3 vara):
 
 Migrarea `20270101100000_produs_activ_fara_acte.sql` (neaplicată la scriere): un produs poate fi activ fără acte; `association_listed = true` le cere în continuare. Magazinul public (`/magazin/<ferma>`) și `POST /api/shop/order` le cer din aplicație (`fermaAreActeComplete`, `src/lib/shop/acte-complete.ts`), deci **întâi aplicația publicată, apoi migrarea**. Un loc public nou care arată produse cheamă aceeași verificare.
 
+### Cifrele platformei (promptul 54)
+
+Demo-urile și conturile `@example.test` nu se numără nici în `refresh_tenant_metrics_daily`, nici în `/admin/analytics`. Sursa unică e `statistica_numarate()` (migrarea `20270101110000_cifre_fara_demo.sql`, neaplicată la scriere; doar service role; se citește pe pagini, `order by fel, id`). Regula de email e `email_de_proba`, aceeași cu `esteEmailDemo` plus `example.test` (`migrare-cifre-54.test.ts`): un domeniu demo nou se adaugă în amândouă. Fără migrare, panoul numără ca înainte și spune asta. Nu se scrie în `tenants`, iar zilele deja calculate rămân.
+
 ### Database Migrations
 
 Migrations live in `supabase/migrations/` as `.sql` files. Run them manually in the Supabase dashboard SQL editor or via the Supabase CLI. The generated TypeScript types are in `src/types/supabase.ts`.

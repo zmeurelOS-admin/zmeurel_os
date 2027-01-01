@@ -1,14 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { citesteTot, rpcPePagini } from '@/lib/supabase/toate-randurile'
 import type { Database } from '@/types/supabase'
 
 export type AnalyticsPeriod = '7d' | '30d' | '90d'
-export type DemoSegment = 'all' | 'exclude_demo' | 'demo_only'
 export type AiRange = '7d' | '30d'
 
 export interface AnalyticsDashboardParams {
   period: AnalyticsPeriod
-  demo: DemoSegment
   aiRange: AiRange
   aiFlow: string | null
   aiDecisionMode: string | null
@@ -86,64 +85,62 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out
 }
 
-async function countProfilesInRange(
-  admin: AdminClient,
-  start: string,
-  end: string
-): Promise<number> {
-  const { count, error } = await admin
-    .from('profiles')
-    .select('id', { count: 'exact', head: true })
-    .eq('exclude_from_analytics', false)
-    .gte('created_at', start)
-    .lte('created_at', end)
-  if (error) return 0
-  return count ?? 0
+type Numarate = { ferme: Set<string>; conturi: Set<string> }
+
+/**
+ * Fermele și conturile care se numără (promptul 54, §5): fără demo-uri și `@example.test`, aceeași sursă ca
+ * `refresh_tenant_metrics_daily`. `null` = baza nu are încă migrarea `20270101110000`.
+ */
+async function citesteNumarate(admin: AdminClient): Promise<{ numarate: Numarate | null; eroare: string | null }> {
+  const { data, error } = await rpcPePagini<{ fel: string; id: string }>(
+    () => admin.rpc('statistica_numarate'),
+    [
+      ['fel', true],
+      ['id', true],
+    ],
+  )
+  if (error) {
+    const lipsa = error.code === 'PGRST202' || error.code === '42883'
+    return { numarate: null, eroare: lipsa ? null : (error.message ?? 'statistica_numarate a picat') }
+  }
+  const randuri = (data ?? []) as Array<{ fel: string; id: string }>
+  const alese = (fel: string) => new Set(randuri.filter((r) => r.fel === fel).map((r) => r.id))
+  return { numarate: { ferme: alese('ferma'), conturi: alese('cont') }, eroare: null }
 }
 
-async function countTenantsInRange(
-  admin: AdminClient,
-  start: string,
-  end: string,
-  demo: DemoSegment
-): Promise<number> {
-  const base = admin
-    .from('tenants')
-    .select('id', { count: 'exact', head: true })
-    .eq('exclude_from_analytics', false)
-    .gte('created_at', start)
-    .lte('created_at', end)
-  const q =
-    demo === 'exclude_demo'
-      ? base.eq('is_demo', false)
-      : demo === 'demo_only'
-        ? base.eq('is_demo', true)
-        : base
-  const { count } = await q
-  return count ?? 0
+const inInterval = (createdAt: string | null, start: string, end: string) => {
+  if (!createdAt) return false
+  const t = Date.parse(createdAt)
+  return t >= Date.parse(start) && t <= Date.parse(end)
 }
 
-async function listTenantIdsInRange(
-  admin: AdminClient,
-  start: string,
-  end: string,
-  demo: DemoSegment
-): Promise<string[]> {
-  const base = admin
-    .from('tenants')
-    .select('id')
-    .eq('exclude_from_analytics', false)
-    .gte('created_at', start)
-    .lte('created_at', end)
-  const q =
-    demo === 'exclude_demo'
-      ? base.eq('is_demo', false)
-      : demo === 'demo_only'
-        ? base.eq('is_demo', true)
-        : base
-  const { data, error } = await q
-  if (error || !data) return []
-  return data.map((r) => r.id)
+const COLOANE_EVENIMENT = 'user_id, tenant_id, module, event_name, status, created_at, event_data, page_url'
+
+/** Doar evenimentele fermelor numărate, pe pagini: cele ale demo-urilor sunt marea majoritate și nu se mai citesc. */
+async function citesteEvenimentele(admin: AdminClient, deLa: string, numarate: Numarate | null): Promise<RawAnalyticsEvent[]> {
+  if (!numarate) {
+    const { data } = await admin
+      .from('analytics_events')
+      .select(COLOANE_EVENIMENT)
+      .gte('created_at', deLa)
+      .order('created_at', { ascending: false })
+    return (data ?? []) as unknown as RawAnalyticsEvent[]
+  }
+  const toate: RawAnalyticsEvent[] = []
+  for (const part of chunk([...numarate.ferme], 100)) {
+    const randuri = await citesteTot<Record<string, unknown>>((de, pana) =>
+      admin
+        .from('analytics_events')
+        .select(`id, ${COLOANE_EVENIMENT}`)
+        .in('tenant_id', part)
+        .gte('created_at', deLa)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(de, pana),
+    )
+    toate.push(...(randuri as unknown as RawAnalyticsEvent[]))
+  }
+  return toate.sort((a, b) => b.created_at.localeCompare(a.created_at))
 }
 
 async function countDistinctTenantsWithParcele(
@@ -244,24 +241,9 @@ function routeToModuleName(path: string | null): string | null {
   return MODULE_ROUTE_ALIASES[segment] ?? segment
 }
 
-function tenantAllowed(tenantId: string | null, demo: DemoSegment, demoMap: Map<string, boolean>): boolean {
-  if (!tenantId) return false
-  if (demo === 'all') return true
-  const isDemo = demoMap.get(tenantId) ?? false
-  if (demo === 'exclude_demo') return !isDemo
-  return isDemo
-}
-
-/** Include în dashboard admin: respectă filtrul demo + exclude conturi/ferme de test (E2E etc.). */
-function tenantInDashboardAnalytics(
-  tenantId: string | null,
-  demo: DemoSegment,
-  demoMap: Map<string, boolean>,
-  excludeMap: Map<string, boolean>
-): boolean {
-  if (!tenantId) return false
-  if (excludeMap.get(tenantId)) return false
-  return tenantAllowed(tenantId, demo, demoMap)
+/** Doar fermele numărate (`excludeMap`: demo-uri, `@example.test` și cele marcate să nu se numere). */
+function tenantInDashboardAnalytics(tenantId: string | null, excludeMap: Map<string, boolean>): boolean {
+  return Boolean(tenantId) && !excludeMap.get(tenantId as string)
 }
 
 export interface FunnelStep {
@@ -305,7 +287,8 @@ export interface InsightItem {
 export interface LoadAnalyticsDashboardResult {
   bounds: ReturnType<typeof getPeriodBounds>
   period: AnalyticsPeriod
-  demo: DemoSegment
+  /** `false` = baza nu are încă migrarea `20270101110000`: cifrele includ demo-urile. */
+  faraDemo: boolean
   metricsError: string | null
   tenantMetricsRows: Array<{
     date: string
@@ -344,7 +327,6 @@ export interface LoadAnalyticsDashboardResult {
   }
   blockages: {
     tenantsNoParcelNonDemo: number
-    demoTenants: number
     inactiveNonDemo7d: number
     topFormAbandon: Array<{ module: string; abandoned: number; opened: number }>
   }
@@ -354,7 +336,6 @@ export interface LoadAnalyticsDashboardResult {
   events30d: RawAnalyticsEvent[]
   totalUsers: number
   totalTenants: number
-  demoTenantsTotal: number
   inactiveTenantsPreview: Array<{
     id: string
     nume: string | null
@@ -371,8 +352,18 @@ export async function loadAnalyticsDashboardData(
   const { currentStart, currentEnd, prevStart, prevEnd } = bounds
   const maxEventDays = Math.max(periodDays(params.period), 90)
 
-  const [{ data: tenantsData, error: tenantsErr }, metricsRes] = await Promise.all([
-    admin.from('tenants').select('id, is_demo, created_at, nume_ferma, exclude_from_analytics'),
+  const [{ numarate, eroare: numarateErr }, tenants, profiles, metricsRes] = await Promise.all([
+    citesteNumarate(admin),
+    citesteTot<TenantLite>((de, pana) =>
+      admin
+        .from('tenants')
+        .select('id, is_demo, created_at, nume_ferma, exclude_from_analytics')
+        .order('id', { ascending: true })
+        .range(de, pana),
+    ),
+    citesteTot<{ id: string; created_at: string | null; exclude_from_analytics: boolean | null }>((de, pana) =>
+      admin.from('profiles').select('id, created_at, exclude_from_analytics').order('id', { ascending: true }).range(de, pana),
+    ),
     admin
       .from('tenant_metrics_daily')
       .select(
@@ -382,76 +373,45 @@ export async function loadAnalyticsDashboardData(
       .limit(30),
   ])
 
-  const metricsError = tenantsErr?.message ?? metricsRes.error?.message ?? null
-  const tenantRows = (tenantsData ?? []) as TenantLite[]
-  const demoMap = new Map<string, boolean>()
-  const excludeMap = new Map<string, boolean>()
-  for (const t of tenantRows) {
-    demoMap.set(t.id, Boolean(t.is_demo))
-    excludeMap.set(t.id, Boolean(t.exclude_from_analytics))
-  }
+  const metricsError = numarateErr ?? metricsRes.error?.message ?? null
+  const tenantRows = tenants.map((t) =>
+    numarate ? { ...t, exclude_from_analytics: !numarate.ferme.has(t.id) } : t,
+  )
+  const excludeMap = new Map(tenantRows.map((t) => [t.id, Boolean(t.exclude_from_analytics)]))
+  const fermeNumarate = tenantRows.filter((t) => !t.exclude_from_analytics)
+  const conturiNumarate = profiles.filter((p) => (numarate ? numarate.conturi.has(p.id) : !p.exclude_from_analytics))
 
-  const [
-    signupsCurrent,
-    signupsPrev,
-    tenantsNewCurrent,
-    tenantsNewPrev,
-    cohortIds,
-  ] = await Promise.all([
-    countProfilesInRange(admin, currentStart, currentEnd),
-    countProfilesInRange(admin, prevStart, prevEnd),
-    countTenantsInRange(admin, currentStart, currentEnd, params.demo),
-    countTenantsInRange(admin, prevStart, prevEnd, params.demo),
-    listTenantIdsInRange(admin, currentStart, currentEnd, params.demo),
-  ])
+  const signupsCurrent = conturiNumarate.filter((p) => inInterval(p.created_at, currentStart, currentEnd)).length
+  const signupsPrev = conturiNumarate.filter((p) => inInterval(p.created_at, prevStart, prevEnd)).length
+  const cohortIds = fermeNumarate.filter((t) => inInterval(t.created_at, currentStart, currentEnd)).map((t) => t.id)
+  const tenantsNewCurrent = cohortIds.length
+  const tenantsNewPrev = fermeNumarate.filter((t) => inInterval(t.created_at, prevStart, prevEnd)).length
+  const totalUsers = conturiNumarate.length
+  const totalTenants = fermeNumarate.length
 
   const [withParcel, withOp] = await Promise.all([
     countDistinctTenantsWithParcele(admin, cohortIds),
     countDistinctTenantsWithOperations(admin, cohortIds),
   ])
 
-  const withParcelCreatedInPeriod =
-    params.demo === 'all'
-      ? await countDistinctTenantsWithParceleCreatedInRange(admin, cohortIds, currentStart, currentEnd)
-      : null
+  const withParcelCreatedInPeriod = await countDistinctTenantsWithParceleCreatedInRange(
+    admin,
+    cohortIds,
+    currentStart,
+    currentEnd,
+  )
 
-  const [{ count: totalUsers }, { count: totalTenants }, { count: demoTenantsTotal }] = await Promise.all([
-    admin.from('profiles').select('id', { count: 'exact', head: true }).eq('exclude_from_analytics', false),
-    admin.from('tenants').select('id', { count: 'exact', head: true }).eq('exclude_from_analytics', false),
-    admin
-      .from('tenants')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_demo', true)
-      .eq('exclude_from_analytics', false),
-  ])
-
-  const lookbackIso = eventsLookbackIso(maxEventDays)
-  const { data: rawEvents, error: evErr } = await admin
-    .from('analytics_events')
-    .select('user_id, tenant_id, module, event_name, status, created_at, event_data, page_url')
-    .gte('created_at', lookbackIso)
-    .order('created_at', { ascending: false })
-
-  if (evErr) {
-    // continue with empty
-  }
-
-  const allEvents = (rawEvents ?? []) as unknown as RawAnalyticsEvent[]
+  const allEvents = await citesteEvenimentele(admin, eventsLookbackIso(maxEventDays), numarate)
 
   const filterEv = (e: RawAnalyticsEvent) =>
-    tenantInDashboardAnalytics(e.tenant_id, params.demo, demoMap, excludeMap) &&
-    e.created_at >= currentStart &&
-    e.created_at <= currentEnd
+    tenantInDashboardAnalytics(e.tenant_id, excludeMap) && e.created_at >= currentStart && e.created_at <= currentEnd
 
   const eventsInPeriod = allEvents.filter(filterEv)
 
   const activeTenantIds7d = new Set<string>()
-  const activeTenantIds7dAll = new Set<string>()
   const sevenAgo = eventsLookbackIso(7)
   for (const e of allEvents) {
     if (e.tenant_id && excludeMap.get(e.tenant_id)) continue
-    if (e.created_at >= sevenAgo && e.tenant_id) activeTenantIds7dAll.add(e.tenant_id)
-    if (!tenantAllowed(e.tenant_id, params.demo, demoMap)) continue
     if (e.created_at >= sevenAgo && e.tenant_id) activeTenantIds7d.add(e.tenant_id)
   }
 
@@ -464,7 +424,7 @@ export async function loadAnalyticsDashboardData(
   const users8to14 = new Set<string>()
   const users0to7 = new Set<string>()
   for (const e of allEvents) {
-    if (!e.user_id || !tenantInDashboardAnalytics(e.tenant_id, params.demo, demoMap, excludeMap)) continue
+    if (!e.user_id || !tenantInDashboardAnalytics(e.tenant_id, excludeMap)) continue
     const t = new Date(e.created_at).getTime()
     const seven = new Date(sevenAgo).getTime()
     const fourteen = new Date(fourteenAgo).getTime()
@@ -476,10 +436,6 @@ export async function loadAnalyticsDashboardData(
     if (users8to14.has(uid)) returning += 1
   }
 
-  const demoStartedDistinct = new Set(
-    eventsInPeriod.filter((e) => e.event_name === 'demo_started').map((e) => e.tenant_id).filter(Boolean)
-  ).size
-
   const activationRate =
     cohortIds.length > 0 ? ratio(withOp, cohortIds.length) : null
 
@@ -488,72 +444,42 @@ export async function loadAnalyticsDashboardData(
   const funnel: FunnelStep[] = []
   const funnelNotes: string[] = []
 
-  if (params.demo === 'all') {
-    const base = Math.max(signupsCurrent, 1)
-    funnel.push({
-      key: 'signups',
-      label: 'Conturi noi (profiles)',
-      count: signupsCurrent,
-      pctOfFirst: 100,
-      pctOfPrev: null,
-    })
-    funnel.push({
-      key: 'tenants',
-      label: 'Ferme noi (tenants) în perioadă',
-      count: tenantsNewCurrent,
-      pctOfFirst: ratio(tenantsNewCurrent, base) * 100,
-      pctOfPrev: ratio(tenantsNewCurrent, signupsCurrent) * 100,
-    })
-    funnel.push({
-      key: 'parcel',
-      label: 'Cu ≥1 parcelă (orice moment)',
-      count: withParcel,
-      pctOfFirst: ratio(withParcel, base) * 100,
-      pctOfPrev: ratio(withParcel, tenantsNewCurrent) * 100,
-    })
-    funnel.push({
-      key: 'ops',
-      label: 'Cu operațiune (recoltare / vânzare / activitate)',
-      count: withOp,
-      pctOfFirst: ratio(withOp, base) * 100,
-      pctOfPrev: ratio(withOp, withParcel) * 100,
-    })
-    funnelNotes.push(
-      'Pasul „Ferme noi” numără înregistrările în `tenants` (nu neapărat aceeași cohortă ca „Conturi noi”).'
-    )
-  } else {
-    const first = Math.max(tenantsNewCurrent, 1)
-    funnel.push({
-      key: 'tenants',
-      label:
-        params.demo === 'exclude_demo'
-          ? 'Ferme reale noi (non-demo) în perioadă'
-          : 'Ferme demo noi în perioadă',
-      count: tenantsNewCurrent,
-      pctOfFirst: 100,
-      pctOfPrev: null,
-    })
-    funnel.push({
-      key: 'parcel',
-      label: 'Cu ≥1 parcelă',
-      count: withParcel,
-      pctOfFirst: ratio(withParcel, first) * 100,
-      pctOfPrev: ratio(withParcel, tenantsNewCurrent) * 100,
-    })
-    funnel.push({
-      key: 'ops',
-      label: 'Cu operațiune',
-      count: withOp,
-      pctOfFirst: ratio(withOp, first) * 100,
-      pctOfPrev: ratio(withOp, withParcel) * 100,
-    })
-  }
+  const base = Math.max(signupsCurrent, 1)
+  funnel.push({
+    key: 'signups',
+    label: 'Conturi noi (profiles)',
+    count: signupsCurrent,
+    pctOfFirst: 100,
+    pctOfPrev: null,
+  })
+  funnel.push({
+    key: 'tenants',
+    label: 'Ferme noi (tenants) în perioadă',
+    count: tenantsNewCurrent,
+    pctOfFirst: ratio(tenantsNewCurrent, base) * 100,
+    pctOfPrev: ratio(tenantsNewCurrent, signupsCurrent) * 100,
+  })
+  funnel.push({
+    key: 'parcel',
+    label: 'Cu ≥1 parcelă (orice moment)',
+    count: withParcel,
+    pctOfFirst: ratio(withParcel, base) * 100,
+    pctOfPrev: ratio(withParcel, tenantsNewCurrent) * 100,
+  })
+  funnel.push({
+    key: 'ops',
+    label: 'Cu operațiune (recoltare / vânzare / activitate)',
+    count: withOp,
+    pctOfFirst: ratio(withOp, base) * 100,
+    pctOfPrev: ratio(withOp, withParcel) * 100,
+  })
+  funnelNotes.push(
+    'Pasul „Ferme noi” numără înregistrările în `tenants` (nu neapărat aceeași cohortă ca „Conturi noi”).'
+  )
 
-  if (withParcelCreatedInPeriod !== null) {
-    funnelNotes.push(
-      `Parcele create în aceeași perioadă (tenant cohort): ${withParcelCreatedInPeriod} tenanți (semnal separat de „≥1 parcelă”).`
-    )
-  }
+  funnelNotes.push(
+    `Parcele create în aceeași perioadă (tenant cohort): ${withParcelCreatedInPeriod} tenanți (semnal separat de „≥1 parcelă”).`
+  )
 
   const executive: ExecutiveKpi[] = [
     {
@@ -587,15 +513,8 @@ export async function loadAnalyticsDashboardData(
         tenantsNewPrev === 0
           ? 'fără bază anterioară'
           : `${tenantsNewPrev} anterior`,
-      help: 'Înregistrări noi în `tenants` în perioadă, cu filtrul demo activ.',
+      help: 'Înregistrări noi în `tenants` în perioadă.',
       state: 'ok',
-    },
-    {
-      key: 'demo_started',
-      label: 'Demo pornit (evenimente)',
-      value: demoStartedDistinct,
-      help: 'Tenanți distincți cu `demo_started` în perioadă; necesită tenant în context pentru a fi înregistrat.',
-      state: 'approx',
     },
     {
       key: 'activated',
@@ -614,7 +533,7 @@ export async function loadAnalyticsDashboardData(
       key: 'active_7d',
       label: 'Ferme active 7 zile',
       value: activeTenantIds7d.size,
-      help: 'Tenanți cu ≥1 eveniment în `analytics_events` în ultimele 7 zile (include navigare; respectă filtrul demo; exclude `exclude_from_analytics`).',
+      help: 'Tenanți cu ≥1 eveniment în `analytics_events` în ultimele 7 zile (include navigare; doar fermele numărate).',
       state: 'approx',
     },
     {
@@ -712,10 +631,10 @@ export async function loadAnalyticsDashboardData(
     }
   }
 
-  const inactiveNonDemo7d = nonDemoTenants.filter((t) => !activeTenantIds7dAll.has(t.id)).length
+  const inactiveNonDemo7d = nonDemoTenants.filter((t) => !activeTenantIds7d.has(t.id)).length
 
   const inactiveTenantsPreview = nonDemoTenants
-    .filter((t) => !activeTenantIds7dAll.has(t.id))
+    .filter((t) => !activeTenantIds7d.has(t.id))
     .map((t) => {
       const lastActivity = tenantLastActivity[t.id] ?? null
       const referenceTs = lastActivity
@@ -796,7 +715,7 @@ export async function loadAnalyticsDashboardData(
   return {
     bounds,
     period: params.period,
-    demo: params.demo,
+    faraDemo: numarate !== null,
     metricsError,
     tenantMetricsRows: rows,
     executive,
@@ -837,7 +756,6 @@ export async function loadAnalyticsDashboardData(
     },
     blockages: {
       tenantsNoParcelNonDemo,
-      demoTenants: demoTenantsTotal ?? 0,
       inactiveNonDemo7d,
       topFormAbandon: topFormAbandon.slice(0, 8),
     },
@@ -845,9 +763,8 @@ export async function loadAnalyticsDashboardData(
     eventsForFailure,
     raw7d,
     events30d,
-    totalUsers: totalUsers ?? 0,
-    totalTenants: totalTenants ?? 0,
-    demoTenantsTotal: demoTenantsTotal ?? 0,
+    totalUsers,
+    totalTenants,
     inactiveTenantsPreview,
   }
 }

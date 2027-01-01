@@ -178,7 +178,7 @@ export default defineConfig(({ mode }) => {
         'src/lib/supabase/queries/__tests__/incasari-butasi.test.ts',
         'src/lib/tenant/__tests__/destructive-cleanup.test.ts',
         'src/lib/tenant/__tests__/demo-cleanup.test.ts',
-        // Promptul 54: magazinul public cere actele; fișierele fermei.
+        // Promptul 54: cifrele fără demo; magazinul public cere actele; fișierele fermei.
         'src/lib/shop/__tests__/load-public-shop.test.ts',
         'src/lib/tenant/__tests__/fisiere-ferma.test.ts',
         'src/lib/tenant/__tests__/tenant-cache.test.ts',

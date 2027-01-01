@@ -182,9 +182,10 @@ export function AdminAnalyticsDashboardView({
               → <span className="font-medium text-[var(--agri-text)]">{data.bounds.currentEnd.slice(0, 10)}</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              Bază: `analytics_events`, `tenant_metrics_daily`, `tenant`/`profiles`/`parcele`. Conturi/ferme cu
-              `exclude_from_analytics` (ex. E2E `*@example.test`) sunt excluse din KPI-uri; demo-urile utilizatorilor
-              reali rămân dacă nu sunt marcate.
+              Bază: `analytics_events`, `tenant_metrics_daily`, `tenant`/`profiles`/`parcele`.{' '}
+              {data.faraDemo
+                ? 'Demo-urile, conturile @example.test și cele marcate să nu se numere nu intră în cifre.'
+                : 'Cifrele includ demo-urile până se aplică migrarea 20270101110000.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -205,20 +206,6 @@ export function AdminAnalyticsDashboardView({
                 active={params.period === '90d'}
               />
             </div>
-            <div className="hidden h-6 w-px bg-[var(--agri-border)] lg:block" aria-hidden />
-            <div className="flex flex-wrap gap-1.5">
-              <ControlLink href={buildAdminAnalyticsHref(params, { demo: 'all' })} label="Toate" active={params.demo === 'all'} />
-              <ControlLink
-                href={buildAdminAnalyticsHref(params, { demo: 'exclude_demo' })}
-                label="Fără demo"
-                active={params.demo === 'exclude_demo'}
-              />
-              <ControlLink
-                href={buildAdminAnalyticsHref(params, { demo: 'demo_only' })}
-                label="Doar demo"
-                active={params.demo === 'demo_only'}
-              />
-            </div>
             <AnalyticsRefreshButton />
           </div>
         </div>
@@ -237,8 +224,7 @@ export function AdminAnalyticsDashboardView({
           <p className="text-xs text-muted-foreground">
             Total platformă:{' '}
             <span className="font-medium text-[var(--agri-text)]">{formatNumber(data.totalUsers)}</span> utilizatori ·{' '}
-            <span className="font-medium text-[var(--agri-text)]">{formatNumber(data.totalTenants)}</span> ferme ·{' '}
-            <span className="font-medium text-[var(--agri-text)]">{formatNumber(data.demoTenantsTotal)}</span> demo.
+            <span className="font-medium text-[var(--agri-text)]">{formatNumber(data.totalTenants)}</span> ferme.
           </p>
         </section>
 
@@ -246,7 +232,7 @@ export function AdminAnalyticsDashboardView({
         <section className="space-y-4">
           <SectionTitle
             title="Funnel principal"
-            description="Cohortă: înregistrări noi în perioadă (tenants) — conversii între pași; compară cu „Conturi noi” doar când filtrul demo = „Toate”."
+            description="Cohortă: înregistrări noi în perioadă (tenants) — conversii între pași."
           />
           <div className="overflow-x-auto rounded-xl border border-[var(--agri-border)] bg-[var(--agri-surface)] shadow-sm">
             <Table>

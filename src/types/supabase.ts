@@ -5904,6 +5904,13 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: boolean
       }
+      statistica_numarate: {
+        Args: never
+        Returns: {
+          fel: string
+          id: string
+        }[]
+      }
       is_superadmin: { Args: { check_user_id?: string }; Returns: boolean }
       is_tenant_owner: { Args: { p_tenant: string }; Returns: boolean }
       list_association_farmer_legal_status: {
