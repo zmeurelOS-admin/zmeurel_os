@@ -33,7 +33,7 @@ import {
 } from '@/lib/dashboard/acasa'
 import type { ParcelDashboardState } from '@/lib/dashboard/engine'
 import { farmSettingsQueryKey, SAVE_ERROR_MESSAGE, saveFarmSettings, useFarmSettings } from '@/lib/farm-settings'
-import { dataLaFinal, formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
+import { cuAn, dataLaFinal, formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import type { ActivitateAgricola } from '@/lib/supabase/queries/activitati-agricole'
 import type { Comanda } from '@/lib/supabase/queries/comenzi'
 import type { Recoltare } from '@/lib/supabase/queries/recoltari'
@@ -157,6 +157,8 @@ export function Acasa({
   const cuButasi = afiseaza.comenzi_butasi && vanzariButasi.length > 0
   const peScurt = useMemo(() => sezonPeScurt(todayIso, recoltari, vanzari), [recoltari, todayIso, vanzari])
   const comenziFructe = comenziDeschiseCount(comenzi)
+  // În extrasezon, stocul rămas apare doar cât există (promptul 55).
+  const cuStoc = (sezon.stocKg ?? 0) > 0
 
   const answer = async (kind: 'da' | 'amana') => {
     if (answering) return
@@ -281,7 +283,7 @@ export function Acasa({
       }
     >
       {stare.ultimaRecoltare
-        ? `Ultima recoltare: ${dataLaFinal(stare.ultimaRecoltare)}. ${cuButasi ? 'Acasă va arăta butașii și lucrările.' : 'Acasă va arăta lucrările și ce ai de încasat.'}`
+        ? `Ultima recoltare: ${cuAn(dataLaFinal(stare.ultimaRecoltare), stare.ultimaRecoltare, todayIso)}. ${cuButasi ? 'Acasă va arăta butașii și lucrările.' : 'Acasă va arăta lucrările și ce ai de încasat.'}`
         : cuButasi ? 'Acasă va arăta butașii și lucrările.' : 'Acasă va arăta lucrările și ce ai de încasat.'}
     </Notice>
   ) : null
@@ -550,7 +552,7 @@ export function Acasa({
                 unit="buc"
                 label={
                   extrasezon.butasiSaptamanaCount > 0
-                    ? `Butași de livrat săpt. asta · ${extrasezon.butasiSaptamanaCount} ${extrasezon.butasiSaptamanaCount === 1 ? 'comandă' : 'comenzi'}${extrasezon.butasiPrimaData ? ` · prima: ${shortDateRo(extrasezon.butasiPrimaData)}` : ''}`
+                    ? `Butași de livrat săpt. asta · ${extrasezon.butasiSaptamanaCount} ${extrasezon.butasiSaptamanaCount === 1 ? 'comandă' : 'comenzi'}${extrasezon.butasiPrimaData ? ` · prima: ${cuAn(shortDateRo(extrasezon.butasiPrimaData), extrasezon.butasiPrimaData, todayIso)}` : ''}`
                     : 'Butași de livrat săpt. asta'
                 }
               />
@@ -561,7 +563,16 @@ export function Acasa({
                 tone={extrasezon.restLei > 0 ? 'warning' : 'neutral'}
                 value={formatLei(extrasezon.restLei)}
                 label={`Rest de încasat · ${extrasezon.restCount} ${extrasezon.restCount === 1 ? 'vânzare' : 'vânzări'}`}
-                className={cuButasi ? undefined : 'col-span-2'}
+                className={cuButasi || cuStoc ? undefined : 'col-span-2'}
+              />
+            ) : null}
+            {cuStoc ? (
+              <StatLink
+                href="/recoltari"
+                value={formatNumber(sezon.stocKg ?? 0)}
+                unit="kg"
+                label={(culturi && etichetaStocFerma(culturi)) ?? 'În stoc, calitatea 1'}
+                className={Number(cuButasi) + Number(afiseaza.rest_incasat) === 1 ? undefined : 'col-span-2'}
               />
             ) : null}
           </div>

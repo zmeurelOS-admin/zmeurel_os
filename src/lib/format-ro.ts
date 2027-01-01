@@ -67,6 +67,15 @@ export function shortDateRo(iso: string | null | undefined): string {
   return date.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })
 }
 
+/**
+ * O zi dintr-un alt an decât cel de azi primește și anul („10 apr. 2026”), ca să nu pară din anul curent (promptul 55).
+ * `text` e ziua deja scrisă, în orice format; `separator` e `.` la „31.08”.
+ */
+export function cuAn(text: string, iso: string | null | undefined, todayIso: string, separator = ' '): string {
+  const an = String(iso ?? '').slice(0, 4)
+  return an.length === 4 && todayIso && an !== todayIso.slice(0, 4) ? `${text}${separator}${an}` : text
+}
+
 /** „joi, 19 nov.” */
 export function weekdayDateRo(iso: string | null | undefined): string {
   const date = parseIso(iso)

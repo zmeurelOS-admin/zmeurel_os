@@ -6,7 +6,7 @@ import Link from '@/components/app/LinkLaCerere'
 import { Banknote, Receipt, Scale, Shovel, SprayCan } from 'lucide-react'
 
 import { CasetaFisa, CorpDesktop, EmptyState, GraficBare, PlacaCifra, TabelMic, dFocus, dText } from '@/components/kit'
-import { cifreSezon, comenziPeZile, recoltaPeSaptamani, ultimeleInregistrari, type Inregistrare, type TipInregistrare } from '@/lib/dashboard/acasa-desktop'
+import { cifreSezon, comenziPeZile, graficRecolta, ultimeleInregistrari, type Inregistrare, type TipInregistrare } from '@/lib/dashboard/acasa-desktop'
 import { zilePrognoza } from '@/lib/dashboard/prognoza'
 import { formatKg, formatLei, formatNumber, shortDateRo, weekdayDateRo } from '@/lib/format-ro'
 import { textCine } from '@/lib/lucrari/formular'
@@ -96,7 +96,8 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
       }),
     [comenzi, date, proprietar, todayIso, vanzari],
   )
-  const saptamani = useMemo(() => recoltaPeSaptamani(recoltari, todayIso), [recoltari, todayIso])
+  const grafic = useMemo(() => graficRecolta(recoltari, todayIso), [recoltari, todayIso])
+  const saptamani = grafic.saptamani
   const productie = useMemo(() => peParcele(date, { start: `${an}-01-01`, end: todayIso }).filter((rand) => !rand.personal && rand.id !== 'fara').slice(0, 8), [an, date, todayIso])
   const zileComenzi = useMemo(() => comenziPeZile(comenzi, todayIso), [comenzi, todayIso])
 
@@ -227,7 +228,7 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
 
         <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           {vede.recoltari ? (
-            <CasetaFisa className="self-start" titlu={`Recolta pe săptămâni · ${an}`} dreapta={<Link href="/recoltari" className={legatura}>Recoltări</Link>}>
+            <CasetaFisa className="self-start" titlu={`Recolta pe săptămâni · ${grafic.an}`} dreapta={<Link href="/recoltari" className={legatura}>Recoltări</Link>}>
               {saptamani.length < 2 ? (
                 <EmptyState
                   icon={<Scale />}
@@ -236,10 +237,10 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
                 />
               ) : (
                 <GraficBare
-                  eticheta={`Recolta pe săptămâni în ${an}, în kilograme`}
+                  eticheta={`Recolta pe săptămâni în ${grafic.an}, în kilograme`}
                   bare={saptamani.map((sapt) => ({ cheie: sapt.cheie, eticheta: sapt.eticheta, valoare: sapt.kg, comparatie: sapt.kgAnTrecut }))}
                   formatare={(valoare) => formatKg(valoare)}
-                  legenda={[String(an), String(an - 1)]}
+                  legenda={[String(grafic.an), String(grafic.an - 1)]}
                   inaltime={170}
                 />
               )}

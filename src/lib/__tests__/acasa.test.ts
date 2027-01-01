@@ -257,3 +257,47 @@ describe('încasări', () => {
     expect(vanzareRest(vanzare({ suma_incasata_partial_lei: 500 }))).toBe(0)
   })
 })
+
+describe('Acasă — peste Anul Nou (promptul 55)', () => {
+  const settings = cuSetari()
+  const solar = [recoltare('2026-12-29'), recoltare('2026-12-15')]
+
+  it.each(['2026-12-31', '2027-01-01', '2027-01-15'])('cine a cules pe 29 decembrie rămâne în sezon și e întrebat (%s)', (azi) => {
+    expect(resolvePerioada(settings, azi, solar)).toEqual({ perioada: 'sezon', intreaba: true, ultimaRecoltare: '2026-12-29' })
+  })
+
+  it('ține 30 de zile de la ultimul cules, nu 31', () => {
+    expect(resolvePerioada(settings, '2027-01-28', solar).perioada).toBe('sezon')
+    expect(resolvePerioada(settings, '2027-01-29', solar).perioada).toBe('extrasezon')
+  })
+
+  it('cine culege și în ianuarie rămâne în sezon, fără întrebare', () => {
+    expect(resolvePerioada(settings, '2027-01-15', [...solar, recoltare('2027-01-10')])).toEqual({
+      perioada: 'sezon',
+      intreaba: false,
+      ultimaRecoltare: '2027-01-10',
+    })
+  })
+
+  it('„Mai am de cules” amână întrebarea și peste an', () => {
+    const amanat = cuSetari({ extrasezonAmanatPana: '2027-01-05' })
+    expect(resolvePerioada(amanat, '2027-01-05', solar)).toMatchObject({ perioada: 'sezon', intreaba: false })
+    expect(resolvePerioada(amanat, '2027-01-06', solar)).toMatchObject({ perioada: 'sezon', intreaba: true })
+  })
+
+  it('extrasezonul confirmat rămâne confirmat', () => {
+    expect(resolvePerioada(cuSetari({ extrasezonInceputLa: '2026-12-30' }), '2027-01-02', solar).perioada).toBe('extrasezon')
+    expect(resolvePerioada(cuSetari({ extrasezonInceputLa: '2027-01-02' }), '2027-01-02', solar).perioada).toBe('extrasezon')
+  })
+
+  it('modul ales de mână câștigă', () => {
+    expect(resolvePerioada(cuSetari({ acasaPerioadaMod: 'extrasezon' }), '2027-01-01', solar)).toMatchObject({ perioada: 'extrasezon', intreaba: false })
+    expect(resolvePerioada(cuSetari({ acasaPerioadaMod: 'sezon' }), '2027-03-01', solar)).toMatchObject({ perioada: 'sezon', intreaba: false })
+  })
+
+  it('fără setări în baza de date, ianuarie rămâne ca decembrie: extrasezon', () => {
+    for (const azi of ['2026-12-31', '2027-01-01']) {
+      expect(resolvePerioada(FARM_SETTINGS_REZERVA, azi, solar).perioada).toBe('extrasezon')
+    }
+  })
+})

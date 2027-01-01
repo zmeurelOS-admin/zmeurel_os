@@ -6,6 +6,7 @@ import {
   comenziPeZile,
   perioadeSezon,
   procent,
+  graficRecolta,
   recoltaPeSaptamani,
   saptamanaIso,
   ultimeleInregistrari,
@@ -121,5 +122,31 @@ describe('Acasă pe desktop (promptul 35, §3)', () => {
     const toate = [r('recoltare', '2026-08-10'), r('incasare', '2026-08-14'), r('tratament', '2026-08-12'), r('cheltuiala', '2026-08-13'), r('lucrare', '2026-08-12', 'z')]
     expect(ultimeleInregistrari({ proprietar: true, inregistrari: toate }, 3).map((i) => i.tip)).toEqual(['incasare', 'cheltuiala', 'lucrare'])
     expect(ultimeleInregistrari({ proprietar: false, inregistrari: toate }).map((i) => i.tip)).toEqual(['lucrare', 'tratament', 'recoltare'])
+  })
+})
+
+describe('graficul de recoltă în ianuarie (promptul 55)', () => {
+  const din2026 = [
+    { data: '2026-08-03', kg_cal1: 10 },
+    { data: '2026-08-14', kg_cal1: 7 },
+  ]
+
+  it.each(['2027-01-01', '2027-01-15'])('fără cules în 2027, arată 2026 (%s)', (azi) => {
+    const grafic = graficRecolta(din2026, azi)
+    expect(grafic.an).toBe(2026)
+    expect(grafic.saptamani.map((s) => [s.cheie, s.kg, s.kgAnTrecut])).toEqual([
+      ['2026-S32', 10, null],
+      ['2026-S33', 7, null],
+    ])
+  })
+
+  it('o singură săptămână în 2027 nu ascunde anul trecut; de la a doua, arată 2027', () => {
+    expect(graficRecolta([...din2026, { data: '2027-01-01', kg_cal1: 3 }], '2027-01-01').an).toBe(2026)
+    expect(graficRecolta([...din2026, { data: '2027-01-02', kg_cal1: 3 }], '2027-01-15').an).toBe(2027)
+  })
+
+  it('pe 31 decembrie arată anul în curs; fără nimic, rămâne gol', () => {
+    expect(graficRecolta(din2026, '2026-12-31').an).toBe(2026)
+    expect(graficRecolta([], '2027-01-01')).toEqual({ an: 2027, saptamani: [] })
   })
 })

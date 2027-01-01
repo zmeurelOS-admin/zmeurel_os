@@ -147,6 +147,36 @@ export function recoltaPeSaptamani(recoltari: readonly RecoltareKg[], todayIso: 
   return rezultat
 }
 
+/** Săptămânile cu cules dintr-un an întreg, de la prima la ultima, fără comparație. */
+function saptamaniAn(recoltari: readonly RecoltareKg[], an: number): SaptamanaRecolta[] {
+  const harta = new Map<number, number>()
+  for (const recoltare of recoltari) {
+    const ziua = zi(recoltare.data)
+    if (ziua.slice(0, 4) !== String(an)) continue
+    const saptamana = saptamanaInAn(ziua)
+    harta.set(saptamana, (harta.get(saptamana) ?? 0) + kg(recoltare))
+  }
+  if (harta.size === 0) return []
+  const prima = Math.min(...harta.keys())
+  const ultima = Math.max(...harta.keys())
+  return Array.from({ length: ultima - prima + 1 }, (_, index) => {
+    const s = prima + index
+    return { cheie: `${an}-S${s}`, eticheta: `S${s}`, kg: round2(harta.get(s) ?? 0), kgAnTrecut: null }
+  })
+}
+
+/**
+ * Ce arată graficul de recoltă din Acasă: sezonul curent; cât timp n-are două săptămâni de desenat (promptul 55:
+ * ianuarie), anul trecut întreg, cu anul lui în titlu și în legendă.
+ */
+export function graficRecolta(recoltari: readonly RecoltareKg[], todayIso: string): { an: number; saptamani: SaptamanaRecolta[] } {
+  const an = Number(todayIso.slice(0, 4))
+  const acum = recoltaPeSaptamani(recoltari, todayIso)
+  if (acum.length >= 2) return { an, saptamani: acum }
+  const trecut = saptamaniAn(recoltari, an - 1)
+  return trecut.length >= 2 ? { an: an - 1, saptamani: trecut } : { an, saptamani: acum }
+}
+
 // ─── Comenzile pe zile ──────────────────────────────────────────────────────────
 
 export interface ZiComenzi {

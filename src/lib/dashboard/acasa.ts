@@ -35,7 +35,12 @@ type PerioadaSettings = Pick<
   'acasaConfigurabil' | 'acasaPerioadaMod' | 'extrasezonInceputLa' | 'extrasezonAmanatPana' | 'extrasezonIntrebareDin'
 >
 
+/** Câte zile după ultimul cules ține sezonul peste Anul Nou (promptul 55). */
+export const ZILE_SEZON_PESTE_AN = 30
+
 /**
+ * - Peste Anul Nou, o recoltare din anul trecut, din ultimele 30 de zile și de după ultima confirmare, ține sezonul;
+ *   aplicația întreabă, ca toamna. Numerotarea și totalurile sezonului rămân pe anul calendaristic (`lib/sezon`).
  * - Sezonul începe singur, la prima recoltare din an (de după ultima trecere pe extrasezon).
  * - Extrasezonul NU pornește singur: din 25 octombrie (setare) Acasă întreabă; „Da, începem” îl pornește,
  *   „Mai am de cules” amână întrebarea 7 zile.
@@ -64,12 +69,25 @@ export function resolvePerioada(
   const inceput = settings.extrasezonInceputLa
   // Sezon = a existat o recoltare anul acesta, după ultima confirmare a extrasezonului.
   const sezon = thisYear.some((day) => !inceput || day > inceput)
-  if (!sezon) return { perioada: 'extrasezon', intreaba: false, ultimaRecoltare }
+  let ultimulCules = ultimaRecoltare
+  let anIntrebare = year
+  if (!sezon) {
+    const pragul = shiftIso(todayIso, -ZILE_SEZON_PESTE_AN)
+    const anTrecut = String(Number(year) - 1)
+    const dinUrma = recoltari
+      .map((recoltare) => dayOf(recoltare.data))
+      .filter((day) => day.slice(0, 4) === anTrecut && day >= pragul && (!inceput || day > inceput))
+      .sort()
+      .at(-1)
+    if (!dinUrma) return { perioada: 'extrasezon', intreaba: false, ultimaRecoltare }
+    ultimulCules = dinUrma
+    anIntrebare = anTrecut
+  }
 
-  const intrebareDin = `${year}-${settings.extrasezonIntrebareDin}`
+  const intrebareDin = `${anIntrebare}-${settings.extrasezonIntrebareDin}`
   const amanat = settings.extrasezonAmanatPana
   const intreaba = todayIso >= intrebareDin && !(amanat && todayIso <= amanat)
-  return { perioada: 'sezon', intreaba, ultimaRecoltare }
+  return { perioada: 'sezon', intreaba, ultimaRecoltare: ultimulCules }
 }
 
 /** „Mai am de cules”: întrebarea revine după 7 zile. */
