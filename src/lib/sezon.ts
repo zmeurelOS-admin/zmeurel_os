@@ -22,6 +22,14 @@ export function inceputSezonAn(an: number, recoltari: readonly CuData[], panaLaI
   return zile.reduce((earliest, day) => (day < earliest ? day : earliest))
 }
 
+/** Rândul de sub cifrele sezonului: fără nicio recoltare anul acesta, nu se inventează o „primă recoltare”. */
+export function textInceputSezon(todayIso: string, start: string | null, recoltari: readonly CuData[], zi: (iso: string) => string): string | null {
+  if (!start) return null
+  const an = todayIso.slice(0, 4)
+  if (zileRecoltareDinAn(recoltari, an, todayIso).length === 0) return `Încă nicio recoltare în ${an}.`
+  return `Sezonul de la ${zi(start)} (prima recoltare din an).`
+}
+
 /** Începutul sezonului curent, pentru ziua `todayIso`. */
 export function inceputSezon(todayIso: string, recoltari: readonly CuData[]): string {
   return inceputSezonAn(Number(todayIso.slice(0, 4)), recoltari, todayIso)

@@ -132,7 +132,7 @@ export function RapoartePageClient({
   const perioada = useMemo(() => (azi ? perioadaRaport(tipEfectiv, azi, date.recoltari) : null), [azi, tipEfectiv, date.recoltari])
   const sumar = useMemo(() => (perioada ? sumarRaport(date, perioada) : null), [date, perioada])
   const luni = useMemo(() => (perioada ? luniRaport(date, perioada) : []), [date, perioada])
-  const parcele = useMemo(() => (perioada ? peParcele(date, perioada) : []), [date, perioada])
+  const parcele = useMemo(() => (perioada ? peParcele(date, perioada, new Set(progres.keys())) : []), [date, perioada, progres])
   const culegatori = useMemo(() => (perioada ? peCulegatori(date, perioada) : []), [date, perioada])
   const clienti = useMemo(() => (perioada ? peClienti(date, perioada) : []), [date, perioada])
   // Informativ: cât au costat produsele scăzute de tratamente (preț mediu × cantitate). Cumpărăturile sunt deja la

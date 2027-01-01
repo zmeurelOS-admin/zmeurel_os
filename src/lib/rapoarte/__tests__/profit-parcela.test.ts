@@ -243,3 +243,13 @@ describe('pe ani', () => {
     expect(regulaProfit('suprafata')).not.toContain('neîmpărțite')
   })
 })
+
+describe('fără comune de împărțit (promptul 55)', () => {
+  const faraComune = { pretMediuKg: 20, incasatLei: 0, incasatKg: 0, parcele: [], participante: [], comune: 0, totalCheltuieli: 0, total: 0 }
+
+  it('rândul comunelor dispare când alegi cum să le împarți, și rămâne la „Nu”', () => {
+    expect(cuComuneImpartite(faraComune, 'suprafata')).toMatchObject({ impartit: true, comune: 0, parcele: [] })
+    expect(cuComuneImpartite(faraComune, 'plante')).toMatchObject({ impartit: true, comune: 0 })
+    expect(cuComuneImpartite(faraComune, 'nu')).toMatchObject({ impartit: false })
+  })
+})

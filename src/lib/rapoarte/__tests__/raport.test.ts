@@ -183,3 +183,12 @@ describe('exportul', () => {
     expect(numeFisier('Raport în sezonul 2026', '2026-11-21', 'xls')).toBe('raport-in-sezonul-2026-2026-11-21.xls')
   })
 })
+
+describe('parcela estimată și neculeasă (promptul 55)', () => {
+  const ianuarie = { start: '2027-01-01', end: '2027-01-15' }
+
+  it('apare cu 0 kg doar dacă are estimare', () => {
+    expect(peParcele(date, ianuarie)).toEqual([])
+    expect(peParcele(date, ianuarie, new Set(['p1', 'nu-exista']))).toEqual([{ id: 'p1', nume: 'Maravilla 1', kg: 0, nrPlante: 50, kgPePlanta: 0, personal: false }])
+  })
+})

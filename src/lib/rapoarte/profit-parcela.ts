@@ -264,7 +264,9 @@ export interface ProfitCuComune {
  */
 export function cuComuneImpartite(profit: ProfitPeParcele, dupa: ImpartireComune): ProfitCuComune {
   const neimpartit = { parcele: profit.parcele.map((rand) => ({ ...rand, comunePartea: 0 })), comune: profit.comune, impartit: false, faraBaza: [] as string[] }
-  if (dupa === 'nu' || profit.comune <= 0) return neimpartit
+  if (dupa === 'nu') return neimpartit
+  // Nimic de împărțit (0 lei): rândul „Comune, neîmpărțite” dispare, fără parcele adăugate pe zero (promptul 55).
+  if (profit.comune <= 0) return { ...neimpartit, comune: 0, impartit: true }
   const baza = (p: ParticipantComune) => (dupa === 'suprafata' ? p.suprafata : p.plante) ?? 0
   const cu = profit.participante.filter((p) => baza(p) > 0)
   const faraBaza = profit.participante.filter((p) => baza(p) <= 0).map((p) => p.nume)

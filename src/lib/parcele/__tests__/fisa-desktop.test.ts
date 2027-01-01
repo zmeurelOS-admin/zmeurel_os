@@ -68,3 +68,12 @@ describe('fișa parcelei pe desktop (promptul 39, §1)', () => {
     ])
   })
 })
+
+describe('anul fără cifre pe parcelă (promptul 55)', () => {
+  const profit = (extra: object) => grilaParcela({ ...baza, azi: '2027-01-15', profit: null, ...extra }).find((e) => e.cheie === 'profit')?.valoare
+
+  it('fără rând în an: „încă nimic”; doar o citire picată spune că nu s-a calculat', () => {
+    expect(profit({})).toBe('încă nimic în 2027')
+    expect(profit({ profitEroare: true })).toBe('nu s-a putut calcula')
+  })
+})

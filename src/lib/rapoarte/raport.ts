@@ -179,13 +179,21 @@ export interface RandParcela {
 }
 
 /** Kg pe parcelă, cu kg/plantă din `nr_plante`. Parcelele personale vin la sfârșit, marcate. */
-export function peParcele(date: Pick<DateRaport, 'recoltari' | 'parcele'>, perioada: Pick<Perioada, 'start' | 'end'>): RandParcela[] {
+export function peParcele(
+  date: Pick<DateRaport, 'recoltari' | 'parcele'>,
+  perioada: Pick<Perioada, 'start' | 'end'>,
+  /** Parcelele cu estimare pe anul în curs: apar și neculese, cu 0 kg (promptul 55). */
+  cuEstimare?: ReadonlySet<string>,
+): RandParcela[] {
   const parcele = new Map(date.parcele.map((parcela) => [parcela.id, parcela]))
   const kg = new Map<string, number>()
   for (const recoltare of date.recoltari) {
     if (!inInterval(zi(recoltare.data), perioada.start, perioada.end)) continue
     const cheie = recoltare.parcela_id && parcele.has(recoltare.parcela_id) ? recoltare.parcela_id : 'fara'
     kg.set(cheie, (kg.get(cheie) ?? 0) + kgRecoltare(recoltare))
+  }
+  for (const id of cuEstimare ?? []) {
+    if (parcele.has(id) && !kg.has(id)) kg.set(id, 0)
   }
   return [...kg.entries()]
     .map(([id, total]) => {

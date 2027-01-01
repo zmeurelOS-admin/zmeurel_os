@@ -41,6 +41,7 @@ import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import { ParceleDesktop } from '@/components/parcele/ParceleDesktop'
 import { FisaParcelaDesktop } from '@/components/parcele/FisaParcelaDesktop'
 import { grilaParcela, randuriJurnalParcela, randuriLastari, type ProfitFisa } from '@/lib/parcele/fisa-desktop'
+import { textInceputSezon } from '@/lib/sezon'
 import { formatNumber } from '@/lib/format-ro'
 import { textCine } from '@/lib/lucrari/formular'
 import { antetParcela, esteParcelaPersonala } from '@/lib/parcele/card'
@@ -448,7 +449,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
                   <StatTile label="Ultima fertirigare" value={sezon.ultimaFertirigare ? ziScurtaFisa(sezon.ultimaFertirigare, azi) : '—'} />
                 </div>
                 <p className={cn('px-1 text-fg-muted', kitText.helper)}>
-                  {stare.start ? `Sezonul de la ${ziCuDataRo(stare.start)} (prima recoltare din an).` : null}
+                  {textInceputSezon(azi, stare.start, stare.recoltari, ziCuDataRo)}
                 </p>
                 {anii ? <AniiParcela date={anii} /> : null}
               </div>
@@ -696,7 +697,8 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
             personala,
             azi,
             profit: profitFisa,
-            profitSeIncarca: profitQuery.isLoading,
+            profitSeIncarca: profitQuery.isPending,
+            profitEroare: profitQuery.isError,
             estimare: !personala && estimare ? celulaEstimare(estimare.situatie) : null,
           })}
           onEstimare={estimare?.poateScrie ? () => setFoaieEstimare(true) : undefined}

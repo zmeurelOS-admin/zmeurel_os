@@ -76,6 +76,8 @@ export function grilaParcela(input: {
   /** `undefined` = nu se arată (operator, personală); `null` = se calculează sau n-a mers. */
   profit?: ProfitFisa | null
   profitSeIncarca?: boolean
+  /** Citirea profitului a picat. Fără eroare și fără cifre, anul n-are încă nimic (promptul 55). */
+  profitEroare?: boolean
   /** Producția estimată (promptul 44); `undefined` = nu se arată. */
   estimare?: { valoare: string; titlu?: string } | null
 }): ElementGrilaParcela[] {
@@ -111,7 +113,7 @@ export function grilaParcela(input: {
     elemente.push({
       cheie: 'profit',
       eticheta: `Profit estimat ${an}`,
-      valoare: input.profitSeIncarca ? 'se calculează…' : !profit ? 'nu s-a putut calcula' : profit.rezultat !== null ? formatLei(profit.rezultat) : 'nu se poate estima',
+      valoare: input.profitSeIncarca ? 'se calculează…' : !profit ? (input.profitEroare ? 'nu s-a putut calcula' : `încă nimic în ${an}`) : profit.rezultat !== null ? formatLei(profit.rezultat) : 'nu se poate estima',
       titlu: profit ? detaliuProfit(profit) : undefined,
       ton: profit && profit.rezultat !== null ? (profit.rezultat < 0 ? 'pericol' : 'succes') : undefined,
     })
