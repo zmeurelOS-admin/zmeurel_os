@@ -11,6 +11,7 @@ import {
   intervalTipic,
   intrebariParcela,
   linieDinRand,
+  anPlanDePropus,
   notificarePlan,
   randuriAnuntate,
   randuriPlanNou,
@@ -422,5 +423,20 @@ describe('cronul planului', () => {
     }
     const admin = { from: () => query }
     expect(await deAnuntatFerma(admin, 't', '2027-05-25')).toBeNull()
+  })
+})
+
+describe('planul pe anul nou (promptul 55)', () => {
+  const din2026 = [{ status: 'aplicata', data_aplicata: '2026-07-15T08:00:00Z' }]
+
+  it.each(['2027-01-01', '2027-01-15'])('în ianuarie, fără parcele pe plan, îl propune (%s)', (azi) => {
+    expect(anPlanDePropus(azi, false, din2026)).toBe(2027)
+  })
+
+  it('nu îl propune dacă există deja parcele pe un plan, dacă anul trecut e gol sau din septembrie', () => {
+    expect(anPlanDePropus('2027-01-15', true, din2026)).toBeNull()
+    expect(anPlanDePropus('2027-01-15', false, [{ status: 'planificata', data_aplicata: null }])).toBeNull()
+    expect(anPlanDePropus('2026-12-31', false, din2026)).toBeNull()
+    expect(anPlanDePropus('2027-09-01', false, din2026)).toBeNull()
   })
 })

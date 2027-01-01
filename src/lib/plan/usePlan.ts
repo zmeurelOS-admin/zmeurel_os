@@ -15,6 +15,7 @@ import { useAplicariTratament } from '@/lib/tratamente/hooks'
 import type { AplicareRow } from '@/lib/tratamente/model'
 import { ziuaRo } from '@/lib/tratamente/zile'
 
+import { anPlanDePropus } from './model'
 import type { LiniePlan, ParcelaPlan, PlanTratament } from './model'
 import { intrebariParcela, ziAmanare, type IntrebareStadiu } from './intrebare'
 import { stadiiCurentePeParcele, type StadiuCurent, type StadiuRand } from './stadii'
@@ -227,6 +228,7 @@ export function usePlan(azi: string | null, options: { enabled?: boolean } = {})
 
   return {
     an,
+    anPlanDePropus: azi ? anPlanDePropus(azi, calculate.some((c) => c.calcul.parcelaIds.length > 0), aplicariRows ?? []) : null,
     loading: planuriQuery.isLoading || asocieriQuery.isLoading || stadiiQuery.isLoading || aplicariQuery.isLoading,
     error: planuriQuery.error ?? asocieriQuery.error ?? null,
     planuri,

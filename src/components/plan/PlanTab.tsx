@@ -144,6 +144,20 @@ export function PlanTab({ azi, data, poateScrie, onDeschideLinie, onPlanNou, onD
         />
       ))}
 
+      {data.planuri.length > 0 && data.anPlanDePropus !== null && poateScrie ? (
+        <ListRow
+          avatar={false}
+          leading={
+            <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary [&_svg]:size-5', adaptiv.randCerc)} aria-hidden>
+              <Repeat />
+            </span>
+          }
+          title={`Fă planul pe ${data.anPlanDePropus} din ce ai aplicat în ${data.anPlanDePropus - 1}`}
+          chevron
+          onClick={() => onPlanNou('an_trecut')}
+        />
+      ) : null}
+
       {data.planuri.length === 0 ? (
         <>
           <EmptyState

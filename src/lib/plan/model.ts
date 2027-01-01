@@ -258,6 +258,21 @@ export function anPlanNou(azi: string): number {
   return Number(azi.slice(5, 7)) >= 9 ? an + 1 : an
 }
 
+/**
+ * Anul pentru care Planul propune un rând „Fă planul pe <an> din ce ai aplicat în <an − 1>” (promptul 55): doar când
+ * niciun plan n-are parcele anul acesta, anul trecut are tratamente făcute, iar „Plan nou” s-ar face pentru anul în
+ * curs (ianuarie–august). Nimic nu se copiază singur.
+ */
+export function anPlanDePropus(
+  azi: string,
+  areParceleAnulAcesta: boolean,
+  aplicari: readonly { status: string | null; data_aplicata: string | null }[],
+): number | null {
+  const an = Number(azi.slice(0, 4))
+  if (areParceleAnulAcesta || anPlanNou(azi) !== an) return null
+  return aplicari.some((a) => a.status === 'aplicata' && String(a.data_aplicata ?? '').startsWith(`${an - 1}-`)) ? an : null
+}
+
 /** `planuri_tratament.cultura_tip` cere un text: parcela fără cultură scrisă primește unul neutru. */
 const CULTURA_NECUNOSCUTA = 'alta'
 
