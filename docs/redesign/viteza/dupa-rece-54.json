@@ -1,0 +1,126 @@
+[
+ {
+  "k": 0,
+  "nume": "Magazia",
+  "cod": 200,
+  "html": 1777,
+  "ultima": 2592,
+  "date": 4,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    7- 1836 GET app /tratamente/magazie",
+   " 1979- 2487 GET app /api/notifications",
+   " 2019- 2592 POST rpc/magazie_stoc",
+   " 2021- 2456 GET produse_fitosanitare",
+   " 2026- 2343 GET shop_orders",
+   " 4188- 4473 POST analytics_events"
+  ]
+ },
+ {
+  "k": 0,
+  "nume": "Capcane",
+  "cod": 200,
+  "html": 1380,
+  "ultima": 2709,
+  "date": 10,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    4- 1453 GET app /tratamente",
+   " 1549- 2603 GET app /api/notifications",
+   " 1575- 2040 GET shop_orders",
+   " 1576- 2363 GET capcane_montate",
+   " 1576- 2603 GET capcane_verificari",
+   " 1577- 2653 GET stadii_fenologice_parcela",
+   " 1577- 2367 GET configurari_parcela_sezon",
+   " 1579- 2287 GET configurari_parcela_sezon",
+   " 1581- 2686 GET parcele",
+   " 1583- 2594 GET tenant_settings",
+   " 1584- 2709 GET recoltari",
+   " 3773- 3982 POST analytics_events"
+  ]
+ },
+ {
+  "k": 0,
+  "nume": "Analize",
+  "cod": 200,
+  "html": 795,
+  "ultima": 1358,
+  "date": 6,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    6-  829 GET app /tratamente",
+   "  914- 1207 GET app /api/notifications",
+   "  942- 1184 GET shop_orders",
+   "  944- 1248 GET analize_fructe",
+   "  946- 1238 GET activitati_agricole",
+   "  949- 1358 GET aplicari_tratament",
+   "  950- 1188 GET parcele",
+   " 3137- 3299 POST analytics_events"
+  ]
+ },
+ {
+  "k": 1,
+  "nume": "Magazia",
+  "cod": 200,
+  "html": 1890,
+  "ultima": 4819,
+  "date": 4,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    4- 1935 GET app /tratamente/magazie",
+   " 2020- 4259 GET app /api/notifications",
+   " 2045- 4819 POST rpc/magazie_stoc",
+   " 2048- 4566 GET produse_fitosanitare",
+   " 2052- 4239 GET shop_orders",
+   " 4256- 4951 POST analytics_events"
+  ]
+ },
+ {
+  "k": 1,
+  "nume": "Capcane",
+  "cod": 200,
+  "html": 685,
+  "ultima": 1166,
+  "date": 10,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    4-  726 GET app /tratamente",
+   "  793- 1160 GET app /api/notifications",
+   "  828- 1022 GET shop_orders",
+   "  829- 1072 GET capcane_montate",
+   "  829- 1030 GET capcane_verificari",
+   "  830- 1144 GET stadii_fenologice_parcela",
+   "  831- 1120 GET configurari_parcela_sezon",
+   "  833- 1113 GET configurari_parcela_sezon",
+   "  835- 1144 GET parcele",
+   "  837- 1120 GET tenant_settings",
+   "  839- 1166 GET recoltari",
+   " 3023- 3150 POST analytics_events"
+  ]
+ },
+ {
+  "k": 1,
+  "nume": "Analize",
+  "cod": 200,
+  "html": 559,
+  "ultima": 1024,
+  "date": 6,
+  "proxy": 2,
+  "dubluri": [],
+  "lista": [
+   "    5-  587 GET app /tratamente",
+   "  682- 1024 GET app /api/notifications",
+   "  713-  910 GET shop_orders",
+   "  715-  980 GET analize_fructe",
+   "  717-  958 GET activitati_agricole",
+   "  720-  992 GET aplicari_tratament",
+   "  722-  950 GET parcele",
+   " 2907- 3015 POST analytics_events"
+  ]
+ }
+]

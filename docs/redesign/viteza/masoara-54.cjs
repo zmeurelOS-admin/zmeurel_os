@@ -49,6 +49,7 @@ const scurt = (u, m) => {
     page.on('requestfinished', gata)
     page.on('requestfailed', gata)
     for (let k = 0; k < RUNDE; k++) for (const [nume, cale] of ECRANE) {
+      await page.mouse.move(0, 0) // pe telefon nu există cursor; rămas peste un link, l-ar preîncărca
       await page.goto('about:blank')
       if (RECE) await page.waitForTimeout(45000)
       reqs = []; t0 = Date.now()
