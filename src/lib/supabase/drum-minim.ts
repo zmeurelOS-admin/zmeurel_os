@@ -21,6 +21,7 @@ type FunctiaMinima =
   | 'clienti_pentru_comenzi'
   | 'culegatori_pentru_module'
   | 'parcele_pentru_module'
+  | 'culturi_solar_pentru_module'
   | 'tratamente_vechi'
   | 'recoltari_pentru_module'
   | 'aplicari_pentru_module'
@@ -36,6 +37,7 @@ const CITESC_TABELUL: Record<FunctiaMinima, readonly FarmMemberModule[]> = {
   clienti_pentru_comenzi: ['clienti'],
   culegatori_pentru_module: ['culegatori'],
   parcele_pentru_module: ['parcele'],
+  culturi_solar_pentru_module: ['parcele'],
   tratamente_vechi: ['activitati'],
   recoltari_pentru_module: ['recoltari', 'culegatori'],
   aplicari_pentru_module: ['tratamente'],
@@ -52,6 +54,7 @@ const ORDINEA: Partial<Record<FunctiaMinima, ReadonlyArray<readonly [string, boo
   clienti_pentru_comenzi: [['nume_client', true], ['id', true]],
   culegatori_pentru_module: [['nume_prenume', true], ['id', true]],
   parcele_pentru_module: [['created_at', false], ['id', true]],
+  culturi_solar_pentru_module: [['created_at', true], ['id', true]],
   tratamente_vechi: [['data_aplicare', false], ['created_at', false], ['id', true]],
   recoltari_pentru_module: [['data', false], ['parcela_id', true]],
   aplicari_pentru_module: [['created_at', false], ['id', true]],
@@ -65,7 +68,7 @@ export async function citesteDupaDrepturi<F extends FunctiaMinima, T>(
     /** Citirea de până acum, cu filtrele ei. */
     tabel: () => Promise<T>
     /** Același rezultat din lista minimă: aici se repetă filtrele. O singură valoare vine ca listă cu un element, `null` ca listă goală. */
-    minim: (randuri: RandMinim<F>[]) => T
+    minim: (randuri: RandMinim<F>[]) => T | Promise<T>
   },
 ): Promise<T> {
   const supabase = getSupabase()

@@ -89,6 +89,28 @@ describe('citire filtrată goală (parcela cerută nu există)', () => {
   })
 })
 
+describe('cultura solarului pe drumul minim (promptul 54)', () => {
+  const SOLAR = { id: 's1', nume_parcela: 'Solar 1', tip_unitate: 'solar', cultura: null, tip_fruct: null }
+
+  it('operatorul fără Parcele o primește prin funcția culturilor', async () => {
+    operator({ module: 'recoltari', level: 'write' })
+    baza.functii = {
+      parcele_pentru_module: [SOLAR],
+      culturi_solar_pentru_module: [{ solar_id: 's1', tip_planta: 'rosii', soi: 'Siriana', nr_plante: null, activa: true }],
+    }
+    const [parcela] = await getParcele()
+    expect(parcela).toMatchObject({ id: 's1', cultura: 'Roșii' })
+    expect(baza.cereri).toEqual(['rpc:parcele_pentru_module', 'rpc:culturi_solar_pentru_module'])
+  })
+
+  it('fără migrare solarul rămâne fără cultură, fără eroare', async () => {
+    operator({ module: 'recoltari', level: 'write' })
+    baza.functii = { parcele_pentru_module: [SOLAR] }
+    const [parcela] = await getParcele()
+    expect(parcela?.cultura ?? null).toBeNull()
+  })
+})
+
 describe('lista întreagă', () => {
   it('goală la proprietar și la operatorul cu drept: nu cere și funcția', async () => {
     proprietar()

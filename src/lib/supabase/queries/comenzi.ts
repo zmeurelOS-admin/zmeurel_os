@@ -11,6 +11,7 @@ import { ziuaInRomania } from '@/lib/utils/bucharest-date'
 import { completeazaStareaPlatii, type StarePlataRpcClient } from '@/lib/comenzi/stare-plata'
 import { culturaPrincipala, culturileFermei } from '@/lib/parcele/culturi-ferma'
 import { completeazaCulturiSolar, solariiFaraCultura } from '@/lib/parcele/culturi-solar'
+import { cuCulturileSolariilorMinim } from '@/lib/supabase/queries/parcele'
 import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
 import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { asiguraProdusCultura } from './produse-cultura'
@@ -434,7 +435,7 @@ async function resolveProdusComanda(
           const { data: culturi } = await supabase.from('culturi').select('solar_id,tip_planta,soi,nr_plante,activa').eq('tenant_id', tenantId).in('solar_id', solarii)
           return completeazaCulturiSolar(data ?? [], culturi ?? [])
         },
-        minim: (randuri) => randuri,
+        minim: (randuri) => cuCulturileSolariilorMinim(randuri as Parameters<typeof cuCulturileSolariilorMinim>[0]) as unknown as Promise<ParcelaCultura[]>,
       })
       text = culturaPrincipala(culturileFermei(parcele))?.nume ?? null
     }

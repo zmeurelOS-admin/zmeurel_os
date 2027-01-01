@@ -35,6 +35,7 @@ const COLOANE_46: Record<string, [tabel: string, coloane: string]> = {
     'parcele',
     'id,id_parcela,nume_parcela,tip_fruct,soi_plantat,cultura,soi,tip_unitate,status,status_operational,rol,apare_in_dashboard,contribuie_la_productie,created_at,suprafata_m2,nr_plante,an_plantare,stadiu,mod_lastari,volum_solutie_l',
   ],
+  culturi_solar_pentru_module: ['culturi', 'id,solar_id,tip_planta,soi,nr_plante,activa,created_at'],
   tratamente_vechi: ['activitati_agricole', 'id,id_activitate,data_aplicare,parcela_id,tip_activitate,produs_utilizat,timp_pauza_zile,status,created_at,doza,operator,observatii'],
 }
 const ANTETE = { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*', 'content-type': 'application/json; charset=utf-8' }

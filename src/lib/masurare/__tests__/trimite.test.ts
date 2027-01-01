@@ -43,7 +43,7 @@ beforeEach(() => {
   window.localStorage.clear()
   fetchSpy.mockClear()
   vi.stubGlobal('fetch', fetchSpy)
-  reincarca('/?utm_source=facebook&utm_campaign=test-unu&fbclid=abc')
+  reincarca('/?utm_source=facebook&utm_campaign=test-unu&fbclid=PROBA-clic')
 })
 
 afterEach(() => {
@@ -59,7 +59,7 @@ describe('măsurarea (promptul 50)', () => {
       { eveniment: 'vizita', date: { pagina: '/', utm_source: 'facebook', utm_campaign: 'test-unu' } },
     ])
     expect(corpuri()[0].vizitator).toMatch(/^[0-9a-f-]{36}$/)
-    expect(JSON.stringify(corpuri())).not.toContain('abc')
+    expect(JSON.stringify(corpuri())).not.toContain('PROBA-clic')
     expect(window.localStorage.getItem(CHEIE_SURSA)).not.toBeNull()
   })
 

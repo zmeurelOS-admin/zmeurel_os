@@ -5904,6 +5904,18 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: boolean
       }
+      culturi_solar_pentru_module: {
+        Args: never
+        Returns: {
+          activa: boolean
+          created_at: string
+          id: string
+          nr_plante: number | null
+          soi: string | null
+          solar_id: string
+          tip_planta: string
+        }[]
+      }
       statistica_numarate: {
         Args: never
         Returns: {

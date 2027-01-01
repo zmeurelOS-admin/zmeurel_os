@@ -123,10 +123,29 @@ async function cuCulturileSolariilor(parcele: Parcela[]): Promise<Parcela[]> {
   return completeazaCulturiSolar(parcele, (data ?? []) as RandCulturaSolar[])
 }
 
+/**
+ * La fel, pe drumul minim (promptul 54): operatorul fără modulul Parcele nu citește `culturi`, deci le primește prin
+ * `culturi_solar_pentru_module()`. Fără migrare citește tabelul (gol pentru el), iar solarul rămâne fără cultură.
+ */
+export async function cuCulturileSolariilorMinim<T extends Parameters<typeof completeazaCulturiSolar>[0][number]>(
+  parcele: T[],
+): Promise<T[]> {
+  if (solariiFaraCultura(parcele).length === 0) return parcele
+  try {
+    const randuri = await citesteDupaDrepturi<"culturi_solar_pentru_module", RandCulturaSolar[]>("culturi_solar_pentru_module", {
+      tabel: async () => [],
+      minim: (rows) => rows as RandCulturaSolar[],
+    })
+    return completeazaCulturiSolar(parcele, randuri)
+  } catch {
+    return parcele
+  }
+}
+
 export async function getParcele(): Promise<Parcela[]> {
   return citesteDupaDrepturi("parcele_pentru_module", {
     tabel: citesteParceleTabel,
-    minim: (randuri) => randuri.map(parcelaMinima),
+    minim: (randuri) => cuCulturileSolariilorMinim(randuri.map(parcelaMinima)),
   })
 }
 
@@ -159,9 +178,9 @@ async function citesteParceleTabel(): Promise<Parcela[]> {
 export async function getParcelaById(id: string): Promise<Parcela | null> {
   return citesteDupaDrepturi("parcele_pentru_module", {
     tabel: () => citesteParcelaTabel(id),
-    minim: (randuri) => {
+    minim: async (randuri) => {
       const rand = randuri.find((parcela) => parcela.id === id)
-      return rand ? parcelaMinima(rand) : null
+      return rand ? ((await cuCulturileSolariilorMinim([parcelaMinima(rand)]))[0] ?? null) : null
     },
   })
 }
