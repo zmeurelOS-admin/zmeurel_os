@@ -48,7 +48,7 @@ import {
   shortDayLabel,
   summarizeRecoltariDay,
 } from '@/lib/recoltari/day-view'
-import { randuriTabelRecoltari, totaluriRecoltari, zileRecoltare, type RandTabelRecoltare, type ZiRecoltare } from '@/lib/recoltari/tabel'
+import { randuriTabelRecoltari, totaluriRecoltari, zileLista, type RandTabelRecoltare, type ZiRecoltare } from '@/lib/recoltari/tabel'
 import { getCulegatori } from '@/lib/supabase/queries/culegatori'
 import { getParcele } from '@/lib/supabase/queries/parcele'
 import { EstimariCulturi } from '@/components/recoltari/EstimariCulturi'
@@ -286,11 +286,7 @@ export function RecoltariPageClient() {
 
   // ─── Desktop: zilele anului în stânga, ziua aleasă în dreapta; sau tabelul cântăririlor anului ───
   const an = todayIso ? Number(todayIso.slice(0, 4)) : new Date().getFullYear()
-  const zile = useMemo(() => {
-    const lista = zileRecoltare(recoltari, an)
-    // Azi apare mereu sus, ca să poți nota și într-o zi fără recoltări încă.
-    return todayIso && !lista.some((zi) => zi.zi === todayIso) ? [{ zi: todayIso, kg: 0, culegatori: 0, lei: 0 }, ...lista] : lista
-  }, [an, recoltari, todayIso])
+  const { an: anLista, zile, anCurent: zileAnCurent } = useMemo(() => zileLista(recoltari, todayIso, an), [an, recoltari, todayIso])
   const numeCulegatori = useMemo(() => new Map(culegatori.map((c) => [c.id, c.nume_prenume?.trim() || 'Culegător'])), [culegatori])
   const randuriTabel = useMemo(() => randuriTabelRecoltari(recoltari, { an, numeParcele: parcelaNames, numeCulegatori }), [an, numeCulegatori, parcelaNames, recoltari])
   const coloaneRecoltari: ColoanaTabel<RandTabelRecoltare>[] = [
@@ -366,7 +362,7 @@ export function RecoltariPageClient() {
           capLista={
             <>
               <EstimariCulturiDesktop azi={todayIso} recoltari={recoltari} />
-              <TitluLista>{`Zilele de recoltare din ${an}`}</TitluLista>
+              <TitluLista>{`Zilele de recoltare din ${anLista}`}</TitluLista>
             </>
           }
           randeazaRand={(zi) => (
@@ -399,9 +395,9 @@ export function RecoltariPageClient() {
           contentVariant="workspace"
           actiune={canWriteRecoltari && !loading ? { label: 'Adaugă kg', onClick: openForm } : null}
           cifre={[
-            { cheie: 'kg', valoare: formatKg(zile.reduce((suma, zi) => suma + zi.kg, 0)), eticheta: `în ${an}` },
-            { cheie: 'zile', valoare: zile.filter((zi) => zi.kg > 0).length, eticheta: 'zile de cules' },
-            { cheie: 'lei', valoare: formatLei(zile.reduce((suma, zi) => suma + zi.lei, 0)), eticheta: 'plata culesului' },
+            { cheie: 'kg', valoare: formatKg(zileAnCurent.reduce((suma, zi) => suma + zi.kg, 0)), eticheta: `în ${an}` },
+            { cheie: 'zile', valoare: zileAnCurent.filter((zi) => zi.kg > 0).length, eticheta: 'zile de cules' },
+            { cheie: 'lei', valoare: formatLei(zileAnCurent.reduce((suma, zi) => suma + zi.lei, 0)), eticheta: 'plata culesului' },
           ]}
         />
       }

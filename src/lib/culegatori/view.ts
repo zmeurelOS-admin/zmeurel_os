@@ -64,6 +64,18 @@ export function buildCulegatorStats(recoltari: readonly Recoltare[], todayIso: s
   return stats
 }
 
+/** Anul dinainte al unui culegător, pe scurt: în ianuarie, sezonul nou e gol (promptul 55). `null` = n-a cules atunci. */
+export function anulTrecut(recoltari: readonly Recoltare[], culegatorId: string, todayIso: string): { an: number; kg: number; lei: number } | null {
+  const an = Number(todayIso.slice(0, 4)) - 1
+  const ale = recoltari.filter((recoltare) => recoltare.culegator_id === culegatorId && dayOf(recoltare.data).startsWith(`${an}-`))
+  if (ale.length === 0) return null
+  return {
+    an,
+    kg: round2(ale.reduce((sum, recoltare) => sum + getRecoltareTotalKg(recoltare), 0)),
+    lei: round2(ale.reduce((sum, recoltare) => sum + (Number(recoltare.valoare_munca_lei) || 0), 0)),
+  }
+}
+
 export function statsOf(stats: ReadonlyMap<string, CulegatorStats>, culegatorId: string): CulegatorStats {
   return stats.get(culegatorId) ?? EMPTY_STATS
 }

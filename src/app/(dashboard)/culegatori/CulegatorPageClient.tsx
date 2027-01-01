@@ -40,6 +40,7 @@ import {
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { phoneForLinks } from '@/lib/comenzi/display'
 import {
+  anulTrecut,
   buildCulegatorStats,
   culegatoriByStatus,
   culegatoriSummary,
@@ -193,6 +194,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
   let fisaDesktop: React.ReactNode = null
   if (opened) {
     const own = statsOf(stats, opened.id)
+    const trecut = todayIso ? anulTrecut(recoltari, opened.id, todayIso) : null
     const phone = phoneForLinks(opened.telefon)
     const tarif = Number(opened.tarif_lei_kg)
     const addKgHref = `/recoltari?culegator=${opened.id}`
@@ -255,6 +257,7 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
             { cheie: 'sezon', eticheta: 'Sezon', valoare: formatKg(own.kgSezon) },
             { cheie: 'platit', eticheta: 'Plătit în sezon', valoare: formatLei(own.platitSezon) },
             { cheie: 'tip', eticheta: 'Angajare', valoare: normalizeTipAngajare(opened.tip_angajare) },
+            ...(trecut ? [{ cheie: 'trecut', eticheta: String(trecut.an), valoare: `${formatKg(trecut.kg)} · ${formatLei(trecut.lei)}`, lat: 3 as const }] : []),
           ]}
         />
         <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -324,6 +327,11 @@ export function CulegatorPageClient({ initialCulegatori }: Props) {
           <StatTile value={formatNumber(own.kgSezon)} unit="kg" label="sezon" />
           <StatTile value={formatNumber(own.platitSezon)} unit="lei" label="plătit" />
         </div>
+        {trecut ? (
+          <p className={cn('px-1 text-fg-muted', kitText.secondary)}>
+            <span className="font-bold text-fg">{trecut.an}:</span> {formatKg(trecut.kg)} · {formatLei(trecut.lei)}
+          </p>
+        ) : null}
 
         <section aria-label="Ultimele zile" className="space-y-2">
           <h3 className={cn('px-1 font-extrabold text-fg', kitText.card)}>Ultimele zile</h3>

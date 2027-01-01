@@ -34,6 +34,19 @@ export function zileRecoltare(recoltari: readonly Pick<Recoltare, 'data' | 'kg_c
     .map(([zi, intrare]) => ({ zi, kg: rotunjeste(intrare.kg), culegatori: intrare.culegatori.size, lei: rotunjeste(intrare.lei) }))
 }
 
+/**
+ * Zilele din lista de desktop: anul în curs; cât timp el e gol, anul dinainte (promptul 55). Azi apare mereu sus, ca
+ * să poți nota și într-o zi fără recoltări. `anCurent` = doar zilele anului în curs, pentru cifrele din antet.
+ */
+export function zileLista(recoltari: Parameters<typeof zileRecoltare>[0], todayIso: string | null, an: number): { an: number; zile: ZiRecoltare[]; anCurent: ZiRecoltare[] } {
+  const anCurent = zileRecoltare(recoltari, an)
+  const trecute = anCurent.length === 0 ? zileRecoltare(recoltari, an - 1) : []
+  const anLista = trecute.length > 0 ? an - 1 : an
+  const lista = trecute.length > 0 ? trecute : anCurent
+  const zile = todayIso && !lista.some((zi) => zi.zi === todayIso) ? [{ zi: todayIso, kg: 0, culegatori: 0, lei: 0 }, ...lista] : lista
+  return { an: anLista, zile, anCurent }
+}
+
 export interface RandTabelRecoltare {
   id: string
   zi: string
