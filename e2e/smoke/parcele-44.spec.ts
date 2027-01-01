@@ -169,7 +169,7 @@ test('profit pe parcele, pe ani: comutatorul nu schimbă totalul', async () => {
   const inainte = (await total.textContent())?.trim()
   await captura('rapoarte-parcele')
   // Demo-ul are o cheltuială generală chiar azi: împărțirea are ce împărți în orice lună (promptul 55).
-  await expect(page.getByText('Comune, neîmpărțite pe parcele')).toBeVisible()
+  await expect(page.getByText('Comune, neîmpărțite pe parcele', { exact: true })).toBeVisible()
   for (const dupa of ['Suprafață', 'Plante']) {
     await comutator.getByRole('tab', { name: dupa }).click()
     await expect(page.getByText('Comune, neîmpărțite pe parcele')).toHaveCount(0)
