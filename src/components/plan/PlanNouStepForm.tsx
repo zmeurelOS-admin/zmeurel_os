@@ -396,7 +396,13 @@ export function PlanNouStepForm({ open, onOpenChange, todayIso, varianta: varian
                         }
                       />
                       {!g.stadiu ? (
-                        <Button type="button" variant="neutral" size="touch" className="w-full" onClick={() => setVedere({ tip: 'stadiu', cheie: g.cheie })}>
+                        <Button
+                          type="button"
+                          variant="neutral"
+                          size="touch"
+                          className="h-auto min-h-touch w-full whitespace-normal py-2 text-center leading-tight lg:h-auto lg:min-h-8"
+                          onClick={() => setVedere({ tip: 'stadiu', cheie: g.cheie })}
+                        >
                           {s ? 'Schimbă stadiul' : 'Alege stadiul (parcela n-avea stadiu notat)'}
                         </Button>
                       ) : null}

@@ -548,6 +548,8 @@ export function Acasa({
               <StatLink
                 href="/vanzari-butasi"
                 tone="inverse"
+                // Singura placă (fără „Rest de încasat” și fără stoc) ține tot rândul.
+                className={afiseaza.rest_incasat || cuStoc ? undefined : 'col-span-2'}
                 value={formatNumber(extrasezon.butasiSaptamanaBuc)}
                 unit="buc"
                 label={

@@ -304,7 +304,13 @@ export function AcasaDesktop(props: AcasaDesktopProps) {
           ) : null}
 
           <CasetaFisa titlu="Vremea pe 3 zile">
-            {faraLoc ? <PuneLoculFermei /> : <PrognozaZile zile={zilePrognoza(meteoZile, todayIso)} azi={todayIso} />}
+            {faraLoc ? (
+              <PuneLoculFermei />
+            ) : zilePrognoza(meteoZile, todayIso).length === 0 ? (
+              <p className={cn('text-fg-muted', dText.baza)}>Prognoza nu e disponibilă acum.</p>
+            ) : (
+              <PrognozaZile zile={zilePrognoza(meteoZile, todayIso)} azi={todayIso} />
+            )}
           </CasetaFisa>
         </div>
 

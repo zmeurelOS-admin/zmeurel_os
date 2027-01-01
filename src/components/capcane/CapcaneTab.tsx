@@ -8,6 +8,7 @@ import { GrupCapcaneClient } from '@/app/(dashboard)/tratamente/capcane/[grupId]
 import {
   capcaneDeVerificat,capcaneUitate,
   capturiText,
+  dataVerificareUrmatoare,
   inceputSaptamana,
   textAtractant,
   titluGrup,
@@ -16,6 +17,7 @@ import {
   type GrupCapcane,
   type StareGrup,
 } from '@/lib/capcane'
+import { cuAn } from '@/lib/format-ro'
 import { randuriTabelCapcane, type RandTabelCapcane } from '@/lib/capcane/tabel'
 import { adaugaZile, zileIntre } from '@/lib/notifications/zilnice/common'
 import { ZiCuDataRo, ziCuDataRo } from '@/lib/tratamente/zile'
@@ -32,12 +34,17 @@ function eticheta(ziua: string, azi: string): string {
   const curenta = inceputSaptamana(azi)
   if (start === curenta) return 'săptămâna aceasta'
   if (start === adaugaZile(curenta, -7)) return 'săptămâna trecută'
-  return `săpt. din ${Number(start.slice(8, 10))}.${start.slice(5, 7)}`
+  return cuAn(`săpt. din ${Number(start.slice(8, 10))}.${start.slice(5, 7)}`, start, azi, '.')
 }
 
 export function detaliuGrup(grup: GrupCapcane, stare: StareGrup | undefined, azi: string): string {
-  const deVerificat = verificareScadenta(grup, azi) ? ' · de verificat azi' : ''
-  if (!stare?.ultimaVerificare) return `Montate ${ziCuDataRo(grup.data_montare)} · nicio verificare încă${deVerificat}`
+  // Rămasă neverificată: „din <ziua>”, nu „azi” (promptul 56).
+  const scadenta = dataVerificareUrmatoare(grup)
+  // La cele uitate (30+ zile) rândul „Mai sunt montate?” spune deja de când; aici ar ieși din casetă.
+  const deVerificat = verificareScadenta(grup, azi) && capcaneUitate([grup], azi).length === 0
+    ? ` · de verificat ${scadenta < azi ? `din ${cuAn(`${Number(scadenta.slice(8, 10))}.${scadenta.slice(5, 7)}`, scadenta, azi, '.')}` : 'azi'}`
+    : ''
+  if (!stare?.ultimaVerificare) return `Montate ${cuAn(ziCuDataRo(grup.data_montare), grup.data_montare, azi, '.')} · nicio verificare încă${deVerificat}`
   const capturi = capturiText(stare.capturiSaptamana ?? 0)
   return `${eticheta(stare.ultimaVerificare, azi)}: ${capturi}${deVerificat}`
 }
@@ -117,7 +124,7 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
           title={titluGrup(nume(grup), grup.tip, grup.nr_bucati)}
           detail={
             grup.status === 'scoasa' ? (
-              `Scoase · montate ${ziCuDataRo(grup.data_montare)}`
+              `Scoase · montate ${cuAn(ziCuDataRo(grup.data_montare), grup.data_montare, azi, '.')}`
             ) : (
               <span className="flex flex-col items-start gap-1.5">
                 <span>{detaliuGrup(grup, stare, azi)}</span>
@@ -203,7 +210,7 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
               return (
                 <RandLista
                   nume={titluGrup(nume(grup), grup.tip, grup.nr_bucati)}
-                  detalii={grup.status === 'scoasa' ? `Scoase · montate ${ziCuDataRo(grup.data_montare)}` : detaliuGrup(grup, stare, azi)}
+                  detalii={grup.status === 'scoasa' ? `Scoase · montate ${cuAn(ziCuDataRo(grup.data_montare), grup.data_montare, azi, '.')}` : detaliuGrup(grup, stare, azi)}
                   stare={
                     stare?.pestePrag && grup.status === 'activa' ? (
                       <PastilaStare tone="warning">peste prag</PastilaStare>

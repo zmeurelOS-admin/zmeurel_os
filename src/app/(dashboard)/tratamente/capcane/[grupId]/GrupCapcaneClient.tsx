@@ -22,7 +22,7 @@ import {
   pestePrag,
   textPrag,
   titluGrup,
-  totaluriPeSaptamana,
+  saptamaniPentruGrafic,
   type VerificareCapcana,
 } from '@/lib/capcane'
 import { useCapcane } from '@/lib/capcane/useCapcane'
@@ -35,6 +35,7 @@ import { getParcele } from '@/lib/supabase/queries/parcele'
 import { usePauzeActive } from '@/lib/tratamente/hooks'
 import { construiesteJurnal, textProduse } from '@/lib/tratamente/jurnal'
 import { ETICHETA_TIP } from '@/lib/tratamente/model'
+import { cuAn } from '@/lib/format-ro'
 import { aziRo, ZiCuDataRo, ziCuDataRo, ziRelativaRo } from '@/lib/tratamente/zile'
 import { toast } from '@/lib/ui/toast'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -81,7 +82,7 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
   const verificari = useMemo(() => (grup ? capcane.verificariPeGrup.get(grup.id) ?? [] : []), [capcane.verificariPeGrup, grup])
   const prag = grup ? capcane.praguri[grup.tip] : null
 
-  const saptamani = useMemo(() => (azi && verificari.length > 0 ? totaluriPeSaptamana(verificari, { pana: azi }).slice(-SAPTAMANI_PE_GRAFIC) : []), [azi, verificari])
+  const saptamani = useMemo(() => (azi && verificari.length > 0 ? saptamaniPentruGrafic(verificari, azi, SAPTAMANI_PE_GRAFIC) : []), [azi, verificari])
   const pestePragPeSaptamana = saptamani.map((s) =>
     grup ? pestePrag({ capturi: s.capturi, nrBucati: grup.nr_bucati, prag, inCoacere: capcane.inCoacere(grup.parcela_id, s.ultimaZi ?? s.start) }) : false,
   )
@@ -144,8 +145,8 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
               title={titluGrup(parcela, grup.tip, grup.nr_bucati)}
               detail={
                 activ
-                  ? `Verifici la ${grup.interval_verificare_zile} zile · următoarea: ${ziRelativaRo(dataVerificareUrmatoare(grup), azi).toLocaleLowerCase('ro-RO')}`
-                  : `Scoase · montate ${ziCuDataRo(grup.data_montare)}`
+                  ? `Verifici la ${grup.interval_verificare_zile} zile · următoarea: ${cuAn(ziRelativaRo(dataVerificareUrmatoare(grup), azi).toLocaleLowerCase('ro-RO'), dataVerificareUrmatoare(grup), azi, '.')}`
+                  : `Scoase · montate ${cuAn(ziCuDataRo(grup.data_montare), grup.data_montare, azi, '.')}`
               }
               trailing={ultimaPeste && activ ? <StatusPill tone="warning">peste prag</StatusPill> : undefined}
             />
@@ -187,7 +188,7 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
                               <Droplets />
                             </span>
                           }
-                          title={`${t.titlu} · ${ziCuDataRo(t.zi)}`}
+                          title={`${t.titlu} · ${cuAn(ziCuDataRo(t.zi), t.zi, azi ?? '', '.')}`}
                           detail={t.text}
                         />
                       </li>
@@ -214,7 +215,7 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
                     return (
                       <SummaryRow
                         key={zi}
-                        label={ZiCuDataRo(zi)}
+                        label={cuAn(ZiCuDataRo(zi), zi, azi ?? '', '.')}
                         value={`${capturiText(total)}${lista.length > 1 ? ` (${pe})` : ''}${atractant ? ' · atractant schimbat' : ''}${note.length > 0 ? ` · ${note.join('; ')}` : ''}`}
                       />
                     )
@@ -226,8 +227,8 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
             </section>
 
             <SummaryList>
-              <SummaryRow label="Montate" value={ZiCuDataRo(grup.data_montare)} />
-              {activ && dataSchimbAtractant(grup) ? <SummaryRow label="Atractantul" value={`se schimbă ${ziRelativaRo(dataSchimbAtractant(grup) as string, azi).toLocaleLowerCase('ro-RO')}`} /> : null}
+              <SummaryRow label="Montate" value={cuAn(ZiCuDataRo(grup.data_montare), grup.data_montare, azi ?? '', '.')} />
+              {activ && dataSchimbAtractant(grup) ? <SummaryRow label="Atractantul" value={`se schimbă ${cuAn(ziRelativaRo(dataSchimbAtractant(grup) as string, azi).toLocaleLowerCase('ro-RO'), dataSchimbAtractant(grup), azi, '.')}`} /> : null}
               <SummaryRow label="Pragul" value={textPrag(prag)} />
             </SummaryList>
 
@@ -316,7 +317,8 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
             }
             actiuni={actiuniPanou}
             grila={grilaGrupCapcane({ grup, parcela, prag, azi })}
-            verificari={randuriVerificari(verificari, saptamani, pestePragPeSaptamana)}
+            azi={azi ?? ''}
+            verificari={randuriVerificari(verificari, saptamani, pestePragPeSaptamana, azi ?? '')}
             saptamani={saptamani}
             pestePragPeSaptamana={pestePragPeSaptamana}
             pragCapturi={prag ? capturiLaPrag(prag, grup.nr_bucati) : null}
@@ -353,7 +355,7 @@ export function GrupCapcaneClient({ grupId, inPanou = false }: { grupId: string;
             <div className="rounded-box shadow-2">
               <Button type="button" variant="primary" size="touch-lg" className="w-full" onClick={() => router.push(`/tratamente?parcela=${encodeURIComponent(grup.parcela_id)}`)}>
                 <Droplets aria-hidden />
-                <span className="truncate">Fă un tratament pe {parcela}</span>
+                <span className="min-w-0 whitespace-normal text-center leading-tight">Fă un tratament pe {parcela}</span>
               </Button>
             </div>
           </div>

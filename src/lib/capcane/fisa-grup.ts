@@ -2,6 +2,7 @@
  * Fișa de desktop a unui grup de capcane (promptul 39, §1): grila detaliilor și rândurile tabelului verificărilor, din
  * datele pe care fișa le are deja (grupul, verificările, pragul, săptămânile). Funcții pure.
  */
+import { cuAn } from '@/lib/format-ro'
 import { ziCuDataRo, ziRelativaRo, ZiCuDataRo } from '@/lib/tratamente/zile'
 
 import { ETICHETA_TIP_CAPCANA, capturiText, type GrupCapcane, type VerificareCapcana } from './model'
@@ -43,17 +44,17 @@ export function grilaGrupCapcane(input: {
     { cheie: 'parcela', eticheta: 'Parcela', valoare: input.parcela },
     { cheie: 'tip', eticheta: 'Tipul', valoare: ETICHETA_TIP_CAPCANA[grup.tip] },
     { cheie: 'bucati', eticheta: 'Capcane', valoare: String(grup.nr_bucati) },
-    { cheie: 'montat', eticheta: 'Montate pe', valoare: ZiCuDataRo(grup.data_montare) },
+    { cheie: 'montat', eticheta: 'Montate pe', valoare: cuAn(ZiCuDataRo(grup.data_montare), grup.data_montare, azi, '.') },
     {
       cheie: 'urmatoarea',
       eticheta: 'Următoarea verificare',
-      valoare: urmatoarea ? `${ziRelativaRo(urmatoarea, azi)} · la ${grup.interval_verificare_zile} zile` : 'Scoase',
+      valoare: urmatoarea ? `${cuAn(ziRelativaRo(urmatoarea, azi), urmatoarea, azi, '.')} · la ${grup.interval_verificare_zile} zile` : 'Scoase',
       ton: urmatoarea && urmatoarea < azi ? 'avertizare' : undefined,
     },
     {
       cheie: 'atractant',
       eticheta: 'Schimbul atractantului',
-      valoare: atractant ? ziRelativaRo(atractant, azi) : '—',
+      valoare: atractant ? cuAn(ziRelativaRo(atractant, azi), atractant, azi, '.') : '—',
       ton: atractant && atractant <= azi ? 'avertizare' : undefined,
     },
     { cheie: 'prag', eticheta: 'Pragul', valoare: textPrag(input.prag), lat: 3 },
@@ -68,6 +69,8 @@ export function randuriVerificari(
   verificari: readonly VerificareCapcana[],
   saptamani: readonly SaptamanaCapturi[],
   pestePragPeSaptamana: readonly boolean[],
+  /** Ziua de azi: o verificare din alt an își arată anul (promptul 56). */
+  azi = '',
 ): RandVerificare[] {
   const peZi = new Map<string, VerificareCapcana[]>()
   for (const verificare of verificari) {
@@ -85,7 +88,7 @@ export function randuriVerificari(
       const detalii = [lista.some((verificare) => verificare.atractant_schimbat) ? 'atractant schimbat' : null, ...note].filter(Boolean).join(' · ')
       return {
         zi,
-        data: ziCuDataRo(zi),
+        data: cuAn(ziCuDataRo(zi), zi, azi, '.'),
         capturi: capturiText(total),
         peCapcana: lista.length > 1 ? ordonate.map((verificare) => verificare.capturi).join(', ') : null,
         pestePrag: pestePeStart.get(inceputSaptamana(zi)) === true,

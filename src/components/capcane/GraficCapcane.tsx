@@ -58,7 +58,7 @@ export function GraficCapcane({
       </div>
       <div className="flex gap-1.5 px-2" aria-hidden>
         {saptamani.map((s, i) => (
-          <span key={s.start} className={cn('min-w-0 flex-1 truncate text-center text-fg-muted', kitText.helper)}>
+          <span key={s.start} className={cn('min-w-0 flex-1 text-center leading-tight text-fg-muted', kitText.helper)}>
             {etichete[i]}
             {tratamentePeSaptamana.has(s.start) ? <span className="block">💧</span> : null}
           </span>

@@ -6,6 +6,7 @@ import { GraficCapcane } from '@/components/capcane/GraficCapcane'
 import { AntetFisa, Button, CasetaFisa, GrilaDetalii, PastilaStare, TabelMic, dText } from '@/components/kit'
 import type { ElementGrilaCapcane, RandVerificare } from '@/lib/capcane/fisa-grup'
 import type { SaptamanaCapturi } from '@/lib/capcane/saptamani'
+import { cuAn } from '@/lib/format-ro'
 import { ziCuDataRo } from '@/lib/tratamente/zile'
 import { cn } from '@/lib/utils'
 
@@ -37,6 +38,7 @@ export function FisaGrupCapcaneDesktop({
   parcela,
   pozaUrl,
   faraVerificari,
+  azi,
 }: {
   titlu: string
   context?: ReactNode
@@ -53,6 +55,8 @@ export function FisaGrupCapcaneDesktop({
   pozaUrl: string | null
   /** Textul când nu există verificări („Prima verificare: mâine.”). */
   faraVerificari: string
+  /** Ziua de azi: un tratament din alt an își arată anul. */
+  azi: string
 }) {
   const [toate, setToate] = useState(false)
   const vizibile = toate ? verificari : verificari.slice(0, VERIFICARI_VIZIBILE)
@@ -78,7 +82,7 @@ export function FisaGrupCapcaneDesktop({
             <CasetaFisa titlu={`Tratamente pe ${parcela}`} padding={false}>
               <TabelMic
                 coloane={[
-                  { id: 'data', titlu: 'Data', afisare: (rand: TratamentGrup) => ziCuDataRo(rand.zi) },
+                  { id: 'data', titlu: 'Data', afisare: (rand: TratamentGrup) => cuAn(ziCuDataRo(rand.zi), rand.zi, azi, '.') },
                   { id: 'tip', titlu: 'Tipul', afisare: (rand: TratamentGrup) => rand.titlu },
                   { id: 'produse', titlu: 'Produse', afisare: (rand: TratamentGrup) => rand.text },
                 ]}

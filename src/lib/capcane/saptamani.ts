@@ -59,6 +59,19 @@ export function totaluriPeSaptamana(
   return rezultat
 }
 
+/**
+ * Săptămânile de pe grafic: ultimele `cate`, până azi. Când în toată fereastra nu e nicio verificare (capcane
+ * neverificate de luni de zile, promptul 56), fereastra se oprește la ultima verificare, nu arată un grafic gol.
+ */
+export function saptamaniPentruGrafic(
+  verificari: ReadonlyArray<Pick<VerificareCapcana, 'data' | 'capturi'>>,
+  azi: string,
+  cate: number,
+): SaptamanaCapturi[] {
+  const panaAzi = totaluriPeSaptamana(verificari, { pana: azi }).slice(-cate)
+  return panaAzi.some((saptamana) => saptamana.capturi !== null) ? panaAzi : totaluriPeSaptamana(verificari).slice(-cate)
+}
+
 /** Totalul capturilor din săptămâna în care cade ziua (`null` = nicio verificare). */
 export function capturiInSaptamana(verificari: ReadonlyArray<Pick<VerificareCapcana, 'data' | 'capturi'>>, zi: string): number | null {
   const start = inceputSaptamana(zi)
