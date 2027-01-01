@@ -1,0 +1,64 @@
+name: Probă pe site
+
+# După fiecare publicare în producție (promptul 56): deschide ecranele principale pe caietulfermei.ro, într-un demo nou.
+# Vercel publică la push pe main; rularea așteaptă ca publicarea să fie gata. Fără secrete.
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Adresa de probat
+        required: true
+        default: https://caietulfermei.ro
+
+permissions:
+  contents: read
+
+# Cel mult o rulare; cea în așteptare e înlocuită de una mai nouă.
+concurrency:
+  group: proba-site
+  cancel-in-progress: false
+
+jobs:
+  proba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Așteaptă publicarea în producție
+        id: publicare
+        if: github.event_name == 'push'
+        run: node scripts/asteapta-publicarea.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Dependențe și browser
+        if: github.event_name != 'push' || steps.publicare.outputs.ruleaza == 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Ecranele principale
+        if: github.event_name != 'push' || steps.publicare.outputs.ruleaza == 'true'
+        run: npm run test:site
+        env:
+          PROBA_URL: ${{ inputs.url || 'https://caietulfermei.ro' }}
+
+      - name: Capturile ecranelor care au picat
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturi-proba-site
+          path: test-results/site/
+          if-no-files-found: ignore
+          retention-days: 7

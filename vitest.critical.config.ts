@@ -81,6 +81,7 @@ export default defineConfig(({ mode }) => {
         'scripts/__tests__/check-brand.test.ts',
         // Promptul 56: paza la build și proba site-ului.
         'scripts/__tests__/build-reguli.test.ts',
+        'scripts/__tests__/publicare-reguli.test.ts',
         'src/lib/meteo/__tests__/*.test.ts',
         'src/hooks/__tests__/loc-ferma.test.tsx',
         'src/lib/navigatie/__tests__/*.test.ts',
