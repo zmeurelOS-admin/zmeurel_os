@@ -103,4 +103,29 @@ La fermele reale nu e niciun produs inactiv; cele 4 inactive de la ferme care nu
 
 ## Verificări
 
-REZULTATE
+| Verificare | Rezultat |
+|---|---|
+| `check:critical` (cu lint, typecheck) | trece; 310 fișiere, 2.704 teste; lint: 0 erori, 7 avertismente |
+| `check:kit`, `build` | trec |
+| Reluarea migrărilor pe bază goală | 6 din 6 |
+| Proba PGlite a celor 3 migrări noi | 10 din 10 |
+| Smoke pe build-ul final | 139 trecute, **8 picate**, 35 sărite (cu condiții proprii) |
+
+**Cele 8 teste care pică** pică la fel pe codul de dinainte de promptul 54 (commit `4706616`), deci nu vin din el. Nu le-am
+modificat. După un eșec, restul fișierului nu mai rulează, așa că am rulat separat testele rămase.
+
+- `pasi-principali`: 1 (Acasă), 8 (Capcane, „peste prag”), 9 (Plan, „E timpul pentru…”)
+- `parcele-44`: estimarea; profitul pe ani
+- `desktop-36`: profitul estimat pe fișa parcelei
+- `financiar-38`: raportul anual (4 pagini în loc de 5)
+- `operator-partial`: 3 (tratament din plan)
+
+Bănuiala mea e trecerea anului: demo-ul are date din 2026, iar azi e 1 ianuarie 2027. Am văzut cauza doar la „Acasă”, care
+arată „Extrasezon” și nu mai are linkul de stoc. La celelalte nu am verificat; unele pot fi greșeli adevărate pe care le-ai
+vedea în ianuarie.
+
+Prima rulare a testelor unitare, pe o mașină încărcată, a avut 1 test picat și 6 fișiere care nu au pornit. Rulările
+următoare, cu tot setul, au trecut.
+
+Măsurătorile și smoke-ul au creat demo-uri noi în baza de producție; le curăță cronul după 24 de ore. La nicio fermă reală nu
+am scris.
