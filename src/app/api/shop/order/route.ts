@@ -22,6 +22,7 @@ import {
   getNextDeliveryDateIso,
 } from '@/lib/shop/association/delivery'
 import { notifyFarmerShopOrder } from '@/lib/shop/notify-farmer-shop-order'
+import { fermaAreActeComplete } from '@/lib/shop/acte-complete'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/supabase'
 import { raspunsAsociatieOprita } from '@/lib/asociatie/garda'
@@ -204,6 +205,16 @@ export async function POST(request: Request) {
     }
 
     const tenantRow = tenant as TenantShopRow
+
+    if (orderChannel === 'farm_shop') {
+      const acte = await fermaAreActeComplete(admin, tenantId)
+      if (acte === null) {
+        return NextResponse.json({ ok: false, error: 'Nu am putut verifica ferma. Încearcă din nou.' }, { status: 500 })
+      }
+      if (!acte) {
+        return NextResponse.json({ ok: false, error: 'Ferma nu primește comenzi online momentan.' }, { status: 400 })
+      }
+    }
 
     const ids = Array.from(new Set(lines.map((l) => l.produsId)))
     const { data: produseRows, error: prodError } = await admin

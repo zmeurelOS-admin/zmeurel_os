@@ -194,6 +194,10 @@ Toate orele sunt UTC (România = UTC+2 iarna, UTC+3 vara):
 
 `src/lib/tenant/fisiere-ferma.ts` e singurul loc care știe bucketurile pe fermă și forma drumului (`<ferma>/…`, iar la `producer-logos` / `producer-photos` `producers/<ferma>/…`; `association-config` nu e pe fermă). **Un bucket nou al fermei se adaugă acolo.** „Șterge contul”: toate fișierele, după datele din bază. „Golește ferma” (ambele rute): doar din `bonuri` și `capcane`, doar cele la care nu mai trimite niciun rând și create înainte de începutul cererii (`fisiere-ferma-sterse.ts`; o coloană nouă cu drum în aceste bucketuri se adaugă la `REFERINTE`). Un fișier neșters se mai încearcă o dată, apoi ajunge în Sentry. Fișierele rămase de la ferme dispărute: `scripts/fisiere-ramase.ts` (doar citește).
 
+### Produsul activ și Actele fermei (promptul 54)
+
+Migrarea `20270101100000_produs_activ_fara_acte.sql` (neaplicată la scriere): un produs poate fi activ fără acte; `association_listed = true` le cere în continuare. Magazinul public (`/magazin/<ferma>`) și `POST /api/shop/order` le cer din aplicație (`fermaAreActeComplete`, `src/lib/shop/acte-complete.ts`), deci **întâi aplicația publicată, apoi migrarea**. Un loc public nou care arată produse cheamă aceeași verificare.
+
 ### Database Migrations
 
 Migrations live in `supabase/migrations/` as `.sql` files. Run them manually in the Supabase dashboard SQL editor or via the Supabase CLI. The generated TypeScript types are in `src/types/supabase.ts`.

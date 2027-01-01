@@ -20,8 +20,9 @@ vi.mock('@/lib/association/public-settings', async (importOriginal) => {
 const TID = '990e8400-e29b-41d4-a716-446655440001'
 const PID = '990e8400-e29b-41d4-a716-446655440002'
 
-function makeAdmin(productRows: unknown[] | null) {
+function makeAdmin(productRows: unknown[] | null, acte: { data: unknown; error: unknown } = { data: true, error: null }) {
   return {
+    rpc: async () => acte,
     from: (table: string) => {
       if (table === 'tenants') {
         return {
@@ -113,6 +114,18 @@ describe('POST /api/shop/order anti-abuse', () => {
     vi.clearAllMocks()
     __resetPublicWriteGuardForTests()
     getSupabaseAdmin.mockReturnValue(makeAdmin([activeProduct]))
+  })
+
+  it('fără Actele fermei nu primește comanda, nici cu produsul activ (promptul 54)', async () => {
+    getSupabaseAdmin.mockReturnValue(makeAdmin([activeProduct], { data: false, error: null }))
+    const res = await POST(shopOrderRequest(buildBody()))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBe('Ferma nu primește comenzi online momentan.')
+  })
+
+  it('dacă actele nu se pot verifica, nu primește comanda', async () => {
+    getSupabaseAdmin.mockReturnValue(makeAdmin([activeProduct], { data: null, error: { message: 'boom' } }))
+    expect((await POST(shopOrderRequest(buildBody()))).status).toBe(500)
   })
 
   it('acceptă cereri legitime sub limită', async () => {

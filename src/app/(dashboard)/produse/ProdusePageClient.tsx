@@ -47,7 +47,7 @@ import { cn } from '@/lib/utils'
 
 const textFaraActive = (inactive: number) =>
   inactive > 0
-    ? `${inactive === 1 ? 'Ai un produs inactiv' : `Ai ${inactive} produse inactive`}, în fila „Inactive”. Se activează după ce completezi Actele fermei, din Setări.`
+    ? `${inactive === 1 ? 'Ai un produs inactiv' : `Ai ${inactive} produse inactive`}, în fila „Inactive”. ${inactive === 1 ? 'Îl poți activa' : 'Le poți activa'} de acolo.`
     : 'Adaugă ce vinzi: fructe, legume, gem. Apar la comenzi și vânzări.'
 
 export function ProdusePageClient() {

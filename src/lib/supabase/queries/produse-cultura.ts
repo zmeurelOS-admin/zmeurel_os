@@ -49,8 +49,8 @@ export function culturaDinText(text: string | null | undefined): CulturaFerma | 
 
 /**
  * Id-ul produsului culturii; îl creează dacă nu există. Operatorul fără „Scrie” pe Produse îl doar caută (promptul 48:
- * baza îi refuză oricum crearea). Nefatal: întoarce `null` la orice eroare (comanda merge și fără produs, ca înainte). Un produs activ cere actele fermei (`produse_legal_docs_guard`): fără ele se
- * creează inactiv.
+ * baza îi refuză oricum crearea). Nefatal: întoarce `null` la orice eroare (comanda merge și fără produs, ca înainte). Se creează activ; pe o bază fără migrarea `20270101100000`, unde un produs
+ * activ cere actele fermei, se creează inactiv.
  */
 export async function asiguraProdusCultura(textCultura: string | null | undefined): Promise<string | null> {
   const cultura = culturaDinText(textCultura)

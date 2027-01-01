@@ -1,5 +1,6 @@
 import { cache } from 'react'
 
+import { fermaAreActeComplete } from '@/lib/shop/acte-complete'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
 /** `produse` nu e în tipurile generate încă — folosim client relaxat ca în `queries/produse.ts`. */
@@ -46,6 +47,9 @@ export async function loadPublicShopCatalog(
 
     if (tenantError || !tenant) return null
 
+    const farmName = (tenant as { nume_ferma: string }).nume_ferma
+    if ((await fermaAreActeComplete(admin, tenantId)) !== true) return { farmName, products: [] }
+
     const { data: rows, error: prodError } = await admin
       .from('produse')
       .select(
@@ -63,7 +67,7 @@ export async function loadPublicShopCatalog(
     const products = (rows ?? []) as PublicShopProduct[]
 
     return {
-      farmName: (tenant as { nume_ferma: string }).nume_ferma,
+      farmName,
       products,
     }
   } catch (e) {

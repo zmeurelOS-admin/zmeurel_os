@@ -22,6 +22,8 @@ const insertPayloads: Record<string, unknown>[] = []
 
 function makeAdmin(productRows: unknown[] | null) {
   return {
+    // Fermă cu Actele complete (promptul 54).
+    rpc: async () => ({ data: true, error: null }),
     from: (t: string) => {
       if (t === 'tenants') {
         return {

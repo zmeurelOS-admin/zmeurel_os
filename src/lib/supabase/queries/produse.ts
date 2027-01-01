@@ -58,7 +58,10 @@ export interface UpdateProdusInput {
   status?: 'activ' | 'inactiv'
 }
 
-/** Baza ține inactiv orice produs cât Actele fermei nu sunt complete (`enforce_produse_requires_legal_docs`). */
+/**
+ * Baza refuză produsul fără Actele fermei (`enforce_produse_requires_legal_docs`): înainte de migrarea
+ * `20270101100000` la orice produs activ, după ea doar la cel listat în asociație.
+ */
 export class ActeLipsaError extends Error {
   constructor() {
     super('Produsul se poate activa după ce completezi Actele fermei (Setări › Actele fermei). Până atunci îl poți salva inactiv; comenzile merg și așa.')
