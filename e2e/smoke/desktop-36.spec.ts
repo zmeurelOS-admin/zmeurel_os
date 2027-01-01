@@ -196,6 +196,8 @@ for (const latime of [1280, 1440]) {
     test('fișa parcelei: profitul estimat calculat (proprietar)', async ({ browser }) => {
       const { ctx, page } = await paginaLa(browser, latime)
       await deschide(page, '/parcele')
+      // Parcela cu recoltarea de azi din demo (promptul 56): în ianuarie, celelalte n-au încă nimic pe anul nou.
+      await page.getByRole('listbox').getByRole('option', { name: /Delniwa Sud/ }).click()
       // Promptul 39, §1: profitul stă în grila fișei („Profit estimat <an>”, „Rezultat direct”), iar detaliul
       // (venitul, culesul, tratamentele, cheltuielile comune) în `title`, ca fișa să încapă la 1440 × 900.
       const fisa = page.locator('[data-fisa="parcela"]')
