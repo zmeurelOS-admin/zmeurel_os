@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { EmptyState, ListRow, Notice, PastilaStare, RandLista, StatusPill, TabelDate, TitluLista, VedereListaDetaliu, kitTextAdaptiv as kitText, type ColoanaTabel } from '@/components/kit'
 import { GrupCapcaneClient } from '@/app/(dashboard)/tratamente/capcane/[grupId]/GrupCapcaneClient'
 import {
-  capcaneDeVerificat,
+  capcaneDeVerificat,capcaneUitate,
   capturiText,
   inceputSaptamana,
   textAtractant,
@@ -23,6 +23,7 @@ import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
 import type { VedereDesktopFila } from '@/lib/ui/vedere-desktop'
 import { cn } from '@/lib/utils'
 
+import { CapcaneUitate } from './CapcaneUitate'
 import { IconitaTip } from './IconitaTip'
 
 /** „săptămâna aceasta”, „săptămâna trecută”, „săpt. din 1.06”. */
@@ -103,6 +104,7 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
   const active = grupuri.filter((grup) => grup.status === 'activa')
   const scoase = grupuri.filter((grup) => grup.status === 'scoasa')
   const deVerificat = capcaneDeVerificat(active, azi)
+  const uitate = capcaneUitate(active, azi)
   const nume = (grup: GrupCapcane) => numeParcele.get(grup.parcela_id) ?? 'Parcelă'
 
   const rand = (grup: GrupCapcane) => {
@@ -162,7 +164,12 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
     // Promptul 37, §3: pe toată înălțimea corpului de desktop; nota „de verificat” deasupra, pe un rând.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        {notitaDeVerificat ? <div className="shrink-0 border-b border-border px-5 py-2">{notitaDeVerificat}</div> : null}
+        {notitaDeVerificat || uitate.length > 0 ? (
+          <div className="shrink-0 space-y-2 border-b border-border px-5 py-2">
+            {notitaDeVerificat}
+            <CapcaneUitate azi={azi} grupuri={uitate} numeParcele={numeParcele} />
+          </div>
+        ) : null}
         <div className="min-h-0 flex-1">
         {desktop.vedere === 'tabel' ? (
           <TabelDate<RandTabelCapcane>
@@ -223,6 +230,7 @@ export function CapcaneTab({ azi, grupuri, starePeGrup, numeParcele, loading, er
             'Pune câte insecte ai prins în fiecare capcană.'}
         </Notice>
       ) : null}
+      <CapcaneUitate azi={azi} grupuri={uitate} numeParcele={numeParcele} />
 
       {active.length > 0 ? (
         <ul className="space-y-2" aria-label="Capcanele montate">

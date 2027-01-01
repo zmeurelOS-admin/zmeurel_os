@@ -15,6 +15,8 @@ import {
   normalizeStatus,
   normalizeTip,
   normalizeazaPraguri,
+  capcaneUitate,
+  notificareCapcaneUitate,
   notificareMementoCapcane,
   pasiVerificare,
   pestePrag,
@@ -354,5 +356,39 @@ describe('registrul: monitorizare cu capcane', () => {
     })
     expect(tabele[0].randuri[0]).toEqual(['Maravilla 1', 'Drosophila (atractant)', 3, '01.06.2026', '7 zile', 'Montate'])
     expect(tabele[1].randuri).toEqual([['Maravilla 1', 'Drosophila (atractant)', '22.06.2026', 1, 4, 3, 'Da']])
+  })
+})
+
+describe('capcane uitate peste iarnă (promptul 55)', () => {
+  // Scadentă pe 2 decembrie 2026: ziua 30 e 1 ianuarie 2027.
+  const uitat = grup({ data_montare: '2026-11-01', data_urmatoarea_verificare: '2026-12-02' })
+  const numeParcele = new Map([['p1', 'Maravilla 1']])
+  const input = (azi: string) => ({ tenantId: 't', userId: 'u1', azi, grupuri: [uitat], numeParcele })
+
+  it('până în ziua 29, mementoul zilnic de azi', () => {
+    expect(notificareMementoCapcane(input('2026-12-31'))?.reminderKey).toBe('capcane:t:2026-12-31:u1')
+    expect(notificareCapcaneUitate(input('2026-12-31'))).toBeNull()
+    expect(capcaneUitate([uitat], '2026-12-31')).toEqual([])
+  })
+
+  it('în ziua 30, o singură întrebare', () => {
+    expect(notificareMementoCapcane(input('2027-01-01'))).toBeNull()
+    expect(notificareCapcaneUitate(input('2027-01-01'))).toMatchObject({ title: 'Mai sunt montate?', reminderKey: 'capcane-uitate:t:2027-01-01:u1' })
+    expect(capcaneDeVerificat([uitat], '2027-01-01')).toMatchObject({ capcane: 0, atractant: 0 })
+  })
+
+  it('apoi nimic pe telefon, iar rândul rămâne în aplicație', () => {
+    for (const azi of ['2027-01-02', '2027-01-15']) {
+      expect(notificareMementoCapcane(input(azi))).toBeNull()
+      expect(notificareCapcaneUitate(input(azi))).toBeNull()
+      expect(capcaneUitate([uitat], azi)).toHaveLength(1)
+    }
+  })
+
+  it('o verificare nouă repornește ciclul; grupul scos nu mai întreabă', () => {
+    const verificat = { ...uitat, data_urmatoarea_verificare: '2027-01-22' }
+    expect(capcaneUitate([verificat], '2027-01-15')).toEqual([])
+    expect(capcaneDeVerificat([verificat], '2027-01-22').capcane).toBe(3)
+    expect(capcaneUitate([{ ...uitat, status: 'scoasa' as const }], '2027-01-15')).toEqual([])
   })
 })
