@@ -17,6 +17,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/types/supabase'
 
+import { nuInainteDeAnulAcesta } from './demo-zile'
+
 type Admin = SupabaseClient<Database>
 type Err = { code?: string; message?: string } | null
 type LooseFilter = PromiseLike<{ data: unknown; error: Err }> & {
@@ -162,7 +164,7 @@ export async function seedDemoPlan(
       tenant_id: tenantId,
       parcela_id: parcela.id,
       status: 'aplicata',
-      data_aplicata: `${day(-2)}T07:00:00.000Z`,
+      data_aplicata: `${nuInainteDeAnulAcesta(day(-2), day(0))}T07:00:00.000Z`,
       metoda_aplicare: linie.metoda,
       tip_interventie: linie.tip_interventie,
       sursa: 'din_plan',

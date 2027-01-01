@@ -1,8 +1,9 @@
 /**
  * Analizele la fructe în demo-urile noi „Fructe de pădure” (promptul 26):
- *   - o analiză conformă pe 2 parcele (Maravilla + Delniwa Nord), prelevată în vara anului curent, cu 2 substanțe
+ *   - o analiză conformă pe 2 parcele (Maravilla + Delniwa Nord), prelevată acum 5 săptămâni, cu 2 substanțe
  *     (exemple, nu date reale) și linkul public activ;
- *   - o dată de început al culesului pe fiecare parcelă de vânzare, pentru sezonul curent.
+ *   - o dată de început al culesului pe fiecare parcelă de vânzare, pentru sezonul curent (de când au început
+ *     recoltările demo, dar nu înainte de 1 ianuarie).
  *
  * Rulează doar la crearea unui demo nou (seed), cu service role. Tabelele vin din migrările 20261122110000 /
  * 20261122111000: fără ele nu scrie nimic și nu oprește demo-ul. Datele existente nu se ating.
@@ -10,6 +11,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/types/supabase'
+
+import { nuInainteDeAnulAcesta } from './demo-zile'
 
 type Admin = SupabaseClient<Database>
 type Err = { code?: string; message?: string } | null
@@ -40,15 +43,14 @@ const lipsa = (error: Err) =>
         /does not exist|could not find the/i.test(error.message ?? '')),
   )
 
-/** Începutul culesului pe parcelă (exemplu): Maravilla 22 iunie, Delniwa 1 iulie, restul 10 iulie. */
-export function dataCulesDemo(nume: string | null, an: number): string {
+/** Începutul culesului pe parcelă (exemplu): Maravilla acum 58 de zile, Delniwa 54, restul 50, în anul curent. */
+export function dataCulesDemo(nume: string | null, day: (offset: number) => string): string {
   const n = (nume ?? '').toLocaleLowerCase('ro-RO')
-  if (n.includes('maravilla')) return `${an}-06-22`
-  if (n.includes('delniwa')) return `${an}-07-01`
-  return `${an}-07-10`
+  return nuInainteDeAnulAcesta(day(n.includes('maravilla') ? -58 : n.includes('delniwa') ? -54 : -50), day(0))
 }
 
-export async function seedDemoAnalize(supabaseAdmin: Admin, tenantId: string, parcele: readonly DemoParcelaAnaliza[], an: number): Promise<DemoAnalizeResult> {
+export async function seedDemoAnalize(supabaseAdmin: Admin, tenantId: string, parcele: readonly DemoParcelaAnaliza[], day: (offset: number) => string): Promise<DemoAnalizeResult> {
+  const an = Number(day(0).slice(0, 4))
   const db = supabaseAdmin as unknown as Loose
   const deVanzare = parcele.filter((parcela) => (parcela.rol ?? 'comercial') !== 'personal')
   let dateCules = 0
@@ -57,7 +59,7 @@ export async function seedDemoAnalize(supabaseAdmin: Admin, tenantId: string, pa
   // Data culesului pe fiecare parcelă de vânzare (sezonul curent).
   if (deVanzare.length > 0) {
     const { error } = await db.from('configurari_parcela_sezon').upsert(
-      deVanzare.map((parcela) => ({ tenant_id: tenantId, parcela_id: parcela.id, an, data_inceput_cules: dataCulesDemo(parcela.nume_parcela, an) })),
+      deVanzare.map((parcela) => ({ tenant_id: tenantId, parcela_id: parcela.id, an, data_inceput_cules: dataCulesDemo(parcela.nume_parcela, day) })),
       { onConflict: 'parcela_id,an' },
     )
     if (error && !lipsa(error)) return { analize, dateCules, error: error.message ?? 'configurari_parcela_sezon' }
@@ -73,15 +75,15 @@ export async function seedDemoAnalize(supabaseAdmin: Admin, tenantId: string, pa
     .insert({
       tenant_id: tenantId,
       client_sync_id: crypto.randomUUID(),
-      data_prelevare: `${an}-07-03`,
+      data_prelevare: day(-35),
       pv_numar: '1180',
       prelevat_de: 'dsvsa',
       laborator: 'LSVSA Suceava',
-      data_predare: `${an}-07-03`,
+      data_predare: day(-35),
       nota: DEMO_ANALIZA_NOTA,
       status: 'conform',
       buletin_numar: '4415',
-      buletin_data: `${an}-07-12`,
+      buletin_data: day(-26),
       ce_s_a_analizat: DEMO_ANALIZA_CE_S_A_ANALIZAT,
       rest_nedetectate: true,
       public_activ: true,

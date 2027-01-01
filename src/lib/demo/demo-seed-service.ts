@@ -1035,14 +1035,17 @@ export async function seedDemoDataForTenant(
 
   const harvestCal1ByBucket = new Map<string, number>()
   const recoltariCount = demoType === 'berries' ? 15 : 12
-  for (let i = 0; i < recoltariCount; i += 1) {
-    const parcela = comercialParcele[i % Math.max(1, comercialParcele.length)]
+  // Ultimul rând e cel de azi, ca anul curent să aibă cifre și într-un demo făcut în ianuarie (promptul 55). Merge pe
+  // prima parcelă, care n-are pauză după tratament.
+  for (let i = 0; i <= recoltariCount; i += 1) {
+    const azi = i === recoltariCount
+    const parcela = comercialParcele[azi ? 0 : i % Math.max(1, comercialParcele.length)]
     const culegator = insertedCulegatori[i % Math.max(1, insertedCulegatori.length)]
     if (!parcela?.id || !culegator?.id) continue
     const kg = demoType === 'fieldcrop' ? 120 + i * 14 : 8 + i * 4
     const kgCal1 = Math.round(kg * 0.75)
     const kgCal2 = Math.round(kg * 0.25)
-    const dataStr = day(-58 + i * 4)
+    const dataStr = day(azi ? 0 : -58 + i * 4)
     const obs = 'Recoltare dimineață, calitate bună.'
     const tarif = DEMO_CULEGATOR_TARIF_LEI_KG
     const totalKg = kgCal1 + kgCal2
@@ -1158,7 +1161,9 @@ export async function seedDemoDataForTenant(
   }
 
   const delivered = insertedComenzi.filter((c) => c.status === 'livrata').slice(0, 6)
-  for (let i = 0; i < 10; i += 1) {
+  // A 11-a e o vânzare directă, încasată azi: anul curent are și bani (promptul 55).
+  for (let i = 0; i <= 10; i += 1) {
+    const directaAzi = i === 10
     const row = delivered[i % Math.max(1, delivered.length)]
     if (!row) continue
     const wantedKg = Math.round(Number(row.cantitate_kg) * 0.75 * 100) / 100
@@ -1193,9 +1198,9 @@ export async function seedDemoDataForTenant(
       tenant_id: tenantId,
       client_sync_id: randomUUID(),
       id_vanzare: idVanzare,
-      data: row.data_livrare,
+      data: directaAzi ? day(0) : row.data_livrare,
       client_id: row.client_id,
-      comanda_id: row.id,
+      comanda_id: directaAzi ? null : row.id,
       cantitate_kg: cantitateKg,
       pret_lei_kg: pretLeiKg,
       status_plata: 'Platit',
@@ -1227,7 +1232,7 @@ export async function seedDemoDataForTenant(
       cantitate_cal1: -cantitateKg,
       cantitate_cal2: 0,
       referinta_id: vanzInserted.id,
-      data: row.data_livrare,
+      data: vanzarePayload.data,
       descriere: 'Scadere stoc la vanzare',
       calitate: 'cal1',
       data_origin: dataOrigin,
@@ -1262,6 +1267,15 @@ export async function seedDemoDataForTenant(
     data_origin: dataOrigin,
     demo_seed_id: seedId,
   }))
+  // Una generală (fără parcelă) chiar azi, ca anul curent să aibă și cheltuieli de împărțit pe parcele (promptul 55).
+  cheltuieliRows.push({
+    ...cheltuieliRows[0]!,
+    id_cheltuiala: `DEMO-CH-${String(cheltuialaTotal + 1).padStart(3, '0')}`,
+    data: day(0),
+    categorie: 'Combustibil / energie',
+    descriere: demoType === 'fieldcrop' ? 'Motorină pentru tractor și utilaje' : 'Combustibil pentru tractor',
+    suma_lei: 180,
+  })
   {
     const { data, error } = await supabaseAdmin
       .from('cheltuieli_diverse')
@@ -1303,7 +1317,7 @@ export async function seedDemoDataForTenant(
   const activitatiRows = Array.from({ length: 12 }).map((_, idx) => ({
     tenant_id: tenantId,
     id_activitate: `DEMO-ACT-${String(idx + 1).padStart(3, '0')}`,
-    data_aplicare: idx < 10 ? day(-85 + idx * 8) : day(idx - 8),
+    data_aplicare: idx < 10 ? day(-85 + idx * 8) : day(idx - 12),
     parcela_id: comercialParcele[idx % Math.max(1, comercialParcele.length)]?.id ?? null,
     tip_activitate: idx < 4 ? 'Fungicide/Pesticide' : idx < 7 ? 'Fertirigare' : idx < 10 ? 'Fertilizare foliară' : 'Tăiere',
     produs_utilizat: idx < 4 ? (idx % 2 ? 'Cupru' : 'Mancozeb') : idx < 7 ? 'NPK / Raizamix' : 'Bionatural',
@@ -1338,7 +1352,7 @@ export async function seedDemoDataForTenant(
     const stadii = await seedDemoStadii(supabaseAdmin, tenantId, insertedParcele, day(0).slice(0, 10))
     if (stadii.error) console.warn('[demo-seed] stadii', stadii.error)
     // Analizele la fructe: o analiză conformă cu link public și data culesului pe parcele. Nu oprește demo-ul.
-    const analize = await seedDemoAnalize(supabaseAdmin, tenantId, insertedParcele, Number(day(0).slice(0, 4)))
+    const analize = await seedDemoAnalize(supabaseAdmin, tenantId, insertedParcele, day)
     if (analize.error) console.warn('[demo-seed] analize', analize.error)
     // Capcanele (promptul 29): 2 grupuri Drosophila (unul peste prag, cu verificarea azi) și lipicioasele galbene.
     // Nu oprește demo-ul; fără migrare nu pune nimic.

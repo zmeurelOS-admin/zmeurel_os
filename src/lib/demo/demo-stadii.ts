@@ -9,6 +9,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { Database } from '@/types/supabase'
 
+import { nuInainteDeAnulAcesta } from './demo-zile'
+
 type DemoParcela = { id: string; nume_parcela: string | null }
 
 const addDays = (iso: string, days: number) => {
@@ -48,7 +50,7 @@ export async function seedDemoStadii(
       an,
       stadiu: row.stadiu,
       cohort: row.cohort,
-      data_observata: addDays(todayIso, row.zile),
+      data_observata: nuInainteDeAnulAcesta(addDays(todayIso, row.zile), todayIso),
       sursa: 'manual',
       observatii: null,
     }))
