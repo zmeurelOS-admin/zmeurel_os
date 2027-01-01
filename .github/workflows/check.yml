@@ -32,3 +32,28 @@ jobs:
         env:
           # `tsc` cere vreo 3,4 GB, iar Node dă implicit cam 2.
           NODE_OPTIONS: --max-old-space-size=6144
+
+  # Promptul 56: build-ul și verificarea urmelor (modulele cerute la rulare sunt în funcțiile care se publică).
+  # Fără cheile de producție: valorile de mai jos sunt inventate, build-ul nu vorbește cu baza.
+  build-urme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://exemplu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: cheie-inventata-pentru-build
+      SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # `postbuild` rulează `check:urme`.
+      - name: Build și verificarea urmelor
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144

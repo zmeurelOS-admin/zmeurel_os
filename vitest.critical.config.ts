@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': path.resolve(__dirname, './src'),
         'server-only': path.resolve(__dirname, './src/test/server-only.ts'),
+        // Funcțiile Supabase (Deno) importă cu `npm:`; testele lor folosesc pachetul din proiect.
+        'npm:@supabase/supabase-js@2': '@supabase/supabase-js',
       },
     },
     test: {
@@ -77,6 +79,10 @@ export default defineConfig(({ mode }) => {
         'src/test/association-test-utils.test.tsx',
         'src/lib/asociatie/__tests__/*.test.{ts,tsx}',
         'scripts/__tests__/check-brand.test.ts',
+        // Promptul 56: paza la build și proba site-ului.
+        'scripts/__tests__/build-reguli.test.ts',
+        'src/lib/meteo/__tests__/*.test.ts',
+        'src/hooks/__tests__/loc-ferma.test.tsx',
         'src/lib/navigatie/__tests__/*.test.ts',
         'src/lib/export/__tests__/*.test.ts',
         'src/lib/cautare/__tests__/*.test.ts',
