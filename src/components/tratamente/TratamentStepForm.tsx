@@ -13,7 +13,7 @@ import { produseFacute } from '@/lib/plan/usePlan'
 import { creeazaProdusFerma, salveazaTratament, salveazaVolumeParcele, type TipProdusNou } from '@/lib/supabase/queries/tratamente'
 import { avertizareCulesLaTratament } from '@/lib/analize/memento'
 import { useMementoAnalize } from '@/lib/analize/useMementoAnalize'
-import { avertismentMeteo, avertismenteStropire, type AplicareIstoric, type Avertisment } from '@/lib/tratamente/avertismente'
+import { avertismentMeteo, avertismenteStropire, rezumatVremeStropit, type AplicareIstoric, type Avertisment } from '@/lib/tratamente/avertismente'
 import {
   cantitateStropire,
   dozaDinCatalog,
@@ -82,6 +82,8 @@ export interface TratamentStepFormProps {
     spray?: { canSpray: boolean; reason?: string } | null
     current?: { temp: number | null; windSpeed: number | null } | null
   } | null
+  /** Ferma n-are loc (promptul 56): în pasul „Când”, în locul vremii, se spune de unde se pune. Doar proprietarului. */
+  faraLoc?: boolean
   /**
    * Din plan (promptul 30): formularul vine completat dintr-o linie (`initial`), cu „Completat din <plan> · <stadiu>”,
    * „Salvează · făcut” direct din pasul cu produsele și „Sar peste”. Aplicările primesc `plan_linie_id`.
@@ -135,7 +137,7 @@ function istoricDin(aplicari: readonly AplicareRow[]): AplicareIstoric[] {
  * Alegerea produsului și calendarul țin locul conținutului pasului (nimic nu se deschide peste formular).
  * Cheia formularului (`form.clientSyncId`) e lotul aplicărilor: aceeași la reîncercare, deci fără dublare.
  */
-export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplicari, todayIso, initial, parcelaInitiala = null, ziInitiala = null, meteo, plan = null }: TratamentStepFormProps) {
+export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplicari, todayIso, initial, parcelaInitiala = null, ziInitiala = null, meteo, faraLoc = false, plan = null }: TratamentStepFormProps) {
   const queryClient = useQueryClient()
   const { memberRole } = useDashboardAuth()
   const esteProprietar = memberRole !== 'operator'
@@ -199,7 +201,7 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
 
   // Culesul estimat pe parcele (data pusă de mână sau prima recoltare de anul trecut), pentru avertizarea
   // „Pauza trece de începutul culesului”. Doar avertizează, nu blochează (ca la recoltarea în pauză).
-  const cules = useMementoAnalize(todayIso, { proprietar: false, enabled: open })
+  const { estimari: estimariCules } = useMementoAnalize(todayIso, { proprietar: false, enabled: open })
   const pauzaProduse = pauzaCiorna(ciorna.produse).zile
   const avertizareCules: Avertisment | null = useMemo(() => {
     if (cand === 'planifica' && !zi) return null
@@ -209,11 +211,11 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
       parcele: alese.map((parcela) => ({
         parcelaId: parcela.id,
         nume: numeParcele.get(parcela.id) ?? 'Parcelă',
-        dataCules: cules.estimari.get(parcela.id)?.data ?? null,
+        dataCules: estimariCules.get(parcela.id)?.data ?? null,
       })),
     })
     return a ? { tip: 'cules', titlu: a.titlu, detaliu: a.text } : null
-  }, [alese, cand, cules.estimari, numeParcele, pauzaProduse, zi, ziTratament])
+  }, [alese, cand, estimariCules, numeParcele, pauzaProduse, zi, ziTratament])
 
   const avertismenteBaza = useMemo(
     () =>
@@ -394,19 +396,7 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
     panaLa: pauza.zile > 0 && cand !== 'planifica' && zileBaza ? adaugaZile(zileBaza, pauza.zile) : null,
     parceleText: textParcele(ciorna.parcelaIds, numeParcele),
   }
-  const meteoRezumat =
-    ciorna.metoda === 'stropire' && meteo?.spray
-      ? {
-          bun: meteo.spray.canSpray,
-          detaliu: [
-            meteo.spray.reason?.trim() || null,
-            meteo.current?.windSpeed !== null && meteo.current?.windSpeed !== undefined ? `vânt ${Math.round(meteo.current.windSpeed * 3.6)} km/h` : null,
-            meteo.current?.temp !== null && meteo.current?.temp !== undefined ? `${Math.round(meteo.current.temp)} °C` : null,
-          ]
-            .filter(Boolean)
-            .join(' · ') || 'Prognoza fermei nu arată ploaie sau vânt.',
-        }
-      : null
+  const meteoRezumat = ciorna.metoda === 'stropire' ? rezumatVremeStropit(meteo) : null
 
   // ─── Salvarea ───
   const candObj: CandTratament | null =
@@ -456,10 +446,10 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
       const interval = verificaInterval({ produs: p, intervalMin: produs.intervalMinZile, parcelaIds: ciorna.parcelaIds, facute, zi: ziTratament })
       if (interval) rezultat.push(interval)
     }
-    const pauzaV = verificaPauza({ phi: pauzaProduse, zi: ziTratament, datesCules: alese.map((parcela) => cules.estimari.get(parcela.id)?.data ?? null) })
+    const pauzaV = verificaPauza({ phi: pauzaProduse, zi: ziTratament, datesCules: alese.map((parcela) => estimariCules.get(parcela.id)?.data ?? null) })
     if (pauzaV) rezultat.push(pauzaV)
     return rezultat
-  }, [alese, ciorna.parcelaIds, ciorna.produse, cules.estimari, facute, pauzaProduse, plan, ziTratament])
+  }, [alese, ciorna.parcelaIds, ciorna.produse, estimariCules, facute, pauzaProduse, plan, ziTratament])
 
   const sarPeste = async () => {
     if (!plan?.onSarPeste || saving) return
@@ -590,6 +580,7 @@ export function TratamentStepForm({ open, onOpenChange, parcele, catalog, aplica
           zi={zi}
           onAlegeZi={() => setVedere('calendar')}
           meteo={meteoRezumat}
+          faraLoc={faraLoc && ciorna.metoda === 'stropire'}
           avertismentMeteo={meteoAvertisment}
           rezumat={rezumat}
           magazie={magazie}

@@ -39,6 +39,7 @@ export function PasCand({
   onAlegeZi,
   meteo,
   avertismentMeteo,
+  faraLoc = false,
   rezumat,
   magazie = null,
 }: {
@@ -49,6 +50,8 @@ export function PasCand({
   /** „Fără ploaie · vânt 6 km/h · 24 °C” (doar la stropire, la „Făcut acum”). `null` = fără prognoză. */
   meteo: { bun: boolean; detaliu: string } | null
   avertismentMeteo: Avertisment | null
+  /** Ferma n-are loc: nicio temperatură și niciun sfat, doar de unde se pune (promptul 56). */
+  faraLoc?: boolean
   rezumat: RezumatTratament
   magazie?: MagazieTratament | null
 }) {
@@ -80,7 +83,12 @@ export function PasCand({
         />
       ) : null}
 
-      {cand === 'acum' && meteo ? (
+      {cand === 'acum' && faraLoc ? (
+        // Fără legătură: ar închide formularul cu tot ce s-a scris.
+        <Notice tone="info" icon={<CloudSun aria-hidden />} title="Pune locul fermei ca să vezi vremea ta">
+          Din Setări › Ferma.
+        </Notice>
+      ) : cand === 'acum' && meteo ? (
         avertismentMeteo ? (
           <Notice tone="warning" title={avertismentMeteo.titlu}>
             {avertismentMeteo.detaliu}

@@ -48,6 +48,14 @@ interface MeteoCoords {
   lon?: number | null
 }
 
+/**
+ * O funcție nepublicată încă poate răspunde cu vremea de la 0, 0 (fermă cu setări, dar fără loc): e „fără loc”, nu
+ * vremea fermei (promptul 56, §3).
+ */
+export function faraLocZero(raspuns: MeteoResponse): MeteoResponse {
+  return raspuns.available && raspuns.lat === 0 && raspuns.lon === 0 ? { available: false, motiv: 'fara_loc' } : raspuns
+}
+
 async function fetchMeteo(tenantId: string | null, coords?: MeteoCoords): Promise<MeteoResponse> {
   const supabase = getSupabase()
   const {
@@ -78,12 +86,12 @@ async function fetchMeteo(tenantId: string | null, coords?: MeteoCoords): Promis
 
   const primary = await tryInvoke('fetch-meteo')
   if (!primary.error && primary.data) {
-    return primary.data as MeteoResponse
+    return faraLocZero(primary.data as MeteoResponse)
   }
 
   const fallback = await tryInvoke('get-meteo')
   if (!fallback.error && fallback.data) {
-    return fallback.data as MeteoResponse
+    return faraLocZero(fallback.data as MeteoResponse)
   }
 
   const err = primary.error ?? fallback.error

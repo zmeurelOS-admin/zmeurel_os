@@ -135,6 +135,7 @@ export function eroriParcela(draft: ParcelaDraft): Partial<Record<CampParcela, s
   if (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) erori.latitudine = 'Latitudinea e între -90 și 90.'
   const lon = numarRo(draft.longitudine)
   if (lon !== null && (!Number.isFinite(lon) || lon < -180 || lon > 180)) erori.longitudine = 'Longitudinea e între -180 și 180.'
+  if (lat === 0 && lon === 0) erori.latitudine = '0, 0 nu e un loc. Dacă nu știi coordonatele, lasă câmpurile goale.'
   if (draft.dataPlantarii.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(draft.dataPlantarii.trim())) erori.dataPlantarii = 'Data plantării nu e validă.'
   return erori
 }

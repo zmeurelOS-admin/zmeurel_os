@@ -3,6 +3,9 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { useDashboardAuth } from '@/components/app/DashboardAuthContext'
+import { citesteModulul, getDrepturiSesiune } from '@/lib/farm-members/drepturi-sesiune'
+import { locValid } from '@/lib/meteo/loc'
+import { citesteDupaDrepturi } from '@/lib/supabase/drum-minim'
 import { getSupabase } from '@/lib/supabase/client'
 
 /**
@@ -19,18 +22,29 @@ export function useLocFerma(): { areLoc: boolean | null } {
     refetchOnWindowFocus: false,
     queryFn: async () => {
       const supabase = getSupabase()
-      const setari = await supabase
-        .from('tenant_settings')
-        .select('latitudine_default,longitudine_default')
-        .eq('tenant_id', tenantId as string)
-        .maybeSingle()
-      if (!setari.error && setari.data?.latitudine_default != null && setari.data?.longitudine_default != null) return true
+      // Operatorul nu citește `tenant_settings`: întreabă `setari_pentru_module()` (`are_loc`).
+      const dinSetari = await citesteDupaDrepturi('setari_pentru_module', {
+        tabel: async () => {
+          const { data, error } = await supabase
+            .from('tenant_settings')
+            .select('latitudine_default,longitudine_default')
+            .eq('tenant_id', tenantId as string)
+            .maybeSingle()
+          return !error && locValid(data?.latitudine_default, data?.longitudine_default) !== null
+        },
+        minim: (randuri) => randuri[0]?.are_loc === true,
+      })
+      if (dinSetari) return true
+      // Operatorul fără Parcele nu vede parcelele, deci nu poate ști: lasă funcția de vreme să hotărască (ea vede tot).
+      const drepturi = await getDrepturiSesiune(supabase)
+      if (drepturi.operator && !citesteModulul(drepturi, 'parcele')) return true
       const parcela = await supabase
         .from('parcele')
         .select('id')
         .eq('tenant_id', tenantId as string)
         .not('latitudine', 'is', null)
         .not('longitudine', 'is', null)
+        .or('latitudine.neq.0,longitudine.neq.0')
         .limit(1)
       if (parcela.error) throw parcela.error
       return (parcela.data ?? []).length > 0

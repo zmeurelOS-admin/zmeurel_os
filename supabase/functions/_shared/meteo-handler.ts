@@ -4,6 +4,8 @@ import {
   EMPTY_TOMORROW,
   aggregateNextDaysFromForecast5,
   aggregateTomorrowFromForecast5,
+  asFiniteNumber,
+  asRoundedNumber,
   readFurtuniFromRawJson,
   readForecastZileFromRawJson,
   type IntervalFurtuna,
@@ -11,6 +13,7 @@ import {
   type TomorrowAgg,
   type ZiPrognoza,
 } from './meteo-forecast.ts'
+import { faraDateDeLoc, locValid, type Loc } from './meteo-loc.ts'
 
 // Promptul 33: fără locație implicită tăcută. Fără locul fermei (Setări › Ferma) și fără coordonate pe vreo parcelă,
 // răspunsul e `{ available: false, motiv: 'fara_loc' }` și aplicația arată „Pune locul fermei ca să vezi vremea ta”.
@@ -178,33 +181,25 @@ function jsonOpenWeatherHttpFailure(status: number, bodyText: string) {
   return jsonResponse({ available: false, error }, 200)
 }
 
-function asFiniteNumber(value: unknown): number | null {
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
-}
-
-function asRoundedNumber(value: number | null, fractionDigits = 1): number | null {
-  if (value === null || !Number.isFinite(value)) return null
-  return Number(value.toFixed(fractionDigits))
-}
-
 function computeSprayAdvice(input: {
   pop: number | null
   windSpeed: number | null
   temperature: number | null
-}): SprayAdvice {
-  if ((input.pop ?? 0) >= 0.3) {
+}): SprayAdvice | undefined {
+  if (input.pop !== null && input.pop >= 0.3) {
     return { canSpray: false, reason: 'Ploaie probabilă' }
   }
 
-  if ((input.windSpeed ?? 0) >= 15) {
+  if (input.windSpeed !== null && input.windSpeed >= 15) {
     return { canSpray: false, reason: 'Vânt prea mare' }
   }
 
-  if ((input.temperature ?? 0) <= 5) {
+  if (input.temperature !== null && input.temperature <= 5) {
     return { canSpray: false, reason: 'Temperatură prea scăzută' }
   }
 
+  // „Bun de stropit” doar când știm și ploaia, și vântul, și temperatura: ce lipsește nu e zero.
+  if (input.pop === null || input.windSpeed === null || input.temperature === null) return undefined
   return { canSpray: true }
 }
 
@@ -359,6 +354,9 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
   let resolvedTenantId: string | null = null
   let profileTenantId: string | null = null
 
+  // Fără utilizator autentificat (cronul, dar și oricine știe identificatorul public al fermei): vremea, fără loc.
+  const raspunsMeteo = (payload: MeteoPayload) => jsonResponse(resolvedUserId ? payload : faraDateDeLoc(payload))
+
   if (resolvedUserId) {
     const { data: profileRow, error: profileError } = await supabase
       .from('profiles')
@@ -389,32 +387,17 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     }
   }
 
-  if (resolvedUserId && !profileTenantId) {
-    const bodyLatEarly = asFiniteNumber(body.lat)
-    const bodyLonEarly = asFiniteNumber(body.lon)
-    if (bodyLatEarly !== null && bodyLonEarly !== null) {
-      const bundle = await fetchOpenWeatherCurrentAndForecast(bodyLatEarly, bodyLonEarly, openWeatherApiKey)
+  const locDinCerere = locValid(body.lat, body.lon)
+
+  if (!resolvedTenantId || (resolvedUserId && !profileTenantId)) {
+    if (locDinCerere) {
+      const bundle = await fetchOpenWeatherCurrentAndForecast(locDinCerere.lat, locDinCerere.lon, openWeatherApiKey)
       if (!bundle.ok) {
         return jsonOpenWeatherHttpFailure(bundle.status, bundle.body)
       }
-      return jsonResponse(
-        buildEphemeralMeteoPayload(bundle.current, bodyLatEarly, bodyLonEarly, bundle.tomorrow, bundle.zile),
+      return raspunsMeteo(
+        buildEphemeralMeteoPayload(bundle.current, locDinCerere.lat, locDinCerere.lon, bundle.tomorrow, bundle.zile),
       )
-    }
-
-    return jsonResponse({ available: false }, 200)
-  }
-
-  const bodyLat = asFiniteNumber(body.lat)
-  const bodyLon = asFiniteNumber(body.lon)
-
-  if (!resolvedTenantId) {
-    if (bodyLat !== null && bodyLon !== null) {
-      const bundle = await fetchOpenWeatherCurrentAndForecast(bodyLat, bodyLon, openWeatherApiKey)
-      if (!bundle.ok) {
-        return jsonOpenWeatherHttpFailure(bundle.status, bundle.body)
-      }
-      return jsonResponse(buildEphemeralMeteoPayload(bundle.current, bodyLat, bodyLon, bundle.tomorrow, bundle.zile))
     }
 
     return jsonResponse({ available: false }, 200)
@@ -425,6 +408,8 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     .select('*')
     .eq('tenant_id', resolvedTenantId)
     .gt('date_expiry', new Date().toISOString())
+    // Rândurile vechi scrise la 0, 0 rămân în tabel, dar nu se mai folosesc.
+    .or('lat.neq.0,lon.neq.0')
     .order('date_expiry', { ascending: false })
     .limit(1)
 
@@ -434,7 +419,7 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
 
   const validCache = (cacheRows?.[0] as MeteoCacheRow | undefined) ?? null
   if (validCache) {
-    return jsonResponse(formatCacheRow(validCache, 'cache'))
+    return raspunsMeteo(formatCacheRow(validCache, 'cache'))
   }
 
   const readParcelCoords = (onlyComercial: boolean) => {
@@ -445,7 +430,7 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
       .not('latitudine', 'is', null)
       .not('longitudine', 'is', null)
       .order('created_at', { ascending: true })
-      .limit(1)
+      .limit(20)
     if (onlyComercial) {
       q = q.eq('rol', 'comercial')
     }
@@ -463,30 +448,24 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     return jsonResponse({ error: settingsError.message }, 500)
   }
 
-  let lat = asFiniteNumber(settingsRow?.latitudine_default)
-  let lon = asFiniteNumber(settingsRow?.longitudine_default)
+  let loc: Loc | null = locValid(settingsRow?.latitudine_default, settingsRow?.longitudine_default)
 
-  if (lat === null || lon === null) {
-    const { data: parcelaComercial, error: parcelaComErr } = await readParcelCoords(true)
-    if (parcelaComErr) {
-      return jsonResponse({ error: parcelaComErr.message }, 500)
+  for (const doarComerciale of [true, false]) {
+    if (loc) break
+    const { data: parcele, error: parceleError } = await readParcelCoords(doarComerciale)
+    if (parceleError) {
+      return jsonResponse({ error: parceleError.message }, 500)
     }
-    lat = asFiniteNumber(parcelaComercial?.[0]?.latitudine)
-    lon = asFiniteNumber(parcelaComercial?.[0]?.longitudine)
+    for (const parcela of parcele ?? []) {
+      loc = locValid(parcela.latitudine, parcela.longitudine)
+      if (loc) break
+    }
   }
 
-  if (lat === null || lon === null) {
-    const { data: parcelaOrice, error: parcelaAnyErr } = await readParcelCoords(false)
-    if (parcelaAnyErr) {
-      return jsonResponse({ error: parcelaAnyErr.message }, 500)
-    }
-    lat = asFiniteNumber(parcelaOrice?.[0]?.latitudine)
-    lon = asFiniteNumber(parcelaOrice?.[0]?.longitudine)
-  }
-
-  if (lat === null || lon === null) {
+  if (!loc) {
     return jsonResponse({ available: false, motiv: 'fara_loc' } satisfies MeteoPayload)
   }
+  const { lat, lon } = loc
 
   const bundle = await fetchOpenWeatherCurrentAndForecast(lat, lon, openWeatherApiKey)
   if (!bundle.ok) {
@@ -529,5 +508,5 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     return jsonResponse({ error: 'Nu am putut salva meteo_cache.' }, 500)
   }
 
-  return jsonResponse(formatCacheRow(insertedRow, 'fresh'))
+  return raspunsMeteo(formatCacheRow(insertedRow, 'fresh'))
 }

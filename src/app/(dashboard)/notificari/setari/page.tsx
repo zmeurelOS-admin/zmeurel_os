@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 
+import { locValid } from '@/lib/meteo/loc'
 import { ANTET } from '@/lib/auth/proxy-headers'
 import { getFarmProfileOrNull } from '@/lib/setari/farm-profile-server'
 import { createClient } from '@/lib/supabase/server'
@@ -24,7 +25,7 @@ async function areLocSalvat(tenantId: string | null): Promise<boolean> {
       .eq('tenant_id', tenantId)
       .maybeSingle()
     if (error || !data) return false
-    return typeof data.latitudine_default === 'number' && typeof data.longitudine_default === 'number'
+    return locValid(data.latitudine_default, data.longitudine_default) !== null
   } catch {
     return false
   }

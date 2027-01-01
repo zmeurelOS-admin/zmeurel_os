@@ -35,6 +35,7 @@ import { StadiuStepForm } from '@/components/parcele/StadiuStepForm'
 import { useParceleStare } from '@/components/parcele/useParceleStare'
 import { ScreenBody, ScreenHeader } from '@/components/setari/SetariUi'
 import { useAziRo } from '@/hooks/useAziRo'
+import { locValid } from '@/lib/meteo/loc'
 import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { recoltaPeSaptamani } from '@/lib/dashboard/acasa-desktop'
 import { useEsteDesktop } from '@/lib/ui/useEsteDesktop'
@@ -213,9 +214,7 @@ export function ParcelaFisa({ parcelaId, inPanou = false }: { parcelaId: string;
   )
 
   const coords = useMemo(() => {
-    const lat = Number(parcela?.latitudine ?? parcela?.gps_lat)
-    const lon = Number(parcela?.longitudine ?? parcela?.gps_lng)
-    return Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0) ? { lat, lon } : null
+    return locValid(parcela?.latitudine ?? parcela?.gps_lat, parcela?.longitudine ?? parcela?.gps_lng)
   }, [parcela?.gps_lat, parcela?.gps_lng, parcela?.latitudine, parcela?.longitudine])
 
   // Un singur lucru deschis o dată: foaia se închide înainte să se deschidă un formular.

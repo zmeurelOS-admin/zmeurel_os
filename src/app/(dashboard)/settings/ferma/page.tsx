@@ -1,3 +1,4 @@
+import { locValid } from '@/lib/meteo/loc'
 import { getFarmProfileOrNull } from '@/lib/setari/farm-profile-server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -13,9 +14,8 @@ async function getSavedLocation(tenantId: string | null): Promise<{ lat: number;
       .eq('tenant_id', tenantId)
       .maybeSingle()
     if (error || !data) return null
-    const lat = data.latitudine_default
-    const lng = data.longitudine_default
-    return typeof lat === 'number' && typeof lng === 'number' ? { lat, lng } : null
+    const loc = locValid(data.latitudine_default, data.longitudine_default)
+    return loc ? { lat: loc.lat, lng: loc.lon } : null
   } catch {
     return null
   }

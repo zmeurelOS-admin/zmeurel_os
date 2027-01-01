@@ -64,6 +64,7 @@ import { useTrackModuleView } from '@/lib/analytics/useTrackModuleView'
 import { FisaAplicareDesktop } from '@/components/tratamente/FisaAplicareDesktop'
 import { incarcaEchipa } from '@/lib/echipa/api'
 import { fisaAplicare } from '@/lib/tratamente/fisa-aplicare'
+import { useLocFerma } from '@/hooks/useLocFerma'
 import { useMeteo } from '@/hooks/useMeteo'
 import { queryKeys } from '@/lib/query-keys'
 import { getParcele } from '@/lib/supabase/queries/parcele'
@@ -208,7 +209,9 @@ export function TratamentePageClient() {
   const parceleQuery = useQuery({ queryKey: queryKeys.parcele, queryFn: getParcele, staleTime: 30_000, refetchOnWindowFocus: false })
   const catalogQuery = useQuery({ queryKey: queryKeys.produseFitosanitare, queryFn: getProduseFitosanitare, staleTime: 5 * 60_000, refetchOnWindowFocus: false, enabled: filaCuTratamente })
   const volumeQuery = useQuery({ queryKey: queryKeys.volumeParcele, queryFn: getVolumeParcele, staleTime: 60_000, refetchOnWindowFocus: false, enabled: filaCuTratamente })
-  const meteo = useMeteo({ enabled: filaCuTratamente })
+  // Fără loc nu se cere vremea (promptul 56): nicio temperatură și niciun sfat de stropit.
+  const locFerma = useLocFerma()
+  const meteo = useMeteo({ enabled: filaCuTratamente && locFerma.areLoc === true })
   // Promptul 54, §3: magazia se cere după listă (nu concurează cu ea) și ține minte 5 minute aici.
   // Magazia (promptul 28): rândul de sus și „−1,2 kg din magazie” pe aplicări. Fără migrare: `null` / listă goală.
   const magazieQuery = useQuery({ queryKey: queryKeys.magazieStoc, queryFn: getMagazieStocSauNimic, staleTime: 5 * 60_000, enabled: tab === 'aplicari' && !loading })
@@ -1223,6 +1226,7 @@ export function TratamentePageClient() {
           initial={initial}
           parcelaInitiala={parcelaInitiala}
           meteo={meteo.data ?? null}
+          faraLoc={esteProprietar && (locFerma.areLoc === false || meteo.data?.motiv === 'fara_loc')}
           plan={dinPlan}
         />
       ) : null}

@@ -158,6 +158,29 @@ export function avertismenteStropire(input: {
 }
 
 /** Ploaie / vânt: doar la „Făcut acum”. `spray` vine din `fetch-meteo`. */
+/**
+ * Rândul de vreme din pasul „Când”. Vântul vine de la `fetch-meteo` deja în km/h (promptul 56: se mai înmulțea o dată
+ * cu 3,6, deci 10 km/h apărea 36). `null` = fără sfat de stropit.
+ */
+export function rezumatVremeStropit(
+  meteo: { spray?: { canSpray: boolean; reason?: string } | null; current?: { temp: number | null; windSpeed: number | null } | null } | null,
+): { bun: boolean; detaliu: string } | null {
+  if (!meteo?.spray) return null
+  const vant = meteo.current?.windSpeed
+  const temp = meteo.current?.temp
+  return {
+    bun: meteo.spray.canSpray,
+    detaliu:
+      [
+        meteo.spray.reason?.trim() || null,
+        vant !== null && vant !== undefined ? `vânt ${Math.round(vant)} km/h` : null,
+        temp !== null && temp !== undefined ? `${Math.round(temp)} °C` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ') || 'Prognoza fermei nu arată ploaie sau vânt.',
+  }
+}
+
 export function avertismentMeteo(spray: { canSpray: boolean; reason?: string } | null | undefined): Avertisment | null {
   if (!spray || spray.canSpray) return null
   return {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { locValid } from '@/lib/meteo/loc'
 import { decizieMementoFerma, noteazaTrimitereMemento } from '@/lib/analize/memento-cron'
 import { mementoCapcaneFerma } from '@/lib/capcane/memento-cron'
 import { mementoPlanFerma } from '@/lib/plan/memento-cron'
@@ -284,12 +285,15 @@ export async function GET(request: Request) {
     for (let i = 0; i < ids.length; i += 200) {
       const { data, error } = await admin
         .from('tenant_settings')
-        .select('tenant_id')
+        .select('tenant_id,latitudine_default,longitudine_default')
         .in('tenant_id', ids.slice(i, i + 200))
         .not('latitudine_default', 'is', null)
         .not('longitudine_default', 'is', null)
       if (error) throw error
-      for (const row of (data ?? []) as Array<{ tenant_id: string }>) cuLoc.add(row.tenant_id)
+      for (const row of (data ?? []) as Array<{ tenant_id: string; latitudine_default: number; longitudine_default: number }>) {
+        // 0, 0 nu e un loc (promptul 56): fără alerte pentru Golful Guineei.
+        if (locValid(row.latitudine_default, row.longitudine_default)) cuLoc.add(row.tenant_id)
+      }
     }
     let fermeCuMeteo = 0
 
