@@ -53,6 +53,7 @@ describe('tenant destructive cleanup helper', () => {
     })
 
     expect(farmMock.deleteCalls).toEqual([
+      'stock_reservations',
       ...TREATMENT_CHAIN_DELETE_ORDER,
       'shop_order_erp_links',
       ...TENANT_SCOPED_DELETE_ORDER,
@@ -71,6 +72,7 @@ describe('tenant destructive cleanup helper', () => {
     })
 
     expect(gdprMock.deleteCalls).toEqual([
+      'stock_reservations',
       ...TREATMENT_CHAIN_DELETE_ORDER,
       'shop_order_erp_links',
       'shop_orders',
@@ -109,7 +111,7 @@ describe('tenant destructive cleanup helper', () => {
         verifyCriticalTables: true,
       }),
     ).rejects.toBeInstanceOf(TenantCleanupError)
-    expect(mock.countCalls[0]).toBe('aplicari_tratament_produse')
+    expect(mock.countCalls[1]).toBe('aplicari_tratament_produse')
   })
 
   it('demo_tenant_cleanup rămâne pe planul comun, fără lanțul de tratamente', async () => {
@@ -118,7 +120,7 @@ describe('tenant destructive cleanup helper', () => {
       scope: TENANT_DESTRUCTIVE_CLEANUP_SCOPES.demoTenantCleanup,
       verifyCriticalTables: false,
     })
-    expect(demoMock.deleteCalls).toEqual([...TENANT_SCOPED_DELETE_ORDER, DELETE_TARGET_ANALYTICS])
+    expect(demoMock.deleteCalls).toEqual(['stock_reservations', ...TENANT_SCOPED_DELETE_ORDER, DELETE_TARGET_ANALYTICS])
     expect(DEMO_ONLY_DELETE_ORDER).toEqual([
       'aplicari_tratament_produse',
       'capcane_verificari',
@@ -131,6 +133,21 @@ describe('tenant destructive cleanup helper', () => {
       'produse_fitosanitare',
       'ai_usage_log',
     ])
+  })
+
+  it('rezervările pleacă înaintea comenzilor și a comenzilor din magazin, pe toate drumurile (promptul 57)', async () => {
+    for (const scope of Object.values(TENANT_DESTRUCTIVE_CLEANUP_SCOPES)) {
+      const mock = makeAdminClientMock()
+      await deleteTenantScopedData(mock.admin as never, 'tenant-1', { scope, verifyCriticalTables: false })
+      expect(mock.deleteCalls[0]).toBe('stock_reservations')
+    }
+  })
+
+  it('eroarea spune codul și mesajul bazei, și când nu e un `Error`', async () => {
+    const mock = makeAdminClientMock({ deleteFailures: { comenzi: { message: 'violates check constraint', code: '23514' } } })
+    await expect(deleteTenantScopedData(mock.admin as never, 'tenant-2')).rejects.toThrow(
+      'Delete failed for comenzi: 23514 violates check constraint',
+    )
   })
 
   it('oprește execuția când eșuează o ștergere critică', async () => {

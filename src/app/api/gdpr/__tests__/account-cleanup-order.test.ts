@@ -9,6 +9,7 @@ import {
   __resetDestructiveActionStepUpForTests,
   issueDestructiveActionStepUpToken,
 } from '@/lib/auth/destructive-action-step-up'
+import { captureApiError } from '@/lib/monitoring/report-error'
 import { TREATMENT_CHAIN_DELETE_ORDER } from '@/lib/tenant/destructive-cleanup'
 import { createSameOriginRequest } from '@/test/helpers/api-origin-request'
 
@@ -24,7 +25,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase/server', () => ({ createClient: () => mocks.createClient() }))
 vi.mock('@/lib/supabase/admin', () => ({ getSupabaseAdmin: () => mocks.getSupabaseAdmin() }))
-vi.mock('@/lib/tenant/account-deletion', () => ({
+vi.mock('@/lib/tenant/account-deletion', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/tenant/account-deletion')>()),
   ownedTenantIdForDeletion: (...args: unknown[]) => mocks.ownedTenantIdForDeletion(...args),
   deleteFarmMemberships: (...args: unknown[]) => mocks.deleteFarmMemberships(...args),
 }))
@@ -36,7 +38,10 @@ const USER_ID = 'ea1e59c2-335a-47c5-9f87-3f3402d85fe4'
 const TENANT_ID = 'f7446f76-a177-4d5f-a9cf-d19adbaed7ba'
 
 /** Client simulat: notează fiecare ștergere, în ordine. `failOn` = tabelul la care ștergerea dă eroare. */
-function makeRecordingAdmin(failOn: string | null = null, storage: { pica?: 'list' | 'remove' } = {}) {
+function makeRecordingAdmin(
+  failOn: string | null = null,
+  storage: { pica?: 'list' | 'remove'; picaSiSoft?: boolean } = {},
+) {
   const calls: string[] = []
   const fisiere = new Set(['a.jpg'])
   const admin = {
@@ -69,7 +74,9 @@ function makeRecordingAdmin(failOn: string | null = null, storage: { pica?: 'lis
       admin: {
         deleteUser: vi.fn(async (_id: string, soft?: boolean) => {
           calls.push(soft ? 'auth.softDeleteUser' : 'auth.deleteUser')
-          return { error: !soft && failOn === 'auth.deleteUser' ? { message: 'fk', code: '23503' } : null }
+          const refuzat = failOn === 'auth.deleteUser' && (!soft || storage.picaSiSoft === true)
+          // Ca Auth: nu spune codul bazei.
+          return { error: refuzat ? { message: 'Database error deleting user', code: 'unexpected_failure' } : null }
         }),
       },
     },
@@ -111,8 +118,8 @@ describe('DELETE /api/gdpr/account: curățarea fermei înainte de cont', () => 
     expect(res.status).toBe(200)
 
     const index = (name: string) => calls.indexOf(name)
-    // Lanțul de tratamente, copil → părinte, primul.
-    expect(calls.slice(0, TREATMENT_CHAIN_DELETE_ORDER.length)).toEqual(
+    // Lanțul de tratamente, copil → părinte, imediat după rezervări.
+    expect(calls.slice(1, TREATMENT_CHAIN_DELETE_ORDER.length + 1)).toEqual(
       TREATMENT_CHAIN_DELETE_ORDER.map((table) => `delete:${table}`),
     )
     expect(index('delete:aplicari_tratament')).toBeLessThan(index('delete:parcele'))
@@ -184,7 +191,7 @@ describe('DELETE /api/gdpr/account: curățarea fermei înainte de cont', () => 
     expect(calls).not.toContain('delete:tenants')
     expect(calls).not.toContain('delete:parcele')
     expect(calls).not.toContain('delete:analytics_events')
-    expect(calls).toEqual(['delete:ai_conversations', 'farm_members:user', 'delete:profiles', 'auth.deleteUser'])
+    expect(calls).toEqual(['delete:ai_conversations', 'delete:ai_usage_log', 'farm_members:user', 'delete:profiles', 'auth.deleteUser'])
   })
 
   it('operatorul care a scris în ferma altcuiva: contul se șterge soft, istoricul fermei rămâne', async () => {
@@ -195,6 +202,42 @@ describe('DELETE /api/gdpr/account: curățarea fermei înainte de cont', () => 
     const res = await DELETE(requestWithStepUp())
     expect(res.status).toBe(200)
     expect(calls).not.toContain('delete:tenants')
-    expect(calls.slice(-2)).toEqual(['auth.deleteUser', 'auth.softDeleteUser'])
+    expect(calls.filter((call) => call.startsWith('auth.'))).toEqual(['auth.deleteUser', 'auth.softDeleteUser'])
   })
+
+  it('rezervările pleacă primele, iar jurnalul AI înaintea fermei (promptul 57)', async () => {
+    const { admin, calls } = makeRecordingAdmin()
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(200)
+    expect(calls[0]).toBe('delete:stock_reservations')
+    expect(calls.filter((call) => call === 'delete:ai_usage_log')).toHaveLength(2)
+    expect(calls.lastIndexOf('delete:ai_usage_log')).toBeLessThan(calls.indexOf('delete:tenants'))
+    expect(calls).not.toContain('auth.softDeleteUser')
+  })
+
+  it('proprietarul care a scris în altă fermă: întâi ștergerea întreagă, apoi datele personale și anonimizarea', async () => {
+    const { admin, calls } = makeRecordingAdmin('auth.deleteUser')
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(200)
+    expect(calls.filter((call) => call.startsWith('auth.'))).toEqual(['auth.deleteUser', 'auth.softDeleteUser'])
+    const refuz = calls.indexOf('auth.deleteUser')
+    for (const table of ['push_subscriptions', 'notificari_preferinte', 'notifications']) {
+      expect(calls.indexOf(`delete:${table}`)).toBeGreaterThan(refuz)
+    }
+    expect(calls[calls.length - 1]).toBe('auth.softDeleteUser')
+  })
+
+  it('dacă pică și anonimizarea, răspunsul e 500 și eroarea e raportată', async () => {
+    const { admin } = makeRecordingAdmin('auth.deleteUser', { picaSiSoft: true })
+    mocks.getSupabaseAdmin.mockReturnValue(admin)
+
+    expect((await DELETE(requestWithStepUp())).status).toBe(500)
+    expect(captureApiError).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'unexpected_failure' }),
+      expect.objectContaining({ route: '/api/gdpr/account' }),
+    )
+  })
+
 })

@@ -8,7 +8,12 @@ import { isSuperAdmin } from '@/lib/auth/isSuperAdmin'
 import { captureApiError } from '@/lib/monitoring/report-error'
 import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
-import { deleteFarmMemberships, ownedTenantIdForDeletion } from '@/lib/tenant/account-deletion'
+import {
+  deleteAiUsageLog,
+  deleteFarmMemberships,
+  deleteOrAnonymizeUser,
+  ownedTenantIdForDeletion,
+} from '@/lib/tenant/account-deletion'
 import {
   deleteTenantScopedData,
   TENANT_DESTRUCTIVE_CLEANUP_SCOPES,
@@ -60,6 +65,8 @@ async function deleteOwnedTenant(admin: Admin, tenantId: string, userId: string)
   if (analyticsDeleteError) throw analyticsDeleteError
 
   await deleteAiConversations(admin, userId)
+  await deleteAiUsageLog(admin, 'tenant_id', tenantId)
+  await deleteAiUsageLog(admin, 'user_id', userId)
 
   const { error: deleteTenantError } = await admin
     .from('tenants')
@@ -114,6 +121,7 @@ export async function DELETE(request: Request) {
       await stergeToateFisiereleFermei(admin, tenantId, '/api/gdpr/account')
     } else {
       await deleteAiConversations(admin, user.id)
+      await deleteAiUsageLog(admin, 'user_id', user.id)
     }
 
     await deleteFarmMemberships(admin, user.id)
@@ -125,14 +133,10 @@ export async function DELETE(request: Request) {
 
     if (deleteProfileError) throw deleteProfileError
 
-    const { error: deleteUserError } = await admin.auth.admin.deleteUser(user.id)
-    if (deleteUserError) {
-      if (tenantId) throw deleteUserError
-      // Operatorul a scris în ferma altcuiva (`created_by` → `auth.users`, fără cascadă): istoricul fermei rămâne,
-      // iar contul se șterge „soft” (Supabase îl anonimizează și păstrează rândul pentru chei).
-      const { error: softDeleteError } = await admin.auth.admin.deleteUser(user.id, true)
-      if (softDeleteError) throw softDeleteError
-    }
+    // Cine a scris în ferma altcuiva (operator, cu sau fără ferma lui) rămâne în istoricul ei: contul se anonimizează.
+    await deleteOrAnonymizeUser(admin, user.id, (error) =>
+      captureApiError(error, { route: '/api/gdpr/account', userId: user.id }),
+    )
 
     return NextResponse.json({ ok: true })
   } catch (error) {

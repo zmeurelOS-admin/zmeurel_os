@@ -49,6 +49,13 @@ export const TREATMENT_CHAIN_DELETE_ORDER = [
 ] as const
 export type TreatmentChainDeleteTable = (typeof TREATMENT_CHAIN_DELETE_ORDER)[number]
 
+/**
+ * Rezervările de stoc (moștenire) sunt primul pas pe toate drumurile: cheile lor spre `comenzi` și `shop_orders` sunt
+ * `ON DELETE SET NULL`, iar `stock_reservations_source_ref_check` cere id-ul, deci ștergerea comenzii pica cu 23514
+ * (promptul 57). Rămâne și după migrarea `20270103100000` (CASCADE).
+ */
+export const DELETE_TARGET_STOCK_RESERVATIONS = 'stock_reservations' as const
+
 /** `shop_order_erp_links.comanda_id` → `comenzi` e `NO ACTION`: legătura pleacă înainte de `comenzi`. */
 export const DELETE_TARGET_SHOP_ORDER_LINKS = 'shop_order_erp_links' as const
 /** Doar la ștergerea GDPR: comenzile din magazin ale fermei și ofertele ei către asociație. */
@@ -57,6 +64,7 @@ export type GdprOnlyDeleteTable = (typeof GDPR_ONLY_DELETE_ORDER)[number]
 
 export const DELETE_TARGET_ANALYTICS = 'analytics_events' as const
 export type TenantCleanupDeleteTarget =
+  | typeof DELETE_TARGET_STOCK_RESERVATIONS
   | TenantScopedDeleteTable
   | TreatmentChainDeleteTable
   | typeof DELETE_TARGET_SHOP_ORDER_LINKS
@@ -145,6 +153,13 @@ function isMissingTableError(error: unknown): boolean {
   return message.includes('does not exist') || message.includes('relation') || message.includes('could not find')
 }
 
+/** Codul și mesajul bazei: erorile Supabase sunt obiecte simple, nu `Error` (fără `details`, care au date). */
+function cauza(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown }
+  const parti = [code, message].filter((parte): parte is string => typeof parte === 'string' && parte !== '')
+  return parti.join(' ') || 'Unknown error'
+}
+
 function criticalStep(target: TenantCleanupDeleteTarget): CleanupStepDefinition {
   return { target, critical: true }
 }
@@ -156,18 +171,25 @@ function criticalStep(target: TenantCleanupDeleteTarget): CleanupStepDefinition 
  *
  * - `farm_reset`: comenzile din magazin (`shop_orders`) rămân; pleacă doar legătura lor cu `comenzi`.
  * - `gdpr_farm_delete`: pleacă și `shop_orders` (după legături) și `association_product_offers`.
- * - `demo_tenant_cleanup`: neschimbat. Lanțul de tratamente îl șterge `demo-cleanup-server.ts` înainte.
+ * - `demo_tenant_cleanup`: rezervările, apoi lista comună. Lanțul de tratamente îl șterge `demo-cleanup-server.ts` înainte.
  */
 const FARM_RESET_STEPS: CleanupStepDefinition[] = [
+  criticalStep(DELETE_TARGET_STOCK_RESERVATIONS),
   ...TREATMENT_CHAIN_DELETE_ORDER.map(criticalStep),
   criticalStep(DELETE_TARGET_SHOP_ORDER_LINKS),
   ...CANONICAL_OPERATIONAL_STEPS,
 ]
 
 const GDPR_FARM_DELETE_STEPS: CleanupStepDefinition[] = [
+  criticalStep(DELETE_TARGET_STOCK_RESERVATIONS),
   ...TREATMENT_CHAIN_DELETE_ORDER.map(criticalStep),
   criticalStep(DELETE_TARGET_SHOP_ORDER_LINKS),
   ...GDPR_ONLY_DELETE_ORDER.map(criticalStep),
+  ...CANONICAL_OPERATIONAL_STEPS,
+]
+
+const DEMO_CLEANUP_STEPS: CleanupStepDefinition[] = [
+  criticalStep(DELETE_TARGET_STOCK_RESERVATIONS),
   ...CANONICAL_OPERATIONAL_STEPS,
 ]
 
@@ -178,7 +200,7 @@ export function getScopeSteps(scope: TenantDestructiveCleanupScope): CleanupStep
     case TENANT_DESTRUCTIVE_CLEANUP_SCOPES.gdprFarmDelete:
       return GDPR_FARM_DELETE_STEPS
     default:
-      return CANONICAL_OPERATIONAL_STEPS
+      return DEMO_CLEANUP_STEPS
   }
 }
 
@@ -258,7 +280,7 @@ export async function deleteTenantScopedData(
         continue
       }
 
-      const message = error instanceof Error ? error.message : 'Unknown error'
+      const message = cauza(error)
       result.steps.push({
         target: step.target,
         critical: step.critical,
@@ -269,7 +291,7 @@ export async function deleteTenantScopedData(
       if (step.critical) {
         result.criticalFailure = true
         result.complete = false
-        throw new TenantCleanupError(`Delete failed for ${step.target}`, result)
+        throw new TenantCleanupError(`Delete failed for ${step.target}: ${message}`, result)
       }
 
       result.nonCriticalFailure = true
@@ -304,7 +326,7 @@ export async function deleteTenantScopedData(
           throw error
         }
 
-        const message = error instanceof Error ? error.message : 'Unknown error'
+        const message = cauza(error)
         result.verification.push({
           target: step.target,
           critical: step.critical,
@@ -313,7 +335,7 @@ export async function deleteTenantScopedData(
         })
         result.criticalFailure = true
         result.complete = false
-        throw new TenantCleanupError(`Cleanup verification failed for ${step.target}`, result)
+        throw new TenantCleanupError(`Cleanup verification failed for ${step.target}: ${message}`, result)
       }
     }
   }

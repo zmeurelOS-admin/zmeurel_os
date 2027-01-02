@@ -29,6 +29,60 @@ export async function deleteFarmMemberships(admin: Admin, userId: string): Promi
 }
 
 /**
+ * `ai_usage_log` n-are cascadă nici spre `tenants`, nici spre `auth.users` și ar opri „Șterge contul” (promptul 57).
+ * E doar jurnalul limitei de la „Din mesaj”.
+ */
+export async function deleteAiUsageLog(admin: Admin, coloana: 'tenant_id' | 'user_id', valoare: string): Promise<void> {
+  const { error } = await admin.from('ai_usage_log' as unknown as 'alert_dismissals').delete().eq(coloana as never, valoare)
+  if (error) throw error
+}
+
+/**
+ * Rândurile omului pe care ștergerea din `auth.users` le-ar fi luat în cascadă. Anonimizarea păstrează rândul din
+ * `auth.users`, deci le ștergem noi. `ai_conversations`, `profiles` și `farm_members` pleacă separat, în rută.
+ */
+export const TABELE_PERSONALE_LA_ANONIMIZARE = [
+  'alert_dismissals',
+  'analytics_events',
+  'feedback',
+  'integrations_google_contacts',
+  'notificari_preferinte',
+  'notifications',
+  'push_subscriptions',
+  'surse_inscriere',
+] as const
+
+/** Fiecare tabel se încearcă; întoarce ce n-a mers, ca să se raporteze, fără să oprească anonimizarea. */
+export async function deletePersonalRows(admin: Admin, userId: string): Promise<string[]> {
+  const nereusite: string[] = []
+  for (const table of TABELE_PERSONALE_LA_ANONIMIZARE) {
+    const { error } = await admin.from(table as unknown as 'alert_dismissals').delete().eq('user_id', userId)
+    if (error) nereusite.push(`${table}: ${error.message}`)
+  }
+  return nereusite
+}
+
+/**
+ * Șterge utilizatorul de tot. Doar dacă Auth refuză (a scris în ferma altcuiva: `created_by` → `auth.users`, fără
+ * cascadă), contul se anonimizează („soft”): emailul și identitățile devin amprente, parola și sesiunile dispar, iar
+ * rândul rămâne pentru chei. Auth nu spune codul bazei, deci orice refuz încearcă anonimizarea. Dacă pică și ea, aruncă.
+ */
+export async function deleteOrAnonymizeUser(
+  admin: Admin,
+  userId: string,
+  raporteaza: (error: unknown) => void,
+): Promise<void> {
+  const { error } = await admin.auth.admin.deleteUser(userId)
+  if (!error) return
+
+  const nereusite = await deletePersonalRows(admin, userId)
+  if (nereusite.length > 0) raporteaza(new Error(`Date personale neșterse la anonimizare: ${nereusite.join('; ')}`))
+
+  const { error: softError } = await admin.auth.admin.deleteUser(userId, true)
+  if (softError) throw softError
+}
+
+/**
  * `true` doar dacă utilizatorul e proprietarul fermei. Rutele care golesc, șterg sau redenumesc ferma o cer:
  * `getTenantId*` întoarce pentru un operator ferma în care lucrează, nu una a lui.
  */

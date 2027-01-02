@@ -29,7 +29,8 @@ vi.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdmin: () => mocks.getSupabaseAdmin(),
 }))
 
-vi.mock('@/lib/tenant/account-deletion', () => ({
+vi.mock('@/lib/tenant/account-deletion', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/tenant/account-deletion')>()),
   ownedTenantIdForDeletion: (...args: unknown[]) => mocks.ownedTenantIdForDeletion(...args),
   deleteFarmMemberships: (...args: unknown[]) => mocks.deleteFarmMemberships(...args),
 }))
