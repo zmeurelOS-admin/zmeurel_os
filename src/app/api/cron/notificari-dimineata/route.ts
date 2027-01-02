@@ -228,14 +228,32 @@ async function magazieFerma(admin: Admin, tenantId: string): Promise<{ produse: 
  * Ca `useMeteo`, dacă `fetch-meteo` nu răspunde, încearcă `get-meteo` (același cod, fără verificarea JWT
  * la gateway). Fără răspuns: `null` (nicio alertă).
  */
-async function prognozaFerma(admin: Admin, tenantId: string): Promise<RaspunsFetchMeteo | null> {
-  let ultimaEroare: unknown = null
+/** Numele funcției și codul HTTP: fără ele, un refuz (401) și o cădere arată la fel. */
+function eroareFunctie(name: string, error: unknown): string {
+  const status = (error as { context?: { status?: number } } | null)?.context?.status
+  if (status) return `${name}: HTTP ${status}`
+  return `${name}: ${(error as { message?: string } | null)?.message ?? 'răspuns gol'}`
+}
+
+async function prognozaFerma(
+  admin: Admin,
+  tenantId: string,
+): Promise<{ raspuns: RaspunsFetchMeteo; rezerva: string | null }> {
+  const picate: string[] = []
   for (const name of ['fetch-meteo', 'get-meteo'] as const) {
     const { data, error } = await admin.functions.invoke(name, { body: { tenant_id: tenantId } })
-    if (!error && data && typeof data === 'object') return data as RaspunsFetchMeteo
-    ultimaEroare = error ?? new Error(`${name}: răspuns gol`)
+    if (!error && data && typeof data === 'object') {
+      const raspuns = data as RaspunsFetchMeteo & { available?: boolean; error?: unknown; motiv?: unknown }
+      // Funcția a răspuns, dar n-are vremea (OpenWeather, cheia lui): e o eroare, nu „fără prognoză”.
+      // Rezerva are același cod și aceleași secrete, deci n-o mai chemăm.
+      if (raspuns.available === false && raspuns.error && raspuns.motiv !== 'fara_loc') {
+        throw new Error(`${name}: ${String(raspuns.error)}`)
+      }
+      return { raspuns, rezerva: picate[0] ?? null }
+    }
+    picate.push(eroareFunctie(name, error))
   }
-  throw ultimaEroare
+  throw new Error(picate.join('; '))
 }
 
 /**
@@ -296,18 +314,27 @@ export async function GET(request: Request) {
       }
     }
     let fermeCuMeteo = 0
+    let meteoPrinRezerva = 0
+    let motivRezerva = ''
+    const meteoErori = new Set<string>()
 
     for (const ferma of ferme) {
       let verificata = true
 
       if (cuLoc.has(ferma.id)) {
         try {
-          const prognoza = prognozaDinFetchMeteo(ferma.id, await prognozaFerma(admin, ferma.id))
+          const { raspuns, rezerva } = await prognozaFerma(admin, ferma.id)
+          const prognoza = prognozaDinFetchMeteo(ferma.id, raspuns)
           fermeCuMeteo += 1
+          if (rezerva) {
+            meteoPrinRezerva += 1
+            motivRezerva = rezerva
+          }
           for (const notificare of alertaMeteo(prognoza, acum)) {
             numara(contor, notificare.type, await trimiteNotificareZilnica(admin, notificare))
           }
         } catch (error) {
+          if (error instanceof Error) meteoErori.add(error.message)
           verificata = false
           contor.erori += 1
           captureApiError(error, { route: ROUTE, tenantId: ferma.id, tags: { pas: 'meteo' } })
@@ -393,7 +420,21 @@ export async function GET(request: Request) {
       if (verificata) contor.fermeVerificate += 1
     }
 
-    return NextResponse.json({ ok: true, azi, fermeCuLoc: cuLoc.size, fermeCuMeteo, ...contor })
+    if (meteoPrinRezerva > 0) {
+      captureApiError(new Error(`Prognoza a venit prin get-meteo la ${meteoPrinRezerva} ferme (${motivRezerva}).`), {
+        route: ROUTE,
+        tags: { pas: 'meteo', nivel: 'avertisment' },
+      })
+    }
+    const meteo = {
+      fermeCuLoc: cuLoc.size,
+      fermeCuMeteo,
+      meteoPrinRezerva,
+      ...(meteoErori.size > 0 ? { meteoErori: [...meteoErori].slice(0, 5) } : {}),
+    }
+    console.info('[notificari-dimineata] meteo', meteo)
+
+    return NextResponse.json({ ok: true, azi, ...meteo, ...contor })
   } catch (error) {
     captureApiError(error, { route: ROUTE })
     return NextResponse.json(

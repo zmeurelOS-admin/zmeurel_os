@@ -14,6 +14,7 @@ import {
   type ZiPrognoza,
 } from './meteo-forecast.ts'
 import { faraDateDeLoc, locValid, type Loc } from './meteo-loc.ts'
+import { cheiDeServer, esteCheieDeServer, formaCheii } from './meteo-acces.ts'
 
 // Promptul 33: fără locație implicită tăcută. Fără locul fermei (Setări › Ferma) și fără coordonate pe vreo parcelă,
 // răspunsul e `{ available: false, motiv: 'fara_loc' }` și aplicația arată „Pune locul fermei ca să vezi vremea ta”.
@@ -325,6 +326,27 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     return jsonResponse({ error: 'Supabase environment is missing.' }, 500)
   }
 
+  const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  })
+
+  // Promptul 57: serverul sau un utilizator confirmat; altfel 401, înaintea oricărei citiri și cereri la OpenWeather.
+  const apikey = request.headers.get('apikey')?.trim() ?? ''
+  let resolvedUserId: string | null = null
+  if (!(await esteCheieDeServer([apikey, accessToken], cheiDeServer((nume) => Deno.env.get(nume))))) {
+    if (accessToken) {
+      const { data: userData } = await supabase.auth.getUser(accessToken)
+      resolvedUserId = userData?.user?.id ?? null
+    }
+    if (!resolvedUserId) {
+      console.warn('[meteo] cerere refuzată', { authorization: formaCheii(accessToken), apikey: formaCheii(apikey) })
+      return jsonResponse({ error: 'Unauthorized' }, 401)
+    }
+  }
+
   if (!openWeatherApiKey) {
     return jsonResponse({
       available: false,
@@ -338,23 +360,10 @@ export async function handleMeteoRequest(request: Request): Promise<Response> {
     lon?: unknown
   }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  })
-
-  let resolvedUserId: string | null = null
-  if (accessToken) {
-    const { data: userData } = await supabase.auth.getUser(accessToken)
-    resolvedUserId = userData?.user?.id ?? null
-  }
-
   let resolvedTenantId: string | null = null
   let profileTenantId: string | null = null
 
-  // Fără utilizator autentificat (cronul, dar și oricine știe identificatorul public al fermei): vremea, fără loc.
+  // Fără utilizator (serverul: cronul): vremea, fără loc.
   const raspunsMeteo = (payload: MeteoPayload) => jsonResponse(resolvedUserId ? payload : faraDateDeLoc(payload))
 
   if (resolvedUserId) {

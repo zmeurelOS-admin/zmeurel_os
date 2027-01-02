@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   db: {} as Record<string, Row[]>,
   users: [] as Array<{ id: string; email: string }>,
   meteo: new Map<string, unknown>(),
+  /** Răspunsul unei funcții, pe nume, în locul celui pe fermă. */
+  functii: new Map<string, { data: unknown; error: unknown }>(),
   invokes: [] as Array<{ name: string; body: unknown }>,
   failTenant: null as string | null,
   created: [] as Array<{ tenantId: string; type: string; title: string; data: Record<string, unknown>; options: unknown }>,
@@ -112,6 +114,8 @@ vi.mock('@/lib/supabase/admin', () => ({
     functions: {
       invoke: async (name: string, { body }: { body: { tenant_id: string } }) => {
         mocks.invokes.push({ name, body })
+        const pusa = mocks.functii.get(name)
+        if (pusa) return pusa
         const data = mocks.meteo.get(body.tenant_id)
         return data ? { data, error: null } : { data: null, error: new Error('fără meteo') }
       },
@@ -146,6 +150,7 @@ describe('cronurile verificării zilnice', () => {
     mocks.db = {}
     mocks.users = []
     mocks.meteo = new Map()
+    mocks.functii = new Map()
     mocks.invokes = []
     mocks.failTenant = null
     mocks.created = []
@@ -322,5 +327,33 @@ describe('cronurile verificării zilnice', () => {
     expect(mocks.invokes.map((i) => i.name)).toEqual(['fetch-meteo', 'get-meteo'])
     expect(mocks.created).toEqual([])
     expect(body).toMatchObject({ fermeCuMeteo: 0, erori: 1 })
+  })
+
+  it.each<[string, unknown, string]>([
+    ['un refuz (401)', { data: null, error: { message: 'non-2xx', context: { status: 401 } } }, 'fetch-meteo: HTTP 401'],
+    ['OpenWeather căzut', { data: { available: false, error: 'OpenWeather 429' }, error: null }, 'fetch-meteo: OpenWeather 429'],
+  ])('dimineața: %s e o eroare raportată, nu „fără prognoză” (promptul 57)', async (_nume, raspuns, mesaj) => {
+    vi.setSystemTime(new Date('2027-01-10T05:00:00Z'))
+    mocks.db.tenant_settings = [{ tenant_id: 't1', latitudine_default: 47.6, longitudine_default: 26.2 }]
+    mocks.functii.set('fetch-meteo', raspuns as { data: unknown; error: unknown })
+    mocks.functii.set('get-meteo', raspuns as { data: unknown; error: unknown })
+    const { GET } = await import('@/app/api/cron/notificari-dimineata/route')
+    const body = await (await GET(request('/api/cron/notificari-dimineata'))).json()
+    expect(body).toMatchObject({ fermeCuMeteo: 0, erori: 1, meteoPrinRezerva: 0 })
+    expect(body.meteoErori[0]).toContain(mesaj)
+    expect(String((mocks.captureApiError.mock.calls[0][0] as Error).message)).toContain(mesaj)
+  })
+
+  it('dimineața: prognoza venită prin get-meteo se numără și pleacă un avertisment', async () => {
+    vi.setSystemTime(new Date('2027-01-10T05:00:00Z'))
+    mocks.db.tenant_settings = [{ tenant_id: 't1', latitudine_default: 47.6, longitudine_default: 26.2 }]
+    mocks.functii.set('fetch-meteo', { data: null, error: { message: 'non-2xx', context: { status: 401 } } })
+    mocks.functii.set('get-meteo', { data: { available: false, motiv: 'fara_loc' }, error: null })
+    const { GET } = await import('@/app/api/cron/notificari-dimineata/route')
+    const body = await (await GET(request('/api/cron/notificari-dimineata'))).json()
+    expect(body).toMatchObject({ fermeCuMeteo: 1, meteoPrinRezerva: 1, erori: 0 })
+    expect(body).not.toHaveProperty('meteoErori')
+    expect(mocks.captureApiError).toHaveBeenCalledTimes(1)
+    expect((mocks.captureApiError.mock.calls[0][0] as Error).message).toContain('get-meteo la 1 ferme (fetch-meteo: HTTP 401)')
   })
 })

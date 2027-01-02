@@ -9,6 +9,7 @@ type Rand = Record<string, unknown>
 const baza = vi.hoisted(() => ({
   utilizator: null as { id: string } | null,
   tabele: {} as Record<string, Array<Record<string, unknown>>>,
+  citiri: [] as string[],
 }))
 
 /** Un client cât îi trebuie funcției: filtrele `eq`, `not null`, `or` (cache-ul la 0, 0) și `limit` se aplică pe rânduri. */
@@ -16,6 +17,7 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     auth: { getUser: async () => ({ data: { user: baza.utilizator } }) },
     from(tabel: string) {
+      baza.citiri.push(tabel)
       let randuri = [...(baza.tabele[tabel] ?? [])]
       let scris: Rand | null = null
       const q = {
@@ -59,8 +61,10 @@ beforeEach(() => {
 })
 
 const cere = async (corp: Rand = { tenant_id: 't1' }) => {
+  // Fără utilizator, cererea vine de la server (cheia din mediu).
+  const token = baza.utilizator ? 'token' : 'cheie'
   const raspuns = await handleMeteoRequest(
-    new Request('http://x', { method: 'POST', headers: { Authorization: 'Bearer token' }, body: JSON.stringify(corp) }),
+    new Request('http://x', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(corp) }),
   )
   return (await raspuns.json()) as Rand & { spray?: { canSpray: boolean; reason?: string } }
 }
@@ -163,5 +167,63 @@ describe('sfatul de stropit', () => {
   it('pragul vântului rămâne 15 km/h, chiar dacă restul lipsește', async () => {
     vreme = { wind: { speed: 5 } }
     expect((await cere()).spray).toEqual({ canSpray: false, reason: 'Vânt prea mare' })
+  })
+})
+
+describe('cine are voie (promptul 57)', () => {
+  const CHEIE_VECHE = 'eyJhbGciOi.eyJyb2xlIjoi.semnatura'
+  const CHEIE_NOUA = 'sb_secret_abc123'
+
+  beforeEach(() => {
+    baza.utilizator = null
+    baza.tabele.tenant_settings = setari(45.1, 25.3)
+    baza.citiri = []
+    const env: Record<string, string> = {
+      SUPABASE_URL: 'http://x',
+      SUPABASE_SERVICE_ROLE_KEY: CHEIE_VECHE,
+      SUPABASE_SECRET_KEYS: JSON.stringify({ default: CHEIE_NOUA }),
+      OPENWEATHERMAP_API_KEY: 'ow',
+    }
+    vi.stubGlobal('Deno', { env: { get: (n: string) => env[n] } })
+  })
+
+  const cu = (headers: Record<string, string>) =>
+    handleMeteoRequest(new Request('http://x', { method: 'POST', headers, body: JSON.stringify({ tenant_id: 't1', lat: 44, lon: 26 }) }))
+
+  it.each<[string, Record<string, string>]>([
+    ['fără nimic', {}],
+    ['cheia anon', { Authorization: 'Bearer eyJ.anon.x', apikey: 'eyJ.anon.x' }],
+    ['cheia publicabilă', { apikey: 'sb_publishable_zz' }],
+    ['un token inventat', { Authorization: 'Bearer inventat' }],
+    ['aproape cheia de serviciu', { Authorization: `Bearer ${CHEIE_VECHE}x` }],
+  ])('%s: 401, fără citiri și fără OpenWeather', async (_nume, headers) => {
+    const jurnal = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const raspuns = await cu(headers)
+    expect(raspuns.status).toBe(401)
+    expect(baza.citiri).toEqual([])
+    expect(cerute).toEqual([])
+    // În jurnal, doar forma cheilor.
+    const scris = JSON.stringify(jurnal.mock.calls)
+    for (const valoare of Object.values(headers)) expect(scris).not.toContain(valoare.replace('Bearer ', ''))
+    jurnal.mockRestore()
+  })
+
+  it.each<[string, Record<string, string>]>([
+    ['cheia veche pe Authorization', { Authorization: `Bearer ${CHEIE_VECHE}` }],
+    ['cheia veche pe apikey', { apikey: CHEIE_VECHE }],
+    ['cheia nouă pe apikey', { apikey: CHEIE_NOUA }],
+    ['cheia nouă pe amândouă', { Authorization: `Bearer ${CHEIE_NOUA}`, apikey: CHEIE_NOUA }],
+  ])('serverul (%s): vremea, fără loc', async (_nume, headers) => {
+    const raspuns = await cu(headers)
+    expect(raspuns.status).toBe(200)
+    const corp = (await raspuns.json()) as Rand
+    expect(corp.available).toBe(true)
+    expect(corp).not.toHaveProperty('lat')
+  })
+
+  it('OPTIONS trece fără cheie, cu aceleași antete CORS', async () => {
+    const raspuns = await handleMeteoRequest(new Request('http://x', { method: 'OPTIONS' }))
+    expect(raspuns.status).toBe(200)
+    expect(raspuns.headers.get('Access-Control-Allow-Origin')).toBe('*')
   })
 })
