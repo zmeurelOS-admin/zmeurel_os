@@ -5,6 +5,7 @@ import { isProtectedDemoCleanupOwnerUserId } from '@/lib/auth/protected-account'
 import { createServiceRoleClient } from '@/lib/supabase/admin'
 import {
   DEMO_CLEANUP_MAX_PER_RUN,
+  DEMO_CLEANUP_MAX_PICATE_LA_RAND,
   DEMO_CLEANUP_SAMPLE_EMAILS,
   demoCleanupMode,
   numaraProtejate,
@@ -22,7 +23,7 @@ import {
 import { listeazaFisiereFerma, numaraPeBucket, type FisierFerma, type NumarPeBucket } from '@/lib/tenant/fisiere-ferma'
 
 export const runtime = 'nodejs'
-/** Până la 50 de ferme pe rulare, una câte una. O rulare întreruptă se reia noaptea următoare. */
+/** Până la 150 de ferme șterse pe rulare, una câte una; ce nu încape în timp rămâne pentru noaptea următoare. */
 export const maxDuration = 300
 
 const ROUTE = '/api/cron/demo-tenant-cleanup'
@@ -39,6 +40,16 @@ function hasValidCronSecret(request: Request): boolean {
 }
 
 type SemnGasit = { tenantId: string; email: string; semne: string[] }
+
+class TuraOpritaError extends Error {
+  constructor(ultima: string) {
+    super(
+      `Curățarea demo-urilor s-a oprit: ${DEMO_CLEANUP_MAX_PICATE_LA_RAND} ferme picate la rând. ` +
+        `Aceleași ferme vechi vor bloca și noaptea următoare. Ultima eroare: ${ultima}`,
+    )
+    this.name = 'TuraOpritaError'
+  }
+}
 
 class FermaRealaError extends Error {
   constructor(readonly semn: SemnGasit) {
@@ -104,6 +115,7 @@ export async function GET(request: Request) {
       const semneFermaRealaGasite: SemnGasit[] = []
       let operatoriAscunsi = 0
       for (const candidat of lot) {
+        if (faraTimp()) break
         const verificare = await reverifica(admin, candidat)
         if (!verificare) continue
         operatoriAscunsi += verificare.operatoriAscunsi.length
@@ -129,19 +141,34 @@ export async function GET(request: Request) {
     // magazinul…). Una cu semn de fermă reală se sare (nu se atinge nimic din ea) și se raportează; restul lotului
     // se șterge.
     let fermeSterse = 0
+    let fermeDisparute = 0
     let utilizatoriStersi = 0
     let operatoriStersi = 0
+    let picateLaRand = 0
+    let oprire: 'limita' | 'timp' | 'erori' | null = null
     const fisierePeBucket: NumarPeBucket = {}
-    let ferme = 0
     const erori: string[] = []
     const sariteFermaReala: SemnGasit[] = []
 
-    for (const candidat of lot) {
-      if (faraTimp()) break
-      ferme += 1
+    // Toți candidații, cei mai vechi întâi: o fermă sărită sau picată nu ocupă un loc din limită.
+    for (const candidat of selectie.deSters) {
+      if (fermeSterse >= DEMO_CLEANUP_MAX_PER_RUN) {
+        oprire = 'limita'
+        break
+      }
+      if (faraTimp()) {
+        oprire = 'timp'
+        break
+      }
+
+      // O eroare la recitire (schema, baza) oprește toată tura cu 500, înaintea oricărei ștergeri din fermă.
       const verificare = await reverifica(admin, candidat)
-      if (verificare === null) continue
+      if (verificare === null) {
+        fermeDisparute += 1
+        continue
+      }
       if (verificare.semne.length > 0) {
+        // Sărită cu bună știință: nu intră în numărătoarea celor picate și nici nu o resetează.
         const semn = { tenantId: candidat.tenantId, email: candidat.email, semne: verificare.semne }
         sariteFermaReala.push(semn)
         captureApiError(new FermaRealaError(semn), { route: ROUTE, tenantId: candidat.tenantId, tags: { mod } })
@@ -151,6 +178,7 @@ export async function GET(request: Request) {
       const deFerma: NumarPeBucket = {}
       try {
         const rezultat = await stergeFermaDemo(admin, candidat, verificare.operatoriAscunsi, deFerma)
+        picateLaRand = 0
         fermeSterse += 1
         operatoriStersi += rezultat.operatoriStersi
         if (rezultat.utilizatorSters) utilizatoriStersi += 1
@@ -160,12 +188,20 @@ export async function GET(request: Request) {
           captureApiError(new Error(message), { route: ROUTE, tenantId: candidat.tenantId, tags: { mod } })
         }
       } catch (error) {
+        picateLaRand += 1
         const message = error instanceof Error ? error.message : 'unknown'
         erori.push(`tenant ${candidat.tenantId}: ${message}`)
         captureApiError(error, { route: ROUTE, tenantId: candidat.tenantId, tags: { mod } })
+      } finally {
+        for (const [bucket, n] of Object.entries(deFerma) as Array<[keyof NumarPeBucket, number]>) {
+          fisierePeBucket[bucket] = (fisierePeBucket[bucket] ?? 0) + n
+        }
       }
-      for (const [bucket, n] of Object.entries(deFerma) as Array<[keyof NumarPeBucket, number]>) {
-        fisierePeBucket[bucket] = (fisierePeBucket[bucket] ?? 0) + n
+
+      if (picateLaRand >= DEMO_CLEANUP_MAX_PICATE_LA_RAND) {
+        oprire = 'erori'
+        captureApiError(new TuraOpritaError(erori[erori.length - 1] ?? 'necunoscută'), { route: ROUTE, tags: { mod } })
+        break
       }
     }
 
@@ -178,8 +214,9 @@ export async function GET(request: Request) {
       operatoriStersi,
       fisiereSterse: Object.values(fisierePeBucket).reduce((total, n) => total + n, 0),
       fisierePeBucket,
-      opritDeTimp: ferme < lot.length,
-      ramasePentruUrmatoareaRulare: Math.max(0, selectie.deSters.length - ferme),
+      oprire,
+      opritDeTimp: oprire === 'timp',
+      ramasePentruUrmatoareaRulare: Math.max(0, selectie.deSters.length - fermeSterse - fermeDisparute),
       sariteFermaReala,
       ...(erori.length > 0 ? { erori } : {}),
     }

@@ -12,7 +12,10 @@ import { esteEmailDemo } from '@/lib/auth/domenii-ascunse'
 import { esteProductie } from '@/lib/brand'
 
 export const DEMO_CLEANUP_MIN_AGE_MS = 24 * 60 * 60 * 1000
-export const DEMO_CLEANUP_MAX_PER_RUN = 50
+/** Numără fermele ȘTERSE, nu cele încercate (promptul 57). În practică hotărăște timpul rutei: vreo 70 pe rulare. */
+export const DEMO_CLEANUP_MAX_PER_RUN = 150
+/** După atâtea ferme picate la rând, tura se oprește: e o problemă comună, nu una a unei ferme. */
+export const DEMO_CLEANUP_MAX_PICATE_LA_RAND = 10
 export const DEMO_CLEANUP_SAMPLE_EMAILS = 20
 
 export type DemoCleanupMode = 'proba' | 'sterge'
@@ -168,7 +171,7 @@ export type StareFermaDemo = {
   fermeAleProprietarului: number
   /** Id-urile din `profiles` cu `tenant_id` = ferma. */
   profileIds: string[]
-  /** `user_id` din `farm_members` pentru fermă (`null` = membru al cărui cont a fost șters). */
+  /** `user_id` din `farm_members` pentru fermă (`null` = rând fără cont legat; nu e semn de fermă reală). */
   membriUserIds: Array<string | null>
   /**
    * Operatorii din link (cont ascuns pe un domeniu de operator, nou sau vechi) legați DOAR de ferma aceasta: nu sunt semn de fermă
@@ -187,7 +190,8 @@ export type StareFermaDemo = {
  * - proprietarul s-a schimbat, emailul lui nu mai e demo (sau lipsește), e superadmin, e protejat, e în asociație;
  * - ferma e aprobată în asociație, e mai nouă de 24 h, proprietarul mai deține altă fermă;
  * - în `profiles` mai e cineva cu `tenant_id` = ferma, în afară de proprietar (indiferent de email);
- * - în `farm_members` e cineva în afară de proprietar (operatorii din link legați doar de ferma aceasta nu contează);
+ * - în `farm_members` e un cont în afară de proprietar, și inactiv (operatorii din link legați doar de ferma aceasta nu
+ *   contează, nici rândurile fără cont legat: emailul proprietarului e verificat separat, mai sus);
  * - ferma are comenzi în magazin (`shop_orders`, `shop_order_erp_links`) sau oferte în asociație.
  */
 export function semneFermaReala(candidat: DemoDeSters, stare: StareFermaDemo, acum: Date): string[] {
@@ -208,7 +212,7 @@ export function semneFermaReala(candidat: DemoDeSters, stare: StareFermaDemo, ac
   const altiInProfiles = stare.profileIds.filter((id) => id !== candidat.ownerUserId).length
   if (altiInProfiles > 0) semne.push(`${altiInProfiles} alți utilizatori în profiles pe fermă`)
   const ascunsi = new Set(stare.operatoriAscunsi ?? [])
-  const altiMembri = stare.membriUserIds.filter((id) => id !== candidat.ownerUserId && !(id && ascunsi.has(id))).length
+  const altiMembri = stare.membriUserIds.filter((id) => id !== null && id !== candidat.ownerUserId && !ascunsi.has(id)).length
   if (altiMembri > 0) semne.push(`${altiMembri} alți membri în farm_members`)
   if (stare.comenziMagazin > 0) semne.push('ferma are comenzi în magazin')
   if (stare.legaturiMagazin > 0) semne.push('ferma are comenzi din magazin legate de comenzi')

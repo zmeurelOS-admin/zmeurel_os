@@ -175,6 +175,16 @@ describe('semneFermaReala', () => {
     expect(semneFermaReala(candidat, stareDemo({ membriUserIds: ['u1'] }), ACUM)).toEqual([])
   })
 
+  it('un rând din farm_members fără cont legat nu e semn de fermă reală (promptul 57)', () => {
+    expect(semneFermaReala(candidat, stareDemo({ membriUserIds: ['u1', null] }), ACUM)).toEqual([])
+    // Lângă el, un cont real rămâne semn.
+    expect(semneFermaReala(candidat, stareDemo({ membriUserIds: [null, 'u2'] }), ACUM)).toEqual([
+      '1 alți membri în farm_members',
+    ])
+    // Fără email demo la proprietar, ferma rămâne protejată oricum.
+    expect(semneFermaReala(candidat, stareDemo({ membriUserIds: [null], ownerEmail: 'om@example.com' }), ACUM)).toHaveLength(1)
+  })
+
   it('operatorii din link legați doar de demo nu sunt semn de fermă reală; ceilalți membri rămân semn', () => {
     expect(semneFermaReala(candidat, stareDemo({ membriUserIds: ['u1', 'op1'], operatoriAscunsi: ['op1'] }), ACUM)).toEqual([])
     expect(
@@ -198,7 +208,6 @@ describe('semneFermaReala', () => {
     ['proprietar cu altă fermă', { fermeAleProprietarului: 2 }],
     ['alt utilizator în profiles (chiar demo)', { profileIds: ['u1', 'u2'] }],
     ['alt membru în farm_members', { membriUserIds: ['u1', 'u2'] }],
-    ['membru șters din farm_members', { membriUserIds: [null] }],
     ['comenzi în magazin', { comenziMagazin: 1 }],
     ['legături magazin–comenzi', { legaturiMagazin: 1 }],
     ['oferte în asociație', { oferteAsociatie: 1 }],

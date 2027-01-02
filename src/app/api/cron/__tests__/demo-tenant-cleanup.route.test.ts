@@ -301,7 +301,7 @@ describe('GET /api/cron/demo-tenant-cleanup', () => {
         mod: 'proba',
         fermeDeSters: 3,
         fermeInRulare: 3,
-        limitaPeRulare: 50,
+        limitaPeRulare: 150,
         fisiere: 3,
         fisierePeBucket: { bonuri: 3 },
         protejate: { prea_noua: 1 },
@@ -553,25 +553,65 @@ describe('GET /api/cron/demo-tenant-cleanup', () => {
     for (const id of [tid(1), tid(2), tid(3), uid(1), uid(2), uid(3)]) expect(touched).not.toContain(id)
   })
 
-  it('sterge: cel mult 50 de ferme pe rulare, cele mai vechi întâi', async () => {
+  it('sterge: cel mult 150 de ferme șterse pe rulare, cele mai vechi întâi; una sărită nu ocupă loc', async () => {
     process.env.DEMO_CLEANUP_MODE = 'sterge'
-    const fake = makeAdmin(scenario(60))
+    const s = scenario(160)
+    // Cea mai veche (160) are semn de fermă reală.
+    s.db.shop_orders.push({ id: 'o1', tenant_id: tid(160) })
+    const fake = makeAdmin(s)
     mocks.createServiceRoleClient.mockReturnValue(fake.admin)
     wireScopedDelete(fake.ops)
 
     const { payload } = await runRoute()
 
     expect(payload).toMatchObject({
-      fermeDeSters: 60,
-      fermeInRulare: 50,
-      fermeSterse: 50,
-      utilizatoriStersi: 50,
+      fermeDeSters: 160,
+      fermeSterse: 150,
+      utilizatoriStersi: 150,
+      oprire: 'limita',
       ramasePentruUrmatoareaRulare: 10,
     })
+    expect(payload.sariteFermaReala).toHaveLength(1)
     const deletedUsers = fake.ops.filter((op) => op.kind === 'deleteUser').map((op) => op.target)
-    expect(deletedUsers).toHaveLength(50)
-    // Cele mai noi 10 (1..10) rămân pentru noaptea următoare.
-    for (let i = 1; i <= 10; i += 1) expect(deletedUsers).not.toContain(uid(i))
+    expect(deletedUsers).toHaveLength(150)
+    // Cele mai noi 9 (1..9) rămân pentru noaptea următoare.
+    for (let i = 1; i <= 9; i += 1) expect(deletedUsers).not.toContain(uid(i))
+  })
+
+  const oprite = () =>
+    mocks.captureApiError.mock.calls.filter(([error]) => (error as Error).name === 'TuraOpritaError')
+
+  it('sterge: după 10 ferme picate la rând se oprește, cu o singură eroare (promptul 57)', async () => {
+    process.env.DEMO_CLEANUP_MODE = 'sterge'
+    const fake = makeAdmin(scenario(15))
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+    mocks.deleteTenantScopedData.mockRejectedValue(new Error('a picat'))
+
+    const { payload } = await runRoute()
+
+    expect(payload).toMatchObject({ fermeSterse: 0, oprire: 'erori', ramasePentruUrmatoareaRulare: 15 })
+    expect(payload.erori).toHaveLength(10)
+    expect(oprite()).toHaveLength(1)
+  })
+
+  it('sterge: o reușită între ele resetează numărătoarea; fermele sărite nu se numără', async () => {
+    process.env.DEMO_CLEANUP_MODE = 'sterge'
+    const s = scenario(22)
+    // Ordinea: 22, 21, … 1. Pică 22–14 (9), 13 e sărită, 12 reușește, apoi pică 11–3 (9), 2 reușește, 1 reușește.
+    s.db.shop_orders.push({ id: 'o1', tenant_id: tid(13) })
+    const fake = makeAdmin(s)
+    mocks.createServiceRoleClient.mockReturnValue(fake.admin)
+    const bune = new Set([tid(12), tid(2), tid(1)])
+    mocks.deleteTenantScopedData.mockImplementation(async (_admin: unknown, tenantId: string) => {
+      if (!bune.has(tenantId)) throw new Error('a picat')
+      return { steps: [] }
+    })
+
+    const { payload } = await runRoute()
+
+    expect(payload).toMatchObject({ fermeSterse: 3, oprire: null })
+    expect(payload.erori).toHaveLength(18)
+    expect(oprite()).toHaveLength(0)
   })
 
   it.each<[string, (s: ReturnType<typeof scenario>) => void]>([
